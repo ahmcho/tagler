@@ -9,25 +9,32 @@ use Illuminate\Support\Facades\Log;
 
 /**
  * Finds the theme packages on disk. The scan result is cached, so a request never walks the theme folder.
+ * Each scan also updates the theme rows and their history through ThemeRecorder.
  */
 final class ThemeRegistry implements ThemeRegistryContract
 {
     /** Versioned, so a cache written by an older class shape is never read. */
-    private const string CACHE_KEY = 'theme.registry.v2';
+    private const string CACHE_KEY = 'theme.registry.v3';
 
-    private const string LEGACY_CACHE_KEY = 'theme.registry';
+    private const string LEGACY_CACHE_KEY = 'theme.registry.v2';
 
-    public function __construct(private readonly ThemeManifestParser $parser) {}
+    public function __construct(
+        private readonly ThemeManifestParser $parser,
+        private readonly ThemeRecorder $recorder,
+    ) {}
 
     /**
      * The cache holds plain arrays, not objects, so it survives class changes and deploys.
      */
     public function all(): array
     {
-        $cached = Cache::rememberForever(
-            self::CACHE_KEY,
-            fn (): array => array_map(fn (ThemeManifest $theme): array => $theme->toArray(), $this->scan()),
-        );
+        $cached = Cache::rememberForever(self::CACHE_KEY, function (): array {
+            $themes = $this->scan();
+
+            $this->recorder->record($themes);
+
+            return array_map(fn (ThemeManifest $theme): array => $theme->toArray(), $themes);
+        });
 
         return array_map(fn (array $theme): ThemeManifest => ThemeManifest::fromArray($theme), $cached);
     }

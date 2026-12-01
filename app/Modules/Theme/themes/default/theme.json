@@ -18,5 +18,22 @@
         "home": "home",
         "page": "page",
         "not-found": "not-found"
+    },
+    "settings": {
+        "primary_color": {
+            "type": "color",
+            "label": "Accent colour",
+            "default": "#2563eb"
+        },
+        "text_color": {
+            "type": "color",
+            "label": "Text colour",
+            "default": "#1f2933"
+        },
+        "font": {
+            "type": "font",
+            "label": "Font",
+            "default": "system"
+        }
     }
 }

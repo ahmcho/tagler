@@ -5,8 +5,12 @@ namespace App\Modules\Theme\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Theme\Contracts\ThemeRegistryContract;
 use App\Modules\Theme\Contracts\ThemeServiceContract;
+use App\Modules\Theme\Enums\ThemeFontEnum;
+use App\Modules\Theme\Models\ThemeHistory;
+use App\Modules\Theme\Requests\ThemeSettingsRequest;
 use App\Modules\Theme\Support\ThemeManifest;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -31,6 +35,7 @@ class ThemeController extends Controller
                     'author' => $theme->author,
                     'templates' => array_keys($theme->templates),
                     'active' => $active?->slug === $theme->slug,
+                    'has_settings' => $theme->settings !== [],
                 ])
                 ->values()
                 ->all(),
@@ -38,9 +43,59 @@ class ThemeController extends Controller
         ]);
     }
 
-    public function activate(string $slug): RedirectResponse
+    public function settings(string $slug): Response
     {
-        $theme = $this->themes->activate($slug);
+        $theme = $this->themes->findOrFail($slug);
+
+        return Inertia::render('themes/settings', [
+            'theme' => [
+                'slug' => $theme->slug,
+                'name' => $theme->name,
+                'version' => $theme->version,
+                'description' => $theme->description,
+                'author' => $theme->author,
+                'active' => $this->themes->activeTheme()?->slug === $theme->slug,
+            ],
+            'fields' => collect($theme->settings)
+                ->map(fn (array $definition, string $key): array => [
+                    'key' => $key,
+                    'type' => $definition['type'],
+                    'label' => $definition['label'],
+                    'default' => $definition['default'],
+                    'options' => collect($definition['options'])
+                        ->map(fn (string $value, string $option): array => ['value' => $option, 'label' => $option])
+                        ->values()
+                        ->all(),
+                ])
+                ->values()
+                ->all(),
+            'values' => $this->themes->settingsFor($theme),
+            'font_labels' => collect(ThemeFontEnum::cases())
+                ->mapWithKeys(fn (ThemeFontEnum $font): array => [$font->value => $font->label()])
+                ->all(),
+            'history' => $this->themes->history($slug)
+                ->map(fn (ThemeHistory $entry): array => [
+                    'action' => $entry->action->value,
+                    'version' => $entry->version,
+                    'user' => $entry->user?->name,
+                    'created_at' => $entry->created_at->format('Y-m-d H:i'),
+                ])
+                ->values()
+                ->all(),
+            'status' => session('status'),
+        ]);
+    }
+
+    public function updateSettings(ThemeSettingsRequest $request, string $slug): RedirectResponse
+    {
+        $this->themes->updateSettings($slug, $request->validated('values'), $request->user()?->id);
+
+        return redirect()->route('themes.settings', $slug)->with('status', __('theme.messages.settings_saved'));
+    }
+
+    public function activate(string $slug, Request $request): RedirectResponse
+    {
+        $theme = $this->themes->activate($slug, $request->user()?->id);
 
         return redirect()->route('themes.index')->with('status', __('theme.messages.activated', ['name' => $theme->name]));
     }

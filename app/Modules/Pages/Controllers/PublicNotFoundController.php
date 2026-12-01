@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Pages\Enums\LocaleEnum;
 use App\Modules\Pages\Resources\PublicPageResource;
 use App\Modules\Pages\Services\PageComponentResolver;
+use App\Modules\Theme\Contracts\ThemeServiceContract;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
@@ -47,6 +48,7 @@ class PublicNotFoundController extends Controller
             ],
             'body' => null,
             'children' => [],
+            'theme' => ['tokens' => app(ThemeServiceContract::class)->activeTokens()],
         ])
             ->toResponse($request)
             ->setStatusCode(404);

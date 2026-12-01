@@ -115,6 +115,17 @@ export enum SettingKeyEnum {
     Timezone = 'timezone',
     MediaLinkTtlMinutes = 'media_link_ttl_minutes',
 }
+export enum ThemeFontEnum {
+    System = 'system',
+    Serif = 'serif',
+    Mono = 'mono',
+}
+export enum ThemeHistoryActionEnum {
+    Installed = 'installed',
+    Updated = 'updated',
+    Activated = 'activated',
+    SettingsUpdated = 'settings_updated',
+}
 export enum TimeFormatVariantEnum {
     TwelveHour = 'h:i A',
     TwentyFourHour = 'H:i',

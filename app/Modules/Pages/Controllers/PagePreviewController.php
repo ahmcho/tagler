@@ -7,6 +7,7 @@ use App\Modules\Pages\Models\Page;
 use App\Modules\Pages\Services\PageChildrenResolver;
 use App\Modules\Pages\Services\PageComponentResolver;
 use App\Modules\Pages\Services\PublicPagePropsBuilder;
+use App\Modules\Theme\Contracts\ThemeServiceContract;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
@@ -24,6 +25,7 @@ class PagePreviewController extends Controller
         string $locale,
         PageChildrenResolver $children,
         PageComponentResolver $components,
+        ThemeServiceContract $themes,
     ): HttpResponse {
         $page->load('translations');
 
@@ -40,6 +42,7 @@ class PagePreviewController extends Controller
         $response = Inertia::render($components->forPage($page), [
             ...(new PublicPagePropsBuilder)->forTranslation($translation),
             'children' => $children->forTranslation($translation),
+            'theme' => ['tokens' => $themes->activeTokens()],
         ])->toResponse($request);
 
         $response->headers->set('X-Robots-Tag', 'noindex, nofollow');

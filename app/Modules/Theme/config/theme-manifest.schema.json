@@ -41,6 +41,49 @@
             "patternProperties": {
                 "^[a-z][a-z0-9.-]*$": { "type": "string", "pattern": "^[a-z0-9][a-z0-9/-]{0,99}$" }
             }
+        },
+        "settings": {
+            "type": "object",
+            "maxProperties": 20,
+            "additionalProperties": false,
+            "patternProperties": {
+                "^[a-z][a-z0-9_]{1,39}$": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["type", "label", "default"],
+                    "properties": {
+                        "type": { "enum": ["color", "select", "font"] },
+                        "label": { "type": "string", "minLength": 1, "maxLength": 100 },
+                        "default": { "type": "string", "maxLength": 200 },
+                        "options": {
+                            "type": "object",
+                            "minProperties": 1,
+                            "maxProperties": 20,
+                            "additionalProperties": false,
+                            "patternProperties": {
+                                "^[a-z][a-z0-9_-]{0,39}$": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[A-Za-z0-9 ,'\"#().%-]+$" }
+                            }
+                        }
+                    },
+                    "allOf": [
+                        {
+                            "if": { "properties": { "type": { "const": "color" } } },
+                            "then": {
+                                "properties": { "default": { "pattern": "^#[0-9a-fA-F]{6}$" } },
+                                "not": { "required": ["options"] }
+                            }
+                        },
+                        {
+                            "if": { "properties": { "type": { "const": "select" } } },
+                            "then": { "required": ["options"] }
+                        },
+                        {
+                            "if": { "properties": { "type": { "const": "font" } } },
+                            "then": { "not": { "required": ["options"] } }
+                        }
+                    ]
+                }
+            }
         }
     }
 }

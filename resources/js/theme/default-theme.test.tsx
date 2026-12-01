@@ -51,7 +51,12 @@ describe('default theme', () => {
         const Home = templates.home;
 
         const html = renderToStaticMarkup(
-            createElement(Home, { page, body: null, children: [] }),
+            createElement(Home, {
+                page,
+                body: null,
+                children: [],
+                theme: { tokens: {} },
+            }),
         );
 
         expect(html).toContain('class="theme-default"');
@@ -71,6 +76,7 @@ describe('default theme', () => {
                 },
                 body: null,
                 children: [],
+                theme: { tokens: {} },
             }),
         );
 
@@ -86,7 +92,12 @@ describe('default theme', () => {
         const Home = templates.home;
 
         const html = renderToStaticMarkup(
-            createElement(Home, { page, body: null, children: [] }),
+            createElement(Home, {
+                page,
+                body: null,
+                children: [],
+                theme: { tokens: {} },
+            }),
         );
 
         expect(html).toContain('property="og:title" content="Welcome"');
@@ -99,7 +110,12 @@ describe('default theme', () => {
         const Home = templates.home;
 
         const html = renderToStaticMarkup(
-            createElement(Home, { page, body: null, children: [] }),
+            createElement(Home, {
+                page,
+                body: null,
+                children: [],
+                theme: { tokens: {} },
+            }),
         );
 
         expect(html).toContain('property="og:locale" content="en_GB"');
@@ -116,6 +132,7 @@ describe('default theme', () => {
                 },
                 body: null,
                 children: [],
+                theme: { tokens: {} },
             }),
         );
 
@@ -135,6 +152,7 @@ describe('default theme', () => {
                 page: { ...page, title: 'Page not found' },
                 body: null,
                 children: [],
+                theme: { tokens: {} },
             }),
         );
 
@@ -150,6 +168,7 @@ describe('default theme', () => {
                 page,
                 body: '<p>Hello body</p>',
                 children: [{ title: 'Services', url: '/en/services' }],
+                theme: { tokens: {} },
             }),
         );
 

@@ -23,8 +23,14 @@ export type ThemeChild = {
     url: string;
 };
 
+export type ThemeSettingsContext = {
+    /** CSS custom properties from the theme settings, for example `--theme-primary-color`. */
+    tokens: Record<string, string>;
+};
+
 export type ThemeTemplateProps = {
     page: ThemePage;
+    theme: ThemeSettingsContext;
     /** Sanitised HTML written by the editor, or null when the locale has no body. Render it as is. */
     body: string | null;
     /** The live child pages of this page in the current locale. */

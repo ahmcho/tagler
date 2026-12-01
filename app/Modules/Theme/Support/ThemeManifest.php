@@ -6,11 +6,14 @@ namespace App\Modules\Theme\Support;
  * A validated theme manifest. Built only from `theme.json`. Nothing in a theme folder is executed.
  *
  * @phpstan-type TemplateMap array<string, string>
+ * @phpstan-type SettingDefinition array{type: string, label: string, default: string, options: array<string, string>}
+ * @phpstan-type SettingMap array<string, SettingDefinition>
  */
 final readonly class ThemeManifest
 {
     /**
      * @param  array<string, string>  $templates  Template key => template file under resources/js/templates, without extension
+     * @param  array<string, array{type: string, label: string, default: string, options: array<string, string>}>  $settings  Setting key => definition
      */
     public function __construct(
         public string $slug,
@@ -20,6 +23,7 @@ final readonly class ThemeManifest
         public ?string $author,
         public string $folder,
         public array $templates,
+        public array $settings = [],
     ) {}
 
     public function provides(string $templateKey): bool
@@ -28,7 +32,7 @@ final readonly class ThemeManifest
     }
 
     /**
-     * @return array{slug: string, name: string, version: string, description: string|null, author: string|null, folder: string, templates: array<string, string>}
+     * @return array{slug: string, name: string, version: string, description: string|null, author: string|null, folder: string, templates: array<string, string>, settings: array<string, array{type: string, label: string, default: string, options: array<string, string>}>}
      */
     public function toArray(): array
     {
@@ -40,11 +44,12 @@ final readonly class ThemeManifest
             'author' => $this->author,
             'folder' => $this->folder,
             'templates' => $this->templates,
+            'settings' => $this->settings,
         ];
     }
 
     /**
-     * @param  array{slug: string, name: string, version: string, description: string|null, author: string|null, folder: string, templates: array<string, string>}  $data
+     * @param  array{slug: string, name: string, version: string, description: string|null, author: string|null, folder: string, templates: array<string, string>, settings: array<string, array{type: string, label: string, default: string, options: array<string, string>}>}  $data
      */
     public static function fromArray(array $data): self
     {

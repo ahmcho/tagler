@@ -1,12 +1,12 @@
 import { router } from '@inertiajs/react';
-import { Palette, Check } from 'lucide-react';
+import { Check, Eye, Palette, Settings2 } from 'lucide-react';
 import type { DataTableColumn } from '@/components/data-table';
 import { ResourceIndexContent } from '@/components/resource/resource-index-content';
 import { ResourcePage } from '@/components/resource/resource-page';
 import type { ResourceRowAction } from '@/components/resource/types';
 import { Badge } from '@/components/tailgrids/core/badge';
 import { useAbility } from '@/hooks/use-ability';
-import { activate, index } from '@/routes/themes';
+import { activate, index, preview, settings } from '@/routes/themes';
 
 type ThemeRecord = {
     slug: string;
@@ -16,6 +16,7 @@ type ThemeRecord = {
     author: string | null;
     templates: string[];
     active: boolean;
+    has_settings: boolean;
 };
 
 type Props = {
@@ -82,6 +83,29 @@ function activateAction(): ResourceRowAction<ThemeRecord> {
     };
 }
 
+function settingsAction(): ResourceRowAction<ThemeRecord> {
+    return {
+        key: 'settings',
+        label: 'Settings',
+        icon: <Settings2 className="size-4" />,
+        onAction: (target) => router.visit(settings.url(target.slug)),
+    };
+}
+
+function previewAction(): ResourceRowAction<ThemeRecord> {
+    return {
+        key: 'preview',
+        label: 'Preview',
+        icon: <Eye className="size-4" />,
+        onAction: (target) =>
+            window.open(
+                preview.url([target.slug, target.templates[0] ?? 'home']),
+                '_blank',
+                'noopener',
+            ),
+    };
+}
+
 export default function Index({ themes }: Props) {
     const ability = useAbility();
 
@@ -101,11 +125,17 @@ export default function Index({ themes }: Props) {
                 columns={columns}
                 getRowId={(theme) => theme.slug}
                 emptyState="No themes are installed."
-                rowActions={(theme) =>
-                    ability('themes.activate') && !theme.active
+                rowActions={(theme) => [
+                    ...(ability('themes.index') && theme.templates.length > 0
+                        ? [previewAction()]
+                        : []),
+                    ...(ability('themes.update') && theme.has_settings
+                        ? [settingsAction()]
+                        : []),
+                    ...(ability('themes.activate') && !theme.active
                         ? [activateAction()]
-                        : []
-                }
+                        : []),
+                ]}
             />
         </ResourcePage>
     );

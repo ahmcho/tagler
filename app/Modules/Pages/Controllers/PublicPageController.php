@@ -8,6 +8,7 @@ use App\Modules\Pages\Services\Contracts\PublicPagePropsContract;
 use App\Modules\Pages\Services\PageChildrenResolver;
 use App\Modules\Pages\Services\PageComponentResolver;
 use App\Modules\Pages\Services\PageResolver;
+use App\Modules\Theme\Contracts\ThemeServiceContract;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
@@ -25,6 +26,7 @@ class PublicPageController extends Controller
         PageChildrenResolver $children,
         PageComponentResolver $components,
         PublicPagePropsContract $props,
+        ThemeServiceContract $themes,
     ): Response {
         Inertia::setRootView('public');
 
@@ -50,6 +52,7 @@ class PublicPageController extends Controller
         return Inertia::render($components->forPage($page), [
             ...$props->forTranslation($translation),
             'children' => $children->forTranslation($translation),
+            'theme' => ['tokens' => $themes->activeTokens()],
         ])->toResponse($request);
     }
 }

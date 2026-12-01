@@ -2,6 +2,7 @@
 
 namespace App\Modules\Theme\Support;
 
+use App\Modules\Theme\Enums\ThemeFontEnum;
 use App\Modules\Theme\Exceptions\InvalidThemeException;
 use JsonException;
 use Opis\JsonSchema\Validator;
@@ -56,6 +57,8 @@ final class ThemeManifestParser
         $this->assertTaglerCompatible($requires['tagler']);
         $this->assertPhpCompatible($requires['php']);
 
+        $settings = $this->settings($data['settings'] ?? []);
+
         return new ThemeManifest(
             slug: $slug,
             name: (string) $data['name'],
@@ -64,7 +67,43 @@ final class ThemeManifestParser
             author: isset($data['author']) ? (string) $data['author'] : null,
             folder: $folder,
             templates: $templates,
+            settings: $settings,
         );
+    }
+
+    /**
+     * Reads the setting definitions. A default must be a valid value for its type: a select default must be one of its options, and a font default must be a ThemeFontEnum value.
+     *
+     * @param  object|array<string, mixed>  $raw
+     * @return array<string, array{type: string, label: string, default: string, options: array<string, string>}>
+     *
+     * @throws InvalidThemeException
+     */
+    private function settings(object|array $raw): array
+    {
+        $settings = [];
+
+        foreach ((array) $raw as $key => $definition) {
+            $definition = (array) $definition;
+            $options = array_map(strval(...), (array) ($definition['options'] ?? []));
+
+            if ($definition['type'] === 'select' && ! array_key_exists((string) $definition['default'], $options)) {
+                throw new InvalidThemeException("The default of the setting \"{$key}\" must be one of its options.");
+            }
+
+            if ($definition['type'] === 'font' && ThemeFontEnum::tryFrom((string) $definition['default']) === null) {
+                throw new InvalidThemeException("The default of the setting \"{$key}\" must be a font the CMS provides.");
+            }
+
+            $settings[(string) $key] = [
+                'type' => (string) $definition['type'],
+                'label' => (string) $definition['label'],
+                'default' => (string) $definition['default'],
+                'options' => $options,
+            ];
+        }
+
+        return $settings;
     }
 
     /**
