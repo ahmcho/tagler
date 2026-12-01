@@ -6,6 +6,7 @@ use App\Modules\Translation\Enums\TranslationGroupEnum;
 use Illuminate\Contracts\Translation\Loader;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 /**
  * Decorator around another Loader that caches load() results forever,
@@ -14,6 +15,11 @@ use Illuminate\Support\Facades\Cache;
  */
 class CachingTranslationLoader implements Loader
 {
+    // a token that changes after every write, so long-lived processes (Octane, queue:work) notice it
+    private const VERSION_KEY = 'translations:version';
+
+    private ?string $seenVersion = null;
+
     public function __construct(
         private readonly Loader $inner,
         private readonly Application $app,
@@ -32,12 +38,13 @@ class CachingTranslationLoader implements Loader
 
     /**
      * Invalidates the cached array for one locale+group, and resets the
-     * resolved Translator so it re-reads on next use.
+     * resolved Translator so it re-reads on next use. Other processes pick the
+     * change up through refreshIfChanged().
      */
     public function forgetGroup(string $locale, string $group, ?string $namespace = null): void
     {
-        Cache::forget($this->cacheKey(locale: $locale, group: $group, namespace: $namespace));
-        $this->app->forgetInstance('translator');
+        $this->forgetCachedGroup(locale: $locale, group: $group, namespace: $namespace);
+        $this->renewVersion();
     }
 
     /**
@@ -48,9 +55,28 @@ class CachingTranslationLoader implements Loader
     {
         foreach (config('app.supported_locales') as $locale) {
             foreach (TranslationGroupEnum::cases() as $group) {
-                $this->forgetGroup(locale: $locale['code'], group: $group->value);
+                $this->forgetCachedGroup(locale: $locale['code'], group: $group->value);
             }
         }
+
+        $this->renewVersion();
+    }
+
+    /**
+     * Clears the translator's loaded groups when another process changed a
+     * translation since this process last checked. Call it before each request
+     * and job: an Octane or queue:work process keeps the translator in memory.
+     */
+    public function refreshIfChanged(): void
+    {
+        $version = (string) Cache::get(self::VERSION_KEY, '');
+
+        if ($version === $this->seenVersion) {
+            return;
+        }
+
+        $this->seenVersion = $version;
+        $this->app->make('translator')->setLoaded([]);
     }
 
     public function addNamespace($namespace, $hint): void
@@ -69,6 +95,17 @@ class CachingTranslationLoader implements Loader
     public function namespaces(): array
     {
         return $this->inner->namespaces();
+    }
+
+    private function forgetCachedGroup(string $locale, string $group, ?string $namespace = null): void
+    {
+        Cache::forget($this->cacheKey(locale: $locale, group: $group, namespace: $namespace));
+        $this->app->forgetInstance('translator');
+    }
+
+    private function renewVersion(): void
+    {
+        Cache::forever(self::VERSION_KEY, Str::uuid()->toString());
     }
 
     /**

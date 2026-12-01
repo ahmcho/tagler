@@ -5,6 +5,7 @@ namespace App\Modules\Translation\Observers;
 use App\Modules\Translation\Models\Translation;
 use App\Modules\Translation\Repositories\Contracts\TranslationRepositoryContract;
 use App\Modules\Translation\Support\CachingTranslationLoader;
+use Illuminate\Support\Facades\DB;
 
 class TranslationObserver
 {
@@ -25,12 +26,21 @@ class TranslationObserver
         $this->forgetCache($translation);
     }
 
+    /**
+     * Runs after the surrounding transaction commits. Forgetting earlier lets a
+     * concurrent request cache the old row before the commit and keep it.
+     */
     private function forgetCache(Translation $translation): void
     {
-        $loader = app('translator')->getLoader();
+        $locale = $translation->lang;
+        $group = $translation->group;
 
-        if ($loader instanceof CachingTranslationLoader) {
-            $loader->forgetGroup(locale: $translation->lang, group: $translation->group);
-        }
+        DB::afterCommit(function () use ($locale, $group): void {
+            $loader = app('translator')->getLoader();
+
+            if ($loader instanceof CachingTranslationLoader) {
+                $loader->forgetGroup(locale: $locale, group: $group);
+            }
+        });
     }
 }

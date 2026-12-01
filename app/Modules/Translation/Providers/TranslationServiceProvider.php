@@ -14,6 +14,9 @@ use App\Modules\Translation\Support\CachingTranslationLoader;
 use App\Modules\Translation\Support\DatabaseTranslationLoader;
 use Crud\Providers\ModuleServiceProvider;
 use Illuminate\Foundation\Application;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Queue;
+use Laravel\Octane\Events\RequestReceived;
 
 class TranslationServiceProvider extends ModuleServiceProvider
 {
@@ -46,6 +49,9 @@ class TranslationServiceProvider extends ModuleServiceProvider
 
         Translation::observe(TranslationObserver::class);
 
+        Event::listen(RequestReceived::class, fn () => $this->refreshLoadedTranslations());
+        Queue::before(fn () => $this->refreshLoadedTranslations());
+
         $this->commands([SyncFileTranslationsToDatabase::class]);
 
         $this->registerAbilities();
@@ -59,5 +65,14 @@ class TranslationServiceProvider extends ModuleServiceProvider
         app(AbilityRegistry::class)->register([
             'translations.index' => 'translations.index',
         ]);
+    }
+
+    private function refreshLoadedTranslations(): void
+    {
+        $loader = app('translator')->getLoader();
+
+        if ($loader instanceof CachingTranslationLoader) {
+            $loader->refreshIfChanged();
+        }
     }
 }
