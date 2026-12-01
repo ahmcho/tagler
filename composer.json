@@ -26,6 +26,7 @@
         "laravel/reverb": "^1.12",
         "laravel/tinker": "^3.0",
         "laravel/wayfinder": "^0.1.14",
+        "maennchen/zipstream-php": "^3.2",
         "mongodb/laravel-mongodb": "^5.12",
         "opis/json-schema": "^2.6",
         "spatie/laravel-activitylog": "^4.12",
