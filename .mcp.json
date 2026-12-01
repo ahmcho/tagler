@@ -1,8 +1,12 @@
 {
     "mcpServers": {
         "laravel-boost": {
-            "command": "php",
+            "command": "docker",
             "args": [
+                "exec",
+                "-i",
+                "tagler-cms-app",
+                "php",
                 "artisan",
                 "boost:mcp"
             ]
