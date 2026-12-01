@@ -29,7 +29,9 @@ RUN apt-get update && apt-get install -y \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j$(nproc) pdo_pgsql pgsql mbstring bcmath pcntl zip intl gd \
     && pecl install mongodb \
-    && docker-php-ext-enable mongodb
+    && docker-php-ext-enable mongodb \
+    && pecl install swoole \
+    && docker-php-ext-enable swoole
 
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 

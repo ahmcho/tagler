@@ -6,10 +6,17 @@ paths:
 
 # Docker
 
-## `artisan serve` needs `--no-reload` when PHP_CLI_SERVER_WORKERS is set
+## The app runs on Octane (Swoole)
 
-`docker/entrypoint.sh` starts the app with `php artisan serve --host=0.0.0.0 --port=...`. When `PHP_CLI_SERVER_WORKERS` is set (it is commented out in `.env.example`), `artisan serve` ignores it unless the command also has `--no-reload`. Without the flag, requests are served one at a time and queue behind each other.
+`docker/entrypoint.sh` starts the app with `php artisan octane:start --server=swoole`. The Swoole extension is built in the `Dockerfile`. Octane keeps the application in memory between requests, so code changes do not show until the workers reload:
 
-Before you set `PHP_CLI_SERVER_WORKERS`, add `--no-reload` to that `serve` line.
+- After PHP changes, run `docker exec tagler-cms-app php artisan octane:reload`.
+- After `.env` changes, run `docker restart tagler-cms-app`.
 
-Trade-off: `.env` edits no longer restart the server. Run `docker restart tagler-cms-app` after you change `.env`.
+## The queue runs `queue:work`
+
+`tagler-cms-queue` runs `php artisan queue:work`. It keeps the process alive, so after PHP changes that jobs use, run `docker exec tagler-cms-queue php artisan queue:restart`.
+
+## Translations in long-lived processes
+
+Octane workers and `queue:work` keep the translator in memory. Every write bumps a shared version token (`CachingTranslationLoader`). Each request and job clears the translator's loaded groups when the token changed. Do not remove the `RequestReceived` and `Queue::before` hooks in `TranslationServiceProvider`.
