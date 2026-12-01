@@ -171,6 +171,8 @@ test('a draft may keep a past publish date', function (): void {
 });
 
 test('the publish date and time are saved in their own columns', function (): void {
+    $this->travelTo(now()->setDate(2026, 11, 30)->setTime(12, 0));
+
     $this->actingAs(pageAdmin())
         ->post(route('pages.store'), pagePayload(
             ['status' => 'scheduled', 'publish_date' => '2026-12-01', 'publish_time' => '09:30'],
