@@ -38,7 +38,7 @@ services:
     container_name: tagler-cms-queue
     image: tagler-cms-app
     build: *app-build
-    command: php artisan queue:listen --tries=3 --timeout=90
+    command: php artisan queue:work --tries=3 --timeout=90
     restart: unless-stopped
     volumes:
       - .:/var/www/app
