@@ -51,6 +51,7 @@ return [
     'doesnt_end_with' => ':attribute aşağıdakılardan biri ilə bitməməlidir: :values.',
     'doesnt_start_with' => ':attribute aşağıdakılardan biri ilə başlamamalıdır: :values.',
     'email' => ':attribute etibarlı email ünvanı olmalıdır.',
+    'encoding' => ':attribute :encoding kodlaşdırmasında olmalıdır.',
     'ends_with' => ':attribute aşağıdakılardan biri ilə bitməlidir: :values.',
     'enum' => 'Seçilmiş :attribute etibarsızdır.',
     'exists' => 'Seçilmiş :attribute etibarsızdır.',
