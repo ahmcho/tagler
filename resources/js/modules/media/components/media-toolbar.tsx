@@ -1,12 +1,32 @@
-import { ArrowDownUp, FolderPlus, Search, Shapes, Trash2 } from 'lucide-react';
-import { SelectField } from '@/components/select-field';
+import {
+    Check,
+    FolderPlus,
+    Search,
+    SlidersHorizontal,
+    Trash2,
+} from 'lucide-react';
+import { Menu, Popover } from 'react-aria-components';
+import { menuContentClassName } from '@/components/data-table-menu';
 import { Button } from '@/components/tailgrids/core/button';
+import {
+    DropdownMenu,
+    DropdownMenuHeader,
+    DropdownMenuItem,
+    DropdownMenuSection,
+    DropdownMenuSeparator,
+} from '@/components/tailgrids/core/dropdown';
 import {
     InputGroup,
     InputGroupAddon,
     InputGroupInput,
 } from '@/components/tailgrids/core/input-group';
+import {
+    ScrollArea,
+    ScrollAreaViewport,
+    ScrollBar,
+} from '@/components/tailgrids/core/scroll-area';
 import { TextField } from '@/components/tailgrids/core/text-field';
+import { cn } from '@/utils/cn';
 import { MEDIA_CATEGORIES } from '../lib/format';
 import type {
     MediaCategory,
@@ -99,7 +119,24 @@ type ToolsProps = {
     onNewFolder: () => void;
 };
 
-/** Category, sort, trash and new folder for the library listing. Renders inline in the header row. */
+const ALL_TYPES_KEY = '__all__';
+
+const menuItemClassName =
+    'cursor-pointer gap-3 rounded-lg px-3 py-2 text-sm text-text-50 focus:text-title-50';
+
+function OptionCheck({ selected }: { selected: boolean }) {
+    return (
+        <Check
+            aria-hidden
+            className={cn(
+                'size-4 shrink-0 text-primary-500',
+                !selected && 'invisible',
+            )}
+        />
+    );
+}
+
+/** Category, sort, trash and new folder for the library listing. Type and sort sit in one options menu. */
 export function MediaLibraryTools({
     sort,
     category,
@@ -111,38 +148,95 @@ export function MediaLibraryTools({
     onNewFolder,
 }: ToolsProps) {
     return (
-        <>
-            <div className="w-full md:w-44">
-                <SelectField
-                    label="Type"
-                    hideLabel
-                    startIcon={<Shapes className="size-5 text-text-100" />}
-                    value={category ?? ''}
-                    onChange={(value) =>
-                        onCategory(
-                            value === '' ? null : (value as MediaCategory),
-                        )
-                    }
-                    options={MEDIA_CATEGORIES}
-                    allOptionLabel="All types"
-                />
-            </div>
-            <div className="w-full md:w-52">
-                <SelectField
-                    label="Sort by"
-                    hideLabel
-                    startIcon={<ArrowDownUp className="size-5 text-text-100" />}
-                    value={sort}
-                    onChange={(value) => onSort(value as MediaSort)}
-                    options={SORT_OPTIONS}
-                />
-            </div>
+        <div className="flex w-full items-center justify-between gap-3 md:w-auto md:justify-start">
+            <DropdownMenu>
+                <Button
+                    variant="primary"
+                    appearance="outline"
+                    iconOnly
+                    aria-label="View and sort options"
+                    className="shrink-0"
+                >
+                    <SlidersHorizontal className="size-5" />
+                </Button>
+                <Popover
+                    placement="bottom end"
+                    className={cn(
+                        'rounded-xl bg-dropdown-background',
+                        menuContentClassName,
+                    )}
+                >
+                    <ScrollArea className="h-72">
+                        <ScrollAreaViewport>
+                            <Menu className="outline-hidden">
+                                <DropdownMenuSection>
+                                    <DropdownMenuHeader>
+                                        Type
+                                    </DropdownMenuHeader>
+                                    <DropdownMenuItem
+                                        id={ALL_TYPES_KEY}
+                                        textValue="All types"
+                                        className={menuItemClassName}
+                                        onAction={() => onCategory(null)}
+                                    >
+                                        <OptionCheck
+                                            selected={category === null}
+                                        />
+                                        <span>All types</span>
+                                    </DropdownMenuItem>
+                                    {MEDIA_CATEGORIES.map((option) => (
+                                        <DropdownMenuItem
+                                            key={option.value}
+                                            id={option.value}
+                                            textValue={option.label}
+                                            className={menuItemClassName}
+                                            onAction={() =>
+                                                onCategory(option.value)
+                                            }
+                                        >
+                                            <OptionCheck
+                                                selected={
+                                                    category === option.value
+                                                }
+                                            />
+                                            <span>{option.label}</span>
+                                        </DropdownMenuItem>
+                                    ))}
+                                </DropdownMenuSection>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuSection>
+                                    <DropdownMenuHeader>
+                                        Sort by
+                                    </DropdownMenuHeader>
+                                    {SORT_OPTIONS.map((option) => (
+                                        <DropdownMenuItem
+                                            key={option.value}
+                                            id={option.value}
+                                            textValue={option.label}
+                                            className={menuItemClassName}
+                                            onAction={() =>
+                                                onSort(option.value)
+                                            }
+                                        >
+                                            <OptionCheck
+                                                selected={sort === option.value}
+                                            />
+                                            <span>{option.label}</span>
+                                        </DropdownMenuItem>
+                                    ))}
+                                </DropdownMenuSection>
+                            </Menu>
+                        </ScrollAreaViewport>
+                        <ScrollBar />
+                    </ScrollArea>
+                </Popover>
+            </DropdownMenu>
             <Button
                 variant="primary"
                 appearance={trashed ? 'fill' : 'outline'}
                 onPress={onToggleTrash}
                 aria-pressed={trashed}
-                className="h-11"
+                className="h-11 shrink-0 whitespace-nowrap"
             >
                 <Trash2 className="size-4" />
                 {trashed ? 'Back to library' : 'Trash'}
@@ -152,12 +246,12 @@ export function MediaLibraryTools({
                     variant="primary"
                     appearance="outline"
                     onPress={onNewFolder}
-                    className="h-11"
+                    className="h-11 shrink-0 whitespace-nowrap"
                 >
                     <FolderPlus className="size-4" />
                     New folder
                 </Button>
             )}
-        </>
+        </div>
     );
 }
