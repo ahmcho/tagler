@@ -107,3 +107,19 @@ export type MediaUploadLimits = {
     maxKilobytes: number;
     accept: string[];
 };
+
+/** The checked items of a batch. Ids are folder ids and file uuids. */
+export type MediaBatchSelection = {
+    files: string[];
+    folders: number[];
+};
+
+export type MediaBatchReport = {
+    done: number;
+    skipped: {
+        type: 'file' | 'folder';
+        id: string;
+        name: string;
+        reason: string;
+    }[];
+};

@@ -1,7 +1,10 @@
 import * as mediaFiles from '@/actions/App/Modules/Media/Controllers/MediaController';
 import * as mediaFolders from '@/actions/App/Modules/Media/Controllers/MediaFolderController';
 import { library as mediaLibrary } from '@/routes/media';
+import * as mediaBatch from '@/routes/media/batch';
 import type {
+    MediaBatchReport,
+    MediaBatchSelection,
     MediaFolder,
     MediaLibraryQuery,
     MediaRecord,
@@ -120,6 +123,21 @@ export function libraryPageUrl(
     });
 }
 
+/** Opens a zip of the checked items. The browser saves it as a stream, so the page does not load it. */
+export function batchDownloadUrl(selection: MediaBatchSelection): string {
+    return mediaBatch.download.url({
+        query: {
+            files: selection.files,
+            folders: selection.folders,
+        },
+    });
+}
+
+/** The zip of one folder with everything in it. */
+export function folderDownloadUrl(folderId: number): string {
+    return mediaFolders.download.url({ folder: folderId });
+}
+
 export const mediaApi = {
     listFiles: (query: MediaLibraryQuery) =>
         request<PaginatedMedia>(libraryUrl(query), 'GET'),
@@ -221,6 +239,23 @@ export const mediaApi = {
             mediaFiles.url.url({ file: uuid }),
             'GET',
         ),
+
+    batchMove: (selection: MediaBatchSelection, folderId: number | null) =>
+        request<MediaBatchReport>(mediaBatch.move.url(), 'POST', {
+            ...selection,
+            folder_id: folderId,
+        }),
+
+    batchTrash: (selection: MediaBatchSelection) =>
+        request<MediaBatchReport>(mediaBatch.trash.url(), 'POST', {
+            ...selection,
+        }),
+
+    batchRestore: (files: string[]) =>
+        request<MediaBatchReport>(mediaBatch.restore.url(), 'POST', { files }),
+
+    batchPurge: (files: string[]) =>
+        request<MediaBatchReport>(mediaBatch.purge.url(), 'POST', { files }),
 
     /**
      * Uploads one file and reports progress from 0 to 100. Uses XHR because fetch has no upload progress.

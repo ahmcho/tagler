@@ -1,4 +1,5 @@
 import {
+    Download,
     Eye,
     Folder,
     FolderOpen,
@@ -12,6 +13,7 @@ import {
 } from '@/components/data-table';
 import type { DataTableMenuItem } from '@/components/data-table';
 import { Button } from '@/components/tailgrids/core/button';
+import { Checkbox } from '@/components/tailgrids/core/checkbox';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -25,7 +27,9 @@ import {
     TableRow,
 } from '@/components/tailgrids/core/table';
 import { useDateFormat } from '@/hooks/use-date-format';
+import type { SelectionState } from '@/hooks/use-selection';
 import { formatBytes } from '../lib/format';
+import { fileKey, folderKey } from '../lib/library-item';
 import type { MediaFolder, MediaRecord } from '../types';
 import { CATEGORY_ICONS, CATEGORY_LABEL } from './media-file-table';
 import { MediaSkeletonBar } from './media-skeleton-bar';
@@ -65,33 +69,59 @@ type Props = {
     folders: MediaFolder[];
     files: MediaRecord[];
     canManageFolders: boolean;
+    selection: SelectionState<string>;
     onOpenFolder: (folder: MediaFolder) => void;
     onRenameFolder: (folder: MediaFolder) => void;
     onDeleteFolder: (folder: MediaFolder) => void;
+    onDownloadFolder: (folder: MediaFolder) => void;
     onOpenFile: (file: MediaRecord) => void;
 };
 
 /**
  * The library listing: folder rows first, then file rows. Folder rows open the folder in place.
+ * Each row has a checkbox for batch actions. The header checkbox checks every row on the page.
  */
 export function MediaLibraryTable({
     folders,
     files,
     canManageFolders,
+    selection,
     onOpenFolder,
     onRenameFolder,
     onDeleteFolder,
+    onDownloadFolder,
     onOpenFile,
 }: Props) {
     const { formatDate } = useDateFormat();
+    const pageKeys = [
+        ...folders.map((folder) => folderKey(folder.id)),
+        ...files.map((file) => fileKey(file.id)),
+    ];
 
     return (
         <TableRoot fullBleed>
-            <MediaLibraryTableHeader />
+            <MediaLibraryTableHeader
+                selectAll={{
+                    checked: selection.allSelected(pageKeys),
+                    onChange: (checked) =>
+                        selection.toggleMany(pageKeys, checked),
+                }}
+            />
             <TableBody>
                 {folders.map((folder) => (
                     <TableRow key={`folder-${folder.id}`}>
-                        <TableCell className="py-3 pl-6">
+                        <TableCell className="w-12 py-3 pl-6">
+                            <Checkbox
+                                aria-label={`Select folder ${folder.name}`}
+                                checked={selection.isSelected(
+                                    folderKey(folder.id),
+                                )}
+                                onChange={() =>
+                                    selection.toggle(folderKey(folder.id))
+                                }
+                            />
+                        </TableCell>
+                        <TableCell className="py-3 pl-4">
                             <button
                                 type="button"
                                 onClick={() => onOpenFolder(folder)}
@@ -126,6 +156,14 @@ export function MediaLibraryTable({
                                         tone: 'primary',
                                         onAction: () => onOpenFolder(folder),
                                     },
+                                    {
+                                        key: 'download',
+                                        label: 'Download as zip',
+                                        icon: <Download className="size-4" />,
+                                        tone: 'primary',
+                                        onAction: () =>
+                                            onDownloadFolder(folder),
+                                    },
                                     ...(canManageFolders
                                         ? [
                                               {
@@ -157,7 +195,16 @@ export function MediaLibraryTable({
                 ))}
                 {files.map((file) => (
                     <TableRow key={file.id}>
-                        <TableCell className="py-3 pl-6">
+                        <TableCell className="w-12 py-3 pl-6">
+                            <Checkbox
+                                aria-label={`Select file ${file.name}`}
+                                checked={selection.isSelected(fileKey(file.id))}
+                                onChange={() =>
+                                    selection.toggle(fileKey(file.id))
+                                }
+                            />
+                        </TableCell>
+                        <TableCell className="py-3 pl-4">
                             <button
                                 type="button"
                                 onClick={() => onOpenFile(file)}
@@ -220,7 +267,10 @@ export function MediaLibraryTableSkeleton() {
             <TableBody>
                 {Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => (
                     <TableRow key={index}>
-                        <TableCell className="py-3 pl-6">
+                        <TableCell className="w-12 py-3 pl-6">
+                            <div className="size-4 animate-pulse rounded bg-background-soft-400" />
+                        </TableCell>
+                        <TableCell className="py-3 pl-4">
                             <div className="flex items-center gap-3">
                                 <div className="size-7 shrink-0 animate-pulse rounded-lg bg-background-soft-400" />
                                 <MediaSkeletonBar className="w-56" />
@@ -245,11 +295,26 @@ export function MediaLibraryTableSkeleton() {
     );
 }
 
-function MediaLibraryTableHeader() {
+function MediaLibraryTableHeader({
+    selectAll,
+}: {
+    selectAll?: { checked: boolean; onChange: (checked: boolean) => void };
+}) {
     return (
         <TableHeader>
             <TableRow>
-                <TableHead className="h-11 px-4 py-3 text-text-100 first:pl-6">
+                <TableHead className="h-11 w-12 py-3 pl-6">
+                    {selectAll && (
+                        <Checkbox
+                            aria-label="Select all on this page"
+                            checked={selectAll.checked}
+                            onChange={(event) =>
+                                selectAll.onChange(event.target.checked)
+                            }
+                        />
+                    )}
+                </TableHead>
+                <TableHead className="h-11 py-3 pr-4 pl-4 text-text-100">
                     Name
                 </TableHead>
                 <TableHead className="h-11 px-4 py-3 text-text-100 first:pl-6">

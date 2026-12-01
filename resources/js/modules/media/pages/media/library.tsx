@@ -1,6 +1,18 @@
-import { FolderPlus, Images } from 'lucide-react';
+import {
+    Download,
+    FolderInput,
+    FolderPlus,
+    Images,
+    RotateCcw,
+    Trash2,
+    Trash,
+} from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { useEffect, useState } from 'react';
+import { showToast } from '@/components/flash-toaster';
+import { BulkActionBar } from '@/components/resource/bulk-action-bar';
+import type { PendingConfirm } from '@/components/resource/resource-confirm-dialog';
+import { ResourceConfirmDialog } from '@/components/resource/resource-confirm-dialog';
 import { ResourcePage } from '@/components/resource/resource-page';
 import {
     Alert,
@@ -23,7 +35,15 @@ import {
 } from '@/components/tailgrids/core/dialog';
 import { Pagination } from '@/components/tailgrids/core/pagination';
 import { useAbility } from '@/hooks/use-ability';
-import { mediaApi, MediaApiError } from '@/modules/media/api/media-api';
+import { useSelection } from '@/hooks/use-selection';
+import {
+    batchDownloadUrl,
+    folderDownloadUrl,
+    mediaApi,
+    MediaApiError,
+} from '@/modules/media/api/media-api';
+import { MediaBatchMoveDialog } from '@/modules/media/components/media-batch-move-dialog';
+import { MediaBatchReportDialog } from '@/modules/media/components/media-batch-report-dialog';
 import { MediaDetailsSheet } from '@/modules/media/components/media-details-sheet';
 import { MediaFolderDialog } from '@/modules/media/components/media-folder-dialog';
 import {
@@ -37,7 +57,14 @@ import {
 } from '@/modules/media/components/media-toolbar';
 import { useMediaLibrary } from '@/modules/media/hooks/use-media-library';
 import { childFolders, folderPath } from '@/modules/media/lib/format';
+import {
+    batchSelectionOf,
+    FileItem,
+    FolderItem,
+} from '@/modules/media/lib/library-item';
+import type { LibraryItem } from '@/modules/media/lib/library-item';
 import type {
+    MediaBatchReport,
     MediaCategory,
     MediaFolder,
     MediaFolderFilter,
@@ -179,6 +206,8 @@ function FolderDeleteDialog({
 
 type LibraryFiles = ReturnType<typeof useMediaLibrary>['files'];
 
+type BatchReportState = { action: string; report: MediaBatchReport };
+
 type MediaLibraryContentProps = {
     files: LibraryFiles;
     folderRows: MediaFolder[];
@@ -188,8 +217,10 @@ type MediaLibraryContentProps = {
     onOpenFolder: (folder: MediaFolder) => void;
     onRenameFolder: (folder: MediaFolder) => void;
     onDeleteFolder: (folder: MediaFolder) => void;
+    onDownloadFolder: (folder: MediaFolder) => void;
     onOpenFile: ComponentProps<typeof MediaLibraryTable>['onOpenFile'];
     onPageChange: (page: number) => void;
+    selection: ComponentProps<typeof MediaLibraryTable>['selection'];
 };
 
 /** The table, its placeholder on the first load, or the empty message, then the pager. */
@@ -202,8 +233,10 @@ function MediaLibraryContent({
     onOpenFolder,
     onRenameFolder,
     onDeleteFolder,
+    onDownloadFolder,
     onOpenFile,
     onPageChange,
+    selection,
 }: MediaLibraryContentProps) {
     const hasRows = files
         ? files.data.length > 0 || folderRows.length > 0
@@ -224,7 +257,9 @@ function MediaLibraryContent({
                         onOpenFolder={onOpenFolder}
                         onRenameFolder={onRenameFolder}
                         onDeleteFolder={onDeleteFolder}
+                        onDownloadFolder={onDownloadFolder}
                         onOpenFile={onOpenFile}
+                        selection={selection}
                     />
                 </div>
             ) : files ? (
@@ -261,6 +296,15 @@ export default function MediaLibrary({ upload }: Props) {
 
     const { query, files, folders, update } = library;
     const [searchInput, setSearchInput] = useState(query.search);
+    const selection = useSelection<string>(JSON.stringify(query));
+    const [moveOpen, setMoveOpen] = useState(false);
+    const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(
+        null,
+    );
+    const [batchBusy, setBatchBusy] = useState(false);
+    const [batchReport, setBatchReport] = useState<BatchReportState | null>(
+        null,
+    );
 
     useEffect(() => {
         const timer = window.setTimeout(() => {
@@ -287,6 +331,40 @@ export default function MediaLibrary({ upload }: Props) {
 
     function openFolder(folder: MediaFolder) {
         library.update({ folder: folder.id });
+    }
+
+    /** Runs one batch request. The selection clears, the list reloads, and skips or the result are shown. */
+    async function runBatch(
+        action: string,
+        request: () => Promise<MediaBatchReport>,
+    ): Promise<void> {
+        setBatchBusy(true);
+
+        try {
+            const report = await request();
+
+            selection.clear();
+            library.refresh();
+
+            if (report.skipped.length > 0) {
+                setBatchReport({ action, report });
+            } else {
+                showToast({
+                    status: 'success',
+                    message: `${action}: ${report.done} done.`,
+                });
+            }
+        } catch (failure) {
+            showToast({
+                status: 'error',
+                message:
+                    failure instanceof MediaApiError
+                        ? failure.message
+                        : `${action} could not be completed.`,
+            });
+        } finally {
+            setBatchBusy(false);
+        }
     }
 
     function requestFolderDelete(folder: MediaFolder) {
@@ -323,6 +401,92 @@ export default function MediaLibrary({ upload }: Props) {
             );
         }
     }
+
+    const pageItems: LibraryItem[] = [
+        ...folderRows.map((folder) => new FolderItem(folder)),
+        ...(files?.data ?? []).map((file) => new FileItem(file)),
+    ];
+    const batch = batchSelectionOf(
+        pageItems.filter((item) => selection.isSelected(item.key)),
+    );
+    const trashed = query.trashed;
+    const canMove =
+        (batch.files.length === 0 || ability('media.update')) &&
+        (batch.folders.length === 0 || canManageFolders);
+    const canTrash =
+        ability('media.destroy') &&
+        (batch.folders.length === 0 || canManageFolders);
+
+    const batchActions = [
+        {
+            key: 'move',
+            label: 'Move',
+            icon: <FolderInput className="size-4" />,
+            hidden: trashed || !canMove,
+            onAction: () => setMoveOpen(true),
+        },
+        {
+            key: 'download',
+            label: 'Download',
+            icon: <Download className="size-4" />,
+            hidden: trashed,
+            onAction: () => {
+                window.location.href = batchDownloadUrl(batch);
+            },
+        },
+        {
+            key: 'trash',
+            label: 'Move to trash',
+            icon: <Trash2 className="size-4" />,
+            tone: 'danger' as const,
+            hidden: trashed || !canTrash,
+            onAction: () =>
+                setPendingConfirm({
+                    title: 'Move to trash?',
+                    description:
+                        'Checked items move to the trash. Folders are removed with the files inside them.',
+                    confirmLabel: 'Move to trash',
+                    icon: <Trash2 className="size-5" />,
+                    tone: 'danger',
+                    run: ({ onFinish }) => {
+                        void runBatch('Move to trash', () =>
+                            mediaApi.batchTrash(batch),
+                        ).finally(onFinish);
+                    },
+                }),
+        },
+        {
+            key: 'restore',
+            label: 'Restore',
+            icon: <RotateCcw className="size-4" />,
+            hidden: !trashed || !ability('media.destroy'),
+            onAction: () =>
+                void runBatch('Restore', () =>
+                    mediaApi.batchRestore(batch.files),
+                ),
+        },
+        {
+            key: 'purge',
+            label: 'Delete permanently',
+            icon: <Trash className="size-4" />,
+            tone: 'danger' as const,
+            hidden: !trashed || !ability('media.purge'),
+            onAction: () =>
+                setPendingConfirm({
+                    title: 'Delete permanently?',
+                    description:
+                        'Checked files are deleted for good. This cannot be undone.',
+                    confirmLabel: 'Delete permanently',
+                    icon: <Trash className="size-5" />,
+                    tone: 'danger',
+                    run: ({ onFinish }) => {
+                        void runBatch('Delete permanently', () =>
+                            mediaApi.batchPurge(batch.files),
+                        ).finally(onFinish);
+                    },
+                }),
+        },
+    ];
 
     return (
         <ResourcePage title="Library">
@@ -384,6 +548,17 @@ export default function MediaLibrary({ upload }: Props) {
                         </div>
                     </CardHeader>
 
+                    {selection.count > 0 && (
+                        <div className="px-6 pt-6">
+                            <BulkActionBar
+                                count={selection.count}
+                                actions={batchActions}
+                                onClear={selection.clear}
+                                busy={batchBusy}
+                            />
+                        </div>
+                    )}
+
                     <MediaLibraryContent
                         files={files}
                         folderRows={folderRows}
@@ -395,8 +570,12 @@ export default function MediaLibrary({ upload }: Props) {
                             setFolderDialog({ mode: 'rename', folder })
                         }
                         onDeleteFolder={requestFolderDelete}
+                        onDownloadFolder={(folder) => {
+                            window.location.href = folderDownloadUrl(folder.id);
+                        }}
                         onOpenFile={(file) => setSelectedId(file.id)}
                         onPageChange={(page) => library.update({ page })}
+                        selection={selection}
                     />
                 </Card>
 
@@ -423,6 +602,40 @@ export default function MediaLibrary({ upload }: Props) {
                         onClose={() => setFolderDialog(null)}
                     />
                 )}
+
+                {moveOpen && (
+                    <MediaBatchMoveDialog
+                        folders={folders}
+                        excludedFolderIds={batch.folders}
+                        itemCount={selection.count}
+                        busy={batchBusy}
+                        onClose={() => setMoveOpen(false)}
+                        onSubmit={(folderId) => {
+                            setMoveOpen(false);
+                            void runBatch('Move', () =>
+                                mediaApi.batchMove(batch, folderId),
+                            );
+                        }}
+                    />
+                )}
+
+                {batchReport && (
+                    <MediaBatchReportDialog
+                        action={batchReport.action}
+                        report={batchReport.report}
+                        onClose={() => setBatchReport(null)}
+                    />
+                )}
+
+                <ResourceConfirmDialog
+                    pending={pendingConfirm}
+                    onClose={() => setPendingConfirm(null)}
+                    onConfirm={() =>
+                        pendingConfirm?.run({
+                            onFinish: () => setPendingConfirm(null),
+                        })
+                    }
+                />
 
                 {folderToDelete && (
                     <FolderDeleteDialog
