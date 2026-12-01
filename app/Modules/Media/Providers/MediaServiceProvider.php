@@ -9,8 +9,10 @@ use App\Modules\Media\Repositories\Contracts\MediaFolderRepositoryContract;
 use App\Modules\Media\Repositories\Contracts\MediaRepositoryContract;
 use App\Modules\Media\Repositories\MediaFolderRepository;
 use App\Modules\Media\Repositories\MediaRepository;
+use App\Modules\Media\Services\Contracts\MediaBatchServiceContract;
 use App\Modules\Media\Services\Contracts\MediaFolderServiceContract;
 use App\Modules\Media\Services\Contracts\MediaServiceContract;
+use App\Modules\Media\Services\MediaBatchService;
 use App\Modules\Media\Services\MediaFolderService;
 use App\Modules\Media\Services\MediaService;
 use Crud\Providers\ModuleServiceProvider;
@@ -33,6 +35,7 @@ class MediaServiceProvider extends ModuleServiceProvider
     protected array $services = [
         MediaServiceContract::class => MediaService::class,
         MediaFolderServiceContract::class => MediaFolderService::class,
+        MediaBatchServiceContract::class => MediaBatchService::class,
     ];
 
     public function boot(): void

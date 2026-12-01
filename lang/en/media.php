@@ -10,4 +10,7 @@ return [
         'folder_has_subfolders' => 'Delete or move the subfolders first.',
         'folder_has_files' => 'Move the files out of this folder first.',
     ],
+    'batch' => [
+        'folder_not_empty' => 'Some items inside this folder were skipped.',
+    ],
 ];

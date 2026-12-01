@@ -16,6 +16,11 @@ class MediaFolderPolicy
         return $this->check(allowed: $user->can('media.index'));
     }
 
+    public function view(User $user, MediaFolder $folder): Response
+    {
+        return $this->check(allowed: $user->can('media.index'));
+    }
+
     public function create(User $user): Response
     {
         return $this->check(allowed: $user->can('media.folders'));

@@ -51,4 +51,25 @@ interface MediaRepositoryContract extends EloquentRepositoryContract
     public function updateSystemFields(Media $media, array $attributes): Media;
 
     public function findIncludingTrashed(int $id): ?Media;
+
+    /**
+     * Live files by default. Set `$onlyTrashed` to read the trash.
+     *
+     * @param  list<string>  $uuids
+     * @return Collection<int, Media>
+     */
+    public function findManyByUuids(array $uuids, bool $onlyTrashed = false): Collection;
+
+    /**
+     * Live files in the given folders, for building a zip or a batch.
+     *
+     * @param  list<int>  $folderIds
+     * @return Collection<int, Media>
+     */
+    public function filesInFolders(array $folderIds): Collection;
+
+    /**
+     * Trashed files keep their folder id, which blocks deleting the folder. This moves them to the root.
+     */
+    public function detachTrashedFromFolder(int $folderId): void;
 }

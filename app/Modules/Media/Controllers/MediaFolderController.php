@@ -8,14 +8,17 @@ use App\Modules\Media\Models\MediaFolder;
 use App\Modules\Media\Requests\MediaFolderMoveRequest;
 use App\Modules\Media\Requests\MediaFolderRequest;
 use App\Modules\Media\Resources\MediaFolderResource;
+use App\Modules\Media\Services\Contracts\MediaBatchServiceContract;
 use App\Modules\Media\Services\Contracts\MediaFolderServiceContract;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class MediaFolderController extends Controller
 {
     public function __construct(
         private readonly MediaFolderServiceContract $service,
+        private readonly MediaBatchServiceContract $batch,
     ) {
         $this->authorizeResource(MediaFolder::class, 'folder');
     }
@@ -59,6 +62,14 @@ class MediaFolderController extends Controller
         return MediaFolderResource::make($folder)->response();
     }
 
+    /**
+     * The folder and everything inside it, as a zip that streams. Trashed files are left out.
+     */
+    public function download(MediaFolder $folder): StreamedResponse
+    {
+        return $this->batch->download([], [$folder->getKey()]);
+    }
+
     public function destroy(MediaFolder $folder): Response
     {
         $this->service->delete($folder);
@@ -73,6 +84,7 @@ class MediaFolderController extends Controller
     {
         return array_merge(parent::resourceAbilityMap(), [
             'move' => 'update',
+            'download' => 'view',
         ]);
     }
 }

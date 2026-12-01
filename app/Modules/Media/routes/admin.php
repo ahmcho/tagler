@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Media\Controllers\MediaBatchController;
 use App\Modules\Media\Controllers\MediaController;
 use App\Modules\Media\Controllers\MediaFolderController;
 use App\Modules\Media\Controllers\MediaLibraryController;
@@ -23,6 +24,13 @@ Route::prefix('admin/media')->middleware(['auth', 'verified'])->group(function (
     Route::patch('folders/{folder}', [MediaFolderController::class, 'update'])->name('media.folders.update');
     Route::delete('folders/{folder}', [MediaFolderController::class, 'destroy'])->name('media.folders.destroy');
     Route::post('folders/{folder}/move', [MediaFolderController::class, 'move'])->name('media.folders.move');
+    Route::get('folders/{folder}/download', [MediaFolderController::class, 'download'])->name('media.folders.download');
+
+    Route::get('batch/download', [MediaBatchController::class, 'download'])->name('media.batch.download');
+    Route::post('batch/move', [MediaBatchController::class, 'move'])->name('media.batch.move');
+    Route::post('batch/trash', [MediaBatchController::class, 'trash'])->name('media.batch.trash');
+    Route::post('batch/restore', [MediaBatchController::class, 'restore'])->name('media.batch.restore');
+    Route::post('batch/purge', [MediaBatchController::class, 'purge'])->name('media.batch.purge');
 
     Route::get('files', [MediaController::class, 'index'])->name('media.files.index');
     Route::post('files', [MediaController::class, 'store'])

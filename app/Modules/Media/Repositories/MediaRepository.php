@@ -94,6 +94,24 @@ class MediaRepository extends EloquentRepository implements MediaRepositoryContr
         return $this->model->newQuery()->withTrashed()->whereKey($id)->first();
     }
 
+    public function findManyByUuids(array $uuids, bool $onlyTrashed = false): Collection
+    {
+        return $this->model->newQuery()
+            ->when($onlyTrashed, fn (Builder $query) => $query->onlyTrashed())
+            ->whereIn('uuid', $uuids)
+            ->get();
+    }
+
+    public function filesInFolders(array $folderIds): Collection
+    {
+        return $this->model->newQuery()->whereIn('folder_id', $folderIds)->orderBy('original_name')->get();
+    }
+
+    public function detachTrashedFromFolder(int $folderId): void
+    {
+        $this->model->newQuery()->onlyTrashed()->where('folder_id', $folderId)->update(['folder_id' => null]);
+    }
+
     /**
      * @param  array<string, mixed>  $filters
      */

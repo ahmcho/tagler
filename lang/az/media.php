@@ -10,4 +10,7 @@ return [
         'folder_has_subfolders' => 'Əvvəlcə alt qovluqları silin və ya köçürün.',
         'folder_has_files' => 'Əvvəlcə bu qovluqdakı faylları köçürün.',
     ],
+    'batch' => [
+        'folder_not_empty' => 'Bu qovluqdakı bəzi elementlər atlandı.',
+    ],
 ];
