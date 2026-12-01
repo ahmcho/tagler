@@ -12,10 +12,15 @@ use App\Modules\Pages\Repositories\Contracts\PageTranslationRepositoryContract;
 use App\Modules\Pages\Repositories\PageRepository;
 use App\Modules\Pages\Repositories\PageRevisionRepository;
 use App\Modules\Pages\Repositories\PageTranslationRepository;
+use App\Modules\Pages\Services\CachingPublicPageProps;
 use App\Modules\Pages\Services\Contracts\PageServiceContract;
+use App\Modules\Pages\Services\Contracts\PublicPagePropsContract;
 use App\Modules\Pages\Services\PageService;
+use App\Modules\Pages\Services\PublicPagePropsBuilder;
+use App\Modules\Pages\Support\PublicPageCache;
 use Crud\Providers\ModuleServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Foundation\Application;
 use Inertia\Ssr\Gateway;
 use Inertia\Ssr\HttpGateway;
 
@@ -36,6 +41,16 @@ class PagesServiceProvider extends ModuleServiceProvider
     protected array $services = [
         PageServiceContract::class => PageService::class,
     ];
+
+    public function register(): void
+    {
+        parent::register();
+
+        $this->app->bind(PublicPagePropsContract::class, fn (Application $app): PublicPagePropsContract => new CachingPublicPageProps(
+            new PublicPagePropsBuilder,
+            $app->make(PublicPageCache::class),
+        ));
+    }
 
     public function boot(): void
     {
@@ -87,6 +102,7 @@ class PagesServiceProvider extends ModuleServiceProvider
             ['name' => 'pages.destroy', 'description' => 'Delete pages'],
             ['name' => 'pages.publish', 'description' => 'Publish and unpublish pages'],
             ['name' => 'pages.homepage', 'description' => 'Assign the homepage'],
+            ['name' => 'pages.clear-cache', 'description' => 'Clear the public page cache'],
         ]);
     }
 
@@ -99,6 +115,7 @@ class PagesServiceProvider extends ModuleServiceProvider
         app(AbilityRegistry::class)->register([
             'pages.index' => [Page::class, 'viewAny'],
             'pages.store' => [Page::class, 'create'],
+            'pages.clear-cache' => 'pages.clear-cache',
         ]);
     }
 }

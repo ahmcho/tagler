@@ -4,7 +4,7 @@ namespace App\Modules\Pages\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Pages\Enums\LocaleEnum;
-use App\Modules\Pages\Resources\PublicPageResource;
+use App\Modules\Pages\Services\Contracts\PublicPagePropsContract;
 use App\Modules\Pages\Services\PageChildrenResolver;
 use App\Modules\Pages\Services\PageComponentResolver;
 use App\Modules\Pages\Services\PageResolver;
@@ -24,6 +24,7 @@ class PublicPageController extends Controller
         PageResolver $resolver,
         PageChildrenResolver $children,
         PageComponentResolver $components,
+        PublicPagePropsContract $props,
     ): Response {
         Inertia::setRootView('public');
 
@@ -47,8 +48,7 @@ class PublicPageController extends Controller
         $translation->setRelation('page', $page);
 
         return Inertia::render($components->forPage($page), [
-            'page' => PublicPageResource::make($translation)->resolve(),
-            'body' => $translation->renderedBody(),
+            ...$props->forTranslation($translation),
             'children' => $children->forTranslation($translation),
         ])->toResponse($request);
     }

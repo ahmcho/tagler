@@ -4,16 +4,17 @@ namespace App\Modules\Pages\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Pages\Models\Page;
-use App\Modules\Pages\Resources\PublicPageResource;
 use App\Modules\Pages\Services\PageChildrenResolver;
 use App\Modules\Pages\Services\PageComponentResolver;
+use App\Modules\Pages\Services\PublicPagePropsBuilder;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /**
  * Shows the saved version of a page, whatever its status and publish time. The signed link on the route
- * is the only access check. The response is never indexed and never cached.
+ * is the only access check. The props are built from the database, never from the cache, so the preview
+ * always shows the saved version. The response is never indexed and never cached.
  */
 class PagePreviewController extends Controller
 {
@@ -37,8 +38,7 @@ class PagePreviewController extends Controller
         Inertia::setRootView('public');
 
         $response = Inertia::render($components->forPage($page), [
-            'page' => PublicPageResource::make($translation)->resolve(),
-            'body' => $translation->renderedBody(),
+            ...(new PublicPagePropsBuilder)->forTranslation($translation),
             'children' => $children->forTranslation($translation),
         ])->toResponse($request);
 

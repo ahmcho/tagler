@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Pages\Controllers\PageController;
+use App\Modules\Pages\Controllers\PublicPageCacheController;
 use App\Modules\Pages\Enums\LocaleEnum;
 use Illuminate\Support\Facades\Route;
 
@@ -17,4 +18,8 @@ Route::prefix('admin')->middleware(['auth', 'verified'])->group(function (): voi
         ->where('locale', implode('|', LocaleEnum::codes()))
         ->name('pages.preview');
     Route::get('pages/{page}/view-online', [PageController::class, 'viewOnline'])->name('pages.view-online');
+
+    Route::post('pages/cache/clear', PublicPageCacheController::class)
+        ->middleware('can:pages.clear-cache')
+        ->name('pages.clear-cache');
 });

@@ -26,5 +26,6 @@ return [
         'published' => 'Səhifə dərc edildi.',
         'unpublished' => 'Səhifənin dərci ləğv edildi.',
         'homepage_assigned' => 'Ana səhifə yeniləndi.',
+        'cache_cleared' => 'Səhifə keşi təmizləndi.',
     ],
 ];

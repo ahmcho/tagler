@@ -1,5 +1,5 @@
 import { router, usePage } from '@inertiajs/react';
-import { FileText, Plus } from 'lucide-react';
+import { DatabaseZap, FileText, Plus } from 'lucide-react';
 import type { DataTableColumn } from '@/components/data-table';
 import { ResourceIndexContent } from '@/components/resource/resource-index-content';
 import { ResourcePage } from '@/components/resource/resource-page';
@@ -19,7 +19,7 @@ import type {
 import { pageRowActions } from '@/modules/pages/components/page-row-actions';
 import type { PageRecord } from '@/modules/pages/components/page-row-actions';
 import { PageStatusBadge } from '@/modules/pages/components/page-status-badge';
-import { create, index } from '@/routes/pages';
+import { clearCache, create, index } from '@/routes/pages';
 
 type Props = {
     pages: {
@@ -137,11 +137,32 @@ export default function Index({ pages, filters, locales }: Props) {
             <ResourceIndexContent<PageRecord>
                 caption="Pages"
                 subtitle={
-                    ability('pages.store') ? (
-                        <Button onPress={() => router.visit(create.url())}>
-                            <Plus className="size-4" />
-                            New page
-                        </Button>
+                    ability('pages.store') || ability('pages.clear-cache') ? (
+                        <div className="flex flex-wrap items-center gap-3">
+                            {ability('pages.clear-cache') ? (
+                                <Button
+                                    appearance="outline"
+                                    onPress={() =>
+                                        router.post(
+                                            clearCache.url(),
+                                            {},
+                                            { preserveScroll: true },
+                                        )
+                                    }
+                                >
+                                    <DatabaseZap className="size-4" />
+                                    Clear cache
+                                </Button>
+                            ) : null}
+                            {ability('pages.store') ? (
+                                <Button
+                                    onPress={() => router.visit(create.url())}
+                                >
+                                    <Plus className="size-4" />
+                                    New page
+                                </Button>
+                            ) : null}
+                        </div>
                     ) : undefined
                 }
                 indexUrl={index.url()}

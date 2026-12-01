@@ -26,5 +26,6 @@ return [
         'published' => 'Page published.',
         'unpublished' => 'Page unpublished.',
         'homepage_assigned' => 'Homepage updated.',
+        'cache_cleared' => 'Page cache cleared.',
     ],
 ];
