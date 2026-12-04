@@ -133,6 +133,28 @@ class SettingService implements SettingServiceContract
         $this->forgetCache();
     }
 
+    public function syncDefaults(bool $overwrite = false): array
+    {
+        $stored = $this->settingRepository->allKeyed();
+
+        $keys = array_values(array_filter(
+            SettingKeyEnum::cases(),
+            fn (SettingKeyEnum $key): bool => $overwrite || ! $stored->has($key->value),
+        ));
+
+        foreach ($keys as $key) {
+            if ($key->type() === InputValueTypeEnum::File) {
+                $this->deleteUploadedFile($key);
+            }
+
+            $this->write($key, $key->defaultValue());
+        }
+
+        $this->forgetCache();
+
+        return array_map(fn (SettingKeyEnum $key): string => $key->value, $keys);
+    }
+
     public function setString(string $key, string $value): void
     {
         $this->settingRepository->updateOrCreate(

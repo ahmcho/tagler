@@ -4,6 +4,7 @@ namespace App\Modules\Settings\Providers;
 
 use App\Modules\Auth\Support\AbilityRegistry;
 use App\Modules\Auth\Support\PermissionRegistry;
+use App\Modules\Settings\Console\Commands\SyncSettingsCommand;
 use App\Modules\Settings\Models\Setting;
 use App\Modules\Settings\Repositories\Contracts\SettingRepositoryContract;
 use App\Modules\Settings\Repositories\SettingRepository;
@@ -33,6 +34,8 @@ class SettingsServiceProvider extends ModuleServiceProvider
 
         $this->registerPermissions();
         $this->registerAbilities();
+
+        $this->commands([SyncSettingsCommand::class]);
     }
 
     /**

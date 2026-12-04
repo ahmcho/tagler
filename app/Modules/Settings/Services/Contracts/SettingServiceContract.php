@@ -42,6 +42,14 @@ interface SettingServiceContract
     public function resetFile(SettingKeyEnum $key): void;
 
     /**
+     * Stores the default value of every SettingKeyEnum case that has no row yet. Existing rows are kept,
+     * unless $overwrite is true: then every key is reset to its default and uploaded files are deleted.
+     *
+     * @return array<int, string> The keys that were written
+     */
+    public function syncDefaults(bool $overwrite = false): array;
+
+    /**
      * Stores a text value under a key that is not in SettingKeyEnum. Those values stay off the settings page.
      */
     public function setString(string $key, string $value): void;
