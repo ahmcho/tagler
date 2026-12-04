@@ -19,6 +19,7 @@ import {
     SelectValue,
 } from '@/components/tailgrids/core/select';
 import { TextField } from '@/components/tailgrids/core/text-field';
+import { MediaPickerField } from '@/modules/media/picker';
 import { AllowedMimeTypesEnum, SettingInputEnum } from '@/types/generated';
 
 export type SettingOption = {
@@ -193,6 +194,25 @@ function FileSettingControl({
     );
 }
 
+/** A media library pick that stores the file uuid. Only shareable images are accepted by the server. */
+function MediaSettingControl({
+    field,
+    value,
+    error,
+    onChange,
+}: SettingControlProps) {
+    return (
+        <MediaPickerField
+            label={field.label}
+            value={typeof value === 'string' && value !== '' ? value : null}
+            onChange={(uuid) => onChange(uuid ?? '')}
+            accept="image/*"
+            description={field.description}
+            error={error}
+        />
+    );
+}
+
 /**
  * One control per SettingInputEnum case. The Record type makes a new case
  * fail to compile until it has a control here.
@@ -205,6 +225,7 @@ const SETTING_CONTROLS: Record<
     [SettingInputEnum.File]: FileSettingControl,
     [SettingInputEnum.Select]: SelectSettingControl,
     [SettingInputEnum.Number]: NumberSettingControl,
+    [SettingInputEnum.Media]: MediaSettingControl,
 };
 
 export function SettingFieldControl(props: SettingControlProps) {

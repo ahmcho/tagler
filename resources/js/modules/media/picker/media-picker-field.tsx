@@ -1,7 +1,11 @@
 import { FileImage } from '@tailgrids/icons';
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { Button } from '@/components/tailgrids/core/button';
-import { FieldError, FieldLabel } from '@/components/tailgrids/core/field';
+import {
+    FieldDescription,
+    FieldError,
+    FieldLabel,
+} from '@/components/tailgrids/core/field';
 import { mediaApi } from '../api/media-api';
 import type { MediaRecord } from '../types';
 import { MediaLibraryPicker } from './media-library-picker';
@@ -13,6 +17,12 @@ type Props = {
     onChange: (uuid: string | null) => void;
     accept?: string;
     error?: string | null;
+    /** Shown when no file is chosen, for example the image used automatically. */
+    placeholder?: { url: string | null; label: string } | null;
+    /** Called with the chosen file's record once it loads, or null when it is not available. */
+    onRecordLoad?: (record: MediaRecord | null) => void;
+    /** Helper text under the field. */
+    description?: string;
 };
 
 /** Form field that stores a media uuid and shows the chosen file. */
@@ -22,12 +32,19 @@ export function MediaPickerField({
     onChange,
     accept,
     error,
+    placeholder,
+    onRecordLoad,
+    description,
 }: Props) {
     const [open, setOpen] = useState(false);
     const [preview, setPreview] = useState<{
         uuid: string;
         record: MediaRecord | null;
     } | null>(null);
+
+    const reportRecord = useEffectEvent((record: MediaRecord | null) =>
+        onRecordLoad?.(record),
+    );
 
     useEffect(() => {
         if (!value) {
@@ -41,11 +58,13 @@ export function MediaPickerField({
             .then((record) => {
                 if (active) {
                     setPreview({ uuid: value, record });
+                    reportRecord(record);
                 }
             })
             .catch(() => {
                 if (active) {
                     setPreview({ uuid: value, record: null });
+                    reportRecord(null);
                 }
             });
 
@@ -55,12 +74,13 @@ export function MediaPickerField({
     }, [value]);
 
     const shown = value && preview?.uuid === value ? preview.record : null;
-    const previewUrl =
-        shown?.category === 'pictures'
-            ? (shown.thumbnail_url ?? shown.url)
-            : null;
+    const previewUrl = !value
+        ? (placeholder?.url ?? null)
+        : shown?.category === 'pictures'
+          ? (shown.thumbnail_url ?? shown.url)
+          : null;
     const status = !value
-        ? 'No file selected'
+        ? (placeholder?.label ?? 'No file selected')
         : shown
           ? shown.name
           : preview?.uuid === value
@@ -70,7 +90,7 @@ export function MediaPickerField({
     return (
         <div className="flex flex-col gap-2">
             <FieldLabel>{label}</FieldLabel>
-            <div className="flex items-center gap-4 rounded-xl border border-base-200 bg-background-100 p-3">
+            <div className="flex flex-wrap items-center gap-4 rounded-xl border border-base-200 bg-background-100 p-3">
                 <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-background-soft-100 text-text-200">
                     {previewUrl ? (
                         <img
@@ -82,7 +102,7 @@ export function MediaPickerField({
                         <FileImage className="size-8" />
                     )}
                 </div>
-                <p className="min-w-0 flex-1 truncate text-sm text-text-100">
+                <p className="min-w-0 flex-1 basis-32 truncate text-sm text-text-100">
                     {status}
                 </p>
                 <div className="flex shrink-0 gap-2">
@@ -100,6 +120,7 @@ export function MediaPickerField({
                     )}
                 </div>
             </div>
+            {description && <FieldDescription>{description}</FieldDescription>}
             {error && <FieldError>{error}</FieldError>}
 
             <MediaLibraryPicker

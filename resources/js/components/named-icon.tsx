@@ -6,6 +6,7 @@ import {
     FileText,
     FileType,
     FileVideo,
+    Search,
     Settings,
     ShieldCheck,
 } from 'lucide-react';
@@ -25,6 +26,7 @@ const icons: Record<string, LucideIcon> = {
     'file-text': FileText,
     'file-type': FileType,
     'file-video': FileVideo,
+    search: Search,
     settings: Settings,
     'shield-check': ShieldCheck,
 };
