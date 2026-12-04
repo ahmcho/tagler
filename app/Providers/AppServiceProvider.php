@@ -3,12 +3,14 @@
 namespace App\Providers;
 
 use Carbon\CarbonImmutable;
+use Fruitcake\LaravelDebugbar\ServiceProvider as DebugbarServiceProvider;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Inertia\ExceptionResponse;
 use Inertia\Inertia;
+use Laravel\Telescope\TelescopeServiceProvider as TelescopeCoreServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -17,7 +19,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->registerLocalDebugTools();
     }
 
     /**
@@ -49,6 +51,23 @@ class AppServiceProvider extends ServiceProvider
                 ->uncompromised()
             : null,
         );
+    }
+
+    /**
+     * Register Debugbar and Telescope in the local environment only.
+     *
+     * Both packages are excluded from auto-discovery in composer.json, and the
+     * Docker image installs dev packages, so this check keeps them out of production.
+     */
+    protected function registerLocalDebugTools(): void
+    {
+        if (! $this->app->environment('local')) {
+            return;
+        }
+
+        $this->app->register(DebugbarServiceProvider::class);
+        $this->app->register(TelescopeCoreServiceProvider::class);
+        $this->app->register(TelescopeServiceProvider::class);
     }
 
     /**
