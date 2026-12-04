@@ -10,14 +10,37 @@ export type ThemePage = {
     subtitle: string | null;
     path: string;
     layout: string | null;
-    seo_title: string | null;
-    seo_description: string | null;
+    /** The resolved search and sharing values. Every automatic value is already filled in by the server. */
+    seo: ThemeSeo;
     /** The absolute address of this translation, or null when the page has none (for example the not-found page). */
     canonical_url: string | null;
     /** The hreflang links: one per translation plus `x-default`. Empty when the page has one translation. */
     alternates: ThemeAlternate[];
     /** The Open Graph locale, for example en_GB. */
     og_locale: string;
+};
+
+export type ThemeSeo = {
+    title: string;
+    description: string | null;
+    /** For example `noindex, nofollow`, or null when the page may be indexed and followed. */
+    robots: string | null;
+    og_type: string;
+    og_title: string;
+    og_description: string | null;
+    og_image: ThemeSeoImage | null;
+    twitter_card: 'summary' | 'summary_large_image';
+    twitter_image: string | null;
+    /** The site's X handle with its `@`, or null. */
+    twitter_site: string | null;
+    site_name: string;
+};
+
+export type ThemeSeoImage = {
+    url: string;
+    alt: string;
+    width: number | null;
+    height: number | null;
 };
 
 export type ThemeAlternate = {

@@ -5,7 +5,6 @@ type Props = {
     page: {
         locale: string;
         title: string;
-        seo_description: string | null;
         og_locale: string;
     };
 };

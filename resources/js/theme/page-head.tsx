@@ -8,29 +8,91 @@ import type { ThemePage } from '@/theme/contract';
  * resources/views/public.blade.php, so the browser keeps one copy of each tag.
  */
 export function PageHead({ page }: { page: ThemePage }): ReactNode {
-    const title = page.seo_title ?? page.title;
+    const { seo } = page;
+    const image = seo.og_image;
 
     return (
-        <Head title={title}>
-            {page.seo_description && (
+        <Head title={seo.title}>
+            {seo.description && (
                 <meta
                     head-key="description"
                     name="description"
-                    content={page.seo_description}
+                    content={seo.description}
                 />
             )}
-            <meta head-key="og:type" property="og:type" content="website" />
+            {seo.robots && (
+                <meta head-key="robots" name="robots" content={seo.robots} />
+            )}
+            <meta head-key="og:type" property="og:type" content={seo.og_type} />
             <meta
                 head-key="og:locale"
                 property="og:locale"
                 content={page.og_locale}
             />
-            <meta head-key="og:title" property="og:title" content={title} />
-            {page.seo_description && (
+            {seo.site_name && (
+                <meta
+                    head-key="og:site_name"
+                    property="og:site_name"
+                    content={seo.site_name}
+                />
+            )}
+            <meta
+                head-key="og:title"
+                property="og:title"
+                content={seo.og_title}
+            />
+            {seo.og_description && (
                 <meta
                     head-key="og:description"
                     property="og:description"
-                    content={page.seo_description}
+                    content={seo.og_description}
+                />
+            )}
+            {image && (
+                <meta
+                    head-key="og:image"
+                    property="og:image"
+                    content={image.url}
+                />
+            )}
+            {image && (
+                <meta
+                    head-key="og:image:alt"
+                    property="og:image:alt"
+                    content={image.alt}
+                />
+            )}
+            {image?.width && image.height && (
+                <meta
+                    head-key="og:image:width"
+                    property="og:image:width"
+                    content={String(image.width)}
+                />
+            )}
+            {image?.width && image.height && (
+                <meta
+                    head-key="og:image:height"
+                    property="og:image:height"
+                    content={String(image.height)}
+                />
+            )}
+            <meta
+                head-key="twitter:card"
+                name="twitter:card"
+                content={seo.twitter_card}
+            />
+            {seo.twitter_image && (
+                <meta
+                    head-key="twitter:image"
+                    name="twitter:image"
+                    content={seo.twitter_image}
+                />
+            )}
+            {seo.twitter_site && (
+                <meta
+                    head-key="twitter:site"
+                    name="twitter:site"
+                    content={seo.twitter_site}
                 />
             )}
             {page.canonical_url && (

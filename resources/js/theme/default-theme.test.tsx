@@ -34,8 +34,19 @@ const page = {
     subtitle: 'Hello there',
     path: '',
     layout: null,
-    seo_title: null,
-    seo_description: null,
+    seo: {
+        title: 'Welcome',
+        description: null,
+        robots: null,
+        og_type: 'website',
+        og_title: 'Welcome',
+        og_description: null,
+        og_image: null,
+        twitter_card: 'summary' as const,
+        twitter_image: null,
+        twitter_site: null,
+        site_name: 'Tagler',
+    },
     canonical_url: null,
     alternates: [],
     og_locale: 'en_GB',
@@ -72,8 +83,13 @@ describe('default theme', () => {
             createElement(Home, {
                 page: {
                     ...page,
-                    seo_title: 'Welcome SEO',
-                    seo_description: 'A short summary',
+                    seo: {
+                        ...page.seo,
+                        title: 'Welcome SEO',
+                        og_title: 'Welcome SEO',
+                        description: 'A short summary',
+                        og_description: 'A short summary',
+                    },
                 },
                 body: null,
                 children: [],
@@ -105,6 +121,69 @@ describe('default theme', () => {
         expect(html).not.toContain('name="description"');
         expect(html).not.toContain('og:description');
         expect(html).not.toContain('rel="canonical"');
+    });
+
+    it('renders robots, the image tags and the large X card when the page has them', () => {
+        const Home = templates.home;
+
+        const html = renderToStaticMarkup(
+            createElement(Home, {
+                page: {
+                    ...page,
+                    seo: {
+                        ...page.seo,
+                        robots: 'noindex, nofollow',
+                        og_image: {
+                            url: 'https://example.test/media/a',
+                            alt: 'A lake',
+                            width: 1200,
+                            height: 630,
+                        },
+                        twitter_card: 'summary_large_image' as const,
+                        twitter_image: 'https://example.test/media/b',
+                        twitter_site: '@tagler',
+                    },
+                },
+                body: null,
+                children: [],
+                theme: { tokens: {} },
+            }),
+        );
+
+        expect(html).toContain('name="robots" content="noindex, nofollow"');
+        expect(html).toContain('property="og:site_name" content="Tagler"');
+        expect(html).toContain(
+            'property="og:image" content="https://example.test/media/a"',
+        );
+        expect(html).toContain('property="og:image:alt" content="A lake"');
+        expect(html).toContain('property="og:image:width" content="1200"');
+        expect(html).toContain('property="og:image:height" content="630"');
+        expect(html).toContain(
+            'name="twitter:card" content="summary_large_image"',
+        );
+        expect(html).toContain(
+            'name="twitter:image" content="https://example.test/media/b"',
+        );
+        expect(html).toContain('name="twitter:site" content="@tagler"');
+    });
+
+    it('renders the small X card and no robots or image tags by default', () => {
+        const Home = templates.home;
+
+        const html = renderToStaticMarkup(
+            createElement(Home, {
+                page,
+                body: null,
+                children: [],
+                theme: { tokens: {} },
+            }),
+        );
+
+        expect(html).toContain('name="twitter:card" content="summary"');
+        expect(html).not.toContain('name="robots"');
+        expect(html).not.toContain('og:image');
+        expect(html).not.toContain('twitter:image');
+        expect(html).not.toContain('twitter:site');
     });
 
     it('renders the Open Graph locale', () => {
@@ -153,8 +232,14 @@ describe('default theme', () => {
                 page: {
                     ...page,
                     alternates: [
-                        { hreflang: 'en', url: 'https://example.test/en/about' },
-                        { hreflang: 'x-default', url: 'https://example.test/en/about' },
+                        {
+                            hreflang: 'en',
+                            url: 'https://example.test/en/about',
+                        },
+                        {
+                            hreflang: 'x-default',
+                            url: 'https://example.test/en/about',
+                        },
                     ],
                 },
                 body: null,
