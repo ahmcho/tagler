@@ -36,6 +36,13 @@ import {
     TimePickerTrigger,
 } from '@/components/tailgrids/core/time-picker';
 import { Toggle } from '@/components/tailgrids/core/toggle';
+import { SeoMetaFields } from '@/modules/meta/components/seo-meta-fields';
+import { automaticMetaText } from '@/modules/meta/lib/automatic-meta';
+import type {
+    SeoMetaAutomatic,
+    SeoMetaFormData,
+    SeoMetaStrings,
+} from '@/modules/meta/types';
 import { LocaleFlag } from '@/modules/pages/components/locale-flag';
 import {
     publishError,
@@ -60,6 +67,12 @@ export type PageLocaleOption = {
 
 export type PageStatus = 'draft' | 'published' | 'scheduled';
 
+/** The meta props the page create and edit controllers send. */
+type PageMetaProps = {
+    metaAutomatic: Record<string, SeoMetaAutomatic>;
+    metaStrings: SeoMetaStrings;
+};
+
 /** Select key for "No parent". React Aria keys cannot be null. */
 const NO_PARENT_KEY = '__none__';
 
@@ -73,12 +86,12 @@ export type PageTranslationFormData = {
     title: string;
     subtitle: string;
     slug: string;
-    seo_title: string;
-    seo_description: string;
     /** The locale's body, as written in its format. Empty when the locale has none. */
     body: string;
     /** Whether the body is rich text (HTML) or Markdown. */
     body_format: BodyFormatValue;
+    /** Search and social meta of the locale. Null fields are automatic. */
+    meta: SeoMetaFormData;
 };
 
 export type PageFormData = {
@@ -284,7 +297,8 @@ function LocaleTabs({
  */
 export function PageFields({ form, parents, locales, defaultLocale }: Props) {
     const [activeLocale, setActiveLocale] = useState(defaultLocale);
-    const { timeHourCycle, dateFormat } = usePage().props;
+    const { timeHourCycle, dateFormat, metaAutomatic, metaStrings } =
+        usePage<PageMetaProps>().props;
 
     const scheduleIssue = scheduleError(
         form.data.status,
@@ -368,6 +382,8 @@ export function PageFields({ form, parents, locales, defaultLocale }: Props) {
                                 form={form}
                                 code={locale.code}
                                 isDefault={locale.code === defaultLocale}
+                                metaAutomatic={metaAutomatic[locale.code]}
+                                metaStrings={metaStrings}
                             />
                         </div>
                     ))}
@@ -422,10 +438,14 @@ function LocaleFields({
     form,
     code,
     isDefault,
+    metaAutomatic,
+    metaStrings,
 }: {
     form: InertiaFormProps<PageFormData>;
     code: string;
     isDefault: boolean;
+    metaAutomatic: SeoMetaAutomatic | undefined;
+    metaStrings: SeoMetaStrings;
 }) {
     const translation = form.data.translations[code];
     const field = (name: keyof PageTranslationFormData) =>
@@ -482,30 +502,6 @@ function LocaleFields({
                 <FieldError>{errorFor(form, field('slug'))}</FieldError>
             </TextField>
 
-            <TextField
-                value={translation.seo_title}
-                onChange={(value) => setField('seo_title', value)}
-                invalid={Boolean(errorFor(form, field('seo_title')))}
-                className="flex w-full flex-col gap-1.5"
-            >
-                <FieldLabel>SEO title</FieldLabel>
-                <Input className="w-full" />
-                <FieldError>{errorFor(form, field('seo_title'))}</FieldError>
-            </TextField>
-
-            <TextField
-                value={translation.seo_description}
-                onChange={(value) => setField('seo_description', value)}
-                invalid={Boolean(errorFor(form, field('seo_description')))}
-                className="flex w-full flex-col gap-1.5"
-            >
-                <FieldLabel>SEO description</FieldLabel>
-                <Input className="w-full" />
-                <FieldError>
-                    {errorFor(form, field('seo_description'))}
-                </FieldError>
-            </TextField>
-
             <div className="flex flex-col gap-3">
                 <FieldLabel>Body</FieldLabel>
                 <RichTextEditor
@@ -525,6 +521,19 @@ function LocaleFields({
                 />
                 <ErrorMessage message={errorFor(form, field('body'))} />
             </div>
+
+            <SeoMetaFields
+                value={translation.meta}
+                onChange={(meta) => setField('meta', meta)}
+                automaticText={automaticMetaText({
+                    title: translation.title,
+                    body: translation.body,
+                    bodyFormat: translation.body_format,
+                })}
+                automatic={metaAutomatic}
+                strings={metaStrings}
+                errorFor={(name) => errorFor(form, `${field('meta')}.${name}`)}
+            />
         </>
     );
 }
