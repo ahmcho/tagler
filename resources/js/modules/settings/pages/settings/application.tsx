@@ -1,10 +1,9 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import { Save, Settings, TriangleAlert } from 'lucide-react';
-import { DynamicIcon } from 'lucide-react/dynamic';
-import type { IconName } from 'lucide-react/dynamic';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import SettingController from '@/actions/App/Modules/Settings/Controllers/SettingController';
+import { NamedIcon } from '@/components/named-icon';
 import { ResourceConfirmDialog } from '@/components/resource/resource-confirm-dialog';
 import type { PendingConfirm } from '@/components/resource/resource-confirm-dialog';
 import { Button } from '@/components/tailgrids/core/button';
@@ -130,11 +129,7 @@ export default function Application({ tabs, fields }: Props) {
                                 <TabTrigger
                                     key={tab.value}
                                     value={tab.value}
-                                    icon={
-                                        <DynamicIcon
-                                            name={tab.icon as IconName}
-                                        />
-                                    }
+                                    icon={<NamedIcon name={tab.icon} />}
                                 >
                                     {tab.label}
                                 </TabTrigger>

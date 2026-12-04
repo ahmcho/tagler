@@ -7,12 +7,11 @@ import {
     Save,
     Trash2,
 } from 'lucide-react';
-import { DynamicIcon } from 'lucide-react/dynamic';
-import type { IconName } from 'lucide-react/dynamic';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Button as AriaButton } from 'react-aria-components';
 import { showToast } from '@/components/flash-toaster';
+import { NamedIcon } from '@/components/named-icon';
 import { SelectField } from '@/components/select-field';
 import {
     Alert,
@@ -475,10 +474,7 @@ function MediaDetailsBody({
                 <SheetTitle className="break-all">{file.name}</SheetTitle>
                 <SheetDescription className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <ActionTooltip label={file.mime_type}>
-                        <DynamicIcon
-                            name={file.mime_icon as IconName}
-                            className="size-4"
-                        />
+                        <NamedIcon name={file.mime_icon} className="size-4" />
                     </ActionTooltip>
                     <span>· {formatBytes(file.size)} ·</span>
                     <Calendar className="size-4" />
