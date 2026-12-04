@@ -21,9 +21,12 @@ class SettingService implements SettingServiceContract
 
     public function __construct(private readonly SettingRepositoryContract $settingRepository) {}
 
+    /**
+     * Memoized for the current request, so repeated reads (one per serialized date) do not hit the cache store again.
+     */
     public function all(): array
     {
-        return Cache::rememberForever(
+        return Cache::memo()->rememberForever(
             self::CACHE_KEY,
             fn () => $this->settingRepository->allKeyed()
                 ->map(fn (Setting $setting) => $setting->typedValue())
@@ -143,7 +146,7 @@ class SettingService implements SettingServiceContract
 
     public function forgetCache(): void
     {
-        Cache::forget(self::CACHE_KEY);
+        Cache::memo()->forget(self::CACHE_KEY);
     }
 
     private function replaceFile(SettingKeyEnum $key, UploadedFile $file): string

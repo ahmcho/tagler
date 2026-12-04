@@ -2,6 +2,9 @@
 
 use App\Models\User;
 use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Cache\Events\CacheHit;
+use Illuminate\Cache\Events\CacheMissed;
+use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia;
 
 test('the application name is shared with every page', function (): void {
@@ -57,4 +60,22 @@ test('a User role holder gets false for every class-level ability', function ():
         'users.index' => false,
         'translations.index' => false,
     ]);
+});
+
+test('the settings are read from the cache store at most twice per request on a cold cache', function (): void {
+    $this->seed(RolesAndPermissionsSeeder::class);
+
+    $admin = User::factory()->create();
+    $admin->assignRole('Admin');
+
+    $reads = 0;
+    Event::listen([CacheHit::class, CacheMissed::class], function (CacheHit|CacheMissed $event) use (&$reads): void {
+        if ($event->key === 'settings:all') {
+            $reads++;
+        }
+    });
+
+    $this->actingAs($admin)->get(route('users.index'))->assertOk();
+
+    expect($reads)->toBeLessThanOrEqual(2);
 });
