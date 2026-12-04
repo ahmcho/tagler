@@ -81,6 +81,11 @@ test('invalid search settings are rejected', function (string $key, mixed $value
     'spaces' => ['yandex_verification', 'a b'],
 ]);
 
+test('an error names the setting by its label', function (): void {
+    saveSeoSettings(['title_separator' => '----'])
+        ->assertSessionHasErrors(['settings.title_separator' => __('validation.max.string', ['attribute' => __('translations.settings.title_separator'), 'max' => 3])]);
+});
+
 test('the search and social settings are on their own tab', function (): void {
     $fields = collect(app(SettingServiceContract::class)->fields())->keyBy('key');
 
