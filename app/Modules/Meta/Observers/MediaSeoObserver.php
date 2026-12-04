@@ -10,7 +10,8 @@ use App\Modules\Settings\Enums\SettingKeyEnum;
 use App\Modules\Settings\Services\Contracts\SettingServiceContract;
 
 /**
- * A shared image changed: its alt text, its visibility, or it was trashed, restored or purged. Every owner that uses
+ * A shared image changed: its alt text, its visibility, its size after processing, or it was trashed, restored or
+ * purged. Every owner that uses
  * it clears its cache. When it is the default Open Graph image, every owner does.
  */
 class MediaSeoObserver
@@ -22,7 +23,7 @@ class MediaSeoObserver
 
     public function updated(Media $media): void
     {
-        if ($media->wasChanged(['alt_text', 'visibility'])) {
+        if ($media->wasChanged(['alt_text', 'visibility', 'metadata'])) {
             $this->notify($media);
         }
     }

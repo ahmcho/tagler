@@ -44,6 +44,9 @@ test('a change to a used image clears the cached page', function (): void {
     $this->image->update(['alt_text' => 'New alt']);
     expect(cachedSeo()['og_image']['alt'])->toBe('New alt');
 
+    $this->image->forceFill(['metadata' => ['width' => 1200, 'height' => 630]])->save();
+    expect(cachedSeo()['og_image']['width'])->toBe(1200);
+
     $this->image->update(['visibility' => 'private']);
     expect(cachedSeo()['og_image'])->toBeNull();
 
