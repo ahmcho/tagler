@@ -1,3 +1,4 @@
+import { Link, router } from '@inertiajs/react';
 import { Images } from 'lucide-react';
 import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
@@ -37,7 +38,7 @@ type Props = {
 const RECENT_LIMIT = 6;
 
 /**
- * The file manager dashboard. It shows summaries only. The View All links open the library in a new tab.
+ * The file manager dashboard. It shows summaries only. The View All links open the library.
  */
 export default function MediaIndex({ upload }: Props) {
     const ability = useAbility();
@@ -99,10 +100,8 @@ export default function MediaIndex({ upload }: Props) {
                                 folders={rootFolders}
                                 loading={summaryLoading}
                                 onOpen={(folder) =>
-                                    window.open(
+                                    router.visit(
                                         libraryPageUrl({ folder: folder.id }),
-                                        '_blank',
-                                        'noopener,noreferrer',
                                     )
                                 }
                             />
@@ -162,18 +161,16 @@ export default function MediaIndex({ upload }: Props) {
     );
 }
 
-/** The design's "View All" link. It opens the library in a new tab. */
+/** The design's "View All" link. It opens the library in the current tab. */
 function ViewAllLink() {
     return (
-        <a
+        <Link
             href={libraryPageUrl()}
-            target="_blank"
-            rel="noopener noreferrer"
             className="inline-flex items-center gap-2 text-sm font-medium text-text-100 hover:text-title-50"
         >
             View All
             <ArrowRight className="size-4" />
-        </a>
+        </Link>
     );
 }
 

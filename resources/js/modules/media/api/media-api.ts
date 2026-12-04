@@ -113,7 +113,7 @@ export function libraryUrl(query: MediaLibraryQuery): string {
     });
 }
 
-/** The full library page, opened in a new tab from the dashboard. */
+/** The full library page, opened from the dashboard. */
 export function libraryPageUrl(
     params: { folder?: number; search?: string } = {},
 ): string {
