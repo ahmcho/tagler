@@ -37,6 +37,7 @@ const page = {
     seo_title: null,
     seo_description: null,
     canonical_url: null,
+    alternates: [],
     og_locale: 'en_GB',
 };
 
@@ -141,6 +142,32 @@ describe('default theme', () => {
         );
         expect(html).toContain(
             'property="og:url" content="https://example.test/en/about"',
+        );
+    });
+
+    it('renders one hreflang link per alternate', () => {
+        const Home = templates.home;
+
+        const html = renderToStaticMarkup(
+            createElement(Home, {
+                page: {
+                    ...page,
+                    alternates: [
+                        { hreflang: 'en', url: 'https://example.test/en/about' },
+                        { hreflang: 'x-default', url: 'https://example.test/en/about' },
+                    ],
+                },
+                body: null,
+                children: [],
+                theme: { tokens: {} },
+            }),
+        );
+
+        expect(html).toContain(
+            'rel="alternate" hrefLang="en" href="https://example.test/en/about"',
+        );
+        expect(html).toContain(
+            'rel="alternate" hrefLang="x-default" href="https://example.test/en/about"',
         );
     });
 

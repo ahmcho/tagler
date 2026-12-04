@@ -31,6 +31,9 @@
                     <link rel="canonical" href="{{ $seo['canonical_url'] }}" data-inertia="canonical">
                     <meta property="og:url" content="{{ $seo['canonical_url'] }}" data-inertia="og:url">
                 @endif
+                @foreach ($seo['alternates'] ?? [] as $alternate)
+                    <link rel="alternate" hreflang="{{ $alternate['hreflang'] }}" href="{{ $alternate['url'] }}" data-inertia="alternate:{{ $alternate['hreflang'] }}">
+                @endforeach
             @endif
         </x-inertia::head>
     </head>

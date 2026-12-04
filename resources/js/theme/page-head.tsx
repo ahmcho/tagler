@@ -47,6 +47,15 @@ export function PageHead({ page }: { page: ThemePage }): ReactNode {
                     content={page.canonical_url}
                 />
             )}
+            {page.alternates.map((alternate) => (
+                <link
+                    key={alternate.hreflang}
+                    head-key={`alternate:${alternate.hreflang}`}
+                    rel="alternate"
+                    hrefLang={alternate.hreflang}
+                    href={alternate.url}
+                />
+            ))}
         </Head>
     );
 }

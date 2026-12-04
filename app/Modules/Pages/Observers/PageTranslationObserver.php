@@ -6,7 +6,7 @@ use App\Modules\Pages\Models\PageTranslation;
 use App\Modules\Pages\Support\PublicPageCache;
 
 /**
- * A translation also changes the canonical address of the other locales, so each save clears every locale of its page.
+ * A translation also changes the hreflang links of the other locales, so each save clears every locale of its page.
  */
 class PageTranslationObserver
 {

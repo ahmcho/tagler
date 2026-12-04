@@ -44,6 +44,7 @@ class PublicNotFoundController extends Controller
                 'seo_title' => null,
                 'seo_description' => null,
                 'canonical_url' => null,
+                'alternates' => [],
                 'og_locale' => PublicPageResource::ogLocaleFor($locale),
             ],
             'body' => null,

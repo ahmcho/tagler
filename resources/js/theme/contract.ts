@@ -12,10 +12,17 @@ export type ThemePage = {
     layout: string | null;
     seo_title: string | null;
     seo_description: string | null;
-    /** The default-locale address of the page, or null when it has none. */
+    /** The absolute address of this translation, or null when the page has none (for example the not-found page). */
     canonical_url: string | null;
+    /** The hreflang links: one per translation plus `x-default`. Empty when the page has one translation. */
+    alternates: ThemeAlternate[];
     /** The Open Graph locale, for example en_GB. */
     og_locale: string;
+};
+
+export type ThemeAlternate = {
+    hreflang: string;
+    url: string;
 };
 
 export type ThemeChild = {
