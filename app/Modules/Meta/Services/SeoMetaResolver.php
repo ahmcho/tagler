@@ -8,6 +8,7 @@ use App\Modules\Media\Services\MediaUrlService;
 use App\Modules\Meta\Contracts\SeoMetableContract;
 use App\Modules\Meta\Models\SeoMeta;
 use App\Modules\Meta\Rules\SocialImageRule;
+use App\Modules\Settings\Enums\ImagePreviewEnum;
 use App\Modules\Settings\Enums\SettingKeyEnum;
 use App\Modules\Settings\Services\Contracts\SettingServiceContract;
 use Illuminate\Database\Eloquent\Model;
@@ -35,16 +36,17 @@ class SeoMetaResolver
     /**
      * The final head values of one owner and locale. The owner's `seoMeta` relation and its images should be loaded.
      *
-     * @return array{title: string, description: string|null, robots: string|null, canonical_url: string|null, og_type: string, og_title: string, og_description: string|null, og_image: array{url: string, alt: string, width: int|null, height: int|null}|null, twitter_card: string, twitter_image: string|null, twitter_site: string|null, site_name: string}
+     * @return array{title: string, description: string|null, robots: string, canonical_url: string|null, og_type: string, og_title: string, og_description: string|null, og_image: array{url: string, alt: string, width: int|null, height: int|null}|null, twitter_card: string, twitter_image: string|null, twitter_site: string|null, site_name: string, verification: array<string, string>}
      */
     public function resolve(SeoMetableContract&Model $owner, string $locale): array
     {
         /** @var SeoMeta|null $stored */
         $stored = $owner->seoMetaFor($locale);
 
-        $title = $stored->seo_title ?? $owner->seoContentTitle($locale) ?? '';
+        $contentTitle = $owner->seoContentTitle($locale) ?? '';
+        $title = $stored->seo_title ?? $contentTitle.$this->titleSuffix($owner, $contentTitle);
         $description = $stored->seo_description ?? $this->plainText($owner->seoDescriptionSource($locale));
-        $ogTitle = $stored->og_title ?? $title;
+        $ogTitle = $stored->og_title ?? $stored->seo_title ?? $contentTitle;
         $ogImage = $this->usable($stored?->ogImage) ?? $this->automaticImage($owner);
         $twitterImage = $this->usable($stored?->twitterImage) ?? $ogImage;
 
@@ -72,7 +74,7 @@ class SeoMetaResolver
      * The values the form shows for automatic fields. A new owner (null) has no content yet, so only the
      * settings-based image is known. The form computes the text values live from the title and body.
      *
-     * @return array{seo_title: string, seo_description: string, og_title: string, og_description: string, og_image: array{id: string, url: string|null, alt: string|null, source: string}|null, canonical_url: string}
+     * @return array{seo_title: string, seo_description: string, og_title: string, og_description: string, og_image: array{id: string, url: string|null, alt: string|null, source: string}|null, canonical_url: string, title_suffix: string}
      */
     public function automatic((SeoMetableContract&Model)|null $owner, string $locale): array
     {
@@ -81,8 +83,10 @@ class SeoMetaResolver
         $featured = $this->usable($owner?->seoFeaturedImage());
         $image = $featured ?? $this->defaultImage();
 
+        $suffix = $this->titleSuffix($owner, 'title');
+
         return [
-            'seo_title' => $title,
+            'seo_title' => $title === '' ? '' : $title.$suffix,
             'seo_description' => $description,
             'og_title' => $title,
             'og_description' => $description,
@@ -93,19 +97,20 @@ class SeoMetaResolver
                 'source' => $featured !== null ? 'featured' : 'default',
             ],
             'canonical_url' => $owner?->seoUrl($locale) ?? '',
+            'title_suffix' => $suffix,
         ];
     }
 
     /**
      * Head values for a response with no owner, such as the not-found page or a theme preview.
      *
-     * @return array{title: string, description: null, robots: null, canonical_url: null, og_type: string, og_title: string, og_description: null, og_image: null, twitter_card: string, twitter_image: null, twitter_site: string|null, site_name: string}
+     * @return array{title: string, description: null, robots: null, canonical_url: null, og_type: string, og_title: string, og_description: null, og_image: null, twitter_card: string, twitter_image: null, twitter_site: string|null, site_name: string, verification: array<string, string>}
      */
     public function fallback(string $title): array
     {
         return [
             ...$this->siteValues(),
-            'title' => $title,
+            'title' => $title.$this->titleSuffix(null, $title),
             'description' => null,
             'robots' => null,
             'canonical_url' => null,
@@ -156,7 +161,7 @@ class SeoMetaResolver
     }
 
     /**
-     * @return array{site_name: string, twitter_site: string|null}
+     * @return array{site_name: string, twitter_site: string|null, verification: array<string, string>}
      */
     private function siteValues(): array
     {
@@ -165,7 +170,28 @@ class SeoMetaResolver
         return [
             'site_name' => $this->settings->string(SettingKeyEnum::AppName),
             'twitter_site' => $handle === '' ? null : '@'.$handle,
+            'verification' => array_filter([
+                'google-site-verification' => $this->settings->string(SettingKeyEnum::GoogleVerification),
+                'msvalidate.01' => $this->settings->string(SettingKeyEnum::BingVerification),
+                'yandex-verification' => $this->settings->string(SettingKeyEnum::YandexVerification),
+            ], filled(...)),
         ];
+    }
+
+    /**
+     * " | Site name" after an automatic search title. Empty when the separator setting is empty, the title is empty
+     * or the owner is the homepage.
+     */
+    private function titleSuffix(?SeoMetableContract $owner, string $title): string
+    {
+        $separator = trim($this->settings->string(SettingKeyEnum::TitleSeparator));
+        $siteName = $this->settings->string(SettingKeyEnum::AppName);
+
+        if ($separator === '' || $siteName === '' || trim($title) === '' || $owner?->seoIsHomepage()) {
+            return '';
+        }
+
+        return " {$separator} {$siteName}";
     }
 
     private function automaticImage(SeoMetableContract $owner): ?Media
@@ -186,13 +212,19 @@ class SeoMetaResolver
         return (string) $this->mediaUrls->appPublicUrl($media);
     }
 
-    private function robots(?SeoMeta $stored): ?string
+    /**
+     * The image preview size matters only on an indexed page.
+     */
+    private function robots(?SeoMeta $stored): string
     {
+        $preview = $this->settings->string(SettingKeyEnum::MaxImagePreview, ImagePreviewEnum::Large->value);
+
         $directives = array_keys(array_filter([
             'noindex' => $stored?->noindex,
             'nofollow' => $stored?->nofollow,
+            "max-image-preview:{$preview}" => ! $stored?->noindex,
         ]));
 
-        return $directives === [] ? null : implode(', ', $directives);
+        return implode(', ', $directives);
     }
 }

@@ -529,6 +529,7 @@ function LocaleFields({
                     title: translation.title,
                     body: translation.body,
                     bodyFormat: translation.body_format,
+                    titleSuffix: metaAutomatic?.title_suffix,
                 })}
                 automatic={metaAutomatic}
                 strings={metaStrings}

@@ -36,6 +36,11 @@ interface SeoMetableContract
     public function seoOgType(): string;
 
     /**
+     * The homepage title gets no site name suffix.
+     */
+    public function seoIsHomepage(): bool;
+
+    /**
      * Called when the owner's meta, or a media row it uses, changes. The owner clears its own cache here.
      */
     public function seoMetaChanged(): void;

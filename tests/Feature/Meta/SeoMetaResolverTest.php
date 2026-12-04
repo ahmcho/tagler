@@ -44,7 +44,7 @@ test('every value is automatic when nothing is stored', function (): void {
         ->og_image->toBeNull()
         ->twitter_card->toBe('summary')
         ->twitter_image->toBeNull()
-        ->robots->toBeNull()
+        ->robots->toBe('max-image-preview:large')
         ->og_type->toBe('website');
 });
 
@@ -80,13 +80,57 @@ test('the canonical URL is the translation address when no override is stored', 
         ->toBe(rtrim(config('app.url'), '/').'/en/team');
 });
 
-test('robots lists each directive that is on', function (array $flags, ?string $expected): void {
+test('robots lists each directive that is on, and the image preview only when the page is indexed', function (array $flags, string $expected): void {
     expect(resolvedMeta([], $flags)['robots'])->toBe($expected);
 })->with([
     'noindex' => [['noindex' => true], 'noindex'],
-    'nofollow' => [['nofollow' => true], 'nofollow'],
+    'nofollow' => [['nofollow' => true], 'nofollow, max-image-preview:large'],
     'both' => [['noindex' => true, 'nofollow' => true], 'noindex, nofollow'],
 ]);
+
+test('the image preview size comes from the settings', function (): void {
+    app(SettingServiceContract::class)->setMany(['max_image_preview' => 'standard']);
+
+    expect(resolvedMeta()['robots'])->toBe('max-image-preview:standard');
+});
+
+test('the separator adds the site name to the automatic search title only', function (): void {
+    app(SettingServiceContract::class)->setMany(['title_separator' => '|', 'app_name' => 'Tagler']);
+
+    expect(resolvedMeta())
+        ->title->toBe('About us | Tagler')
+        ->og_title->toBe('About us')
+        ->and(resolvedMeta([], ['seo_title' => 'Custom']))
+        ->title->toBe('Custom')
+        ->og_title->toBe('Custom');
+});
+
+test('the homepage title and an empty separator get no suffix', function (): void {
+    app(SettingServiceContract::class)->setMany(['title_separator' => '|', 'app_name' => 'Tagler']);
+    $home = PageFixtures::create(['is_homepage' => true], ['locale' => 'en', 'title' => 'Home']);
+
+    expect(app(SeoMetaResolver::class)->resolve($home, 'en')['title'])->toBe('Home');
+
+    app(SettingServiceContract::class)->setMany(['title_separator' => '']);
+
+    expect(resolvedMeta()['title'])->toBe('About us');
+});
+
+test('the form gets the suffix of the page', function (): void {
+    app(SettingServiceContract::class)->setMany(['title_separator' => '–', 'app_name' => 'Tagler']);
+    $page = PageFixtures::create([], ['locale' => 'en', 'title' => 'About us']);
+
+    expect(app(SeoMetaResolver::class)->automatic($page, 'en'))
+        ->title_suffix->toBe(' – Tagler')
+        ->seo_title->toBe('About us – Tagler')
+        ->og_title->toBe('About us');
+});
+
+test('verification codes are listed by meta name, only when filled', function (): void {
+    app(SettingServiceContract::class)->setMany(['google_site_verification' => 'g-code', 'yandex_verification' => 'y123']);
+
+    expect(resolvedMeta()['verification'])->toBe(['google-site-verification' => 'g-code', 'yandex-verification' => 'y123']);
+});
 
 test('the Open Graph image is the stored image, with its size and alt text', function (): void {
     $image = sharedImage(['alt_text' => 'A lake', 'metadata' => ['width' => 1200, 'height' => 630]]);

@@ -119,6 +119,11 @@ class Page extends Model implements SeoMetableContract
         return 'website';
     }
 
+    public function seoIsHomepage(): bool
+    {
+        return $this->is_homepage;
+    }
+
     public function seoMetaChanged(): void
     {
         app(PublicPageCache::class)->forgetPage($this->id);

@@ -50,6 +50,7 @@ test('an Admin can save a timezone from the settings page', function (): void {
                 'time_format' => 'h:i A',
                 'timezone' => 'Asia/Baku',
                 'media_link_ttl_minutes' => '15',
+                'max_image_preview' => 'large',
             ],
         ])
         ->assertSessionHasNoErrors();
@@ -68,6 +69,7 @@ test('a timezone that PHP does not know is rejected', function (): void {
                 'time_format' => 'h:i A',
                 'timezone' => 'Mars/Olympus',
                 'media_link_ttl_minutes' => '15',
+                'max_image_preview' => 'large',
             ],
         ])
         ->assertSessionHasErrors('settings.timezone');

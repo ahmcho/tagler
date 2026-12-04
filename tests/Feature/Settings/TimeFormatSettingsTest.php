@@ -46,6 +46,7 @@ test('an Admin can save the 24-hour time format', function (): void {
                 'time_format' => TimeFormatVariantEnum::TwentyFourHour->value,
                 'timezone' => config('app.timezone'),
                 'media_link_ttl_minutes' => '15',
+                'max_image_preview' => 'large',
             ],
         ])
         ->assertSessionHasNoErrors();
@@ -63,6 +64,7 @@ test('a time format outside the enum list is rejected', function (): void {
                 'datetime_format' => 'd.m.Y H:i:s',
                 'time_format' => 'Y.m.d',
                 'media_link_ttl_minutes' => '15',
+                'max_image_preview' => 'large',
             ],
         ])
         ->assertSessionHasErrors('settings.time_format');

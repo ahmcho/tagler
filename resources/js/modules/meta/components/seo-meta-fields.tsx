@@ -52,6 +52,7 @@ export function SeoMetaFields({
     ) => onChange({ ...value, [field]: next });
 
     const title = value.seo_title ?? automaticText.seo_title;
+    const socialTitle = value.seo_title ?? automaticText.og_title;
     const description = value.seo_description ?? automaticText.seo_description;
     const address = value.canonical_url || automatic?.canonical_url || '';
 
@@ -97,7 +98,7 @@ export function SeoMetaFields({
             <MetaTextField
                 label={strings.og_title}
                 value={value.og_title}
-                automatic={title}
+                automatic={socialTitle}
                 onChange={(next) => set('og_title', next)}
                 strings={strings}
                 maxLength={255}
@@ -124,7 +125,7 @@ export function SeoMetaFields({
                     alt={{
                         value: value.og_image_alt,
                         onChange: (next) => set('og_image_alt', next),
-                        fallback: value.og_title ?? title,
+                        fallback: value.og_title ?? socialTitle,
                         error: errorFor('og_image_alt'),
                     }}
                 />

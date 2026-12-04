@@ -26,14 +26,14 @@ test('the server head has the robots, image and X tags of the page', function ()
         ->toContain('<meta name="twitter:site" content="@tagler" data-inertia="twitter:site">');
 });
 
-test('a page with only automatic values has no robots, image or X site tags', function (): void {
+test('a page with only automatic values has only the image preview robots tag and no image or X site tags', function (): void {
     PageFixtures::create([], ['locale' => 'en', 'title' => 'Plain', 'slug' => 'plain', 'path' => 'plain']);
 
     $html = $this->get('/en/plain')->assertOk()->getContent();
 
     expect($html)
         ->toContain('<meta name="twitter:card" content="summary" data-inertia="twitter:card">')
-        ->not->toContain('name="robots"')
+        ->toContain('<meta name="robots" content="max-image-preview:large" data-inertia="robots">')
         ->not->toContain('og:image')
         ->not->toContain('twitter:site');
 });
@@ -43,4 +43,14 @@ test('the not-found page has the same props shape with an empty meta', function 
         ->where('page.seo.title', __('pages.public.not_found_title'))
         ->where('page.seo.og_image', null)
         ->where('page.canonical_url', null));
+});
+
+test('verification tags are in the server head without an Inertia key', function (): void {
+    app(SettingServiceContract::class)->setMany(['bing_site_verification' => 'ABC123', 'title_separator' => '|', 'app_name' => 'Tagler']);
+    PageFixtures::create([], ['locale' => 'en', 'title' => 'Plain', 'slug' => 'plain', 'path' => 'plain']);
+
+    expect($this->get('/en/plain')->assertOk()->getContent())
+        ->toContain('<meta name="msvalidate.01" content="ABC123">')
+        ->not->toContain('google-site-verification')
+        ->toContain('<title data-inertia="">Plain | Tagler</title>');
 });

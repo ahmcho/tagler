@@ -36,7 +36,24 @@ describe('automaticMetaText', () => {
         ).toEqual({
             seo_title: 'About us',
             seo_description: 'We build things.',
+            og_title: 'About us',
         });
+    });
+
+    it('adds the suffix to the search title only, and not to an empty title', () => {
+        const text = (title: string) =>
+            automaticMetaText({
+                title,
+                body: '',
+                bodyFormat: 'html',
+                titleSuffix: ' | Tagler',
+            });
+
+        expect(text('About us')).toMatchObject({
+            seo_title: 'About us | Tagler',
+            og_title: 'About us',
+        });
+        expect(text(' ').seo_title).toBe('');
     });
 
     it('strips common Markdown syntax from a Markdown body', () => {

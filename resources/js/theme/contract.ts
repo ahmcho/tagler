@@ -34,6 +34,8 @@ export type ThemeSeo = {
     /** The site's X handle with its `@`, or null. */
     twitter_site: string | null;
     site_name: string;
+    /** Search engine verification codes by meta name. Only the server head renders them. */
+    verification: Record<string, string>;
 };
 
 export type ThemeSeoImage = {

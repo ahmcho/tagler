@@ -28,6 +28,8 @@ export type SeoMetaAutomatic = {
     og_description: string;
     og_image: SeoMetaAutomaticImage | null;
     canonical_url: string;
+    /** " | Site name" after the automatic search title, or '' when none applies. */
+    title_suffix: string;
 };
 
 /** The `meta.form` strings in the request language. */

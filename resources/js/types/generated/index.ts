@@ -57,6 +57,11 @@ export enum ForbiddenMimeTypesEnum {
     SharedLibrary = 'application/x-sharedlib',
     MachOBinary = 'application/x-mach-binary',
 }
+export enum ImagePreviewEnum {
+    None = 'none',
+    Standard = 'standard',
+    Large = 'large',
+}
 export enum InputValueTypeEnum {
     String = 0,
     Integer = 1,
@@ -117,6 +122,11 @@ export enum SettingKeyEnum {
     MediaLinkTtlMinutes = 'media_link_ttl_minutes',
     DefaultOgImage = 'default_og_image',
     TwitterSite = 'twitter_site',
+    TitleSeparator = 'title_separator',
+    MaxImagePreview = 'max_image_preview',
+    GoogleVerification = 'google_site_verification',
+    BingVerification = 'bing_site_verification',
+    YandexVerification = 'yandex_verification',
 }
 export enum ThemeFontEnum {
     System = 'system',

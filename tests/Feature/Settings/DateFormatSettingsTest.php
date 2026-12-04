@@ -48,6 +48,7 @@ test('an Admin can save a date and datetime format from the list', function (): 
                 'time_format' => TimeFormatVariantEnum::TwelveHour->value,
                 'timezone' => config('app.timezone'),
                 'media_link_ttl_minutes' => '15',
+                'max_image_preview' => 'large',
             ],
         ])
         ->assertSessionHasNoErrors();

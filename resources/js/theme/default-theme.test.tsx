@@ -46,6 +46,7 @@ const page = {
         twitter_image: null,
         twitter_site: null,
         site_name: 'Tagler',
+        verification: {},
     },
     canonical_url: null,
     alternates: [],

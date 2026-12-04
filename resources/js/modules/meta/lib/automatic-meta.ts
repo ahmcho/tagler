@@ -103,21 +103,27 @@ export function markdownText(markdown: string): string {
 export type AutomaticMetaText = {
     seo_title: string;
     seo_description: string;
+    /** The content title without the site name suffix. */
+    og_title: string;
 };
 
-/** The automatic search title and description of one locale. */
+/** The automatic titles and description of one locale. The server sends the suffix; it is '' when none applies. */
 export function automaticMetaText(content: {
     title: string;
     body: string;
     bodyFormat: 'html' | 'markdown';
+    titleSuffix?: string;
 }): AutomaticMetaText {
     const html =
         content.bodyFormat === 'markdown'
             ? markdownText(content.body)
             : content.body;
 
+    const title = content.title.trim();
+
     return {
-        seo_title: content.title.trim(),
+        seo_title: title === '' ? '' : title + (content.titleSuffix ?? ''),
         seo_description: plainText(html) ?? '',
+        og_title: title,
     };
 }

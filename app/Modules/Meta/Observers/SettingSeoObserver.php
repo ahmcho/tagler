@@ -7,11 +7,14 @@ use App\Modules\Settings\Enums\SettingKeyEnum;
 use App\Modules\Settings\Models\Setting;
 
 /**
- * The site name, the default Open Graph image and the X handle appear in every owner's meta.
+ * The site name and the search and social settings appear in every owner's meta.
  */
 class SettingSeoObserver
 {
-    private const array KEYS = [SettingKeyEnum::AppName, SettingKeyEnum::DefaultOgImage, SettingKeyEnum::TwitterSite];
+    private const array KEYS = [
+        SettingKeyEnum::AppName, SettingKeyEnum::DefaultOgImage, SettingKeyEnum::TwitterSite, SettingKeyEnum::TitleSeparator,
+        SettingKeyEnum::MaxImagePreview, ...SettingKeyEnum::VERIFICATION,
+    ];
 
     public function saved(Setting $setting): void
     {

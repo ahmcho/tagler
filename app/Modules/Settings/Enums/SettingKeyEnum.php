@@ -18,6 +18,20 @@ enum SettingKeyEnum: string
     case MediaLinkTtlMinutes = 'media_link_ttl_minutes';
     case DefaultOgImage = 'default_og_image';
     case TwitterSite = 'twitter_site';
+    case TitleSeparator = 'title_separator';
+    case MaxImagePreview = 'max_image_preview';
+    case GoogleVerification = 'google_site_verification';
+    case BingVerification = 'bing_site_verification';
+    case YandexVerification = 'yandex_verification';
+
+    /** The search and social keys that may stay empty. */
+    private const array OPTIONAL = [
+        self::DefaultOgImage, self::TwitterSite, self::TitleSeparator,
+        self::GoogleVerification, self::BingVerification, self::YandexVerification,
+    ];
+
+    /** The search engine verification keys. */
+    public const array VERIFICATION = [self::GoogleVerification, self::BingVerification, self::YandexVerification];
 
     /**
      * How this setting's stored value should be cast and validated.
@@ -29,7 +43,8 @@ enum SettingKeyEnum: string
             self::Favicon => InputValueTypeEnum::File,
             self::DateFormat, self::DateTimeFormat, self::TimeFormat, self::Timezone => InputValueTypeEnum::String,
             self::MediaLinkTtlMinutes => InputValueTypeEnum::Integer,
-            self::DefaultOgImage, self::TwitterSite => InputValueTypeEnum::String,
+            self::DefaultOgImage, self::TwitterSite, self::TitleSeparator, self::MaxImagePreview,
+            self::GoogleVerification, self::BingVerification, self::YandexVerification => InputValueTypeEnum::String,
         };
     }
 
@@ -44,7 +59,9 @@ enum SettingKeyEnum: string
             self::DateFormat, self::DateTimeFormat, self::TimeFormat, self::Timezone => SettingInputEnum::Select,
             self::MediaLinkTtlMinutes => SettingInputEnum::Number,
             self::DefaultOgImage => SettingInputEnum::Media,
-            self::TwitterSite => SettingInputEnum::Text,
+            self::TwitterSite, self::TitleSeparator, self::GoogleVerification, self::BingVerification,
+            self::YandexVerification => SettingInputEnum::Text,
+            self::MaxImagePreview => SettingInputEnum::Select,
         };
     }
 
@@ -58,7 +75,8 @@ enum SettingKeyEnum: string
             self::Favicon => 'general',
             self::DateFormat, self::DateTimeFormat, self::TimeFormat, self::Timezone => 'general',
             self::MediaLinkTtlMinutes => 'security',
-            self::DefaultOgImage, self::TwitterSite => 'seo',
+            self::DefaultOgImage, self::TwitterSite, self::TitleSeparator, self::MaxImagePreview,
+            self::GoogleVerification, self::BingVerification, self::YandexVerification => 'seo',
         };
     }
 
@@ -72,7 +90,8 @@ enum SettingKeyEnum: string
             self::Favicon => 'settings',
             self::DateFormat, self::DateTimeFormat, self::TimeFormat, self::Timezone => 'settings',
             self::MediaLinkTtlMinutes => 'shield-check',
-            self::DefaultOgImage, self::TwitterSite => 'search',
+            self::DefaultOgImage, self::TwitterSite, self::TitleSeparator, self::MaxImagePreview,
+            self::GoogleVerification, self::BingVerification, self::YandexVerification => 'search',
         };
     }
 
@@ -89,7 +108,9 @@ enum SettingKeyEnum: string
             self::TimeFormat => TimeFormatVariantEnum::TwelveHour->value,
             self::Timezone => config('app.timezone'),
             self::MediaLinkTtlMinutes => '15',
-            self::DefaultOgImage, self::TwitterSite => null,
+            self::MaxImagePreview => ImagePreviewEnum::Large->value,
+            self::DefaultOgImage, self::TwitterSite, self::TitleSeparator,
+            self::GoogleVerification, self::BingVerification, self::YandexVerification => null,
         };
     }
 
@@ -104,6 +125,7 @@ enum SettingKeyEnum: string
             self::DateFormat => $this->optionsFrom(DateFormatVariantEnum::cases()),
             self::DateTimeFormat => $this->optionsFrom(DateTimeFormatVariantEnum::cases()),
             self::TimeFormat => $this->optionsFrom(TimeFormatVariantEnum::cases()),
+            self::MaxImagePreview => $this->optionsFrom(ImagePreviewEnum::cases()),
             self::Timezone => array_map(
                 fn (string $identifier): array => ['value' => $identifier, 'label' => $identifier],
                 DateTimeZone::listIdentifiers(),
@@ -126,12 +148,12 @@ enum SettingKeyEnum: string
     }
 
     /**
-     * A File input is never required: an empty input keeps the current file. The search and social keys are
+     * A File input is never required: an empty input keeps the current file. Most search and social keys are
      * optional: empty means none.
      */
     public function isRequired(): bool
     {
-        return $this->type() !== InputValueTypeEnum::File && ! in_array($this, [self::DefaultOgImage, self::TwitterSite], true);
+        return $this->type() !== InputValueTypeEnum::File && ! in_array($this, self::OPTIONAL, true);
     }
 
     /**
@@ -149,6 +171,14 @@ enum SettingKeyEnum: string
             return ['nullable', 'string', 'regex:/^@?[A-Za-z0-9_]{1,15}$/'];
         }
 
+        if ($this === self::TitleSeparator) {
+            return ['nullable', 'string', 'max:3'];
+        }
+
+        if (in_array($this, self::VERIFICATION, true)) {
+            return ['nullable', 'string', 'regex:/^[A-Za-z0-9_-]{1,100}$/'];
+        }
+
         if ($this->input() === SettingInputEnum::Select) {
             return ['required', Rule::in(array_column($this->options(), 'value'))];
         }
@@ -162,13 +192,13 @@ enum SettingKeyEnum: string
     }
 
     /**
-     * @param  array<int, DateFormatVariantEnum|DateTimeFormatVariantEnum|TimeFormatVariantEnum>  $cases
+     * @param  array<int, DateFormatVariantEnum|DateTimeFormatVariantEnum|TimeFormatVariantEnum|ImagePreviewEnum>  $cases
      * @return array<int, array{value: string, label: string}>
      */
     private function optionsFrom(array $cases): array
     {
         return array_map(
-            fn (DateFormatVariantEnum|DateTimeFormatVariantEnum|TimeFormatVariantEnum $case): array => [
+            fn (DateFormatVariantEnum|DateTimeFormatVariantEnum|TimeFormatVariantEnum|ImagePreviewEnum $case): array => [
                 'value' => $case->value,
                 'label' => $case->label(),
             ],

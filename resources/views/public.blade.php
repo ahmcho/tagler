@@ -16,6 +16,9 @@
                 <title data-inertia="">{{ __('pages.public.not_found_title') }}</title>
             @else
                 <title data-inertia="">{{ $seo['title'] }}</title>
+                @foreach ($seo['verification'] ?? [] as $name => $content)
+                    <meta name="{{ $name }}" content="{{ $content }}">
+                @endforeach
                 @if ($seo['description'])
                     <meta name="description" content="{{ $seo['description'] }}" data-inertia="description">
                 @endif
