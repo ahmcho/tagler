@@ -34,3 +34,6 @@ yarn-error.log
 
 # Local theme feature task notes
 /THEME_FEATURE.md
+
+/.ai/tasks/*
+!/.ai/tasks/.gitkeep
