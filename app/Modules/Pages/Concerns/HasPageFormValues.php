@@ -2,6 +2,8 @@
 
 namespace App\Modules\Pages\Concerns;
 
+use App\Modules\Meta\Resources\SeoMetaFormResource;
+use App\Modules\Meta\Services\SeoMetaResolver;
 use App\Modules\Pages\Enums\BodyFormatEnum;
 use App\Modules\Pages\Enums\LocaleEnum;
 use App\Modules\Pages\Enums\PageStatusEnum;
@@ -52,7 +54,8 @@ trait HasPageFormValues
     }
 
     /**
-     * The form model. Every supported locale gets an entry, blank when the page has no translation there.
+     * The form model. Every supported locale gets an entry, blank when the page has no translation there. Meta is
+     * always the saved meta, also when the values come from a revision, because revisions do not hold meta.
      *
      * @param  array{parent_id: int|null, status: PageStatusEnum, publish_date: string|null, publish_time: string|null, layout: string, theme_layout: bool, translations: array<string, array<string, mixed>|null>}  $values
      * @return array<string, mixed>
@@ -62,7 +65,10 @@ trait HasPageFormValues
         $translations = [];
 
         foreach (LocaleEnum::codes() as $locale) {
-            $translations[$locale] = $this->formTranslation($values['translations'][$locale] ?? null);
+            $translations[$locale] = [
+                ...$this->formTranslation($values['translations'][$locale] ?? null),
+                'meta' => SeoMetaFormResource::make($page?->seoMetaFor($locale))->resolve(),
+            ];
         }
 
         return [
@@ -105,11 +111,23 @@ trait HasPageFormValues
             'title' => '',
             'subtitle' => '',
             'slug' => '',
-            'seo_title' => '',
-            'seo_description' => '',
             'body' => '',
             'body_format' => BodyFormatEnum::Html,
         ];
+    }
+
+    /**
+     * The automatic meta values of each locale, which the form shows for fields the user has not changed.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function metaAutomatic(?Page $page): array
+    {
+        $resolver = app(SeoMetaResolver::class);
+
+        return collect(LocaleEnum::codes())
+            ->mapWithKeys(fn (string $locale): array => [$locale => $resolver->automatic($page, $locale)])
+            ->all();
     }
 
     /**

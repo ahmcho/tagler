@@ -2,6 +2,7 @@
 
 namespace App\Modules\Pages\Services;
 
+use App\Modules\Meta\Repositories\Contracts\SeoMetaRepositoryContract;
 use App\Modules\Pages\Concerns\HasPageTranslations;
 use App\Modules\Pages\Enums\PageStatusEnum;
 use App\Modules\Pages\Models\Page;
@@ -35,6 +36,7 @@ class PageService extends BaseCrudService implements PageServiceContract
         private readonly PageRepositoryContract $pageRepository,
         private readonly PageTranslationRepositoryContract $translationRepository,
         private readonly PageRevisionRepositoryContract $revisionRepository,
+        private readonly SeoMetaRepositoryContract $seoMetaRepository,
     ) {
         parent::__construct($pageRepository);
     }
@@ -209,7 +211,8 @@ class PageService extends BaseCrudService implements PageServiceContract
     }
 
     /**
-     * The page in the same shape as a save payload, so a revision can be loaded back into the form.
+     * The page in the same shape as a save payload, so a revision can be loaded back into the form. Search and
+     * social meta are not part of a revision.
      *
      * @return array<string, mixed>
      */
@@ -227,8 +230,6 @@ class PageService extends BaseCrudService implements PageServiceContract
                     'title' => $translation->title,
                     'subtitle' => $translation->subtitle,
                     'slug' => $translation->slug,
-                    'seo_title' => $translation->seo_title,
-                    'seo_description' => $translation->seo_description,
                     'body' => $translation->body,
                     'body_format' => $translation->body_format,
                 ]])

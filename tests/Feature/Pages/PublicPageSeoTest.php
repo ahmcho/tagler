@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Meta\Models\SeoMeta;
 use App\Modules\Pages\Models\PageTranslation;
 use App\Modules\Pages\Support\PagePath;
 use Tests\Support\PageFixtures;
@@ -80,7 +81,8 @@ test('a page without a default-locale translation is still its own canonical URL
 });
 
 test('the description and Open Graph description come from the SEO description', function (): void {
-    PageFixtures::create(['status' => 'published'], ['locale' => 'en', 'title' => 'Services', 'slug' => 'services', 'path' => 'services', 'seo_description' => 'What we build']);
+    $page = PageFixtures::create(['status' => 'published'], ['locale' => 'en', 'title' => 'Services', 'slug' => 'services', 'path' => 'services']);
+    SeoMeta::factory()->forOwner($page, 'en')->create(['seo_description' => 'What we build']);
 
     $html = $this->get('/en/services')->assertOk()->getContent();
 

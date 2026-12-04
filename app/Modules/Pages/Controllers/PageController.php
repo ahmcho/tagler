@@ -22,7 +22,7 @@ class PageController extends Controller
     use HasPageFormValues;
 
     /** @var list<string> */
-    private const array TRANSLATION_FIELDS = ['title', 'subtitle', 'slug', 'seo_title', 'seo_description', 'body', 'body_format'];
+    private const array TRANSLATION_FIELDS = ['title', 'subtitle', 'slug', 'body', 'body_format'];
 
     public function __construct(
         private readonly PageServiceContract $service,
@@ -57,6 +57,8 @@ class PageController extends Controller
         return Inertia::render('pages/create', [
             'model' => $this->formModel(null, $this->pageValues(null)),
             'parents' => $this->parentOptions(null),
+            'metaAutomatic' => $this->metaAutomatic(null),
+            'metaStrings' => __('meta.form'),
             'locales' => $this->localeOptions(),
             'defaultLocale' => LocaleEnum::default(),
         ]);
@@ -64,7 +66,7 @@ class PageController extends Controller
 
     public function store(PageRequest $request): RedirectResponse
     {
-        $this->service->create($request->validated());
+        $this->service->create($request->payload());
 
         return redirect()->route('pages.index')->with('status', __('pages.messages.created'));
     }
@@ -76,13 +78,15 @@ class PageController extends Controller
     public function edit(Request $request, Page $page): Response
     {
         $revision = $this->requestedRevision($request, $page);
-        $page->load('translations');
+        $page->load(['translations', 'seoMeta.ogImage', 'seoMeta.twitterImage']);
 
         return Inertia::render('pages/edit', [
             'model' => $this->formModel($page, $revision === null
                 ? $this->pageValues($page)
                 : $this->snapshotValues($revision->snapshot)),
             'parents' => $this->parentOptions($page),
+            'metaAutomatic' => $this->metaAutomatic($page),
+            'metaStrings' => __('meta.form'),
             'locales' => $this->localeOptions(),
             'defaultLocale' => LocaleEnum::default(),
             'revisions' => $this->revisionOptions($page),
@@ -95,7 +99,7 @@ class PageController extends Controller
 
     public function update(PageRequest $request, Page $page): RedirectResponse
     {
-        $this->service->update($page, $request->validated());
+        $this->service->update($page, $request->payload());
 
         return redirect()->route('pages.index')->with('status', __('pages.messages.updated'));
     }

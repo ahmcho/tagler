@@ -30,8 +30,6 @@ class PageRevisionFactory extends Factory
                         'title' => fake()->sentence(3),
                         'subtitle' => null,
                         'slug' => fake()->unique()->slug(2),
-                        'seo_title' => null,
-                        'seo_description' => null,
                         'body' => null,
                     ],
                 ],

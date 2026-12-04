@@ -3,9 +3,13 @@
 namespace App\Modules\Pages\Models;
 
 use App\Modules\Auth\Concerns\HasActivityLogs;
+use App\Modules\Media\Models\Media;
+use App\Modules\Meta\Concerns\HasSeoMeta;
+use App\Modules\Meta\Contracts\SeoMetableContract;
 use App\Modules\Pages\Database\Factories\PageFactory;
 use App\Modules\Pages\Enums\PageStatusEnum;
 use App\Modules\Pages\Observers\PageObserver;
+use App\Modules\Pages\Support\PublicPageCache;
 use App\Modules\Settings\Concerns\HasLocalDates;
 use App\Modules\Settings\Support\LocalDateFormatter;
 use Carbon\CarbonInterface;
@@ -41,10 +45,10 @@ use Illuminate\Support\Carbon;
 #[UseFactory(PageFactory::class)]
 #[Fillable(['parent_id', 'status', 'layout', 'theme_layout', 'publish_date', 'publish_time'])]
 #[ObservedBy([PageObserver::class])]
-class Page extends Model
+class Page extends Model implements SeoMetableContract
 {
     /** @use HasFactory<PageFactory> */
-    use HasActivityLogs, HasFactory, HasLocalDates;
+    use HasActivityLogs, HasFactory, HasLocalDates, HasSeoMeta;
 
     /**
      * The moment the page goes live, from its date and time. Null when the page
@@ -82,6 +86,42 @@ class Page extends Model
     public function translationFor(string $locale): ?PageTranslation
     {
         return $this->translations->firstWhere('locale', $locale);
+    }
+
+    public function seoContentTitle(string $locale): ?string
+    {
+        return $this->translationFor($locale)?->title;
+    }
+
+    /**
+     * Pages have no excerpt, so the description comes from the body.
+     */
+    public function seoDescriptionSource(string $locale): ?string
+    {
+        return $this->translationFor($locale)?->renderedBody();
+    }
+
+    /**
+     * Pages have no featured image yet.
+     */
+    public function seoFeaturedImage(): ?Media
+    {
+        return null;
+    }
+
+    public function seoUrl(string $locale): ?string
+    {
+        return $this->translationFor($locale)?->absoluteUrl();
+    }
+
+    public function seoOgType(): string
+    {
+        return 'website';
+    }
+
+    public function seoMetaChanged(): void
+    {
+        app(PublicPageCache::class)->forgetPage($this->id);
     }
 
     /**

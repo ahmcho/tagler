@@ -4,6 +4,7 @@ namespace App\Modules\Pages\Providers;
 
 use App\Modules\Auth\Support\AbilityRegistry;
 use App\Modules\Auth\Support\PermissionRegistry;
+use App\Modules\Meta\Events\SeoDefaultsChanged;
 use App\Modules\Pages\Console\Commands\PublishScheduledPages;
 use App\Modules\Pages\Models\Page;
 use App\Modules\Pages\Repositories\Contracts\PageRepositoryContract;
@@ -20,7 +21,9 @@ use App\Modules\Pages\Services\PublicPagePropsBuilder;
 use App\Modules\Pages\Support\PublicPageCache;
 use Crud\Providers\ModuleServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Application;
+use Illuminate\Support\Facades\Event;
 use Inertia\Ssr\Gateway;
 use Inertia\Ssr\HttpGateway;
 
@@ -56,6 +59,9 @@ class PagesServiceProvider extends ModuleServiceProvider
     {
         $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
         $this->mergeConfigFrom(__DIR__.'/../config/pages.php', 'modules.pages');
+
+        Relation::morphMap(['page' => Page::class]);
+        Event::listen(SeoDefaultsChanged::class, fn () => $this->app->make(PublicPageCache::class)->flushAll());
 
         $this->registerPermissions();
         $this->registerAbilities();

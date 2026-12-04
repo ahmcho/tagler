@@ -14,6 +14,8 @@ class PublicPagePropsBuilder implements PublicPagePropsContract
 {
     public function forTranslation(PageTranslation $translation): array
     {
+        $translation->page?->loadMissing(['seoMeta.ogImage', 'seoMeta.twitterImage']);
+
         return [
             'page' => PublicPageResource::make($translation)->resolve(),
             'body' => $translation->renderedBody(),

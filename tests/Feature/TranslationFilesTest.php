@@ -30,6 +30,17 @@ function translationFiles(): array
     return $files;
 }
 
+/**
+ * A key exists when it is a text key, or when it names a group of text keys, as `__('meta.form')` does.
+ *
+ * @param  array<string, mixed>  $keys  Dotted keys of one group
+ */
+function translationKeyExists(string $key, array $keys): bool
+{
+    return array_key_exists($key, $keys)
+        || collect(array_keys($keys))->contains(fn (string $existing): bool => str_starts_with($existing, $key.'.'));
+}
+
 test('every locale has the same keys in each lang file', function (): void {
     $locales = translationLocales();
     $files = translationFiles();
@@ -63,7 +74,7 @@ test('every translation key used in the code exists in every locale', function (
                 }
 
                 foreach (translationLocales() as $locale) {
-                    if (! array_key_exists($textKey, $files[$locale][$group] ?? [])) {
+                    if (! translationKeyExists($textKey, $files[$locale][$group] ?? [])) {
                         $missing[] = "{$locale}: {$key} ({$file->getRelativePathname()})";
                     }
                 }

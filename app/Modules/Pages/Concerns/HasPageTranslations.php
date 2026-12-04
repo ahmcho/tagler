@@ -10,7 +10,7 @@ use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 
 /**
- * Writes translations and keeps their paths in each locale. Used by PageService.
+ * Writes translations and their meta, and keeps their paths in each locale. Used by PageService.
  */
 trait HasPageTranslations
 {
@@ -61,6 +61,7 @@ trait HasPageTranslations
             }
 
             $this->translationRepository->deleteForLocale($page, $existing->locale);
+            $this->seoMetaRepository->deleteFor($page, $existing->locale);
         }
     }
 
@@ -78,6 +79,10 @@ trait HasPageTranslations
         }
 
         $this->translationRepository->save($page, $locale, $this->translationAttributes($translation, $path));
+
+        if (is_array($translation['meta'] ?? null)) {
+            $this->seoMetaRepository->saveFor($page, $locale, $translation['meta']);
+        }
     }
 
     /**
@@ -103,8 +108,6 @@ trait HasPageTranslations
             'subtitle' => $translation['subtitle'] ?? null,
             'slug' => $translation['slug'],
             'path' => $path->value,
-            'seo_title' => $translation['seo_title'] ?? null,
-            'seo_description' => $translation['seo_description'] ?? null,
             'body' => $this->cleanBody($translation['body'] ?? null, $this->bodyFormatOf($translation)),
             'body_format' => $this->bodyFormatOf($translation),
         ];

@@ -2,14 +2,16 @@
 
 namespace App\Modules\Pages\Resources;
 
+use App\Modules\Meta\Services\SeoMetaResolver;
 use App\Modules\Pages\Enums\LocaleEnum;
 use App\Modules\Pages\Models\PageTranslation;
-use App\Modules\Pages\Support\PagePath;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Arr;
 
 /**
- * What a visitor may see for one locale. The `page` relation must be set to read the layout.
+ * What a visitor may see for one locale. The `page` relation must be set, with its translations, to read the
+ * layout, the alternates and the meta.
  *
  * @mixin PageTranslation
  */
@@ -20,15 +22,17 @@ class PublicPageResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $seo = app(SeoMetaResolver::class)->resolve($this->page, $this->locale);
+        $canonicalUrl = Arr::pull($seo, 'canonical_url');
+
         return [
             'locale' => $this->locale,
             'title' => $this->title,
             'subtitle' => $this->subtitle,
             'path' => $this->path,
             'layout' => $this->page?->layout,
-            'seo_title' => $this->seo_title,
-            'seo_description' => $this->seo_description,
-            'canonical_url' => self::absoluteUrl($this->locale, $this->path),
+            'seo' => $seo,
+            'canonical_url' => $canonicalUrl,
             'alternates' => $this->alternates(),
             'og_locale' => $this->ogLocale(),
         ];
@@ -70,7 +74,7 @@ class PublicPageResource extends JsonResource
             ->sortBy('locale')
             ->map(fn (PageTranslation $translation): array => [
                 'hreflang' => $translation->locale,
-                'url' => self::absoluteUrl($translation->locale, $translation->path),
+                'url' => $translation->absoluteUrl(),
             ])
             ->values()
             ->all();
@@ -78,24 +82,9 @@ class PublicPageResource extends JsonResource
         $default = $this->page->translationFor(LocaleEnum::default());
 
         if ($default !== null) {
-            $alternates[] = ['hreflang' => 'x-default', 'url' => self::absoluteUrl($default->locale, $default->path)];
+            $alternates[] = ['hreflang' => 'x-default', 'url' => $default->absoluteUrl()];
         }
 
         return $alternates;
-    }
-
-    /**
-     * The public address of one translation, built from APP_URL. It does not depend on the request host, because the
-     * props are cached. The default-locale homepage is the root address `/`.
-     */
-    private static function absoluteUrl(string $locale, string $path): string
-    {
-        $base = rtrim((string) config('app.url'), '/');
-
-        if ($path === PagePath::HOMEPAGE) {
-            return $locale === LocaleEnum::default() ? $base.'/' : $base.'/'.$locale;
-        }
-
-        return $base.'/'.$locale.'/'.$path;
     }
 }

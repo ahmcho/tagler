@@ -1,0 +1,65 @@
+{
+    "limit": 160,
+    "cases": [
+        {
+            "name": "inline tags are removed without a space",
+            "html": "<p>Hello <strong>wor</strong>ld</p>",
+            "expected": "Hello world"
+        },
+        {
+            "name": "block tags become a space",
+            "html": "<h2>One</h2><p>Two</p><ul><li>Three</li><li>Four</li></ul>",
+            "expected": "One Two Three Four"
+        },
+        {
+            "name": "a line break becomes a space",
+            "html": "<p>Line<br>break</p>",
+            "expected": "Line break"
+        },
+        {
+            "name": "entities are decoded",
+            "html": "<p>Tom &amp; Jerry &lt;3 &quot;hi&quot; &#39;x&#39; &#8212; ok</p>",
+            "expected": "Tom & Jerry <3 \"hi\" 'x' — ok"
+        },
+        {
+            "name": "whitespace and no-break spaces collapse",
+            "html": "<p>  lots   of\n\n space&nbsp;here </p>",
+            "expected": "lots of space here"
+        },
+        {
+            "name": "an empty body gives null",
+            "html": "",
+            "expected": null
+        },
+        {
+            "name": "a body with only tags gives null",
+            "html": "<p></p><p> </p>",
+            "expected": null
+        },
+        {
+            "name": "a long text is cut at a word end",
+            "html": "<p>word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word </p>",
+            "expected": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word…"
+        },
+        {
+            "name": "a trailing comma before the cut is removed",
+            "html": "<p>abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi end, longwordthatcrossesthelimit</p>",
+            "expected": "abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi end…"
+        },
+        {
+            "name": "one word longer than the limit is cut inside the word",
+            "html": "<p>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</p>",
+            "expected": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+        },
+        {
+            "name": "multibyte text is cut by characters",
+            "html": "<p>Привет мир, Привет мир, Привет мир, Привет мир, Привет мир, Привет мир, Привет мир, Привет мир, Привет мир, Привет мир, Привет мир, Привет мир, Привет мир, Привет мир, Привет мир, Привет мир, Привет мир, Привет мир, Привет мир, Привет мир, </p>",
+            "expected": "Привет мир, Привет мир, Привет мир, Привет мир, Привет мир, Привет мир, Привет мир, Привет мир, Привет мир, Привет мир, Привет мир, Привет мир, Привет мир…"
+        },
+        {
+            "name": "a text of exactly the limit is not cut",
+            "html": "<p>aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</p>",
+            "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+    ]
+}

@@ -24,8 +24,6 @@ class PageTranslationFactory extends Factory
             'subtitle' => null,
             'slug' => $slug,
             'path' => $slug,
-            'seo_title' => null,
-            'seo_description' => null,
             'body' => '<p>'.fake()->paragraph().'</p>',
             'body_format' => BodyFormatEnum::Html,
         ];

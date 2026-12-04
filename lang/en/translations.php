@@ -260,6 +260,7 @@ return [
         'groups' => [
             'general' => ['title' => 'General', 'description' => 'The basic identity of the application.'],
             'security' => ['title' => 'Security', 'description' => 'Access and link rules for the application.'],
+            'seo' => ['title' => 'Search and social', 'description' => 'Defaults for search results and shared links.'],
             'appearance' => ['title' => 'Appearance', 'description' => 'How the application looks in the browser.'],
         ],
         'app_name' => 'Application Name',
@@ -284,6 +285,10 @@ return [
         'time_format' => 'Time Format',
         'media_link_ttl_minutes' => 'Private media link lifetime (minutes)',
         'media_link_ttl_minutes_description' => 'How many minutes a signed link to a private media file stays valid. Used when the file has no lifetime of its own.',
+        'default_og_image' => 'Default sharing image',
+        'default_og_image_description' => 'Shown when a link to a page is shared and the page has no image of its own. Use a public image (not SVG) under 5 MB, ideally 1200 × 630 pixels.',
+        'twitter_site' => 'X (Twitter) handle',
+        'twitter_site_description' => 'The site account shown on shared links, for example @tagler. Leave empty for none.',
         'time_format_description' => 'How times are chosen in the admin, for example when scheduling a page. Stored values do not change.',
         'timezone' => 'Timezone',
         'timezone_description' => 'The timezone used to show dates and to schedule pages. Stored dates do not change.',

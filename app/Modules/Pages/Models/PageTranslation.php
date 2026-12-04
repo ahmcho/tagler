@@ -5,6 +5,7 @@ namespace App\Modules\Pages\Models;
 use App\Modules\Auth\Concerns\HasActivityLogs;
 use App\Modules\Pages\Database\Factories\PageTranslationFactory;
 use App\Modules\Pages\Enums\BodyFormatEnum;
+use App\Modules\Pages\Enums\LocaleEnum;
 use App\Modules\Pages\Observers\PageTranslationObserver;
 use App\Modules\Pages\Support\MarkdownRenderer;
 use App\Modules\Pages\Support\PagePath;
@@ -19,8 +20,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * The per-locale part of a page: title, slug and the path built from it, SEO
- * and the HTML body. Each locale has its own slugs and paths.
+ * The per-locale part of a page: title, slug and the path built from it, and the
+ * HTML body. Search and social meta live in the Meta module. Each locale has its own slugs and paths.
  *
  * @property int $id
  * @property int $page_id
@@ -29,8 +30,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $subtitle
  * @property string $slug
  * @property string $path
- * @property string|null $seo_title
- * @property string|null $seo_description
  * @property string|null $body The body as written: sanitised HTML, or Markdown
  * @property BodyFormatEnum $body_format
  * @property CarbonInterface|null $created_at
@@ -38,7 +37,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 #[Table(name: 'page_translations')]
 #[UseFactory(PageTranslationFactory::class)]
-#[Fillable(['page_id', 'locale', 'title', 'subtitle', 'slug', 'path', 'seo_title', 'seo_description', 'body', 'body_format'])]
+#[Fillable(['page_id', 'locale', 'title', 'subtitle', 'slug', 'path', 'body', 'body_format'])]
 #[ObservedBy([PageTranslationObserver::class])]
 class PageTranslation extends Model
 {
@@ -65,6 +64,21 @@ class PageTranslation extends Model
     public function publicUrl(): string
     {
         return $this->path === PagePath::HOMEPAGE ? "/{$this->locale}" : "/{$this->locale}/{$this->path}";
+    }
+
+    /**
+     * The absolute public address, built from APP_URL. It does not depend on the request host, because the public
+     * props are cached. The default-locale homepage is the root address `/`.
+     */
+    public function absoluteUrl(): string
+    {
+        $base = rtrim((string) config('app.url'), '/');
+
+        if ($this->path === PagePath::HOMEPAGE) {
+            return $this->locale === LocaleEnum::default() ? $base.'/' : $base.'/'.$this->locale;
+        }
+
+        return $base.'/'.$this->locale.'/'.$this->path;
     }
 
     /**

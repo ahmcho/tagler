@@ -10,28 +10,49 @@
 
         {{-- Search and sharing tags for public pages. The client Head keeps these in step with the same keys. --}}
         <x-inertia::head>
-            @php($seo = $page['props']['page'] ?? null)
-            @if (! $seo)
+            @php($props = $page['props']['page'] ?? null)
+            @php($seo = $props['seo'] ?? null)
+            @if (! $props || ! $seo)
                 <title data-inertia="">{{ __('pages.public.not_found_title') }}</title>
             @else
-                @php($seoTitle = $seo['seo_title'] ?? $seo['title'] ?? '')
-                <title data-inertia="">{{ $seoTitle }}</title>
-                @if ($seo['seo_description'] ?? null)
-                    <meta name="description" content="{{ $seo['seo_description'] }}" data-inertia="description">
+                <title data-inertia="">{{ $seo['title'] }}</title>
+                @if ($seo['description'])
+                    <meta name="description" content="{{ $seo['description'] }}" data-inertia="description">
                 @endif
-                <meta property="og:type" content="website" data-inertia="og:type">
-                @if ($seo['og_locale'] ?? null)
-                    <meta property="og:locale" content="{{ $seo['og_locale'] }}" data-inertia="og:locale">
+                @if ($seo['robots'])
+                    <meta name="robots" content="{{ $seo['robots'] }}" data-inertia="robots">
                 @endif
-                <meta property="og:title" content="{{ $seoTitle }}" data-inertia="og:title">
-                @if ($seo['seo_description'] ?? null)
-                    <meta property="og:description" content="{{ $seo['seo_description'] }}" data-inertia="og:description">
+                <meta property="og:type" content="{{ $seo['og_type'] }}" data-inertia="og:type">
+                @if ($props['og_locale'] ?? null)
+                    <meta property="og:locale" content="{{ $props['og_locale'] }}" data-inertia="og:locale">
                 @endif
-                @if ($seo['canonical_url'] ?? null)
-                    <link rel="canonical" href="{{ $seo['canonical_url'] }}" data-inertia="canonical">
-                    <meta property="og:url" content="{{ $seo['canonical_url'] }}" data-inertia="og:url">
+                @if ($seo['site_name'])
+                    <meta property="og:site_name" content="{{ $seo['site_name'] }}" data-inertia="og:site_name">
                 @endif
-                @foreach ($seo['alternates'] ?? [] as $alternate)
+                <meta property="og:title" content="{{ $seo['og_title'] }}" data-inertia="og:title">
+                @if ($seo['og_description'])
+                    <meta property="og:description" content="{{ $seo['og_description'] }}" data-inertia="og:description">
+                @endif
+                @if ($seo['og_image'])
+                    <meta property="og:image" content="{{ $seo['og_image']['url'] }}" data-inertia="og:image">
+                    <meta property="og:image:alt" content="{{ $seo['og_image']['alt'] }}" data-inertia="og:image:alt">
+                    @if ($seo['og_image']['width'] && $seo['og_image']['height'])
+                        <meta property="og:image:width" content="{{ $seo['og_image']['width'] }}" data-inertia="og:image:width">
+                        <meta property="og:image:height" content="{{ $seo['og_image']['height'] }}" data-inertia="og:image:height">
+                    @endif
+                @endif
+                <meta name="twitter:card" content="{{ $seo['twitter_card'] }}" data-inertia="twitter:card">
+                @if ($seo['twitter_image'])
+                    <meta name="twitter:image" content="{{ $seo['twitter_image'] }}" data-inertia="twitter:image">
+                @endif
+                @if ($seo['twitter_site'])
+                    <meta name="twitter:site" content="{{ $seo['twitter_site'] }}" data-inertia="twitter:site">
+                @endif
+                @if ($props['canonical_url'] ?? null)
+                    <link rel="canonical" href="{{ $props['canonical_url'] }}" data-inertia="canonical">
+                    <meta property="og:url" content="{{ $props['canonical_url'] }}" data-inertia="og:url">
+                @endif
+                @foreach ($props['alternates'] ?? [] as $alternate)
                     <link rel="alternate" hreflang="{{ $alternate['hreflang'] }}" href="{{ $alternate['url'] }}" data-inertia="alternate:{{ $alternate['hreflang'] }}">
                 @endforeach
             @endif

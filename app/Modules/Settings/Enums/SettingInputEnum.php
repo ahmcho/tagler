@@ -13,4 +13,5 @@ enum SettingInputEnum: string
     case File = 'file';
     case Select = 'select';
     case Number = 'number';
+    case Media = 'media';
 }

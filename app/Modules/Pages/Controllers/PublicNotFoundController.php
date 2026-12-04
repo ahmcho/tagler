@@ -3,11 +3,13 @@
 namespace App\Modules\Pages\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Meta\Services\SeoMetaResolver;
 use App\Modules\Pages\Enums\LocaleEnum;
 use App\Modules\Pages\Resources\PublicPageResource;
 use App\Modules\Pages\Services\PageComponentResolver;
 use App\Modules\Theme\Contracts\ThemeServiceContract;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -33,16 +35,16 @@ class PublicNotFoundController extends Controller
         }
 
         $locale = app()->getLocale();
+        $title = __('pages.public.not_found_title');
 
         return Inertia::render(app(PageComponentResolver::class)->notFound(), [
             'page' => [
                 'locale' => $locale,
-                'title' => __('pages.public.not_found_title'),
+                'title' => $title,
                 'subtitle' => null,
                 'path' => '',
                 'layout' => null,
-                'seo_title' => null,
-                'seo_description' => null,
+                'seo' => Arr::except(app(SeoMetaResolver::class)->fallback($title), 'canonical_url'),
                 'canonical_url' => null,
                 'alternates' => [],
                 'og_locale' => PublicPageResource::ogLocaleFor($locale),

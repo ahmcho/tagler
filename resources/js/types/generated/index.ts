@@ -105,6 +105,7 @@ export enum SettingInputEnum {
     File = 'file',
     Select = 'select',
     Number = 'number',
+    Media = 'media',
 }
 export enum SettingKeyEnum {
     AppName = 'app_name',
@@ -114,6 +115,8 @@ export enum SettingKeyEnum {
     TimeFormat = 'time_format',
     Timezone = 'timezone',
     MediaLinkTtlMinutes = 'media_link_ttl_minutes',
+    DefaultOgImage = 'default_og_image',
+    TwitterSite = 'twitter_site',
 }
 export enum ThemeFontEnum {
     System = 'system',

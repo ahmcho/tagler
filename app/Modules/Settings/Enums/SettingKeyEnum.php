@@ -2,6 +2,7 @@
 
 namespace App\Modules\Settings\Enums;
 
+use App\Modules\Meta\Rules\SocialImageRule;
 use App\Modules\Settings\Rules\FileUploadRule;
 use DateTimeZone;
 use Illuminate\Validation\Rule;
@@ -15,6 +16,8 @@ enum SettingKeyEnum: string
     case TimeFormat = 'time_format';
     case Timezone = 'timezone';
     case MediaLinkTtlMinutes = 'media_link_ttl_minutes';
+    case DefaultOgImage = 'default_og_image';
+    case TwitterSite = 'twitter_site';
 
     /**
      * How this setting's stored value should be cast and validated.
@@ -26,6 +29,7 @@ enum SettingKeyEnum: string
             self::Favicon => InputValueTypeEnum::File,
             self::DateFormat, self::DateTimeFormat, self::TimeFormat, self::Timezone => InputValueTypeEnum::String,
             self::MediaLinkTtlMinutes => InputValueTypeEnum::Integer,
+            self::DefaultOgImage, self::TwitterSite => InputValueTypeEnum::String,
         };
     }
 
@@ -39,6 +43,8 @@ enum SettingKeyEnum: string
             self::Favicon => SettingInputEnum::File,
             self::DateFormat, self::DateTimeFormat, self::TimeFormat, self::Timezone => SettingInputEnum::Select,
             self::MediaLinkTtlMinutes => SettingInputEnum::Number,
+            self::DefaultOgImage => SettingInputEnum::Media,
+            self::TwitterSite => SettingInputEnum::Text,
         };
     }
 
@@ -52,6 +58,7 @@ enum SettingKeyEnum: string
             self::Favicon => 'general',
             self::DateFormat, self::DateTimeFormat, self::TimeFormat, self::Timezone => 'general',
             self::MediaLinkTtlMinutes => 'security',
+            self::DefaultOgImage, self::TwitterSite => 'seo',
         };
     }
 
@@ -65,6 +72,7 @@ enum SettingKeyEnum: string
             self::Favicon => 'settings',
             self::DateFormat, self::DateTimeFormat, self::TimeFormat, self::Timezone => 'settings',
             self::MediaLinkTtlMinutes => 'shield-check',
+            self::DefaultOgImage, self::TwitterSite => 'search',
         };
     }
 
@@ -81,6 +89,7 @@ enum SettingKeyEnum: string
             self::TimeFormat => TimeFormatVariantEnum::TwelveHour->value,
             self::Timezone => config('app.timezone'),
             self::MediaLinkTtlMinutes => '15',
+            self::DefaultOgImage, self::TwitterSite => null,
         };
     }
 
@@ -117,11 +126,12 @@ enum SettingKeyEnum: string
     }
 
     /**
-     * A File input is never required: an empty input keeps the current file.
+     * A File input is never required: an empty input keeps the current file. The search and social keys are
+     * optional: empty means none.
      */
     public function isRequired(): bool
     {
-        return $this->type() !== InputValueTypeEnum::File;
+        return $this->type() !== InputValueTypeEnum::File && ! in_array($this, [self::DefaultOgImage, self::TwitterSite], true);
     }
 
     /**
@@ -131,6 +141,14 @@ enum SettingKeyEnum: string
      */
     public function rules(): array
     {
+        if ($this === self::DefaultOgImage) {
+            return ['nullable', 'string', new SocialImageRule];
+        }
+
+        if ($this === self::TwitterSite) {
+            return ['nullable', 'string', 'regex:/^@?[A-Za-z0-9_]{1,15}$/'];
+        }
+
         if ($this->input() === SettingInputEnum::Select) {
             return ['required', Rule::in(array_column($this->options(), 'value'))];
         }

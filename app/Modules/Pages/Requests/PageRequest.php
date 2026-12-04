@@ -2,6 +2,7 @@
 
 namespace App\Modules\Pages\Requests;
 
+use App\Modules\Meta\Concerns\HasSeoMetaRules;
 use App\Modules\Pages\Concerns\FiltersQuery;
 use App\Modules\Pages\Enums\BodyFormatEnum;
 use App\Modules\Pages\Enums\LocaleEnum;
@@ -16,7 +17,7 @@ use Illuminate\Validation\Rule;
 
 class PageRequest extends AppFormRequest
 {
-    use FiltersQuery;
+    use FiltersQuery, HasSeoMetaRules;
 
     protected ?string $sortBy = 'updated_at';
 
@@ -64,6 +65,24 @@ class PageRequest extends AppFormRequest
     }
 
     /**
+     * The validated data for the service. Each locale's meta becomes column values, with media ids for the images.
+     *
+     * @return array<string, mixed>
+     */
+    public function payload(): array
+    {
+        $payload = $this->validated();
+
+        foreach ($payload['translations'] ?? [] as $locale => $translation) {
+            if (is_array($translation['meta'] ?? null)) {
+                $payload['translations'][$locale]['meta'] = $this->seoMetaAttributes($translation['meta']);
+            }
+        }
+
+        return $payload;
+    }
+
+    /**
      * Checks what depends on the page itself: the slug format, the path it
      * produces in each locale, reserved names, and whether another page holds the path.
      *
@@ -80,6 +99,10 @@ class PageRequest extends AppFormRequest
                 $this->checkUnsupportedLocales($validator);
                 $this->checkEachLocale($validator);
                 $this->checkScheduledInFuture($validator);
+
+                foreach (LocaleEnum::codes() as $locale) {
+                    $this->checkSeoMeta($validator, "translations.{$locale}.meta");
+                }
             },
         ];
     }
@@ -139,10 +162,9 @@ class PageRequest extends AppFormRequest
             $rules["translations.{$locale}.title"] = [$isDefault ? 'required' : 'nullable', 'string', 'max:255'];
             $rules["translations.{$locale}.subtitle"] = ['nullable', 'string', 'max:255'];
             $rules["translations.{$locale}.slug"] = [$isDefault ? 'required' : 'nullable', 'string', 'max:255'];
-            $rules["translations.{$locale}.seo_title"] = ['nullable', 'string', 'max:255'];
-            $rules["translations.{$locale}.seo_description"] = ['nullable', 'string', 'max:500'];
             $rules["translations.{$locale}.body"] = ['nullable', 'string'];
             $rules["translations.{$locale}.body_format"] = ['nullable', Rule::enum(BodyFormatEnum::class)];
+            $rules = [...$rules, ...$this->seoMetaRules("translations.{$locale}.meta")];
         }
 
         return $rules;
@@ -239,7 +261,7 @@ class PageRequest extends AppFormRequest
      */
     private function hasAnyValue(array $translation): bool
     {
-        unset($translation['body_format']);
+        unset($translation['body_format'], $translation['meta']);
 
         return collect($translation)->contains(fn (mixed $value): bool => filled($value));
     }

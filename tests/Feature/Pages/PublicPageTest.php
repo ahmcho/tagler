@@ -138,12 +138,11 @@ test('the public page exposes only the visible fields of its translation', funct
         'path' => '/',
         'title' => 'Welcome',
         'subtitle' => 'Hello',
-        'seo_title' => 'SEO',
     ]);
 
     $this->get('/')->assertInertia(fn (Assert $page) => $page
         ->where('page.subtitle', 'Hello')
-        ->where('page.seo_title', 'SEO')
+        ->where('page.seo.title', 'Welcome')
         ->missing('page.status')
         ->missing('page.is_homepage')
         ->missing('page.slug'));

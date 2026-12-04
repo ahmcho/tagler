@@ -260,6 +260,7 @@ return [
         'groups' => [
             'general' => ['title' => 'Ümumi', 'description' => 'Tətbiqin əsas məlumatları.'],
             'security' => ['title' => 'Təhlükəsizlik', 'description' => 'Tətbiq üçün giriş və keçid qaydaları.'],
+            'seo' => ['title' => 'Axtarış və sosial', 'description' => 'Axtarış nəticələri və paylaşılan keçidlər üçün standart dəyərlər.'],
             'appearance' => ['title' => 'Görünüş', 'description' => 'Tətbiqin brauzerdə necə göründüyü.'],
         ],
         'app_name' => 'Tətbiq adı',
@@ -284,6 +285,10 @@ return [
         'time_format' => 'Vaxt formatı',
         'media_link_ttl_minutes' => 'Şəxsi media keçidinin müddəti (dəqiqə)',
         'media_link_ttl_minutes_description' => 'Şəxsi media faylına imzalı keçidin neçə dəqiqə etibarlı qalacağı. Faylın öz müddəti olmadıqda istifadə olunur.',
+        'default_og_image' => 'Standart paylaşım şəkli',
+        'default_og_image_description' => 'Səhifənin öz şəkli olmadıqda paylaşılan keçiddə göstərilir. 5 MB-dan kiçik ictimai şəkil (SVG olmayan) seçin, ideal ölçü 1200 × 630 pikseldir.',
+        'twitter_site' => 'X (Twitter) hesabı',
+        'twitter_site_description' => 'Paylaşılan keçidlərdə göstərilən sayt hesabı, məsələn @tagler. Boş buraxsanız göstərilmir.',
         'time_format_description' => 'Admin paneldə vaxtın necə seçilməsi, məsələn səhifənin planlaşdırılmasında. Saxlanılan dəyərlər dəyişmir.',
         'timezone' => 'Saat qurşağı',
         'timezone_description' => 'Tarixlərin göstərilməsi və səhifələrin planlaşdırılması üçün istifadə olunan saat qurşağı. Saxlanılan tarixlər dəyişmir.',

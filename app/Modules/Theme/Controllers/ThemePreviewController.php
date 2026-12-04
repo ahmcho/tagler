@@ -3,9 +3,11 @@
 namespace App\Modules\Theme\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Meta\Services\SeoMetaResolver;
 use App\Modules\Pages\Resources\PublicPageResource;
 use App\Modules\Theme\Contracts\ThemeServiceContract;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
@@ -32,8 +34,7 @@ class ThemePreviewController extends Controller
                 'subtitle' => __('theme.preview.subtitle'),
                 'path' => 'preview',
                 'layout' => null,
-                'seo_title' => null,
-                'seo_description' => null,
+                'seo' => Arr::except(app(SeoMetaResolver::class)->fallback(__('theme.preview.title')), 'canonical_url'),
                 'canonical_url' => null,
                 'alternates' => [],
                 'og_locale' => PublicPageResource::ogLocaleFor($locale),

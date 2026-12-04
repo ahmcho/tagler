@@ -31,6 +31,19 @@ class MediaUrlService
     }
 
     /**
+     * Permanent public URL built from APP_URL instead of the request host. For values that are cached and shown to
+     * every visitor, such as the Open Graph image. Null for private files.
+     */
+    public function appPublicUrl(Media $media): ?string
+    {
+        if ($media->visibility !== MediaVisibilityEnum::Public) {
+            return null;
+        }
+
+        return rtrim((string) config('app.url'), '/').route('media.public', ['file' => $media->uuid], false);
+    }
+
+    /**
      * URL of a generated conversion (for example `thumbnail`). Public files use the public
      * uuid route. Private files use the authorized route, which the browser can load with the
      * session cookie.
