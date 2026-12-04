@@ -62,6 +62,17 @@ test('a User role holder gets false for every class-level ability', function ():
     ]);
 });
 
+test('the shared user carries no roles or permissions relations', function (): void {
+    $this->seed(RolesAndPermissionsSeeder::class);
+
+    $admin = User::factory()->create();
+    $admin->assignRole('Admin');
+
+    $this->actingAs($admin)->get(route('dashboard'))->assertInertia(fn (AssertableInertia $page) => $page
+        ->missing('auth.user.roles')
+        ->missing('auth.user.permissions'));
+});
+
 test('the settings are read from the cache store at most twice per request on a cold cache', function (): void {
     $this->seed(RolesAndPermissionsSeeder::class);
 

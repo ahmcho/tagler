@@ -48,7 +48,7 @@ class HandleInertiaRequests extends Middleware
             'dateTimeFormat' => setting()->string(SettingKeyEnum::DateTimeFormat),
             'timezone' => LocalDateFormatter::timezone(),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $request->user()?->withoutRelations(),
                 'permissions' => $request->user()?->getAllPermissions()->pluck('name')->sort()->values()->all() ?? [],
             ],
             'can' => fn (): array => app(AbilityRegistry::class)->resolveFor($request->user()),
