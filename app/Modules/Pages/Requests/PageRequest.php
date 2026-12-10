@@ -83,6 +83,20 @@ class PageRequest extends AppFormRequest
     }
 
     /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        $attributes = [];
+
+        foreach (LocaleEnum::codes() as $locale) {
+            $attributes = [...$attributes, ...$this->seoMetaAttributeNames("translations.{$locale}.meta")];
+        }
+
+        return $attributes;
+    }
+
+    /**
      * Checks what depends on the page itself: the slug format, the path it
      * produces in each locale, reserved names, and whether another page holds the path.
      *

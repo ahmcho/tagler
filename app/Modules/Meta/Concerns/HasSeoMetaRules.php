@@ -59,6 +59,27 @@ trait HasSeoMetaRules
     }
 
     /**
+     * Error messages name each meta field by its form label, not by its `translations.en.meta.field` path.
+     *
+     * @return array<string, string>
+     */
+    protected function seoMetaAttributeNames(string $prefix): array
+    {
+        $fields = [
+            'seo_title', 'seo_description', 'og_title', 'og_description', 'og_image',
+            'og_image_alt', 'twitter_image', 'canonical_url', 'noindex', 'nofollow',
+        ];
+
+        $names = [];
+
+        foreach ($fields as $field) {
+            $names["{$prefix}.{$field}"] = __("meta.form.{$field}");
+        }
+
+        return $names;
+    }
+
+    /**
      * Google advises against a canonical URL on a page that is not indexed, so the two cannot be combined.
      */
     protected function checkSeoMeta(Validator $validator, string $prefix): void

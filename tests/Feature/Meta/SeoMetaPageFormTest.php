@@ -104,6 +104,14 @@ test('a canonical URL must use https when the site runs on https', function (): 
         ->assertSessionHasErrors('translations.en.meta.canonical_url');
 });
 
+test('a meta error names the field by its form label', function (): void {
+    $this->actingAs($this->admin)
+        ->put(route('pages.update', $this->page), metaPayload(['canonical_url' => 'ftp://example.test/a']))
+        ->assertSessionHasErrors([
+            'translations.en.meta.canonical_url' => __('validation.url', ['attribute' => __('meta.form.canonical_url')]),
+        ]);
+});
+
 test('a canonical URL may use http when the site itself runs on http', function (): void {
     config(['app.url' => 'http://localhost:8100']);
 
