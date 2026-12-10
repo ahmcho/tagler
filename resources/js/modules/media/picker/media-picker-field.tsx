@@ -3,7 +3,6 @@ import { useEffect, useEffectEvent, useState } from 'react';
 import { Button } from '@/components/tailgrids/core/button';
 import {
     FieldDescription,
-    FieldError,
     FieldLabel,
 } from '@/components/tailgrids/core/field';
 import { mediaApi } from '../api/media-api';
@@ -121,7 +120,10 @@ export function MediaPickerField({
                 </div>
             </div>
             {description && <FieldDescription>{description}</FieldDescription>}
-            {error && <FieldError>{error}</FieldError>}
+            {/* React Aria's FieldError renders only inside an invalid Aria field, and this field is a plain div. */}
+            {error && (
+                <p className="text-sm font-normal text-input-error">{error}</p>
+            )}
 
             <MediaLibraryPicker
                 open={open}
