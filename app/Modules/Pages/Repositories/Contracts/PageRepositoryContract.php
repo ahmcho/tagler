@@ -20,6 +20,11 @@ interface PageRepositoryContract extends EloquentRepositoryContract
     public function findByLocalizedPath(string $locale, PagePath $path): ?Page;
 
     /**
+     * Whether another page already uses this path in this locale.
+     */
+    public function pathIsTaken(string $locale, string $path, ?int $ignorePageId = null): bool;
+
+    /**
      * How many of the given paths, in this locale, belong to a page that is live at the given moment.
      *
      * @param  list<string>  $paths

@@ -47,8 +47,6 @@ class PublicPageController extends Controller
             return PublicNotFoundController::response($request);
         }
 
-        $translation->setRelation('page', $page);
-
         return Inertia::render($components->forPage($page), [
             ...$props->forTranslation($translation),
             'children' => $children->forTranslation($translation),

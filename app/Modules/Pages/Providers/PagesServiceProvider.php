@@ -9,10 +9,8 @@ use App\Modules\Pages\Console\Commands\PublishScheduledPages;
 use App\Modules\Pages\Models\Page;
 use App\Modules\Pages\Repositories\Contracts\PageRepositoryContract;
 use App\Modules\Pages\Repositories\Contracts\PageRevisionRepositoryContract;
-use App\Modules\Pages\Repositories\Contracts\PageTranslationRepositoryContract;
 use App\Modules\Pages\Repositories\PageRepository;
 use App\Modules\Pages\Repositories\PageRevisionRepository;
-use App\Modules\Pages\Repositories\PageTranslationRepository;
 use App\Modules\Pages\Services\CachingPublicPageProps;
 use App\Modules\Pages\Services\Contracts\PageServiceContract;
 use App\Modules\Pages\Services\Contracts\PublicPagePropsContract;
@@ -34,7 +32,6 @@ class PagesServiceProvider extends ModuleServiceProvider
      */
     protected array $repositories = [
         PageRepositoryContract::class => PageRepository::class,
-        PageTranslationRepositoryContract::class => PageTranslationRepository::class,
         PageRevisionRepositoryContract::class => PageRevisionRepository::class,
     ];
 

@@ -35,8 +35,6 @@ class PagePreviewController extends Controller
 
         app()->setLocale($locale);
 
-        $translation->setRelation('page', $page);
-
         Inertia::setRootView('public');
 
         $response = Inertia::render($components->forPage($page), [

@@ -2,7 +2,6 @@
 
 use App\Modules\Pages\Enums\PageStatusEnum;
 use App\Modules\Pages\Models\Page;
-use App\Modules\Pages\Models\PageTranslation;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\PageFixtures;
 
@@ -68,7 +67,7 @@ test('a page is served only under the locale that has its translation', function
 
 test('each locale has its own slug and path for the same page', function (): void {
     $page = PageFixtures::create([], ['locale' => $this->locale, 'slug' => 'about', 'path' => 'about', 'title' => 'About']);
-    PageTranslation::factory()->create(['page_id' => $page->id, 'locale' => 'az', 'slug' => 'haqqimizda', 'path' => 'haqqimizda', 'title' => 'Haqqımızda']);
+    PageFixtures::addTranslation($page, 'az', ['slug' => 'haqqimizda', 'path' => 'haqqimizda', 'title' => 'Haqqımızda']);
 
     $this->get("/{$this->locale}/about")->assertInertia(fn (Assert $inertia) => $inertia->where('page.title', 'About'));
     $this->get('/az/haqqimizda')->assertInertia(fn (Assert $inertia) => $inertia->where('page.title', 'Haqqımızda'));
@@ -78,7 +77,7 @@ test('each locale has its own slug and path for the same page', function (): voi
 test('a child is served in a locale only when its parent is live in that locale', function (): void {
     $parent = PageFixtures::create([], ['locale' => $this->locale, 'slug' => 'services', 'path' => 'services']);
     PageFixtures::create(['parent_id' => $parent->id], ['locale' => $this->locale, 'slug' => 'web', 'path' => 'services/web']);
-    PageTranslation::factory()->create(['page_id' => $parent->id, 'locale' => 'az', 'slug' => 'xidmet', 'path' => 'xidmet']);
+    PageFixtures::addTranslation($parent, 'az', ['slug' => 'xidmet', 'path' => 'xidmet']);
 
     $this->get("/{$this->locale}/services/web")->assertOk();
     $this->get('/az/xidmet/veb')->assertNotFound();

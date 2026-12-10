@@ -5,7 +5,6 @@ use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
 use App\Modules\Media\Models\Media;
 use App\Modules\Meta\Models\SeoMeta;
 use App\Modules\Pages\Models\PageRevision;
-use App\Modules\Pages\Models\PageTranslation;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\PageFixtures;
 
@@ -143,7 +142,7 @@ test('meta of a locale with no title and slug does not make the locale count as 
 });
 
 test('removing a locale removes its meta', function (): void {
-    PageTranslation::factory()->create(['page_id' => $this->page->id, 'locale' => 'az', 'slug' => 'haqqinda', 'path' => 'haqqinda']);
+    PageFixtures::addTranslation($this->page, 'az', ['slug' => 'haqqinda', 'path' => 'haqqinda']);
     SeoMeta::factory()->forOwner($this->page, 'az')->create(['seo_title' => 'AZ']);
 
     $this->actingAs($this->admin)

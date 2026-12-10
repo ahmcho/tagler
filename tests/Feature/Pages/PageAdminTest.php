@@ -6,7 +6,6 @@ use App\Modules\Auth\Models\Role;
 use App\Modules\Pages\Enums\BodyFormatEnum;
 use App\Modules\Pages\Enums\PageStatusEnum;
 use App\Modules\Pages\Models\Page;
-use App\Modules\Pages\Models\PageTranslation;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -62,10 +61,10 @@ test('an admin creates a top-level page with a translation in the default locale
         ->assertRedirect(route('pages.index'))
         ->assertSessionHasNoErrors();
 
-    $translation = PageTranslation::query()->where('locale', config('app.locale'))->first();
+    $translation = PageFixtures::values(Page::query()->value('id'));
 
-    expect($translation?->path)->toBe('about')
-        ->and($translation?->body)->toBeNull();
+    expect($translation['path'] ?? null)->toBe('about')
+        ->and($translation['body'] ?? null)->toBeNull();
 });
 
 test('a child page path combines its parent path and its slug in the same locale', function (): void {
@@ -77,7 +76,7 @@ test('a child page path combines its parent path and its slug in the same locale
         ]))
         ->assertSessionHasNoErrors();
 
-    expect(PageTranslation::query()->where('path', 'services/web')->where('locale', config('app.locale'))->exists())->toBeTrue();
+    expect(PageFixtures::rows()->where('field', 'path')->where('value', 'services/web')->where('locale', config('app.locale'))->exists())->toBeTrue();
 });
 
 test('the same slug is allowed in a different locale', function (): void {
@@ -90,7 +89,7 @@ test('the same slug is allowed in a different locale', function (): void {
         ]))
         ->assertSessionHasNoErrors();
 
-    expect(PageTranslation::query()->where('locale', 'az')->where('path', 'about')->exists())->toBeTrue();
+    expect(PageFixtures::rows()->where('locale', 'az')->where('field', 'path')->where('value', 'about')->exists())->toBeTrue();
 });
 
 test('a path that is already used in the same locale is rejected', function (): void {
@@ -100,7 +99,7 @@ test('a path that is already used in the same locale is rejected', function (): 
         ->post(route('pages.store'), pagePayload())
         ->assertSessionHasErrors('translations.'.config('app.locale').'.slug');
 
-    expect(PageTranslation::query()->where('path', 'about')->count())->toBe(1);
+    expect(PageFixtures::rows()->where('field', 'path')->where('value', 'about')->count())->toBe(1);
 });
 
 test('a slug that uses a reserved system path is rejected', function (): void {
@@ -220,8 +219,8 @@ test('renaming a parent updates the paths of its descendants in every locale', f
         ->put(route('pages.update', $parent), pagePayload(['status' => 'published'], [config('app.locale') => ['title' => 'Offers', 'slug' => 'offers']]))
         ->assertSessionHasNoErrors();
 
-    expect(PageTranslation::query()->where('page_id', $child->id)->value('path'))->toBe('offers/web')
-        ->and(PageTranslation::query()->where('page_id', $grandchild->id)->value('path'))->toBe('offers/web/design');
+    expect(PageFixtures::values($child->id)['path'])->toBe('offers/web')
+        ->and(PageFixtures::values($grandchild->id)['path'])->toBe('offers/web/design');
 });
 
 test('a page cannot be moved under its own child', function (): void {
@@ -238,25 +237,25 @@ test('a page cannot be moved under its own child', function (): void {
 test('a locale cannot be removed while a child page still uses it', function (): void {
     $parent = PageFixtures::create([], ['locale' => config('app.locale'), 'slug' => 'services', 'path' => 'services']);
     PageFixtures::create(['parent_id' => $parent->id], ['locale' => config('app.locale'), 'slug' => 'web', 'path' => 'services/web']);
-    PageTranslation::factory()->create(['page_id' => $parent->id, 'locale' => 'az', 'slug' => 'xidmet', 'path' => 'xidmet']);
-    PageTranslation::factory()->create(['page_id' => Page::query()->where('parent_id', $parent->id)->value('id'), 'locale' => 'az', 'slug' => 'veb', 'path' => 'xidmet/veb']);
+    PageFixtures::addTranslation($parent, 'az', ['slug' => 'xidmet', 'path' => 'xidmet']);
+    PageFixtures::addTranslation(Page::query()->where('parent_id', $parent->id)->first(), 'az', ['slug' => 'veb', 'path' => 'xidmet/veb']);
 
     $this->actingAs(pageAdmin())
         ->put(route('pages.update', $parent), pagePayload([], [config('app.locale') => ['title' => 'Services', 'slug' => 'services']]))
         ->assertSessionHasErrors('translations.az.slug');
 
-    expect(PageTranslation::query()->where('page_id', $parent->id)->where('locale', 'az')->exists())->toBeTrue();
+    expect(PageFixtures::values($parent->id, 'az') !== [])->toBeTrue();
 });
 
 test('a locale can be removed when no child uses it', function (): void {
     $page = PageFixtures::create([], ['locale' => config('app.locale'), 'slug' => 'news', 'path' => 'news']);
-    PageTranslation::factory()->create(['page_id' => $page->id, 'locale' => 'az', 'slug' => 'xeberler', 'path' => 'xeberler']);
+    PageFixtures::addTranslation($page, 'az', ['slug' => 'xeberler', 'path' => 'xeberler']);
 
     $this->actingAs(pageAdmin())
         ->put(route('pages.update', $page), pagePayload([], [config('app.locale') => ['title' => 'News', 'slug' => 'news']]))
         ->assertSessionHasNoErrors();
 
-    expect(PageTranslation::query()->where('page_id', $page->id)->where('locale', 'az')->exists())->toBeFalse();
+    expect(PageFixtures::values($page->id, 'az') !== [])->toBeFalse();
 });
 
 test('a page with children cannot be deleted and the error reaches the list page', function (): void {
@@ -289,7 +288,7 @@ test('assigning a new homepage moves the flag, keeps one homepage and gives the 
     expect($first->refresh()->is_homepage)->toBeFalse()
         ->and($second->refresh()->is_homepage)->toBeTrue()
         ->and(Page::query()->where('is_homepage', true)->count())->toBe(1)
-        ->and(PageTranslation::query()->where('page_id', $second->id)->value('path'))->toBe('/');
+        ->and(PageFixtures::values($second->id)['path'])->toBe('/');
 });
 
 test('the database rejects a second homepage', function (): void {
@@ -381,7 +380,7 @@ test('a body longer than 200000 characters is accepted and stored', function ():
         ->post(route('pages.store'), pagePayload([], [config('app.locale') => ['title' => 'Long', 'slug' => 'long-body', 'body' => $body]]))
         ->assertSessionHasNoErrors();
 
-    expect(PageTranslation::query()->where('slug', 'long-body')->value('body'))->toBe($body);
+    expect(PageFixtures::values(Page::query()->value('id'))['body'])->toBe($body);
 });
 
 test('a markdown body is stored as written, with its format', function (): void {
@@ -391,10 +390,10 @@ test('a markdown body is stored as written, with its format', function (): void 
         ->post(route('pages.store'), pagePayload([], [config('app.locale') => ['title' => 'Md', 'slug' => 'md-body', 'body' => $markdown, 'body_format' => 'markdown']]))
         ->assertSessionHasNoErrors();
 
-    $translation = PageTranslation::query()->where('slug', 'md-body')->first();
+    $translation = PageFixtures::values(Page::query()->value('id'));
 
-    expect($translation?->body)->toBe(trim($markdown))
-        ->and($translation?->body_format)->toBe(BodyFormatEnum::Markdown);
+    expect($translation['body'] ?? null)->toBe(trim($markdown))
+        ->and($translation['body_format'] ?? null)->toBe(BodyFormatEnum::Markdown->value);
 });
 
 test('the body is sanitised before it is stored', function (): void {
@@ -404,7 +403,7 @@ test('the body is sanitised before it is stored', function (): void {
         ->post(route('pages.store'), $payload)
         ->assertSessionHasNoErrors();
 
-    $body = PageTranslation::query()->where('slug', 'safe')->value('body');
+    $body = PageFixtures::values(Page::query()->value('id'))['body'];
 
     expect($body)->toContain('<p>Hi</p>')
         ->and($body)->not->toContain('script');
@@ -419,15 +418,15 @@ test('a new homepage takes the root path and the old homepage keeps its slug pat
         ->post(route('pages.homepage', $new))
         ->assertSessionHasNoErrors();
 
-    expect(PageTranslation::query()->where('page_id', $old->id)->value('path'))->toBe('home')
-        ->and(PageTranslation::query()->where('page_id', $new->id)->value('path'))->toBe('/')
-        ->and(PageTranslation::query()->where('page_id', $child->id)->value('path'))->toBe('home/contact');
+    expect(PageFixtures::values($old->id)['path'])->toBe('home')
+        ->and(PageFixtures::values($new->id)['path'])->toBe('/')
+        ->and(PageFixtures::values($child->id)['path'])->toBe('home/contact');
 });
 
 test('the homepage assignment is rejected with a validation error when the old slug is taken', function (): void {
     $old = PageFixtures::create(['is_homepage' => true], ['slug' => 'home', 'path' => '/']);
     PageFixtures::create([], ['slug' => 'home-2', 'path' => 'home-2']);
-    PageTranslation::query()->where('page_id', $old->id)->update(['slug' => 'home-2']);
+    PageFixtures::rows()->where('translatable_id', $old->id)->where('field', 'slug')->update(['value' => 'home-2']);
     $new = PageFixtures::create([], ['slug' => 'landing', 'path' => 'landing']);
 
     $this->actingAs(pageAdmin())
@@ -444,7 +443,7 @@ test('a blank locale is skipped even when its body is empty', function (): void 
         ]))
         ->assertSessionHasNoErrors();
 
-    expect(PageTranslation::query()->where('locale', 'ru')->exists())->toBeFalse();
+    expect(PageFixtures::rows()->where('locale', 'ru')->exists())->toBeFalse();
 });
 
 test('the list page passes the sort state back so the header can toggle the direction', function (): void {

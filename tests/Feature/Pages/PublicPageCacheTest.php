@@ -3,7 +3,6 @@
 use App\Models\User;
 use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
 use App\Modules\Auth\Models\Role;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -41,7 +40,7 @@ test('a cached page keeps its props until the clear cache button is pressed', fu
     $this->get("/{$this->locale}/about")
         ->assertInertia(fn (Assert $page) => $page->where('body', '<p>Old</p>'));
 
-    DB::table('page_translations')->where('path', 'about')->update(['body' => '<p>New</p>']);
+    PageFixtures::rows()->where('field', 'body')->where('value', '<p>Old</p>')->update(['value' => '<p>New</p>']);
 
     $this->get("/{$this->locale}/about")
         ->assertInertia(fn (Assert $page) => $page->where('body', '<p>Old</p>'));
@@ -60,7 +59,7 @@ test('saving a translation clears its cached props without the button', function
     $this->get("/{$this->locale}/news")
         ->assertInertia(fn (Assert $page) => $page->where('body', '<p>Old</p>'));
 
-    $page->translationFor($this->locale)->update(['body' => '<p>Saved</p>']);
+    $page->syncTranslations([$this->locale => ['body' => '<p>Saved</p>']]);
 
     $this->get("/{$this->locale}/news")
         ->assertInertia(fn (Assert $page) => $page->where('body', '<p>Saved</p>'));
@@ -71,7 +70,7 @@ test('the preview always shows the saved body, not the cached one', function ():
 
     $this->get("/{$this->locale}/draft-page");
 
-    DB::table('page_translations')->where('path', 'draft-page')->update(['body' => '<p>New</p>']);
+    PageFixtures::rows()->where('field', 'body')->where('value', '<p>Old</p>')->update(['value' => '<p>New</p>']);
 
     $previewUrl = URL::temporarySignedRoute('pages.preview.show', now()->addMinutes(30), ['page' => $page, 'locale' => $this->locale]);
 

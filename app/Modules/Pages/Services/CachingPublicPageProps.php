@@ -2,9 +2,9 @@
 
 namespace App\Modules\Pages\Services;
 
-use App\Modules\Pages\Models\PageTranslation;
 use App\Modules\Pages\Services\Contracts\PublicPagePropsContract;
 use App\Modules\Pages\Support\PublicPageCache;
+use App\Modules\Translation\Support\LocalizedRecord;
 
 /**
  * Decorator around the props builder. The first request for a page and locale builds the props, and later
@@ -18,11 +18,11 @@ final class CachingPublicPageProps implements PublicPagePropsContract
         private readonly PublicPageCache $cache,
     ) {}
 
-    public function forTranslation(PageTranslation $translation): array
+    public function forTranslation(LocalizedRecord $translation): array
     {
         /** @var array{page: array<string, mixed>, body: string|null} $props */
         $props = $this->cache->remember(
-            $translation->page_id,
+            $translation->owner->getKey(),
             $translation->locale,
             fn (): array => $this->inner->forTranslation($translation),
         );

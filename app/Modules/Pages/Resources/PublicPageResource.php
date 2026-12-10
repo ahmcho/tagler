@@ -4,16 +4,18 @@ namespace App\Modules\Pages\Resources;
 
 use App\Modules\Meta\Services\SeoMetaResolver;
 use App\Modules\Pages\Enums\LocaleEnum;
-use App\Modules\Pages\Models\PageTranslation;
+use App\Modules\Pages\Models\Page;
+use App\Modules\Translation\Support\LocalizedRecord;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 
 /**
- * What a visitor may see for one locale. The `page` relation must be set, with its translations, to read the
- * layout, the alternates and the meta.
+ * What a visitor may see for one locale. The owner page needs its translations loaded, to read the alternates.
  *
- * @mixin PageTranslation
+ * @mixin LocalizedRecord
+ *
+ * @property-read Page $owner
  */
 class PublicPageResource extends JsonResource
 {
@@ -22,7 +24,7 @@ class PublicPageResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $seo = app(SeoMetaResolver::class)->resolve($this->page, $this->locale);
+        $seo = app(SeoMetaResolver::class)->resolve($this->owner, $this->locale);
         $canonicalUrl = Arr::pull($seo, 'canonical_url');
 
         return [
@@ -30,7 +32,7 @@ class PublicPageResource extends JsonResource
             'title' => $this->title,
             'subtitle' => $this->subtitle,
             'path' => $this->path,
-            'layout' => $this->page?->layout,
+            'layout' => $this->owner->layout,
             'seo' => $seo,
             'canonical_url' => $canonicalUrl,
             'alternates' => $this->alternates(),
@@ -64,25 +66,21 @@ class PublicPageResource extends JsonResource
      */
     private function alternates(): array
     {
-        $translations = $this->page?->translations;
+        $locales = $this->owner->availableLocales();
 
-        if ($translations === null || $translations->count() < 2) {
+        if (count($locales) < 2) {
             return [];
         }
 
-        $alternates = $translations
-            ->sortBy('locale')
-            ->map(fn (PageTranslation $translation): array => [
-                'hreflang' => $translation->locale,
-                'url' => $translation->absoluteUrl(),
-            ])
-            ->values()
-            ->all();
+        sort($locales);
 
-        $default = $this->page->translationFor(LocaleEnum::default());
+        $alternates = array_map(fn (string $locale): array => [
+            'hreflang' => $locale,
+            'url' => $this->owner->absoluteUrl($locale),
+        ], $locales);
 
-        if ($default !== null) {
-            $alternates[] = ['hreflang' => 'x-default', 'url' => $default->absoluteUrl()];
+        if (in_array(LocaleEnum::default(), $locales, true)) {
+            $alternates[] = ['hreflang' => 'x-default', 'url' => $this->owner->absoluteUrl(LocaleEnum::default())];
         }
 
         return $alternates;

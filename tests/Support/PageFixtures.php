@@ -2,8 +2,11 @@
 
 namespace Tests\Support;
 
+use App\Modules\Pages\Database\Factories\PageFactory;
 use App\Modules\Pages\Models\Page;
-use App\Modules\Pages\Models\PageTranslation;
+use App\Modules\Translation\Models\ModelTranslation;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Arr;
 
 /**
  * Builds a page with one translation for tests. Pass `path` in the translation for a nested page.
@@ -12,18 +15,49 @@ final class PageFixtures
 {
     /**
      * @param  array<string, mixed>  $attributes  Page columns, for example `parent_id` or `is_homepage`.
-     * @param  array<string, mixed>  $translation  Translation columns, for example `slug`, `path` or `locale`.
+     * @param  array<string, mixed>  $translation  Translation fields, for example `slug`, `path` or `locale`.
      */
     public static function create(array $attributes = [], array $translation = []): Page
     {
-        $page = Page::factory()->create($attributes);
-
-        PageTranslation::factory()->create([
-            ...$translation,
-            'page_id' => $page->id,
-        ]);
+        $page = Page::factory()
+            ->withTranslation($translation['locale'] ?? null, Arr::except($translation, 'locale'))
+            ->create($attributes);
 
         return $page->load('translations');
+    }
+
+    /**
+     * Adds one more locale to a saved page. Fields not given get the factory values.
+     *
+     * @param  array<string, mixed>  $values  Translation fields, for example `slug` or `path`.
+     */
+    public static function addTranslation(Page $page, string $locale, array $values = []): void
+    {
+        $page->syncTranslations([$locale => PageFactory::translationValues($values)]);
+    }
+
+    /**
+     * The stored fields of one page in one locale, read from the database: field => value.
+     *
+     * @return array<string, string>
+     */
+    public static function values(int $pageId, ?string $locale = null): array
+    {
+        return self::rows()
+            ->where('translatable_id', $pageId)
+            ->where('locale', $locale ?? config('app.locale'))
+            ->pluck('value', 'field')
+            ->all();
+    }
+
+    /**
+     * The model_translations rows of all pages.
+     *
+     * @return Builder<ModelTranslation>
+     */
+    public static function rows(): Builder
+    {
+        return ModelTranslation::query()->where('translatable_type', 'page');
     }
 
     /**

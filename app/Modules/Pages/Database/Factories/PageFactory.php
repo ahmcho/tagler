@@ -2,12 +2,13 @@
 
 namespace App\Modules\Pages\Database\Factories;
 
+use App\Modules\Pages\Enums\BodyFormatEnum;
 use App\Modules\Pages\Enums\PageStatusEnum;
 use App\Modules\Pages\Models\Page;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * Creates the locale-independent page row. Use `Tests\Support\PageFixtures` to add a translation too.
+ * Creates the locale-independent page row. Add a locale with `withTranslation()`.
  *
  * @extends Factory<Page>
  */
@@ -45,5 +46,37 @@ class PageFactory extends Factory
     public function homepage(): static
     {
         return $this->state(fn (): array => ['is_homepage' => true]);
+    }
+
+    /**
+     * Adds one locale after the page is created. Values not given get the `translationValues()` defaults.
+     *
+     * @param  array<string, mixed>  $values  field => value
+     */
+    public function withTranslation(?string $locale = null, array $values = []): static
+    {
+        return $this->afterCreating(fn (Page $page) => $page->syncTranslations([
+            $locale ?? config('app.locale') => self::translationValues($values),
+        ]));
+    }
+
+    /**
+     * One locale's fields: a random title and slug, a path equal to the slug and an HTML body, overridden by `$values`.
+     *
+     * @param  array<string, mixed>  $values  field => value
+     * @return array<string, mixed>
+     */
+    public static function translationValues(array $values = []): array
+    {
+        $slug = $values['slug'] ?? fake()->unique()->slug(2);
+
+        return [
+            'title' => fake()->sentence(3),
+            'slug' => $slug,
+            'path' => $slug,
+            'body' => '<p>'.fake()->paragraph().'</p>',
+            'body_format' => BodyFormatEnum::Html,
+            ...$values,
+        ];
     }
 }

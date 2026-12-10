@@ -35,9 +35,21 @@ class PageRepository extends EloquentRepository implements PageRepositoryContrac
         return $this->model->newQuery()
             ->whereHas('translations', fn (Builder $translations) => $translations
                 ->where('locale', $locale)
-                ->where('path', $path->value))
+                ->where('field', 'path')
+                ->where('value', $path->value))
             ->with('translations')
             ->first();
+    }
+
+    public function pathIsTaken(string $locale, string $path, ?int $ignorePageId = null): bool
+    {
+        return $this->model->newQuery()
+            ->whereHas('translations', fn (Builder $translations) => $translations
+                ->where('locale', $locale)
+                ->where('field', 'path')
+                ->where('value', $path))
+            ->when($ignorePageId !== null, fn (Builder $query) => $query->whereKeyNot($ignorePageId))
+            ->exists();
     }
 
     public function countLiveByLocalizedPaths(string $locale, array $paths, CarbonInterface $now): int
@@ -49,7 +61,8 @@ class PageRepository extends EloquentRepository implements PageRepositoryContrac
         return $this->model->newQuery()
             ->whereHas('translations', fn (Builder $translations) => $translations
                 ->where('locale', $locale)
-                ->whereIn('path', $paths))
+                ->where('field', 'path')
+                ->whereIn('value', $paths))
             ->whereIn('status', [PageStatusEnum::Published, PageStatusEnum::Scheduled])
             ->tap(fn (Builder $query) => $this->whereLiveAt($query, $now))
             ->count();
@@ -71,7 +84,7 @@ class PageRepository extends EloquentRepository implements PageRepositoryContrac
         return $this->model->newQuery()
             ->where('parent_id', $page->id)
             ->whereIn('status', [PageStatusEnum::Published, PageStatusEnum::Scheduled])
-            ->whereHas('translations', fn (Builder $translations) => $translations->where('locale', $locale))
+            ->whereHas('translations', fn (Builder $translations) => $translations->where('locale', $locale)->where('field', 'slug'))
             ->tap(fn (Builder $query) => $this->whereLiveAt($query, $now))
             ->with('translations')
             ->get();
@@ -197,8 +210,8 @@ class PageRepository extends EloquentRepository implements PageRepositoryContrac
         $direction = strtolower($direction) === 'desc' ? 'desc' : 'asc';
 
         $query->orderByRaw(
-            '(select title from page_translations where page_translations.page_id = pages.id and page_translations.locale = ? limit 1) '.$direction,
-            [LocaleEnum::default()],
+            "(select value from model_translations where model_translations.translatable_type = ? and model_translations.translatable_id = pages.id and model_translations.locale = ? and model_translations.field = 'title' limit 1) ".$direction,
+            [$this->model->getMorphClass(), LocaleEnum::default()],
         );
     }
 
@@ -229,7 +242,7 @@ class PageRepository extends EloquentRepository implements PageRepositoryContrac
      *
      * @param  Builder<Page>  $query
      */
-    private function whereDefaultLocaleTranslationLike(Builder $query, string $column, mixed $term): void
+    private function whereDefaultLocaleTranslationLike(Builder $query, string $field, mixed $term): void
     {
         $term = trim((string) $term);
 
@@ -239,6 +252,7 @@ class PageRepository extends EloquentRepository implements PageRepositoryContrac
 
         $query->whereHas('translations', fn (Builder $translations) => $translations
             ->where('locale', LocaleEnum::default())
-            ->whereLike($column, "%{$term}%"));
+            ->where('field', $field)
+            ->whereLike('value', "%{$term}%"));
     }
 }

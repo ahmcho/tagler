@@ -1,7 +1,6 @@
 <?php
 
 use App\Modules\Meta\Models\SeoMeta;
-use App\Modules\Pages\Models\PageTranslation;
 use App\Modules\Pages\Support\PagePath;
 use Tests\Support\PageFixtures;
 
@@ -15,7 +14,7 @@ function siteUrlFor(string $path): string
 
 test('each locale is its own canonical URL', function (): void {
     $page = PageFixtures::create(['status' => 'published'], ['locale' => 'en', 'title' => 'About us', 'slug' => 'about', 'path' => 'about']);
-    PageTranslation::factory()->create(['page_id' => $page->id, 'locale' => 'az', 'title' => 'Haqqımızda', 'slug' => 'haqqimizda', 'path' => 'haqqimizda']);
+    PageFixtures::addTranslation($page, 'az', ['title' => 'Haqqımızda', 'slug' => 'haqqimizda', 'path' => 'haqqimizda']);
 
     $html = $this->get('/az/haqqimizda')->assertOk()->getContent();
 
@@ -28,7 +27,7 @@ test('each locale is its own canonical URL', function (): void {
 
 test('a translated page links every locale and the default locale as x-default', function (): void {
     $page = PageFixtures::create(['status' => 'published'], ['locale' => 'en', 'title' => 'About us', 'slug' => 'about', 'path' => 'about']);
-    PageTranslation::factory()->create(['page_id' => $page->id, 'locale' => 'az', 'title' => 'Haqqımızda', 'slug' => 'haqqimizda', 'path' => 'haqqimizda']);
+    PageFixtures::addTranslation($page, 'az', ['title' => 'Haqqımızda', 'slug' => 'haqqimizda', 'path' => 'haqqimizda']);
 
     $html = $this->get('/az/haqqimizda')->assertOk()->getContent();
 
@@ -49,7 +48,7 @@ test('a page with one translation has no hreflang links', function (): void {
 
 test('a translated homepage links the root address for the default locale and the locale prefix for others', function (): void {
     $page = PageFixtures::create(['is_homepage' => true, 'status' => 'published'], ['locale' => 'en', 'title' => 'Home', 'slug' => 'home', 'path' => PagePath::HOMEPAGE]);
-    PageTranslation::factory()->create(['page_id' => $page->id, 'locale' => 'az', 'title' => 'Ana səhifə', 'slug' => 'ana', 'path' => PagePath::HOMEPAGE]);
+    PageFixtures::addTranslation($page, 'az', ['title' => 'Ana səhifə', 'slug' => 'ana', 'path' => PagePath::HOMEPAGE]);
 
     $html = $this->get('/az')->assertOk()->getContent();
 
@@ -69,7 +68,7 @@ test('the homepage canonical URL is the root address', function (): void {
 
 test('a page without a default-locale translation is still its own canonical URL and has no x-default', function (): void {
     $page = PageFixtures::create(['status' => 'published'], ['locale' => 'az', 'title' => 'Yalnız', 'slug' => 'yalniz', 'path' => 'yalniz']);
-    PageTranslation::factory()->create(['page_id' => $page->id, 'locale' => 'ru', 'title' => 'Только', 'slug' => 'tolko', 'path' => 'tolko']);
+    PageFixtures::addTranslation($page, 'ru', ['title' => 'Только', 'slug' => 'tolko', 'path' => 'tolko']);
 
     $html = $this->get('/az/yalniz')->assertOk()->getContent();
 

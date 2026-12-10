@@ -8,6 +8,7 @@ use App\Modules\Pages\Enums\BodyFormatEnum;
 use App\Modules\Pages\Enums\LocaleEnum;
 use App\Modules\Pages\Enums\PageStatusEnum;
 use App\Modules\Pages\Models\Page;
+use Illuminate\Support\Arr;
 
 /**
  * Builds the form values for the page form.
@@ -29,7 +30,7 @@ trait HasPageFormValues
             'layout' => $page->layout ?? '',
             'theme_layout' => $page === null || $page->theme_layout,
             'translations' => collect(LocaleEnum::codes())
-                ->mapWithKeys(fn (string $locale): array => [$locale => $page?->translationFor($locale)?->only(self::TRANSLATION_FIELDS)])
+                ->mapWithKeys(fn (string $locale): array => [$locale => $page?->translationFor($locale) === null ? null : Arr::only($page->translationFor($locale)->values, self::TRANSLATION_FIELDS)])
                 ->all(),
         ];
     }
@@ -160,8 +161,8 @@ trait HasPageFormValues
             ->get()
             ->map(fn (Page $candidate): array => [
                 'id' => $candidate->id,
-                'title' => $candidate->translationFor($defaultLocale)->title ?? '#'.$candidate->id,
-                'path' => $candidate->translationFor($defaultLocale)->path ?? '',
+                'title' => $candidate->translationFor($defaultLocale)?->title ?? '#'.$candidate->id,
+                'path' => $candidate->translationFor($defaultLocale)?->path ?? '',
             ])
             ->values()
             ->all();

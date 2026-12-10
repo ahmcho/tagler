@@ -7,11 +7,17 @@ use App\Modules\Media\Models\Media;
 use App\Modules\Meta\Concerns\HasSeoMeta;
 use App\Modules\Meta\Contracts\SeoMetableContract;
 use App\Modules\Pages\Database\Factories\PageFactory;
+use App\Modules\Pages\Enums\BodyFormatEnum;
+use App\Modules\Pages\Enums\LocaleEnum;
 use App\Modules\Pages\Enums\PageStatusEnum;
 use App\Modules\Pages\Observers\PageObserver;
+use App\Modules\Pages\Support\MarkdownRenderer;
+use App\Modules\Pages\Support\PagePath;
 use App\Modules\Pages\Support\PublicPageCache;
 use App\Modules\Settings\Concerns\HasLocalDates;
 use App\Modules\Settings\Support\LocalDateFormatter;
+use App\Modules\Translation\Concerns\HasTranslations;
+use App\Modules\Translation\Models\ModelTranslation;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
@@ -26,8 +32,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
- * Locale-independent page data. Titles, slugs, paths and content live in
- * PageTranslation, one row per locale.
+ * Locale-independent page data. Titles, slugs, paths and bodies live in model_translations, one row per locale and
+ * field. A locale exists when it has a title and a slug.
  *
  * @property int $id
  * @property int|null $parent_id
@@ -39,7 +45,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $publish_time Time of day as `HH:MM`
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at
- * @property-read Collection<int, PageTranslation> $translations
+ * @property-read Collection<int, ModelTranslation> $translations
  */
 #[Table(name: 'pages')]
 #[UseFactory(PageFactory::class)]
@@ -48,7 +54,7 @@ use Illuminate\Support\Carbon;
 class Page extends Model implements SeoMetableContract
 {
     /** @use HasFactory<PageFactory> */
-    use HasActivityLogs, HasFactory, HasLocalDates, HasSeoMeta;
+    use HasActivityLogs, HasFactory, HasLocalDates, HasSeoMeta, HasTranslations;
 
     /**
      * The moment the page goes live, from its date and time. Null when the page
@@ -79,13 +85,72 @@ class Page extends Model implements SeoMetableContract
     }
 
     /**
-     * The translation for one locale. Needs the `translations` relation loaded.
-     * Never falls back to another locale: a missing translation means the page
-     * does not exist in that locale.
+     * @return array<int, string>
      */
-    public function translationFor(string $locale): ?PageTranslation
+    public static function translatableFields(): array
     {
-        return $this->translations->firstWhere('locale', $locale);
+        return ['title', 'subtitle', 'slug', 'path', 'body', 'body_format'];
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public static function requiredLocaleFields(): array
+    {
+        return ['title', 'slug'];
+    }
+
+    /**
+     * The HTML a visitor sees in one locale. Markdown bodies are rendered here, so the stored text stays as written.
+     * Needs the `translations` relation loaded.
+     */
+    public function renderedBody(string $locale): ?string
+    {
+        $translation = $this->translationFor($locale);
+
+        if (! filled($translation?->body)) {
+            return null;
+        }
+
+        return BodyFormatEnum::tryFrom((string) $translation->body_format) === BodyFormatEnum::Markdown
+            ? app(MarkdownRenderer::class)->render($translation->body)
+            : $translation->body;
+    }
+
+    /**
+     * The address a visitor uses in one locale, for example `/en/about`. The homepage has no path segment. Null when
+     * the page does not exist in that locale.
+     */
+    public function publicUrl(string $locale): ?string
+    {
+        $path = $this->translationFor($locale)?->path;
+
+        if ($path === null) {
+            return null;
+        }
+
+        return $path === PagePath::HOMEPAGE ? "/{$locale}" : "/{$locale}/{$path}";
+    }
+
+    /**
+     * The absolute public address, built from APP_URL. It does not depend on the request host, because the public
+     * props are cached. The default-locale homepage is the root address `/`.
+     */
+    public function absoluteUrl(string $locale): ?string
+    {
+        $path = $this->translationFor($locale)?->path;
+
+        if ($path === null) {
+            return null;
+        }
+
+        $base = rtrim((string) config('app.url'), '/');
+
+        if ($path === PagePath::HOMEPAGE) {
+            return $locale === LocaleEnum::default() ? $base.'/' : $base.'/'.$locale;
+        }
+
+        return $base.'/'.$locale.'/'.$path;
     }
 
     public function seoContentTitle(string $locale): ?string
@@ -98,7 +163,7 @@ class Page extends Model implements SeoMetableContract
      */
     public function seoDescriptionSource(string $locale): ?string
     {
-        return $this->translationFor($locale)?->renderedBody();
+        return $this->renderedBody($locale);
     }
 
     /**
@@ -111,7 +176,7 @@ class Page extends Model implements SeoMetableContract
 
     public function seoUrl(string $locale): ?string
     {
-        return $this->translationFor($locale)?->absoluteUrl();
+        return $this->absoluteUrl($locale);
     }
 
     public function seoOgType(): string
@@ -146,11 +211,11 @@ class Page extends Model implements SeoMetableContract
     }
 
     /**
-     * @return HasMany<PageTranslation, $this>
+     * A translation also changes the hreflang links of the other locales, so every locale of the page is cleared.
      */
-    public function translations(): HasMany
+    protected function translationsChanged(): void
     {
-        return $this->hasMany(PageTranslation::class);
+        $this->seoMetaChanged();
     }
 
     /**

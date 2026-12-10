@@ -4,13 +4,12 @@ namespace App\Modules\Pages\Services;
 
 use App\Modules\Meta\Repositories\Contracts\SeoMetaRepositoryContract;
 use App\Modules\Pages\Concerns\HasPageTranslations;
+use App\Modules\Pages\Enums\BodyFormatEnum;
 use App\Modules\Pages\Enums\PageStatusEnum;
 use App\Modules\Pages\Models\Page;
 use App\Modules\Pages\Models\PageRevision;
-use App\Modules\Pages\Models\PageTranslation;
 use App\Modules\Pages\Repositories\Contracts\PageRepositoryContract;
 use App\Modules\Pages\Repositories\Contracts\PageRevisionRepositoryContract;
-use App\Modules\Pages\Repositories\Contracts\PageTranslationRepositoryContract;
 use App\Modules\Pages\Services\Contracts\PageServiceContract;
 use App\Modules\Pages\Support\PagePath;
 use App\Modules\Settings\Support\LocalDateFormatter;
@@ -34,7 +33,6 @@ class PageService extends BaseCrudService implements PageServiceContract
 
     public function __construct(
         private readonly PageRepositoryContract $pageRepository,
-        private readonly PageTranslationRepositoryContract $translationRepository,
         private readonly PageRevisionRepositoryContract $revisionRepository,
         private readonly SeoMetaRepositoryContract $seoMetaRepository,
     ) {
@@ -92,10 +90,7 @@ class PageService extends BaseCrudService implements PageServiceContract
             $page->is_homepage = true;
             $page->save();
 
-            foreach ($this->translationRepository->forPage($page) as $translation) {
-                $translation->path = PagePath::HOMEPAGE;
-                $translation->save();
-            }
+            $page->syncTranslations(array_fill_keys($page->load('translations')->availableLocales(), ['path' => PagePath::HOMEPAGE]));
 
             $this->refreshDescendantPaths($page);
 
@@ -186,12 +181,12 @@ class PageService extends BaseCrudService implements PageServiceContract
     {
         $parent = $this->findParent($parentId);
 
-        return $parent === null || $this->translationRepository->find($parent, $locale) !== null;
+        return $parent === null || $parent->load('translations')->translationFor($locale) !== null;
     }
 
     public function pathIsTaken(string $locale, PagePath $path, ?int $ignorePageId = null): bool
     {
-        return $this->translationRepository->pathIsTaken($locale, $path->value, $ignorePageId);
+        return $this->pageRepository->pathIsTaken($locale, $path->value, $ignorePageId);
     }
 
     /**
@@ -225,14 +220,15 @@ class PageService extends BaseCrudService implements PageServiceContract
             'publish_time' => $page->publish_time,
             'layout' => $page->layout,
             'theme_layout' => $page->theme_layout,
-            'translations' => $page->translations
-                ->mapWithKeys(fn (PageTranslation $translation): array => [$translation->locale => [
-                    'title' => $translation->title,
-                    'subtitle' => $translation->subtitle,
-                    'slug' => $translation->slug,
-                    'body' => $translation->body,
-                    'body_format' => $translation->body_format,
-                ]])
+            'translations' => collect($page->translationsMap())
+                ->only($page->availableLocales())
+                ->map(fn (array $values): array => [
+                    'title' => $values['title'],
+                    'subtitle' => $values['subtitle'] ?? null,
+                    'slug' => $values['slug'],
+                    'body' => $values['body'] ?? null,
+                    'body_format' => $values['body_format'] ?? BodyFormatEnum::Html->value,
+                ])
                 ->all(),
         ];
     }
@@ -252,18 +248,21 @@ class PageService extends BaseCrudService implements PageServiceContract
         $current->is_homepage = false;
         $current->save();
 
-        foreach ($this->translationRepository->forPage($current) as $translation) {
-            $path = $this->pathUnder(null, $translation->locale, $translation->slug);
+        $paths = [];
 
-            if ($this->translationRepository->pathIsTaken($translation->locale, $path->value, $current->id)) {
+        foreach ($current->availableLocales() as $locale) {
+            $path = $this->pathUnder(null, $locale, (string) $current->translationFor($locale)->slug);
+
+            if ($this->pageRepository->pathIsTaken($locale, $path->value, $current->id)) {
                 throw ValidationException::withMessages([
                     'is_homepage' => __('pages.errors.path_taken', ['path' => $path->value]),
                 ]);
             }
 
-            $translation->path = $path->value;
-            $translation->save();
+            $paths[$locale] = ['path' => $path->value];
         }
+
+        $current->syncTranslations($paths);
 
         $this->refreshDescendantPaths($current);
     }

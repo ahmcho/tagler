@@ -1,12 +1,16 @@
 <?php
 
+use App\Modules\Pages\Models\Page;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\PageFixtures;
 
 /**
- * Runs the data migration of the page SEO fields, starting from the old shape that `down()` restores.
+ * Runs the data migration of the page SEO fields, starting from the old shape that `down()` restores. The later move
+ * to model_translations is rolled back first, because this migration works on page_translations.
  */
 beforeEach(function (): void {
+    $this->laterMigration = require base_path('app/Modules/Pages/Database/Migrations/2026_12_10_174711_move_page_translations_to_model_translations.php');
+    $this->laterMigration->down();
+
     $this->migration = require base_path('app/Modules/Pages/Database/Migrations/2026_12_04_200100_move_seo_fields_to_seo_meta.php');
     $this->migration->down();
 });
@@ -15,11 +19,25 @@ afterEach(function (): void {
     if (DB::getSchemaBuilder()->hasColumn('page_translations', 'seo_title')) {
         $this->migration->up();
     }
+
+    $this->laterMigration->up();
 });
 
+/**
+ * A page with one row in the old page_translations table.
+ */
+function pageWithOldTranslation(string $slug): Page
+{
+    $page = Page::factory()->create();
+
+    DB::table('page_translations')->insert(['page_id' => $page->id, 'locale' => 'en', 'title' => 'T', 'slug' => $slug, 'path' => $slug]);
+
+    return $page;
+}
+
 test('up copies the page SEO fields into seo_meta and drops the columns', function (): void {
-    $withSeo = PageFixtures::create([], ['locale' => 'en', 'slug' => 'a', 'path' => 'a']);
-    PageFixtures::create([], ['locale' => 'en', 'slug' => 'b', 'path' => 'b']);
+    $withSeo = pageWithOldTranslation('a');
+    pageWithOldTranslation('b');
     DB::table('page_translations')->where('page_id', $withSeo->id)->update(['seo_title' => 'Title', 'seo_description' => str_repeat('d', 500)]);
 
     $this->migration->up();
@@ -30,7 +48,7 @@ test('up copies the page SEO fields into seo_meta and drops the columns', functi
 });
 
 test('down restores the columns and copies the values back', function (): void {
-    $page = PageFixtures::create([], ['locale' => 'en', 'slug' => 'a', 'path' => 'a']);
+    $page = pageWithOldTranslation('a');
     DB::table('page_translations')->where('page_id', $page->id)->update(['seo_title' => 'Title', 'seo_description' => 'Text']);
     $this->migration->up();
 

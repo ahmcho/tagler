@@ -15,18 +15,31 @@ use InvalidArgumentException;
 trait HasPageTranslations
 {
     /**
-     * Writes the translations sent for the page. A locale with a blank title or slug is removed.
+     * Writes the translations sent for the page in one sync, so the change is logged once. A locale with a blank
+     * title or slug is removed, with its meta.
      *
      * @param  array<string, array<string, mixed>>  $translations
      */
     private function syncTranslations(Page $page, ?Page $parent, array $translations): void
     {
         $active = $this->activeTranslations($translations);
-
-        $this->deleteInactiveTranslations($page, $active);
+        $removed = $this->removedLocales($page, $active);
+        $byLocale = array_fill_keys($removed, ['title' => null]);
 
         foreach ($active as $locale => $translation) {
-            $this->saveTranslation($page, $parent, (string) $locale, $translation);
+            $byLocale[$locale] = $this->translationAttributes($translation, $this->freePath($page, $parent, (string) $locale, $translation));
+        }
+
+        $page->syncTranslations($byLocale);
+
+        foreach ($removed as $locale) {
+            $this->seoMetaRepository->deleteFor($page, $locale);
+        }
+
+        foreach ($active as $locale => $translation) {
+            if (is_array($translation['meta'] ?? null)) {
+                $this->seoMetaRepository->saveFor($page, (string) $locale, $translation['meta']);
+            }
         }
     }
 
@@ -45,44 +58,42 @@ trait HasPageTranslations
     }
 
     /**
+     * The saved locales the payload no longer sends. A locale that a child page still uses cannot be removed.
+     *
      * @param  array<string, array<string, mixed>>  $active
+     * @return array<int, string>
      */
-    private function deleteInactiveTranslations(Page $page, array $active): void
+    private function removedLocales(Page $page, array $active): array
     {
-        foreach ($this->translationRepository->forPage($page) as $existing) {
-            if (isset($active[$existing->locale])) {
-                continue;
-            }
+        $removed = array_values(array_diff($page->load('translations')->availableLocales(), array_keys($active)));
 
-            if ($this->hasDescendantTranslation($page, $existing->locale)) {
+        foreach ($removed as $locale) {
+            if ($this->hasDescendantTranslation($page, $locale)) {
                 throw ValidationException::withMessages([
-                    "translations.{$existing->locale}.slug" => __('pages.errors.locale_used_by_children', ['locale' => $existing->locale]),
+                    "translations.{$locale}.slug" => __('pages.errors.locale_used_by_children', ['locale' => $locale]),
                 ]);
             }
-
-            $this->translationRepository->deleteForLocale($page, $existing->locale);
-            $this->seoMetaRepository->deleteFor($page, $existing->locale);
         }
+
+        return $removed;
     }
 
     /**
+     * The path of the translation, when no other page uses it in that locale.
+     *
      * @param  array<string, mixed>  $translation
      */
-    private function saveTranslation(Page $page, ?Page $parent, string $locale, array $translation): void
+    private function freePath(Page $page, ?Page $parent, string $locale, array $translation): PagePath
     {
         $path = $this->translationPath($page, $parent, $locale, $translation);
 
-        if ($this->translationRepository->pathIsTaken($locale, $path->value, $page->id)) {
+        if ($this->pageRepository->pathIsTaken($locale, $path->value, $page->id)) {
             throw ValidationException::withMessages([
                 "translations.{$locale}.slug" => __('pages.errors.path_taken', ['path' => $path->value]),
             ]);
         }
 
-        $this->translationRepository->save($page, $locale, $this->translationAttributes($translation, $path));
-
-        if (is_array($translation['meta'] ?? null)) {
-            $this->seoMetaRepository->saveFor($page, $locale, $translation['meta']);
-        }
+        return $path;
     }
 
     /**
@@ -147,7 +158,7 @@ trait HasPageTranslations
         $base = PagePath::homepage();
 
         if ($parent !== null) {
-            $parentTranslation = $this->translationRepository->find($parent, $locale);
+            $parentTranslation = $parent->loadMissing('translations')->translationFor($locale);
 
             if ($parentTranslation === null) {
                 throw ValidationException::withMessages([
@@ -197,7 +208,7 @@ trait HasPageTranslations
     private function hasDescendantTranslation(Page $page, string $locale): bool
     {
         foreach ($this->pageRepository->childrenOf($page) as $child) {
-            if ($this->translationRepository->find($child, $locale) !== null || $this->hasDescendantTranslation($child, $locale)) {
+            if ($child->load('translations')->translationFor($locale) !== null || $this->hasDescendantTranslation($child, $locale)) {
                 return true;
             }
         }
@@ -212,13 +223,22 @@ trait HasPageTranslations
     private function refreshDescendantPaths(Page $page): void
     {
         foreach ($this->pageRepository->childrenOf($page) as $child) {
-            foreach ($this->translationRepository->forPage($child) as $translation) {
-                if ($this->translationRepository->find($page, $translation->locale) === null) {
+            $paths = [];
+
+            foreach ($child->load('translations')->availableLocales() as $locale) {
+                if ($page->translationFor($locale) === null) {
                     continue;
                 }
 
-                $translation->path = $this->pathUnder($page, $translation->locale, $translation->slug)->value;
-                $translation->save();
+                $path = $this->pathUnder($page, $locale, (string) $child->translationFor($locale)->slug)->value;
+
+                if ($path !== $child->translationFor($locale)->path) {
+                    $paths[$locale] = ['path' => $path];
+                }
+            }
+
+            if ($paths !== []) {
+                $child->syncTranslations($paths);
             }
 
             $this->refreshDescendantPaths($child);

@@ -3,9 +3,9 @@
 namespace App\Modules\Pages\Services;
 
 use App\Modules\Pages\Models\Page;
-use App\Modules\Pages\Models\PageTranslation;
 use App\Modules\Pages\Repositories\Contracts\PageRepositoryContract;
 use App\Modules\Settings\Support\LocalDateFormatter;
+use App\Modules\Translation\Support\LocalizedRecord;
 
 /**
  * Lists the live child pages of a page in one locale, sorted by title. Children
@@ -18,9 +18,9 @@ class PageChildrenResolver
     /**
      * @return array<int, array{title: string, url: string}>
      */
-    public function forTranslation(PageTranslation $translation): array
+    public function forTranslation(LocalizedRecord $translation): array
     {
-        $page = $translation->page;
+        $page = $translation->owner;
 
         if (! $page instanceof Page) {
             return [];
