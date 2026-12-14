@@ -11,6 +11,10 @@ fi
 
 trap 'kill -TERM $PHP_PID $VITE_PID 2>/dev/null' TERM INT
 
+# A state file from an earlier container run can hold a PID that a new process now uses.
+# Octane then reports "Server is already running" and does not start.
+rm -f "${OCTANE_STATE_FILE:-storage/logs/octane-server-state.json}"
+
 php artisan octane:start --server=swoole --host=0.0.0.0 --port="${APP_PORT:-8000}" &
 PHP_PID=$!
 
