@@ -89,3 +89,14 @@ describe('view count', function (): void {
         expect($this->post->fresh()->view_count)->toBe(0);
     });
 });
+
+test('the list and a post use the words of the requested locale', function (): void {
+    $other = collect(config('app.supported_locales'))->pluck('code')->first(fn (string $code): bool => $code !== config('app.locale'));
+    Post::factory()->withTranslation($other, ['slug' => 'salam'])->create();
+
+    $this->get("/{$other}/blog")->assertInertia(fn (Assert $page) => $page
+        ->where('page.title', trans('blog.public.index_title', [], $other))
+        ->where('labels.read_more', trans('blog.public.read_more', [], $other)));
+    $this->get("/{$other}/blog/salam")->assertInertia(fn (Assert $page) => $page
+        ->where('labels.about_author', trans('blog.public.about_author', [], $other)));
+});

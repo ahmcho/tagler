@@ -30,6 +30,7 @@ class PublicBlogController extends Controller
 
     public function index(Request $request, string $locale): Response
     {
+        app()->setLocale($locale);
         $pageNumber = filter_var($request->query('page', '1'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         $props = $pageNumber === false ? null : $this->props->forIndex($locale, $pageNumber);
 
@@ -37,11 +38,12 @@ class PublicBlogController extends Controller
             return PublicNotFoundController::response($request);
         }
 
-        return $this->render($request, $locale, $this->themes->componentFor('blog.index', self::INDEX_VIEW), $props);
+        return $this->render($request, $this->themes->componentFor('blog.index', self::INDEX_VIEW), $props);
     }
 
     public function show(Request $request, PostRepositoryContract $posts, string $locale, string $slug): Response
     {
+        app()->setLocale($locale);
         $post = $posts->findLiveBySlug($locale, $slug, LocalDateFormatter::now());
 
         if ($post === null) {
@@ -50,16 +52,15 @@ class PublicBlogController extends Controller
 
         $request->attributes->set(CountPostView::POST_ATTRIBUTE, $post->id);
 
-        return $this->render($request, $locale, $this->themes->componentFor('blog.post', self::POST_VIEW), $this->props->forPost($post, $locale));
+        return $this->render($request, $this->themes->componentFor('blog.post', self::POST_VIEW), $this->props->forPost($post, $locale));
     }
 
     /**
      * @param  array<string, mixed>  $props
      */
-    private function render(Request $request, string $locale, string $component, array $props): Response
+    private function render(Request $request, string $component, array $props): Response
     {
         Inertia::setRootView('public');
-        app()->setLocale($locale);
 
         return Inertia::render($component, [
             ...$props,
