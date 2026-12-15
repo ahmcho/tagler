@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\User;
+use App\Modules\Media\Models\Media;
+use Inertia\Testing\AssertableInertia;
 
 test('profile page is displayed', function (): void {
     $user = User::factory()->create();
@@ -82,4 +84,84 @@ test('correct password must be provided to delete account', function (): void {
         ->assertRedirect(route('profile.edit'));
 
     expect($user->fresh())->not->toBeNull();
+});
+
+test('the profile page shows the avatar and the bio of each locale', function (): void {
+    $user = User::factory()->create();
+    $avatar = Media::factory()->public()->create();
+    $user->attachSingle(User::AVATAR_COLLECTION, $avatar);
+    $user->syncTranslations(['en' => ['bio' => 'I write about tea.']]);
+
+    $response = $this->actingAs($user)->get(route('profile.edit'));
+
+    $response->assertInertia(fn (AssertableInertia $page) => $page
+        ->where('avatar', $avatar->uuid)
+        ->where('bio', ['en' => 'I write about tea.']));
+});
+
+test('the profile page hides an avatar that is no longer public', function (): void {
+    $user = User::factory()->create();
+    $user->attachSingle(User::AVATAR_COLLECTION, Media::factory()->create());
+
+    $response = $this->actingAs($user)->get(route('profile.edit'));
+
+    $response->assertInertia(fn (AssertableInertia $page) => $page->where('avatar', null));
+});
+
+test('the avatar and the bio of each locale can be saved', function (): void {
+    $user = User::factory()->create();
+    $avatar = Media::factory()->public()->create();
+
+    $response = $this->actingAs($user)->patch(route('profile.update'), [
+        'name' => $user->name,
+        'email' => $user->email,
+        'avatar' => $avatar->uuid,
+        'bio' => ['az' => 'Çay haqqında yazıram.', 'en' => 'I write about tea.', 'ru' => ''],
+    ]);
+
+    $response->assertSessionHasNoErrors()->assertRedirect(route('profile.edit'));
+    expect($user->singleMedia(User::AVATAR_COLLECTION)?->is($avatar))->toBeTrue()
+        ->and($user->load('translations')->translationsMap())->toBe([
+            'az' => ['bio' => 'Çay haqqında yazıram.'],
+            'en' => ['bio' => 'I write about tea.'],
+        ]);
+});
+
+test('an empty avatar removes the avatar', function (): void {
+    $user = User::factory()->create();
+    $user->attachSingle(User::AVATAR_COLLECTION, Media::factory()->public()->create());
+
+    $this->actingAs($user)->patch(route('profile.update'), [
+        'name' => $user->name,
+        'email' => $user->email,
+        'avatar' => '',
+    ])->assertSessionHasNoErrors();
+
+    expect($user->singleMedia(User::AVATAR_COLLECTION))->toBeNull();
+});
+
+test('a private avatar is refused', function (): void {
+    $user = User::factory()->create();
+
+    $response = $this->actingAs($user)->patch(route('profile.update'), [
+        'name' => $user->name,
+        'email' => $user->email,
+        'avatar' => Media::factory()->create()->uuid,
+    ]);
+
+    $response->assertSessionHasErrors(['avatar' => __('meta.validation.image_not_public')]);
+    $this->assertDatabaseCount('mediables', 0);
+});
+
+test('a bio longer than 500 characters is refused', function (): void {
+    $user = User::factory()->create();
+
+    $response = $this->actingAs($user)->patch(route('profile.update'), [
+        'name' => $user->name,
+        'email' => $user->email,
+        'bio' => ['en' => str_repeat('a', 501)],
+    ]);
+
+    $response->assertSessionHasErrors('bio.en');
+    expect($user->load('translations')->translationsMap())->toBe([]);
 });

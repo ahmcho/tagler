@@ -5,7 +5,9 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Modules\Auth\Concerns\HasActivityLogs;
 use App\Modules\Auth\Enums\ModelStatusEnum;
+use App\Modules\Media\Concerns\HasMedia;
 use App\Modules\Settings\Concerns\HasLocalDates;
+use App\Modules\Translation\Concerns\HasTranslations;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -57,7 +59,9 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasActivityLogs, HasFactory, HasLocalDates, HasRoles, Notifiable, TwoFactorAuthenticatable;
+    use HasActivityLogs, HasFactory, HasLocalDates, HasMedia, HasRoles, HasTranslations, Notifiable, TwoFactorAuthenticatable;
+
+    public const string AVATAR_COLLECTION = 'avatar';
 
     /**
      * @var array<string, mixed>
@@ -65,6 +69,22 @@ class User extends Authenticatable
     protected $attributes = [
         'status' => ModelStatusEnum::Active,
     ];
+
+    /**
+     * @return array<int, string>
+     */
+    public static function translatableFields(): array
+    {
+        return ['bio'];
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public static function requiredLocaleFields(): array
+    {
+        return ['bio'];
+    }
 
     /**
      * Get the attributes that should be cast.
