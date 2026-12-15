@@ -1,4 +1,4 @@
-import { Link, useForm } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
 import { FileText } from 'lucide-react';
 import { ResourceEditContent } from '@/components/resource/resource-edit-content';
 import { FieldLabel } from '@/components/tailgrids/core/field';
@@ -8,18 +8,15 @@ import type {
     PageParentOption,
 } from '@/modules/pages/components/page-form';
 import { PageFields } from '@/modules/pages/components/page-form';
+import {
+    RevisionList,
+    RevisionNotice,
+} from '@/modules/pages/components/revision-history';
+import type {
+    LoadedRevision,
+    Revision,
+} from '@/modules/pages/components/revision-history';
 import { edit, index, preview, update } from '@/routes/pages';
-
-type Revision = {
-    id: number;
-    created_at: string;
-    user: string | null;
-};
-
-type LoadedRevision = {
-    id: number;
-    created_at: string;
-} | null;
 
 type Props = {
     parents: PageParentOption[];
@@ -70,7 +67,7 @@ function EditForm({
         >
             {loadedRevision && (
                 <RevisionNotice
-                    pageId={model.id}
+                    editUrl={edit.url(model.id)}
                     createdAt={loadedRevision.created_at}
                 />
             )}
@@ -89,37 +86,11 @@ function EditForm({
             />
 
             <RevisionList
-                pageId={model.id}
+                editUrl={edit.url(model.id)}
                 revisions={revisions}
                 openRevisionId={loadedRevision?.id ?? null}
             />
         </ResourceEditContent>
-    );
-}
-
-function RevisionNotice({
-    pageId,
-    createdAt,
-}: {
-    pageId: number;
-    createdAt: string;
-}) {
-    return (
-        <div
-            role="status"
-            className="flex flex-col gap-2 rounded-lg border border-base-300 bg-background-50 p-4 text-sm"
-        >
-            <p className="text-title-50">
-                You are editing the version saved on {createdAt}. Nothing has
-                changed yet. Save to make this version the current one.
-            </p>
-            <Link
-                href={edit.url(pageId)}
-                className="w-fit text-primary-500 hover:underline"
-            >
-                Discard and show the current version
-            </Link>
-        </div>
     );
 }
 
@@ -155,49 +126,6 @@ function PreviewLinks({
                     </a>
                 ))}
             </div>
-        </div>
-    );
-}
-
-function RevisionList({
-    pageId,
-    revisions,
-    openRevisionId,
-}: {
-    pageId: number;
-    revisions: Revision[];
-    openRevisionId: number | null;
-}) {
-    if (revisions.length === 0) {
-        return null;
-    }
-
-    return (
-        <div className="flex flex-col gap-2">
-            <FieldLabel>History</FieldLabel>
-            <ul className="flex flex-col gap-2">
-                {revisions.map((revision) => (
-                    <li
-                        key={revision.id}
-                        className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-base-300 px-3 py-2 text-sm"
-                    >
-                        <span className="text-title-50">
-                            {revision.created_at}
-                            {revision.user ? ` · ${revision.user}` : ''}
-                        </span>
-                        {revision.id === openRevisionId ? (
-                            <span className="text-title-50">Open now</span>
-                        ) : (
-                            <Link
-                                href={`${edit.url(pageId)}?revision=${revision.id}`}
-                                className="text-primary-500 hover:underline"
-                            >
-                                Open this version
-                            </Link>
-                        )}
-                    </li>
-                ))}
-            </ul>
         </div>
     );
 }

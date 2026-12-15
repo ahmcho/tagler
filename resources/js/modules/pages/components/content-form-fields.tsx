@@ -1,0 +1,220 @@
+import { Info } from 'lucide-react';
+import {
+    ButtonContext,
+    Dialog,
+    DialogTrigger,
+    Popover,
+} from 'react-aria-components';
+import { FieldLabel } from '@/components/tailgrids/core/field';
+import {
+    InputGroup,
+    InputGroupAddon,
+    InputGroupButton,
+} from '@/components/tailgrids/core/input-group';
+import {
+    Select,
+    SelectContent,
+    SelectIndicator,
+    SelectItem,
+    SelectLabel,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/tailgrids/core/select';
+import {
+    formatTime,
+    TimePicker,
+    TimePickerTrigger,
+} from '@/components/tailgrids/core/time-picker';
+import { LocaleFlag } from '@/modules/pages/components/locale-flag';
+import { cn } from '@/utils/cn';
+
+/**
+ * Form parts shared by the page and post forms: language tabs, the status select, the publish time and error text.
+ * They take plain values and callbacks, so they work with any `useForm` data shape.
+ */
+
+export type ContentLocaleOption = {
+    code: string;
+    name: string;
+    country: string | null;
+};
+
+export type ContentStatus = 'draft' | 'published' | 'scheduled';
+
+type FormErrors = Record<string, string | undefined>;
+
+const STATUS_LABELS: Record<ContentStatus, string> = {
+    draft: 'Draft',
+    published: 'Published',
+    scheduled: 'Scheduled',
+};
+
+/** Reads a nested error key such as `translations.en.slug`, which typed form errors do not list. */
+export function errorFor(errors: object, key: string): string | undefined {
+    return (errors as FormErrors)[key];
+}
+
+function localeHasErrors(errors: object, localeCode: string): boolean {
+    return Object.keys(errors).some((key) =>
+        key.startsWith(`translations.${localeCode}.`),
+    );
+}
+
+/** Error text for fields that are not inside a react-aria text field, where FieldError renders nothing. */
+export function ErrorMessage({ message }: { message?: string }) {
+    return message ? (
+        <p className="text-sm text-input-error">{message}</p>
+    ) : null;
+}
+
+/** The language tabs. A tab turns red when its locale has any error. */
+export function LocaleTabs({
+    locales,
+    activeLocale,
+    errors,
+    onSelect,
+}: {
+    locales: ContentLocaleOption[];
+    activeLocale: string;
+    errors: object;
+    onSelect: (code: string) => void;
+}) {
+    return (
+        <div
+            role="tablist"
+            aria-label="Languages"
+            className="flex flex-wrap justify-center gap-2"
+        >
+            {locales.map((locale) => {
+                const isActive = activeLocale === locale.code;
+
+                return (
+                    <button
+                        key={locale.code}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        aria-label={locale.name}
+                        title={locale.name}
+                        onClick={() => onSelect(locale.code)}
+                        className={cn(
+                            'inline-flex items-center gap-2 rounded-lg border px-3 py-2',
+                            isActive
+                                ? 'border-primary-500 bg-primary-500 text-white'
+                                : 'border-base-300 text-title-50',
+                            localeHasErrors(errors, locale.code) &&
+                                'border-input-error-focus-border',
+                        )}
+                    >
+                        <LocaleFlag
+                            country={locale.country}
+                            label={locale.name}
+                        />
+                        <span className="text-sm font-medium">
+                            {locale.name}
+                        </span>
+                    </button>
+                );
+            })}
+        </div>
+    );
+}
+
+/** The status select with a help button that explains scheduling. */
+export function StatusSelect({
+    value,
+    onChange,
+    error,
+    helpText,
+}: {
+    value: ContentStatus;
+    onChange: (status: ContentStatus) => void;
+    error?: string;
+    helpText: string;
+}) {
+    return (
+        <div className="flex flex-col gap-1.5">
+            <Select
+                value={value}
+                onChange={(key) => onChange(String(key) as ContentStatus)}
+                isInvalid={Boolean(error)}
+            >
+                <SelectLabel>Status</SelectLabel>
+                <InputGroup
+                    className={cn(error && 'border-input-error-focus-border')}
+                >
+                    <SelectTrigger className="flex-1 rounded-none border-none bg-transparent shadow-none focus:border-none focus:ring-0">
+                        <SelectValue />
+                        <SelectIndicator />
+                    </SelectTrigger>
+                    <InputGroupAddon align="inline-end">
+                        <StatusHelp text={helpText} />
+                    </InputGroupAddon>
+                </InputGroup>
+                <SelectContent>
+                    {(Object.keys(STATUS_LABELS) as ContentStatus[]).map(
+                        (status) => (
+                            <SelectItem key={status} id={status}>
+                                {STATUS_LABELS[status]}
+                            </SelectItem>
+                        ),
+                    )}
+                </SelectContent>
+            </Select>
+            <ErrorMessage message={error} />
+        </div>
+    );
+}
+
+export function PublishTimeField({
+    value,
+    onChange,
+    hourCycle,
+    error,
+}: {
+    value: string;
+    onChange: (time: string) => void;
+    hourCycle: 12 | 24;
+    error: string | undefined;
+}) {
+    return (
+        <div className="flex w-full flex-col gap-1.5">
+            <FieldLabel>Publish time</FieldLabel>
+            <TimePicker hourCycle={hourCycle} value={value} onChange={onChange}>
+                <TimePickerTrigger
+                    className={cn(
+                        'min-w-37.5 justify-start',
+                        error && 'border-input-error-focus-border',
+                    )}
+                >
+                    {formatTime(value, hourCycle) || 'Select time'}
+                </TimePickerTrigger>
+            </TimePicker>
+            <ErrorMessage message={error} />
+        </div>
+    );
+}
+
+/** Small info button by the status field. Its popover explains scheduling. */
+function StatusHelp({ text }: { text: string }) {
+    return (
+        <ButtonContext.Provider value={null}>
+            <DialogTrigger>
+                <InputGroupButton aria-label="About scheduling">
+                    <Info aria-hidden="true" />
+                </InputGroupButton>
+                <Popover
+                    placement="bottom end"
+                    className="max-w-72 rounded-xl bg-dropdown-background p-3 text-sm text-title-50 shadow-md outline-hidden"
+                >
+                    <Dialog
+                        aria-label="About scheduling"
+                        className="outline-none"
+                    >
+                        <p>{text}</p>
+                    </Dialog>
+                </Popover>
+            </DialogTrigger>
+        </ButtonContext.Provider>
+    );
+}

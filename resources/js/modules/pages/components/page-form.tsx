@@ -1,25 +1,13 @@
 import type { InertiaFormProps } from '@inertiajs/react';
 import { usePage } from '@inertiajs/react';
 import { today } from '@internationalized/date';
-import { Info } from 'lucide-react';
 import { useState } from 'react';
-import {
-    ButtonContext,
-    Dialog,
-    DialogTrigger,
-    Popover,
-} from 'react-aria-components';
 import {
     DatePickerField,
     toCalendarDate,
 } from '@/components/date-picker-field';
 import { FieldError, FieldLabel } from '@/components/tailgrids/core/field';
 import { Input } from '@/components/tailgrids/core/input';
-import {
-    InputGroup,
-    InputGroupAddon,
-    InputGroupButton,
-} from '@/components/tailgrids/core/input-group';
 import {
     Select,
     SelectContent,
@@ -30,11 +18,6 @@ import {
     SelectValue,
 } from '@/components/tailgrids/core/select';
 import { TextField } from '@/components/tailgrids/core/text-field';
-import {
-    formatTime,
-    TimePicker,
-    TimePickerTrigger,
-} from '@/components/tailgrids/core/time-picker';
 import { Toggle } from '@/components/tailgrids/core/toggle';
 import { SeoMetaFields } from '@/modules/meta/components/seo-meta-fields';
 import { automaticMetaText } from '@/modules/meta/lib/automatic-meta';
@@ -43,7 +26,17 @@ import type {
     SeoMetaFormData,
     SeoMetaStrings,
 } from '@/modules/meta/types';
-import { LocaleFlag } from '@/modules/pages/components/locale-flag';
+import {
+    ErrorMessage,
+    errorFor,
+    LocaleTabs,
+    PublishTimeField,
+    StatusSelect,
+} from '@/modules/pages/components/content-form-fields';
+import type {
+    ContentLocaleOption,
+    ContentStatus,
+} from '@/modules/pages/components/content-form-fields';
 import {
     publishError,
     scheduleError,
@@ -51,7 +44,6 @@ import {
 } from '@/modules/pages/components/page-schedule';
 import { RichTextEditor } from '@/modules/pages/components/rich-text-editor';
 import type { BodyFormatValue } from '@/modules/pages/components/rich-text-editor';
-import { cn } from '@/utils/cn';
 
 export type PageParentOption = {
     id: number;
@@ -59,13 +51,9 @@ export type PageParentOption = {
     path: string;
 };
 
-export type PageLocaleOption = {
-    code: string;
-    name: string;
-    country: string | null;
-};
+export type PageLocaleOption = ContentLocaleOption;
 
-export type PageStatus = 'draft' | 'published' | 'scheduled';
+export type PageStatus = ContentStatus;
 
 /** The meta props the page create and edit controllers send. */
 type PageMetaProps = {
@@ -75,12 +63,6 @@ type PageMetaProps = {
 
 /** Select key for "No parent". React Aria keys cannot be null. */
 const NO_PARENT_KEY = '__none__';
-
-const STATUS_LABELS: Record<PageStatus, string> = {
-    draft: 'Draft',
-    published: 'Published',
-    scheduled: 'Scheduled',
-};
 
 export type PageTranslationFormData = {
     title: string;
@@ -122,15 +104,6 @@ function parentIdFromKey(key: unknown): number | null {
     return String(key) === NO_PARENT_KEY ? null : Number(key);
 }
 
-function localeHasErrors(
-    errors: InertiaFormProps<PageFormData>['errors'],
-    localeCode: string,
-): boolean {
-    return Object.keys(errors).some((key) =>
-        key.startsWith(`translations.${localeCode}.`),
-    );
-}
-
 type PageFormProps = { form: InertiaFormProps<PageFormData> };
 
 function ParentSelect({
@@ -167,130 +140,6 @@ function ParentSelect({
     );
 }
 
-function StatusSelect({ form }: PageFormProps) {
-    return (
-        <div className="flex flex-col gap-1.5">
-            <Select
-                value={form.data.status}
-                onChange={(key) => {
-                    form.setData('status', String(key) as PageStatus);
-                    form.clearErrors('publish_date', 'publish_time');
-                }}
-                isInvalid={Boolean(form.errors.status)}
-            >
-                <SelectLabel>Status</SelectLabel>
-                <InputGroup
-                    className={cn(
-                        form.errors.status && 'border-input-error-focus-border',
-                    )}
-                >
-                    <SelectTrigger className="flex-1 rounded-none border-none bg-transparent shadow-none focus:border-none focus:ring-0">
-                        <SelectValue />
-                        <SelectIndicator />
-                    </SelectTrigger>
-                    <InputGroupAddon align="inline-end">
-                        <StatusHelp />
-                    </InputGroupAddon>
-                </InputGroup>
-                <SelectContent>
-                    {(Object.keys(STATUS_LABELS) as PageStatus[]).map(
-                        (status) => (
-                            <SelectItem key={status} id={status}>
-                                {STATUS_LABELS[status]}
-                            </SelectItem>
-                        ),
-                    )}
-                </SelectContent>
-            </Select>
-            <ErrorMessage message={form.errors.status} />
-        </div>
-    );
-}
-
-function PublishTimeField({
-    form,
-    hourCycle,
-    error,
-}: PageFormProps & { hourCycle: 12 | 24; error: string | undefined }) {
-    return (
-        <div className="flex w-full flex-col gap-1.5">
-            <FieldLabel>Publish time</FieldLabel>
-            <TimePicker
-                hourCycle={hourCycle}
-                value={form.data.publish_time}
-                onChange={(next) => {
-                    form.setData('publish_time', next);
-                    form.clearErrors('publish_time');
-                }}
-            >
-                <TimePickerTrigger
-                    className={cn(
-                        'min-w-37.5 justify-start',
-                        error && 'border-input-error-focus-border',
-                    )}
-                >
-                    {formatTime(form.data.publish_time, hourCycle) ||
-                        'Select time'}
-                </TimePickerTrigger>
-            </TimePicker>
-            <ErrorMessage message={error} />
-        </div>
-    );
-}
-
-/** The language tabs. A tab turns red when its locale has any error. */
-function LocaleTabs({
-    locales,
-    activeLocale,
-    errors,
-    onSelect,
-}: {
-    locales: PageLocaleOption[];
-    activeLocale: string;
-    errors: InertiaFormProps<PageFormData>['errors'];
-    onSelect: (code: string) => void;
-}) {
-    return (
-        <div
-            role="tablist"
-            aria-label="Languages"
-            className="flex flex-wrap justify-center gap-2"
-        >
-            {locales.map((locale) => {
-                const isActive = activeLocale === locale.code;
-
-                return (
-                    <button
-                        key={locale.code}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        aria-label={locale.name}
-                        title={locale.name}
-                        onClick={() => onSelect(locale.code)}
-                        className={cn(
-                            'inline-flex items-center gap-2 rounded-lg border px-3 py-2',
-                            isActive
-                                ? 'border-primary-500 bg-primary-500 text-white'
-                                : 'border-base-300 text-title-50',
-                            localeHasErrors(errors, locale.code) &&
-                                'border-input-error-focus-border',
-                        )}
-                    >
-                        <LocaleFlag
-                            country={locale.country}
-                            label={locale.name}
-                        />
-                        <span className="text-sm font-medium">
-                            {locale.name}
-                        </span>
-                    </button>
-                );
-            })}
-        </div>
-    );
-}
-
 /**
  * Page fields. Page-wide fields come first. The locale tabs hold the fields
  * that differ per language. The shared `ResourceForm` provides the form and buttons.
@@ -311,7 +160,15 @@ export function PageFields({ form, parents, locales, defaultLocale }: Props) {
         <>
             <div className="grid gap-6 md:grid-cols-2">
                 <ParentSelect form={form} parents={parents} />
-                <StatusSelect form={form} />
+                <StatusSelect
+                    value={form.data.status}
+                    onChange={(status) => {
+                        form.setData('status', status);
+                        form.clearErrors('publish_date', 'publish_time');
+                    }}
+                    error={form.errors.status}
+                    helpText="A scheduled page goes live on its publish date and time. Both must be later than now. Times use UTC."
+                />
 
                 <DatePickerField
                     label="Publish date"
@@ -333,7 +190,11 @@ export function PageFields({ form, parents, locales, defaultLocale }: Props) {
                 />
 
                 <PublishTimeField
-                    form={form}
+                    value={form.data.publish_time}
+                    onChange={(next) => {
+                        form.setData('publish_time', next);
+                        form.clearErrors('publish_time');
+                    }}
                     hourCycle={timeHourCycle}
                     error={publishError(
                         form.errors.publish_time,
@@ -392,48 +253,6 @@ export function PageFields({ form, parents, locales, defaultLocale }: Props) {
     );
 }
 
-/** Small info button by the status field. Its popover explains scheduling. */
-function StatusHelp() {
-    return (
-        <ButtonContext.Provider value={null}>
-            <DialogTrigger>
-                <InputGroupButton aria-label="About scheduling">
-                    <Info aria-hidden="true" />
-                </InputGroupButton>
-                <Popover
-                    placement="bottom end"
-                    className="max-w-72 rounded-xl bg-dropdown-background p-3 text-sm text-title-50 shadow-md outline-hidden"
-                >
-                    <Dialog
-                        aria-label="About scheduling"
-                        className="outline-none"
-                    >
-                        <p>
-                            A scheduled page goes live on its publish date and
-                            time. Both must be later than now. Times use UTC.
-                        </p>
-                    </Dialog>
-                </Popover>
-            </DialogTrigger>
-        </ButtonContext.Provider>
-    );
-}
-
-/** Error text for fields that are not inside a react-aria text field, where FieldError renders nothing. */
-function ErrorMessage({ message }: { message?: string }) {
-    return message ? (
-        <p className="text-sm text-input-error">{message}</p>
-    ) : null;
-}
-
-/** Reads a nested error key such as `translations.en.slug`, which the typed form errors do not list. */
-function errorFor(
-    form: InertiaFormProps<PageFormData>,
-    key: string,
-): string | undefined {
-    return (form.errors as Record<string, string | undefined>)[key];
-}
-
 function LocaleFields({
     form,
     code,
@@ -472,34 +291,36 @@ function LocaleFields({
             <TextField
                 value={translation.title}
                 onChange={(value) => setField('title', value)}
-                invalid={Boolean(errorFor(form, field('title')))}
+                invalid={Boolean(errorFor(form.errors, field('title')))}
                 className="flex w-full flex-col gap-1.5"
             >
                 <FieldLabel>Title</FieldLabel>
                 <Input className="w-full" />
-                <FieldError>{errorFor(form, field('title'))}</FieldError>
+                <FieldError>{errorFor(form.errors, field('title'))}</FieldError>
             </TextField>
 
             <TextField
                 value={translation.subtitle}
                 onChange={(value) => setField('subtitle', value)}
-                invalid={Boolean(errorFor(form, field('subtitle')))}
+                invalid={Boolean(errorFor(form.errors, field('subtitle')))}
                 className="flex w-full flex-col gap-1.5"
             >
                 <FieldLabel>Subtitle</FieldLabel>
                 <Input className="w-full" />
-                <FieldError>{errorFor(form, field('subtitle'))}</FieldError>
+                <FieldError>
+                    {errorFor(form.errors, field('subtitle'))}
+                </FieldError>
             </TextField>
 
             <TextField
                 value={translation.slug}
                 onChange={(value) => setField('slug', value)}
-                invalid={Boolean(errorFor(form, field('slug')))}
+                invalid={Boolean(errorFor(form.errors, field('slug')))}
                 className="flex w-full flex-col gap-1.5"
             >
                 <FieldLabel>URL slug</FieldLabel>
                 <Input className="w-full" />
-                <FieldError>{errorFor(form, field('slug'))}</FieldError>
+                <FieldError>{errorFor(form.errors, field('slug'))}</FieldError>
             </TextField>
 
             <div className="flex flex-col gap-3">
@@ -517,9 +338,9 @@ function LocaleFields({
                             },
                         })
                     }
-                    invalid={Boolean(errorFor(form, field('body')))}
+                    invalid={Boolean(errorFor(form.errors, field('body')))}
                 />
-                <ErrorMessage message={errorFor(form, field('body'))} />
+                <ErrorMessage message={errorFor(form.errors, field('body'))} />
             </div>
 
             <SeoMetaFields
@@ -533,7 +354,9 @@ function LocaleFields({
                 })}
                 automatic={metaAutomatic}
                 strings={metaStrings}
-                errorFor={(name) => errorFor(form, `${field('meta')}.${name}`)}
+                errorFor={(name) =>
+                    errorFor(form.errors, `${field('meta')}.${name}`)
+                }
             />
         </>
     );
