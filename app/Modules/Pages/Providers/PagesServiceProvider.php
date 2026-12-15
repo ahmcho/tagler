@@ -84,7 +84,11 @@ class PagesServiceProvider extends ModuleServiceProvider
     {
         $name = request()->route()?->getName();
 
-        return $name === null || in_array($name, ['home', 'pages.localized', 'pages.preview.show'], true);
+        return $name === null || in_array($name, [
+            'home', 'pages.localized', 'pages.preview.show',
+            // The Blog module's public routes use the same public root view.
+            'blog.public.index', 'blog.public.show', 'blog.preview.show',
+        ], true);
     }
 
     private function registerConsole(): void

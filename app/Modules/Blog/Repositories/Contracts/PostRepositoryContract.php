@@ -5,6 +5,7 @@ namespace App\Modules\Blog\Repositories\Contracts;
 use App\Modules\Blog\Models\Post;
 use Carbon\CarbonInterface;
 use Crud\Repositories\Contracts\EloquentRepositoryContract;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 
 interface PostRepositoryContract extends EloquentRepositoryContract
@@ -27,6 +28,25 @@ interface PostRepositoryContract extends EloquentRepositoryContract
      * @param  array<int, int>  $positions  post id => position
      */
     public function savePositions(array $positions): void;
+
+    /**
+     * The live post that holds this slug in this locale, with its translations, or null.
+     */
+    public function findLiveBySlug(string $locale, string $slug, CarbonInterface $now): ?Post;
+
+    /**
+     * One page of the live posts that have this locale, newest first, with translations, cover and author name.
+     *
+     * @return LengthAwarePaginator<int, Post>
+     */
+    public function livePage(string $locale, CarbonInterface $now, int $perPage, int $page): LengthAwarePaginator;
+
+    /**
+     * The ids of the posts that use this image as their cover.
+     *
+     * @return list<int>
+     */
+    public function idsWithCover(int $mediaId): array;
 
     /**
      * Takes every part out of the series. Model events do not run, so the caller clears the cache.

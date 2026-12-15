@@ -1,5 +1,7 @@
 import { createInertiaApp } from '@inertiajs/react';
 import type { ComponentType } from 'react';
+import BlogIndex from '@/modules/blog/pages/blog/public/index';
+import BlogShow from '@/modules/blog/pages/blog/public/show';
 import NotFound from '@/modules/pages/pages/pages/public/not-found';
 import Show from '@/modules/pages/pages/pages/public/show';
 import { loadThemeTemplate, parseThemeComponent } from '@/theme/runtime';
@@ -16,6 +18,15 @@ import { loadThemeTemplate, parseThemeComponent } from '@/theme/runtime';
 const plainPages: Record<string, ComponentType<never>> = {
     'pages/public/not-found': NotFound,
     'pages/public/show': Show,
+    'blog/public/index': BlogIndex,
+    'blog/public/show': BlogShow,
+};
+
+/** The plain view for each theme template key. Any other key is a page. */
+const plainViewForKey: Record<string, string> = {
+    'not-found': 'pages/public/not-found',
+    'blog.index': 'blog/public/index',
+    'blog.post': 'blog/public/show',
 };
 
 async function loadThemed(name: string): Promise<ComponentType | null> {
@@ -33,9 +44,7 @@ function plainFallback(name: string): ComponentType {
     const plainName =
         parsed === null
             ? name
-            : parsed.key === 'not-found'
-              ? 'pages/public/not-found'
-              : 'pages/public/show';
+            : (plainViewForKey[parsed.key] ?? 'pages/public/show');
     const page = plainPages[plainName];
 
     if (!page) {

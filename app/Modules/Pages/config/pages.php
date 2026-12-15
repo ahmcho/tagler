@@ -4,8 +4,9 @@ return [
     /*
      * First path segments that a page may never use. Admin routes live under
      * /admin, and these names belong to the application and the web server.
+     * `blog` is the Blog module's list at /{locale}/blog (modules.blog.path).
      */
-    'reserved_paths' => ['admin', 'api', 'storage', 'build', 'up', 'livewire', 'sanctum', 'broadcasting'],
+    'reserved_paths' => ['admin', 'api', 'storage', 'build', 'up', 'livewire', 'sanctum', 'broadcasting', 'blog'],
 
     /*
      * Maximum number of segments in a page path, for example a/b/c is three.

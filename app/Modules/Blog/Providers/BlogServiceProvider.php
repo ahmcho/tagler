@@ -7,6 +7,7 @@ use App\Modules\Auth\Support\PermissionRegistry;
 use App\Modules\Blog\Console\Commands\PublishScheduledPosts;
 use App\Modules\Blog\Models\Post;
 use App\Modules\Blog\Models\Series;
+use App\Modules\Blog\Observers\CoverMediaObserver;
 use App\Modules\Blog\Repositories\Contracts\PostRepositoryContract;
 use App\Modules\Blog\Repositories\Contracts\PostRevisionRepositoryContract;
 use App\Modules\Blog\Repositories\Contracts\SeriesRepositoryContract;
@@ -18,6 +19,7 @@ use App\Modules\Blog\Services\Contracts\SeriesServiceContract;
 use App\Modules\Blog\Services\PostService;
 use App\Modules\Blog\Services\SeriesService;
 use App\Modules\Blog\Support\PublicPostCache;
+use App\Modules\Media\Models\Media;
 use App\Modules\Meta\Events\SeoDefaultsChanged;
 use Crud\Providers\ModuleServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
@@ -50,6 +52,7 @@ class BlogServiceProvider extends ModuleServiceProvider
 
         Relation::morphMap(['post' => Post::class, 'series' => Series::class]);
         Event::listen(SeoDefaultsChanged::class, fn () => $this->app->make(PublicPostCache::class)->flushAll());
+        Media::observe(CoverMediaObserver::class);
 
         $this->registerPermissions();
         $this->registerAbilities();

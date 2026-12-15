@@ -5,3 +5,10 @@
 export { ChildPages } from '@/theme/child-pages';
 export { PageHead } from '@/theme/page-head';
 export { RichContent } from '@/theme/rich-content';
+export {
+    AuthorBox,
+    Pagination,
+    PostList,
+    SeriesBox,
+    ThemeImg,
+} from '@/theme/blog';

@@ -25,4 +25,18 @@ return [
         'series_deleted' => 'Seriya silindi. Onun yazıları seriyasız saxlanıldı.',
         'series_reordered' => 'Hissələrin sırası saxlanıldı.',
     ],
+
+    'public' => [
+        'index_title' => 'Bloq',
+        'about_author' => 'Müəllif haqqında',
+        'series' => 'Seriya',
+        'previous' => 'Daha yeni yazılar',
+        'next' => 'Daha köhnə yazılar',
+        'empty' => 'Hələ yazı yoxdur.',
+        'read_more' => 'Ətraflı oxu',
+        'by' => 'Müəllif',
+        'part_of' => 'Hissə :number / :total',
+        'page_of' => 'Səhifə :number / :total',
+        'views' => '{0} Baxış yoxdur|[1,*] :count baxış',
+    ],
 ];

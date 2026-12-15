@@ -7,6 +7,7 @@ import type {
     PostFormProps,
     PostModel,
 } from '@/modules/blog/components/post-form';
+import { PreviewLinks } from '@/modules/pages/components/content-form-fields';
 import {
     RevisionList,
     RevisionNotice,
@@ -15,7 +16,7 @@ import type {
     LoadedRevision,
     Revision,
 } from '@/modules/pages/components/revision-history';
-import { edit, index, update } from '@/routes/posts';
+import { edit, index, preview, update } from '@/routes/posts';
 
 type Props = PostFormProps & {
     model: PostModel & { id: number };
@@ -50,6 +51,12 @@ function EditForm({ revisions, loadedRevision, ...props }: Props) {
             )}
 
             <PostFields form={form} {...props} />
+
+            <PreviewLinks
+                locales={props.locales}
+                translations={props.model.translations}
+                previewUrl={(code) => preview.url([props.model.id, code])}
+            />
 
             <RevisionList
                 editUrl={editUrl}

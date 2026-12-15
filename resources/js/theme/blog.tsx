@@ -1,0 +1,157 @@
+import { Link } from '@inertiajs/react';
+import type { ReactNode } from 'react';
+
+import type {
+    ThemeAuthor,
+    ThemeBlogLabels,
+    ThemeImage,
+    ThemePagination,
+    ThemePostSummary,
+    ThemeSeries,
+} from '@/theme/contract';
+
+/** A public image. Width and height reserve its space while it loads. */
+export function ThemeImg({
+    image,
+    className,
+    loading = 'lazy',
+}: {
+    image: ThemeImage;
+    className?: string;
+    loading?: 'lazy' | 'eager';
+}): ReactNode {
+    return (
+        <img
+            className={className}
+            src={image.url}
+            alt={image.alt}
+            width={image.width ?? undefined}
+            height={image.height ?? undefined}
+            loading={loading}
+        />
+    );
+}
+
+/** The "Part N of M" box with a link to each readable part. */
+export function SeriesBox({
+    series,
+    className,
+}: {
+    series: ThemeSeries;
+    className?: string;
+}): ReactNode {
+    return (
+        <nav className={className} aria-label={series.title}>
+            <p>
+                <strong>{series.title}</strong> · {series.label}
+            </p>
+            <ol>
+                {series.parts.map((part) => (
+                    <li key={part.url}>
+                        {part.current ? (
+                            <span aria-current="page">{part.title}</span>
+                        ) : (
+                            <Link href={part.url} prefetch="hover">
+                                {part.title}
+                            </Link>
+                        )}
+                    </li>
+                ))}
+            </ol>
+        </nav>
+    );
+}
+
+export function AuthorBox({
+    author,
+    labels,
+    className,
+}: {
+    author: ThemeAuthor;
+    labels: ThemeBlogLabels;
+    className?: string;
+}): ReactNode {
+    return (
+        <aside className={className}>
+            <h2>{labels.about_author}</h2>
+            {author.avatar && <ThemeImg image={author.avatar} />}
+            <p>
+                <strong>{author.name}</strong>
+            </p>
+            {author.bio && <p>{author.bio}</p>}
+        </aside>
+    );
+}
+
+/** The posts of one list page, or the empty text. */
+export function PostList({
+    posts,
+    labels,
+    className,
+}: {
+    posts: ThemePostSummary[];
+    labels: ThemeBlogLabels;
+    className?: string;
+}): ReactNode {
+    if (posts.length === 0) {
+        return <p className={className}>{labels.empty}</p>;
+    }
+
+    return (
+        <ul className={className}>
+            {posts.map((post) => (
+                <li key={post.url}>
+                    <article>
+                        {post.cover && <ThemeImg image={post.cover} />}
+                        <h2>
+                            <Link href={post.url} prefetch="hover">
+                                {post.title}
+                            </Link>
+                        </h2>
+                        {post.subtitle && <p>{post.subtitle}</p>}
+                        <p>
+                            <time>{post.published_at}</time>
+                            {post.author_name &&
+                                ` · ${labels.by}: ${post.author_name}`}
+                        </p>
+                        {post.excerpt && <p>{post.excerpt}</p>}
+                        <Link href={post.url} aria-hidden tabIndex={-1}>
+                            {labels.read_more}
+                        </Link>
+                    </article>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+/** Links to the newer and older list pages. Nothing renders on a single page. */
+export function Pagination({
+    pagination,
+    labels,
+    className,
+}: {
+    pagination: ThemePagination;
+    labels: ThemeBlogLabels;
+    className?: string;
+}): ReactNode {
+    if (pagination.last_page <= 1) {
+        return null;
+    }
+
+    return (
+        <nav className={className} aria-label={pagination.label}>
+            {pagination.previous_url && (
+                <Link href={pagination.previous_url} rel="prev">
+                    {labels.previous}
+                </Link>
+            )}
+            <span>{pagination.label}</span>
+            {pagination.next_url && (
+                <Link href={pagination.next_url} rel="next">
+                    {labels.next}
+                </Link>
+            )}
+        </nav>
+    );
+}

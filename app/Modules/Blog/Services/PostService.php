@@ -29,6 +29,8 @@ use Illuminate\Support\Facades\DB;
  * Owns the post rules: translations with their meta, the cover, the place of a post in its series and the
  * revision taken on each save.
  */
+use function Illuminate\Support\enum_value;
+
 class PostService extends BaseCrudService implements PostServiceContract
 {
     public function __construct(
@@ -93,14 +95,11 @@ class PostService extends BaseCrudService implements PostServiceContract
 
     public function publish(Post $post): Post
     {
-        $post->status = PostStatusEnum::Published;
-
-        if ($post->publish_date === null) {
-            $now = LocalDateFormatter::now();
-            $post->publish_date = $now->copy()->startOfDay();
-            $post->publish_time = $now->format('H:i');
-        }
-
+        $post->fill($this->stampPublishDate([
+            'status' => PostStatusEnum::Published,
+            'publish_date' => $post->publish_date,
+            'publish_time' => $post->publish_time,
+        ]));
         $post->save();
 
         return $post;
@@ -341,12 +340,32 @@ class PostService extends BaseCrudService implements PostServiceContract
     private function postAttributes(array $payload): array
     {
         return [
-            'status' => $payload['status'],
-            'publish_date' => $payload['publish_date'] ?? null,
-            'publish_time' => $payload['publish_time'] ?? null,
+            ...$this->stampPublishDate([
+                'status' => $payload['status'],
+                'publish_date' => $payload['publish_date'] ?? null,
+                'publish_time' => $payload['publish_time'] ?? null,
+            ]),
             'author_id' => $payload['author_id'] ?? null,
             'series_id' => $payload['series_id'] ?? null,
             ...(($payload['series_id'] ?? null) === null ? ['series_position' => null] : []),
         ];
+    }
+
+    /**
+     * A published post without a date gets the current date and time, so the blog list and the series order can
+     * sort it.
+     *
+     * @param  array{status: PostStatusEnum|string, publish_date: mixed, publish_time: mixed}  $attributes
+     * @return array{status: PostStatusEnum|string, publish_date: mixed, publish_time: mixed}
+     */
+    private function stampPublishDate(array $attributes): array
+    {
+        if (enum_value($attributes['status']) !== PostStatusEnum::Published->value || filled($attributes['publish_date'])) {
+            return $attributes;
+        }
+
+        $now = LocalDateFormatter::now();
+
+        return [...$attributes, 'publish_date' => $now->toDateString(), 'publish_time' => $now->format('H:i')];
     }
 }

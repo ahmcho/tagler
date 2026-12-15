@@ -25,4 +25,18 @@ return [
         'series_deleted' => 'Series deleted. Its posts are kept outside any series.',
         'series_reordered' => 'Order of the parts saved.',
     ],
+
+    'public' => [
+        'index_title' => 'Blog',
+        'about_author' => 'About the author',
+        'series' => 'Series',
+        'previous' => 'Newer posts',
+        'next' => 'Older posts',
+        'empty' => 'No posts yet.',
+        'read_more' => 'Read more',
+        'by' => 'Author',
+        'part_of' => 'Part :number of :total',
+        'page_of' => 'Page :number of :total',
+        'views' => '{0} No views|{1} :count view|[2,*] :count views',
+    ],
 ];

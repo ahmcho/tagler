@@ -75,7 +75,102 @@ export type ThemeTemplateProps = {
     children: ThemeChild[];
 };
 
-export type ThemeTemplate = ComponentType<ThemeTemplateProps>;
+/** A public image with its alt text. Width and height are null when unknown. */
+export type ThemeImage = {
+    url: string;
+    alt: string;
+    width: number | null;
+    height: number | null;
+};
+
+export type ThemeAuthor = {
+    name: string;
+    /** Plain text in the current locale, or null. */
+    bio: string | null;
+    avatar: ThemeImage | null;
+};
+
+/** The "Part N of M" box. It counts only the live parts that exist in the current locale. */
+export type ThemeSeries = {
+    title: string;
+    /** For example "Part 2 of 5", already in the current locale. */
+    label: string;
+    parts: { title: string; url: string; current: boolean }[];
+};
+
+export type ThemePost = {
+    title: string;
+    subtitle: string | null;
+    /** Plain text, or null. */
+    excerpt: string | null;
+    url: string;
+    cover: ThemeImage | null;
+    /** The publish date, formatted by the server. */
+    published_at: string;
+    view_count: number;
+    /** For example "12 views", already in the current locale. */
+    views_label: string;
+    author: ThemeAuthor | null;
+    series: ThemeSeries | null;
+};
+
+/** One post in the blog list. */
+export type ThemePostSummary = {
+    title: string;
+    subtitle: string | null;
+    excerpt: string | null;
+    url: string;
+    cover: ThemeImage | null;
+    published_at: string;
+    author_name: string | null;
+};
+
+export type ThemePagination = {
+    current_page: number;
+    last_page: number;
+    /** The newer page, or null on the first page. */
+    previous_url: string | null;
+    /** The older page, or null on the last page. */
+    next_url: string | null;
+    /** For example "Page 2 of 4", already in the current locale. */
+    label: string;
+};
+
+/** Words a blog template shows around the content, in the current locale. */
+export type ThemeBlogLabels = {
+    blog: string;
+    about_author: string;
+    series: string;
+    previous: string;
+    next: string;
+    empty: string;
+    read_more: string;
+    by: string;
+};
+
+/** Props of the `blog.index` template: one page of the live posts in the current locale. */
+export type ThemeBlogIndexProps = {
+    page: ThemePage;
+    theme: ThemeSettingsContext;
+    posts: ThemePostSummary[];
+    pagination: ThemePagination;
+    labels: ThemeBlogLabels;
+};
+
+/** Props of the `blog.post` template. */
+export type ThemeBlogPostProps = {
+    page: ThemePage;
+    theme: ThemeSettingsContext;
+    post: ThemePost;
+    /** Sanitised HTML written by the editor, or null when the locale has no body. Render it as is. */
+    body: string | null;
+    labels: ThemeBlogLabels;
+};
+
+export type ThemeTemplate =
+    | ComponentType<ThemeTemplateProps>
+    | ComponentType<ThemeBlogIndexProps>
+    | ComponentType<ThemeBlogPostProps>;
 
 /** What a theme's entry module exports. Keys are template keys from theme.json. */
 export type ThemeModule = {

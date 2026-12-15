@@ -218,3 +218,42 @@ function StatusHelp({ text }: { text: string }) {
         </ButtonContext.Provider>
     );
 }
+
+/**
+ * One link per saved locale that opens a signed preview in a new tab. Previews show the saved version of each locale,
+ * not the unsaved form, so pass the saved translations.
+ */
+export function PreviewLinks({
+    locales,
+    translations,
+    previewUrl,
+}: {
+    locales: ContentLocaleOption[];
+    translations: Record<string, { slug: string } | undefined>;
+    previewUrl: (localeCode: string) => string;
+}) {
+    const savable = locales.filter((locale) => translations[locale.code]?.slug);
+
+    if (savable.length === 0) {
+        return null;
+    }
+
+    return (
+        <div className="flex flex-col gap-2">
+            <FieldLabel>Preview the saved version</FieldLabel>
+            <div className="flex flex-wrap gap-4 text-sm">
+                {savable.map((locale) => (
+                    <a
+                        key={locale.code}
+                        href={previewUrl(locale.code)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-primary-500 hover:underline"
+                    >
+                        {locale.name}
+                    </a>
+                ))}
+            </div>
+        </div>
+    );
+}

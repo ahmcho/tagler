@@ -25,4 +25,18 @@ return [
         'series_deleted' => 'Серия удалена. Её записи сохранены вне серий.',
         'series_reordered' => 'Порядок частей сохранён.',
     ],
+
+    'public' => [
+        'index_title' => 'Блог',
+        'about_author' => 'Об авторе',
+        'series' => 'Серия',
+        'previous' => 'Новые записи',
+        'next' => 'Старые записи',
+        'empty' => 'Записей пока нет.',
+        'read_more' => 'Читать далее',
+        'by' => 'Автор',
+        'part_of' => 'Часть :number из :total',
+        'page_of' => 'Страница :number из :total',
+        'views' => '{0} Нет просмотров|:count просмотр|:count просмотра|:count просмотров',
+    ],
 ];

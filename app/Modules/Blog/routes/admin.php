@@ -2,6 +2,7 @@
 
 use App\Modules\Blog\Controllers\PostController;
 use App\Modules\Blog\Controllers\SeriesController;
+use App\Modules\Pages\Enums\LocaleEnum;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->middleware(['auth', 'verified'])->group(function (): void {
@@ -13,6 +14,9 @@ Route::prefix('admin')->middleware(['auth', 'verified'])->group(function (): voi
         ->except(['show']);
 
     Route::post('posts/{post}/publish', [PostController::class, 'publish'])->name('posts.publish');
+    Route::get('posts/{post}/preview/{locale}', [PostController::class, 'preview'])
+        ->where(['locale' => implode('|', LocaleEnum::codes())])
+        ->name('posts.preview');
     Route::post('posts/{post}/unpublish', [PostController::class, 'unpublish'])->name('posts.unpublish');
 
     Route::resource('series', SeriesController::class)

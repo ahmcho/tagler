@@ -9,6 +9,7 @@ use App\Modules\Pages\Enums\LocaleEnum;
 use App\Modules\Settings\Support\LocalDateFormatter;
 use Carbon\CarbonInterface;
 use Crud\Repositories\EloquentRepository;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -51,6 +52,39 @@ class PostRepository extends EloquentRepository implements PostRepositoryContrac
         foreach ($positions as $postId => $position) {
             $this->model->newQuery()->whereKey($postId)->update(['series_position' => $position]);
         }
+    }
+
+    public function findLiveBySlug(string $locale, string $slug, CarbonInterface $now): ?Post
+    {
+        return $this->model->newQuery()
+            ->whereHas('translations', fn (Builder $translations) => $translations
+                ->where('locale', $locale)
+                ->where('field', 'slug')
+                ->where('value', $slug))
+            ->tap(fn (Builder $query) => $this->whereStatusIsLive($query, $now))
+            ->with('translations')
+            ->first();
+    }
+
+    public function livePage(string $locale, CarbonInterface $now, int $perPage, int $page): LengthAwarePaginator
+    {
+        return $this->model->newQuery()
+            ->whereHas('translations', fn (Builder $translations) => $translations
+                ->where('locale', $locale)
+                ->where('field', 'slug'))
+            ->tap(fn (Builder $query) => $this->whereStatusIsLive($query, $now))
+            ->with(['translations', 'cover', 'author:id,name'])
+            ->orderByRaw('posts.publish_date DESC NULLS LAST, posts.publish_time DESC NULLS LAST')
+            ->orderByDesc('posts.id')
+            ->paginate($perPage, ['posts.*'], 'page', $page);
+    }
+
+    public function idsWithCover(int $mediaId): array
+    {
+        return $this->model->newQuery()
+            ->whereHas('cover', fn (Builder $media) => $media->whereKey($mediaId))
+            ->pluck('id')
+            ->all();
     }
 
     public function detachSeries(int $seriesId): void

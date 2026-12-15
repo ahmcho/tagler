@@ -16,6 +16,7 @@ use App\Modules\Pages\Enums\LocaleEnum;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
@@ -138,6 +139,22 @@ class PostController extends Controller
     }
 
     /**
+     * Redirects to a fresh signed preview link for one locale. The link expires after the configured minutes.
+     */
+    public function preview(Post $post, string $locale): RedirectResponse
+    {
+        $post->load('translations');
+
+        abort_if($post->translationFor($locale) === null, HttpResponse::HTTP_NOT_FOUND);
+
+        return redirect()->to(URL::temporarySignedRoute(
+            'blog.preview.show',
+            now()->addMinutes((int) config('modules.blog.preview.minutes')),
+            ['post' => $post, 'locale' => $locale],
+        ));
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function resourceAbilityMap(): array
@@ -145,6 +162,7 @@ class PostController extends Controller
         return array_merge(parent::resourceAbilityMap(), [
             'publish' => 'publish',
             'unpublish' => 'publish',
+            'preview' => 'update',
             'authorsSearch' => 'viewAny',
             'seriesSearch' => 'viewAny',
         ]);

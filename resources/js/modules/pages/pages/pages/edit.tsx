@@ -1,7 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { FileText } from 'lucide-react';
 import { ResourceEditContent } from '@/components/resource/resource-edit-content';
-import { FieldLabel } from '@/components/tailgrids/core/field';
+import { PreviewLinks } from '@/modules/pages/components/content-form-fields';
 import type {
     PageFormData,
     PageLocaleOption,
@@ -80,9 +80,9 @@ function EditForm({
             />
 
             <PreviewLinks
-                pageId={model.id}
                 locales={locales}
                 translations={model.translations}
+                previewUrl={(code) => preview.url([model.id, code])}
             />
 
             <RevisionList
@@ -91,42 +91,6 @@ function EditForm({
                 openRevisionId={loadedRevision?.id ?? null}
             />
         </ResourceEditContent>
-    );
-}
-
-/** Previews show the saved version of each locale, not the unsaved form. */
-function PreviewLinks({
-    pageId,
-    locales,
-    translations,
-}: {
-    pageId: number;
-    locales: PageLocaleOption[];
-    translations: PageFormData['translations'];
-}) {
-    const savable = locales.filter((locale) => translations[locale.code]?.slug);
-
-    if (savable.length === 0) {
-        return null;
-    }
-
-    return (
-        <div className="flex flex-col gap-2">
-            <FieldLabel>Preview the saved version</FieldLabel>
-            <div className="flex flex-wrap gap-4 text-sm">
-                {savable.map((locale) => (
-                    <a
-                        key={locale.code}
-                        href={preview.url([pageId, locale.code])}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-primary-500 hover:underline"
-                    >
-                        {locale.name}
-                    </a>
-                ))}
-            </div>
-        </div>
     );
 }
 
