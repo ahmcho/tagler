@@ -105,6 +105,11 @@ export enum PageStatusEnum {
     Published = 'published',
     Scheduled = 'scheduled',
 }
+export enum PostStatusEnum {
+    Draft = 'draft',
+    Published = 'published',
+    Scheduled = 'scheduled',
+}
 export enum SettingInputEnum {
     Text = 'text',
     File = 'file',
@@ -127,6 +132,7 @@ export enum SettingKeyEnum {
     GoogleVerification = 'google_site_verification',
     BingVerification = 'bing_site_verification',
     YandexVerification = 'yandex_verification',
+    BlogPostsPerPage = 'blog_posts_per_page',
 }
 export enum ThemeFontEnum {
     System = 'system',

@@ -28,6 +28,7 @@ function saveSeoSettings(array $settings): mixed
             'timezone' => config('app.timezone'),
             'media_link_ttl_minutes' => '15',
             'max_image_preview' => 'large',
+            'blog_posts_per_page' => '10',
             ...$settings,
         ]]);
 }

@@ -7,6 +7,10 @@ use App\Modules\Auth\Models\Role;
 use App\Modules\Auth\Policies\ActivityLogPolicy;
 use App\Modules\Auth\Policies\PermissionPolicy;
 use App\Modules\Auth\Policies\RolePolicy;
+use App\Modules\Blog\Models\Post;
+use App\Modules\Blog\Models\Series;
+use App\Modules\Blog\Policies\PostPolicy;
+use App\Modules\Blog\Policies\SeriesPolicy;
 use App\Modules\Media\Models\Media;
 use App\Modules\Media\Models\MediaFolder;
 use App\Modules\Media\Policies\MediaFolderPolicy;
@@ -30,6 +34,8 @@ test('each model resolves to its policy without a manual registration', function
     [Media::class, MediaPolicy::class],
     [MediaFolder::class, MediaFolderPolicy::class],
     [Page::class, PagePolicy::class],
+    [Post::class, PostPolicy::class],
+    [Series::class, SeriesPolicy::class],
     [Setting::class, SettingPolicy::class],
     [Translation::class, TranslationPolicy::class],
 ]);

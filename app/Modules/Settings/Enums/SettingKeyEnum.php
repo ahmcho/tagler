@@ -23,6 +23,7 @@ enum SettingKeyEnum: string
     case GoogleVerification = 'google_site_verification';
     case BingVerification = 'bing_site_verification';
     case YandexVerification = 'yandex_verification';
+    case BlogPostsPerPage = 'blog_posts_per_page';
 
     /** The search and social keys that may stay empty. */
     private const array OPTIONAL = [
@@ -42,7 +43,7 @@ enum SettingKeyEnum: string
             self::AppName => InputValueTypeEnum::String,
             self::Favicon => InputValueTypeEnum::File,
             self::DateFormat, self::DateTimeFormat, self::TimeFormat, self::Timezone => InputValueTypeEnum::String,
-            self::MediaLinkTtlMinutes => InputValueTypeEnum::Integer,
+            self::MediaLinkTtlMinutes, self::BlogPostsPerPage => InputValueTypeEnum::Integer,
             self::DefaultOgImage, self::TwitterSite, self::TitleSeparator, self::MaxImagePreview,
             self::GoogleVerification, self::BingVerification, self::YandexVerification => InputValueTypeEnum::String,
         };
@@ -57,7 +58,7 @@ enum SettingKeyEnum: string
             self::AppName => SettingInputEnum::Text,
             self::Favicon => SettingInputEnum::File,
             self::DateFormat, self::DateTimeFormat, self::TimeFormat, self::Timezone => SettingInputEnum::Select,
-            self::MediaLinkTtlMinutes => SettingInputEnum::Number,
+            self::MediaLinkTtlMinutes, self::BlogPostsPerPage => SettingInputEnum::Number,
             self::DefaultOgImage => SettingInputEnum::Media,
             self::TwitterSite, self::TitleSeparator, self::GoogleVerification, self::BingVerification,
             self::YandexVerification => SettingInputEnum::Text,
@@ -75,6 +76,7 @@ enum SettingKeyEnum: string
             self::Favicon => 'general',
             self::DateFormat, self::DateTimeFormat, self::TimeFormat, self::Timezone => 'general',
             self::MediaLinkTtlMinutes => 'security',
+            self::BlogPostsPerPage => 'blog',
             self::DefaultOgImage, self::TwitterSite, self::TitleSeparator, self::MaxImagePreview,
             self::GoogleVerification, self::BingVerification, self::YandexVerification => 'seo',
         };
@@ -90,6 +92,7 @@ enum SettingKeyEnum: string
             self::Favicon => 'settings',
             self::DateFormat, self::DateTimeFormat, self::TimeFormat, self::Timezone => 'settings',
             self::MediaLinkTtlMinutes => 'shield-check',
+            self::BlogPostsPerPage => 'newspaper',
             self::DefaultOgImage, self::TwitterSite, self::TitleSeparator, self::MaxImagePreview,
             self::GoogleVerification, self::BingVerification, self::YandexVerification => 'search',
         };
@@ -108,6 +111,7 @@ enum SettingKeyEnum: string
             self::TimeFormat => TimeFormatVariantEnum::TwelveHour->value,
             self::Timezone => config('app.timezone'),
             self::MediaLinkTtlMinutes => '15',
+            self::BlogPostsPerPage => '10',
             self::MaxImagePreview => ImagePreviewEnum::Large->value,
             self::DefaultOgImage, self::TwitterSite, self::TitleSeparator,
             self::GoogleVerification, self::BingVerification, self::YandexVerification => null,
@@ -173,6 +177,10 @@ enum SettingKeyEnum: string
 
         if ($this === self::TitleSeparator) {
             return ['nullable', 'string', 'max:3'];
+        }
+
+        if ($this === self::BlogPostsPerPage) {
+            return ['required', 'integer', 'min:1', 'max:100'];
         }
 
         if (in_array($this, self::VERIFICATION, true)) {
