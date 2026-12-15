@@ -43,6 +43,7 @@ test('the list shows live posts newest first and 404s past the last page', funct
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('blog/public/index')
+            ->where('page.path', 'blog')
             ->has('posts', 2)
             ->where('posts.0.title', 'New'));
 
@@ -151,6 +152,7 @@ describe('categories and tags', function (): void {
             ->assertInertia(fn (Assert $page) => $page
                 ->component('blog/public/index')
                 ->where('page.title', 'News')
+                ->where('page.path', 'blog/category/news')
                 ->where('page.canonical_url', "{$base}/{$this->locale}/blog/category/news")
                 ->where('page.alternates', fn ($alternates) => collect($alternates)->pluck('url')->contains("{$base}/{$this->other}/blog/category/xeber"))
                 ->has('posts', 1)

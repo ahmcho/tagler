@@ -20,6 +20,7 @@ use App\Modules\Settings\Services\Contracts\SettingServiceContract;
 use App\Modules\Settings\Support\LocalDateFormatter;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 
 /**
  * The props of the public blog. Every `page` prop has the shape of a public page, because the root view reads its
@@ -159,7 +160,7 @@ class PublicBlogProps
                 'locale' => $locale,
                 'title' => $title,
                 'subtitle' => null,
-                'path' => ltrim($path($locale), '/'),
+                'path' => Str::after($path($locale), '/'.$locale.'/'),
                 'layout' => null,
                 'seo' => Arr::except($this->seo->fallback($title), 'canonical_url'),
                 'canonical_url' => $absoluteUrl($locale, $pageNumber),
