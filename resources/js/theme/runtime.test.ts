@@ -33,7 +33,7 @@ describe('loadThemeTemplate', () => {
     });
 
     it('returns null for a template the theme does not provide', async () => {
-        expect(await loadThemeTemplate('theme/default/blog.index')).toBeNull();
+        expect(await loadThemeTemplate('theme/default/shop.index')).toBeNull();
     });
 
     it('returns null for a theme that is not bundled', async () => {

@@ -2,6 +2,8 @@ import '../css/theme.css';
 
 import type { ThemeModule } from '@/theme/contract';
 
+import BlogIndex from './templates/blog/index';
+import BlogPost from './templates/blog/post';
 import Home from './templates/home';
 import NotFound from './templates/not-found';
 import Page from './templates/page';
@@ -14,4 +16,6 @@ export const templates = {
     home: Home,
     page: Page,
     'not-found': NotFound,
+    'blog.index': BlogIndex,
+    'blog.post': BlogPost,
 } satisfies ThemeModule['templates'];

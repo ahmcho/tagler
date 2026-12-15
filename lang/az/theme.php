@@ -14,6 +14,11 @@ return [
         'subtitle' => 'Nümunə alt başlıq',
         'body' => 'Bu nümunə mətndir. Önizləmə saxlanılmış mövzu parametrlərindən istifadə edir.',
         'child' => 'Nümunə alt səhifə :number',
+        'post' => 'Nümunə yazı :number',
+        'excerpt' => 'Yazı siyahısı üçün qısa nümunə xülasə.',
+        'author' => 'Nümunə Müəllif',
+        'bio' => 'Qısa nümunə tərcümeyi-hal.',
+        'series' => 'Nümunə seriya',
     ],
     'fonts' => [
         'system' => 'Sistem',

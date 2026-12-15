@@ -2,6 +2,7 @@
 
 use App\Modules\Blog\Models\Post;
 use App\Modules\Blog\Models\Series;
+use App\Modules\Theme\Contracts\ThemeServiceContract;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
@@ -53,4 +54,12 @@ test('the series box counts only live parts', function (): void {
             ->where('post.series.title', 'Basics')
             ->has('post.series.parts', 2)
             ->where('post.series.parts.1.current', true));
+});
+
+test('the active theme renders the blog with its blog templates', function (): void {
+    app(ThemeServiceContract::class)->activate('default');
+    Post::factory()->withTranslation($this->locale, ['slug' => 'hello'])->create();
+
+    expect($this->get("/{$this->locale}/blog")->viewData('page')['component'])->toBe('theme/default/blog.index')
+        ->and($this->get("/{$this->locale}/blog/hello")->viewData('page')['component'])->toBe('theme/default/blog.post');
 });

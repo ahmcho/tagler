@@ -53,7 +53,7 @@ class PublicBlogProps
             'series' => $this->series($post, $locale, $now),
         ];
 
-        return [...$props, 'labels' => $this->labels()];
+        return [...$props, 'labels' => self::labels()];
     }
 
     /**
@@ -103,7 +103,27 @@ class PublicBlogProps
                 'next_url' => $paginator->hasMorePages() ? $relativeUrl($paginator->currentPage() + 1) : null,
                 'label' => __('blog.public.page_of', ['number' => $paginator->currentPage(), 'total' => $paginator->lastPage()]),
             ],
-            'labels' => $this->labels(),
+            'labels' => self::labels(),
+        ];
+    }
+
+    /**
+     * Words a theme shows around the content, in the request locale. Themes cannot read the CMS translations. The
+     * theme preview uses them too.
+     *
+     * @return array<string, string>
+     */
+    public static function labels(): array
+    {
+        return [
+            'blog' => __('blog.public.index_title'),
+            'about_author' => __('blog.public.about_author'),
+            'series' => __('blog.public.series'),
+            'previous' => __('blog.public.previous'),
+            'next' => __('blog.public.next'),
+            'empty' => __('blog.public.empty'),
+            'read_more' => __('blog.public.read_more'),
+            'by' => __('blog.public.by'),
         ];
     }
 
@@ -250,25 +270,6 @@ class PublicBlogProps
         return [
             ...array_map(fn (string $code): array => ['hreflang' => $code, 'url' => $indexUrl($code)], $locales),
             ['hreflang' => 'x-default', 'url' => $indexUrl(LocaleEnum::default())],
-        ];
-    }
-
-    /**
-     * Words a theme shows around the content, in the request locale. Themes cannot read the CMS translations.
-     *
-     * @return array<string, string>
-     */
-    private function labels(): array
-    {
-        return [
-            'blog' => __('blog.public.index_title'),
-            'about_author' => __('blog.public.about_author'),
-            'series' => __('blog.public.series'),
-            'previous' => __('blog.public.previous'),
-            'next' => __('blog.public.next'),
-            'empty' => __('blog.public.empty'),
-            'read_more' => __('blog.public.read_more'),
-            'by' => __('blog.public.by'),
         ];
     }
 }

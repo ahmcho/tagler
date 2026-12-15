@@ -15,7 +15,7 @@ test('the registry finds the bundled default theme with its home template', func
     expect($theme)->not->toBeNull()
         ->and($theme->name)->toBe('Default Theme')
         ->and($theme->provides('home'))->toBeTrue()
-        ->and($theme->provides('blog.index'))->toBeFalse();
+        ->and($theme->provides('shop.index'))->toBeFalse();
 });
 
 test('the registry skips invalid themes and keeps the valid ones', function (): void {

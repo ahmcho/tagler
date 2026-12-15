@@ -303,4 +303,98 @@ describe('default theme', () => {
         expect(html).toContain('<p>Hello body</p>');
         expect(html).toContain('<a href="/en/services">Services</a>');
     });
+
+    const labels = {
+        blog: 'Blog',
+        about_author: 'About the author',
+        series: 'Series',
+        previous: 'Newer posts',
+        next: 'Older posts',
+        empty: 'No posts yet.',
+        read_more: 'Read more',
+        by: 'Author',
+    };
+
+    it('renders the blog list with links and the pagination', () => {
+        const html = renderToStaticMarkup(
+            createElement(templates['blog.index'], {
+                page: { ...page, title: 'Blog' },
+                theme: { tokens: {} },
+                posts: [
+                    {
+                        title: 'First post',
+                        subtitle: null,
+                        excerpt: 'Short text',
+                        url: '/en/blog/first-post',
+                        cover: null,
+                        published_at: '01.12.2026',
+                        author_name: 'Aysel',
+                    },
+                ],
+                pagination: {
+                    current_page: 1,
+                    last_page: 2,
+                    previous_url: null,
+                    next_url: '/en/blog?page=2',
+                    label: 'Page 1 of 2',
+                },
+                labels,
+            }),
+        );
+
+        expect(html).toContain('<a href="/en/blog/first-post">First post</a>');
+        expect(html).toContain('Short text');
+        expect(html).toContain('<a href="/en/blog?page=2">Older posts</a>');
+        expect(html).not.toContain('Newer posts');
+    });
+
+    it('renders a post with its series box and author box', () => {
+        const html = renderToStaticMarkup(
+            createElement(templates['blog.post'], {
+                page,
+                theme: { tokens: {} },
+                post: {
+                    title: 'Second part',
+                    subtitle: null,
+                    excerpt: null,
+                    url: '/en/blog/second',
+                    cover: null,
+                    published_at: '01.12.2026',
+                    view_count: 2,
+                    views_label: '2 views',
+                    author: {
+                        name: 'Aysel',
+                        bio: 'Writes code.',
+                        avatar: null,
+                    },
+                    series: {
+                        title: 'Basics',
+                        label: 'Part 2 of 2',
+                        parts: [
+                            {
+                                title: 'First part',
+                                url: '/en/blog/first',
+                                current: false,
+                            },
+                            {
+                                title: 'Second part',
+                                url: '/en/blog/second',
+                                current: true,
+                            },
+                        ],
+                    },
+                },
+                body: '<p>Post body</p>',
+                labels,
+            }),
+        );
+
+        expect(html).toContain('<h1>Second part</h1>');
+        expect(html).toContain('Part 2 of 2');
+        expect(html).toContain('<a href="/en/blog/first">First part</a>');
+        expect(html).toContain('<span aria-current="page">Second part</span>');
+        expect(html).toContain('<p>Post body</p>');
+        expect(html).toContain('Writes code.');
+        expect(html).toContain('2 views');
+    });
 });

@@ -14,6 +14,11 @@ return [
         'subtitle' => 'Sample subtitle',
         'body' => 'This is sample text. The preview uses the saved theme settings.',
         'child' => 'Sample child page :number',
+        'post' => 'Sample post :number',
+        'excerpt' => 'A short sample excerpt for the post list.',
+        'author' => 'Sample Author',
+        'bio' => 'A short sample biography.',
+        'series' => 'Sample series',
     ],
     'fonts' => [
         'system' => 'System',

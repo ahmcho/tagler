@@ -51,7 +51,7 @@ test('the preview renders the theme component for the template', function (): vo
 
 test('the preview answers 404 for a template the theme does not provide', function (): void {
     $this->actingAs(previewUser(['themes.index']))
-        ->get(route('themes.preview', ['default', 'blog.index']))
+        ->get(route('themes.preview', ['default', 'shop.index']))
         ->assertNotFound();
 });
 
@@ -59,4 +59,16 @@ test('the preview answers 404 for an unknown theme', function (): void {
     $this->actingAs(previewUser(['themes.index']))
         ->get(route('themes.preview', ['no-such-theme', 'home']))
         ->assertNotFound();
+});
+
+test('the blog template previews get sample posts in the shape their templates read', function (): void {
+    $this->actingAs(previewUser(['themes.index']))
+        ->get(route('themes.preview', ['default', 'blog.index']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->has('posts', 2)->has('pagination.label')->has('labels.read_more'));
+
+    $this->actingAs(previewUser(['themes.index']))
+        ->get(route('themes.preview', ['default', 'blog.post']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->has('post.series.parts', 2)->has('post.author.name')->has('body'));
 });
