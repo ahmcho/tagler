@@ -11,6 +11,7 @@ return [
         'locale_needs_title_and_slug' => 'The :locale version needs a title and a slug, or it must be left empty.',
         'invalid_slug' => 'Use lowercase letters, numbers and single hyphens.',
         'slug_taken' => 'The slug :slug is already used by another post.',
+        'reorder_mismatch' => 'The order must list every part of the series once. Reload the page and try again.',
     ],
 
     'messages' => [
@@ -19,5 +20,9 @@ return [
         'deleted' => 'Post deleted.',
         'published' => 'Post published.',
         'unpublished' => 'Post unpublished.',
+        'series_created' => 'Series created.',
+        'series_updated' => 'Series updated.',
+        'series_deleted' => 'Series deleted. Its posts are kept outside any series.',
+        'series_reordered' => 'Order of the parts saved.',
     ],
 ];

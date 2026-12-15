@@ -11,6 +11,7 @@ return [
         'locale_needs_title_and_slug' => ':locale versiyasının başlığı və slug-ı olmalıdır, ya da o boş qalmalıdır.',
         'invalid_slug' => 'Kiçik hərflər, rəqəmlər və tək defislərdən istifadə edin.',
         'slug_taken' => ':slug slug-ı artıq başqa yazıda istifadə olunur.',
+        'reorder_mismatch' => 'Sıra seriyanın hər hissəsini bir dəfə göstərməlidir. Səhifəni yeniləyin və yenidən cəhd edin.',
     ],
 
     'messages' => [
@@ -19,5 +20,9 @@ return [
         'deleted' => 'Yazı silindi.',
         'published' => 'Yazı dərc edildi.',
         'unpublished' => 'Yazı dərcdən çıxarıldı.',
+        'series_created' => 'Seriya yaradıldı.',
+        'series_updated' => 'Seriya yeniləndi.',
+        'series_deleted' => 'Seriya silindi. Onun yazıları seriyasız saxlanıldı.',
+        'series_reordered' => 'Hissələrin sırası saxlanıldı.',
     ],
 ];

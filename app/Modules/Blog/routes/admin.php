@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Blog\Controllers\PostController;
+use App\Modules\Blog\Controllers\SeriesController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->middleware(['auth', 'verified'])->group(function (): void {
@@ -13,4 +14,11 @@ Route::prefix('admin')->middleware(['auth', 'verified'])->group(function (): voi
 
     Route::post('posts/{post}/publish', [PostController::class, 'publish'])->name('posts.publish');
     Route::post('posts/{post}/unpublish', [PostController::class, 'unpublish'])->name('posts.unpublish');
+
+    Route::resource('series', SeriesController::class)
+        ->names('series')
+        ->parameters(['series' => 'series'])
+        ->except(['show']);
+
+    Route::put('series/{series}/reorder', [SeriesController::class, 'reorder'])->name('series.reorder');
 });

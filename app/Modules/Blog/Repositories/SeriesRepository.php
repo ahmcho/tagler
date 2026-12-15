@@ -26,6 +26,17 @@ class SeriesRepository extends EloquentRepository implements SeriesRepositoryCon
     }
 
     /**
+     * The admin list shows how many parts each series has.
+     *
+     * @param  Builder<Series>  $query
+     * @param  array<string, mixed>  $params
+     */
+    protected function customizeQuery(Builder $query, array $params): void
+    {
+        $query->withCount('posts');
+    }
+
+    /**
      * Matches the default-locale title, case-insensitive.
      *
      * @param  Builder<Series>  $query

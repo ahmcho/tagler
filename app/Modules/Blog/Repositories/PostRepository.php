@@ -53,6 +53,11 @@ class PostRepository extends EloquentRepository implements PostRepositoryContrac
         }
     }
 
+    public function detachSeries(int $seriesId): void
+    {
+        $this->model->newQuery()->where('series_id', $seriesId)->update(['series_id' => null, 'series_position' => null]);
+    }
+
     /**
      * @return Collection<int, Post>
      */

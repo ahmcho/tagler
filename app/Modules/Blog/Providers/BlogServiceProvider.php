@@ -14,7 +14,9 @@ use App\Modules\Blog\Repositories\PostRepository;
 use App\Modules\Blog\Repositories\PostRevisionRepository;
 use App\Modules\Blog\Repositories\SeriesRepository;
 use App\Modules\Blog\Services\Contracts\PostServiceContract;
+use App\Modules\Blog\Services\Contracts\SeriesServiceContract;
 use App\Modules\Blog\Services\PostService;
+use App\Modules\Blog\Services\SeriesService;
 use App\Modules\Blog\Support\PublicPostCache;
 use App\Modules\Meta\Events\SeoDefaultsChanged;
 use Crud\Providers\ModuleServiceProvider;
@@ -38,6 +40,7 @@ class BlogServiceProvider extends ModuleServiceProvider
      */
     protected array $services = [
         PostServiceContract::class => PostService::class,
+        SeriesServiceContract::class => SeriesService::class,
     ];
 
     public function boot(): void

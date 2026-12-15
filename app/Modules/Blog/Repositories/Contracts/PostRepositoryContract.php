@@ -29,6 +29,11 @@ interface PostRepositoryContract extends EloquentRepositoryContract
     public function savePositions(array $positions): void;
 
     /**
+     * Takes every part out of the series. Model events do not run, so the caller clears the cache.
+     */
+    public function detachSeries(int $seriesId): void;
+
+    /**
      * Scheduled posts whose publish time has passed.
      *
      * @return Collection<int, Post>

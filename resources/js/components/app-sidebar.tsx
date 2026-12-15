@@ -5,6 +5,7 @@ import {
     Images,
     KeyRound,
     LayoutGrid,
+    Library,
     Newspaper,
     Palette,
     ShieldCheck,
@@ -32,6 +33,7 @@ import { index as pagesIndex } from '@/routes/pages';
 import { index as permissionsIndex } from '@/routes/permissions';
 import { index as postsIndex } from '@/routes/posts';
 import { index as rolesIndex } from '@/routes/roles';
+import { index as seriesIndex } from '@/routes/series';
 import { index as themesIndex } from '@/routes/themes';
 import { index as usersIndex } from '@/routes/users';
 import { cn } from '@/utils/cn';
@@ -73,6 +75,12 @@ const navigationGroups: NavigationGroup[] = [
                 href: postsIndex.url(),
                 icon: <Newspaper />,
                 ability: 'blog.index',
+            },
+            {
+                label: 'Series',
+                href: seriesIndex.url(),
+                icon: <Library />,
+                ability: 'series.index',
             },
             {
                 label: 'Media',
