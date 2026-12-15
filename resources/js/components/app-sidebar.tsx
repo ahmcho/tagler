@@ -6,6 +6,7 @@ import {
     Images,
     KeyRound,
     LayoutGrid,
+    Folder,
     Library,
     List,
     Newspaper,
@@ -31,6 +32,7 @@ import {
 import { useAbility } from '@/hooks/use-ability';
 import { dashboard } from '@/routes';
 import { index as activityLogsIndex } from '@/routes/activity-logs';
+import { index as categoriesIndex } from '@/routes/categories';
 import { index as mediaIndex } from '@/routes/media';
 import { index as pagesIndex } from '@/routes/pages';
 import { index as permissionsIndex } from '@/routes/permissions';
@@ -100,6 +102,12 @@ const navigationGroups: NavigationGroup[] = [
                         href: seriesIndex.url(),
                         icon: <Library />,
                         ability: 'series.index',
+                    },
+                    {
+                        label: 'Categories',
+                        href: categoriesIndex.url(),
+                        icon: <Folder />,
+                        ability: 'categories.index',
                     },
                 ],
             },

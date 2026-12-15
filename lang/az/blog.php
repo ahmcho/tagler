@@ -12,6 +12,8 @@ return [
         'invalid_slug' => 'Kiçik hərflər, rəqəmlər və tək defislərdən istifadə edin.',
         'slug_taken' => ':slug slug-ı artıq başqa yazıda istifadə olunur.',
         'reorder_mismatch' => 'Sıra seriyanın hər hissəsini bir dəfə göstərməlidir. Səhifəni yeniləyin və yenidən cəhd edin.',
+        'term_needs_name_and_slug' => ':locale versiyasının adı və slug-ı olmalıdır, ya da o boş qalmalıdır.',
+        'category_slug_taken' => ':slug slug-ı artıq başqa kateqoriyada istifadə olunur.',
     ],
 
     'messages' => [
@@ -24,6 +26,9 @@ return [
         'series_updated' => 'Seriya yeniləndi.',
         'series_deleted' => 'Seriya silindi. Onun yazıları seriyasız saxlanıldı.',
         'series_reordered' => 'Hissələrin sırası saxlanıldı.',
+        'category_created' => 'Kateqoriya yaradıldı.',
+        'category_updated' => 'Kateqoriya yeniləndi.',
+        'category_deleted' => 'Kateqoriya silindi. Onun yazıları saxlanıldı.',
     ],
 
     'public' => [

@@ -12,6 +12,8 @@ return [
         'invalid_slug' => 'Use lowercase letters, numbers and single hyphens.',
         'slug_taken' => 'The slug :slug is already used by another post.',
         'reorder_mismatch' => 'The order must list every part of the series once. Reload the page and try again.',
+        'term_needs_name_and_slug' => 'The :locale version needs a name and a slug, or it must be left empty.',
+        'category_slug_taken' => 'The slug :slug is already used by another category.',
     ],
 
     'messages' => [
@@ -24,6 +26,9 @@ return [
         'series_updated' => 'Series updated.',
         'series_deleted' => 'Series deleted. Its posts are kept outside any series.',
         'series_reordered' => 'Order of the parts saved.',
+        'category_created' => 'Category created.',
+        'category_updated' => 'Category updated.',
+        'category_deleted' => 'Category deleted. Its posts are kept.',
     ],
 
     'public' => [

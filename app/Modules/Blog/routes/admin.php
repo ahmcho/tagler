@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Blog\Controllers\CategoryController;
 use App\Modules\Blog\Controllers\PostController;
 use App\Modules\Blog\Controllers\SeriesController;
 use App\Modules\Pages\Enums\LocaleEnum;
@@ -25,4 +26,8 @@ Route::prefix('admin')->middleware(['auth', 'verified'])->group(function (): voi
         ->except(['show']);
 
     Route::put('series/{series}/reorder', [SeriesController::class, 'reorder'])->name('series.reorder');
+
+    Route::resource('categories', CategoryController::class)
+        ->names('categories')
+        ->except(['show']);
 });

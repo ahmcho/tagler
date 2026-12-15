@@ -10,12 +10,16 @@ use App\Modules\Blog\Models\Post;
 use App\Modules\Blog\Models\Series;
 use App\Modules\Blog\Models\Tag;
 use App\Modules\Blog\Observers\CoverMediaObserver;
+use App\Modules\Blog\Repositories\CategoryRepository;
+use App\Modules\Blog\Repositories\Contracts\CategoryRepositoryContract;
 use App\Modules\Blog\Repositories\Contracts\PostRepositoryContract;
 use App\Modules\Blog\Repositories\Contracts\PostRevisionRepositoryContract;
 use App\Modules\Blog\Repositories\Contracts\SeriesRepositoryContract;
 use App\Modules\Blog\Repositories\PostRepository;
 use App\Modules\Blog\Repositories\PostRevisionRepository;
 use App\Modules\Blog\Repositories\SeriesRepository;
+use App\Modules\Blog\Services\CategoryService;
+use App\Modules\Blog\Services\Contracts\CategoryServiceContract;
 use App\Modules\Blog\Services\Contracts\PostServiceContract;
 use App\Modules\Blog\Services\Contracts\SeriesServiceContract;
 use App\Modules\Blog\Services\PostService;
@@ -37,6 +41,7 @@ class BlogServiceProvider extends ModuleServiceProvider
         PostRepositoryContract::class => PostRepository::class,
         PostRevisionRepositoryContract::class => PostRevisionRepository::class,
         SeriesRepositoryContract::class => SeriesRepository::class,
+        CategoryRepositoryContract::class => CategoryRepository::class,
     ];
 
     /**
@@ -45,6 +50,7 @@ class BlogServiceProvider extends ModuleServiceProvider
     protected array $services = [
         PostServiceContract::class => PostService::class,
         SeriesServiceContract::class => SeriesService::class,
+        CategoryServiceContract::class => CategoryService::class,
     ];
 
     public function boot(): void
@@ -82,6 +88,10 @@ class BlogServiceProvider extends ModuleServiceProvider
             ['name' => 'series.store', 'description' => 'Create series'],
             ['name' => 'series.update', 'description' => 'Edit series and reorder their parts'],
             ['name' => 'series.destroy', 'description' => 'Delete series'],
+            ['name' => 'categories.index', 'description' => 'View the category list'],
+            ['name' => 'categories.store', 'description' => 'Create categories'],
+            ['name' => 'categories.update', 'description' => 'Edit categories'],
+            ['name' => 'categories.destroy', 'description' => 'Delete categories'],
         ]);
     }
 
@@ -95,6 +105,8 @@ class BlogServiceProvider extends ModuleServiceProvider
             'blog.store' => [Post::class, 'create'],
             'series.index' => [Series::class, 'viewAny'],
             'series.store' => [Series::class, 'create'],
+            'categories.index' => [Category::class, 'viewAny'],
+            'categories.store' => [Category::class, 'create'],
         ]);
     }
 }
