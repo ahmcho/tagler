@@ -138,7 +138,7 @@ export type AutomaticTwitterMeta = {
 
 /**
  * The automatic X (Twitter) values: the shown social title and description, and a large image card when there is an
- * image. `SeoMetaResolver::resolve()` holds the same rules; SeoMetaResolverTest checks the same cases.
+ * image. `SeoMetaResolver::resolve()` holds the same rules, and SeoMetaResolverTest checks them on the server.
  */
 export function automaticTwitterMeta(social: {
     title: string;
