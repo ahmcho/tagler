@@ -3,6 +3,8 @@
 return [
     'fields' => [
         'cover' => 'Обложка',
+        'name' => 'название (:locale)',
+        'slug' => 'URL slug (:locale)',
     ],
 
     'errors' => [

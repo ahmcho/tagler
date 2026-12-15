@@ -45,6 +45,21 @@ class TagRequest extends AppFormRequest
     /**
      * @return array<string, string>
      */
+    public function attributes(): array
+    {
+        $attributes = [];
+
+        foreach (LocaleEnum::codes() as $locale) {
+            $attributes["translations.{$locale}.name"] = __('blog.fields.name', ['locale' => $locale]);
+            $attributes["translations.{$locale}.slug"] = __('blog.fields.slug', ['locale' => $locale]);
+        }
+
+        return $attributes;
+    }
+
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return ['translations.*.slug.regex' => __('blog.errors.invalid_slug')];

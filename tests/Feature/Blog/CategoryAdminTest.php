@@ -48,7 +48,10 @@ test('the list shows each category with its slug and post count', function (): v
 test('a category needs a name and a slug in the default locale and keeps the others optional', function (): void {
     $this->actingAs(categoryEditor(['categories.store']))
         ->post(route('categories.store'), ['translations' => [$this->locale => ['name' => '', 'slug' => '']]])
-        ->assertSessionHasErrors(["translations.{$this->locale}.name", "translations.{$this->locale}.slug"]);
+        ->assertSessionHasErrors([
+            "translations.{$this->locale}.name" => __('validation.required', ['attribute' => __('blog.fields.name', ['locale' => $this->locale])]),
+            "translations.{$this->locale}.slug",
+        ]);
 
     $this->actingAs(categoryEditor(['categories.store']))
         ->post(route('categories.store'), ['translations' => [

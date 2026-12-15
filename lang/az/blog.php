@@ -3,6 +3,8 @@
 return [
     'fields' => [
         'cover' => 'Üz şəkli',
+        'name' => 'ad (:locale)',
+        'slug' => 'URL slug (:locale)',
     ],
 
     'errors' => [

@@ -3,6 +3,8 @@
 return [
     'fields' => [
         'cover' => 'Cover image',
+        'name' => 'name (:locale)',
+        'slug' => 'URL slug (:locale)',
     ],
 
     'errors' => [
