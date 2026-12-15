@@ -4,6 +4,8 @@ import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
+import { TwitterCardEnum } from '@/types/generated';
+
 import { templates } from '../../../app/Modules/Theme/themes/default/resources/js/index';
 
 // Head needs an Inertia app. The test renders its children in place, so the meta tags show in the markup.
@@ -37,12 +39,15 @@ const page = {
     seo: {
         title: 'Welcome',
         description: null,
+        keywords: null,
         robots: null,
         og_type: 'website',
         og_title: 'Welcome',
         og_description: null,
         og_image: null,
-        twitter_card: 'summary' as const,
+        twitter_card: TwitterCardEnum.Summary,
+        twitter_title: 'Welcome',
+        twitter_description: null,
         twitter_image: null,
         twitter_site: null,
         site_name: 'Tagler',
@@ -140,7 +145,10 @@ describe('default theme', () => {
                             width: 1200,
                             height: 630,
                         },
-                        twitter_card: 'summary_large_image' as const,
+                        keywords: 'lakes, maps',
+                        twitter_card: TwitterCardEnum.SummaryLargeImage,
+                        twitter_title: 'X title',
+                        twitter_description: 'X text',
                         twitter_image: 'https://example.test/media/b',
                         twitter_site: '@tagler',
                     },
@@ -166,6 +174,9 @@ describe('default theme', () => {
             'name="twitter:image" content="https://example.test/media/b"',
         );
         expect(html).toContain('name="twitter:site" content="@tagler"');
+        expect(html).toContain('name="keywords" content="lakes, maps"');
+        expect(html).toContain('name="twitter:title" content="X title"');
+        expect(html).toContain('name="twitter:description" content="X text"');
     });
 
     it('renders the small X card and no robots or image tags by default', () => {
@@ -185,6 +196,9 @@ describe('default theme', () => {
         expect(html).not.toContain('og:image');
         expect(html).not.toContain('twitter:image');
         expect(html).not.toContain('twitter:site');
+        expect(html).not.toContain('name="keywords"');
+        expect(html).toContain('name="twitter:title" content="Welcome"');
+        expect(html).not.toContain('twitter:description');
     });
 
     it('renders the Open Graph locale', () => {

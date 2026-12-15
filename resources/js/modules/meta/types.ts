@@ -1,3 +1,5 @@
+import type { TwitterCardEnum } from '@/types/generated';
+
 /** One locale's stored meta as the form edits it. Null means "use the automatic value". Images are media uuids. */
 export type SeoMetaFormData = {
     seo_title: string | null;
@@ -7,6 +9,10 @@ export type SeoMetaFormData = {
     og_image: string | null;
     og_image_alt: string | null;
     twitter_image: string | null;
+    twitter_title: string | null;
+    twitter_description: string | null;
+    twitter_card: TwitterCardEnum | null;
+    keywords: string | null;
     canonical_url: string | null;
     noindex: boolean;
     nofollow: boolean;

@@ -54,3 +54,23 @@ test('verification tags are in the server head without an Inertia key', function
         ->not->toContain('google-site-verification')
         ->toContain('<title data-inertia="">Plain | Tagler</title>');
 });
+
+test('the server head has each keywords and X text tag once', function (): void {
+    $page = PageFixtures::create([], ['locale' => 'en', 'title' => 'Maps', 'slug' => 'maps', 'path' => 'maps']);
+    SeoMeta::factory()->forOwner($page, 'en')->create(['keywords' => 'lakes, maps', 'twitter_title' => 'X title', 'twitter_description' => 'X text']);
+
+    $html = $this->get('/en/maps')->assertOk()->getContent();
+
+    expect(substr_count($html, '<meta name="keywords" content="lakes, maps" data-inertia="keywords">'))->toBe(1)
+        ->and(substr_count($html, '<meta name="twitter:title" content="X title" data-inertia="twitter:title">'))->toBe(1)
+        ->and(substr_count($html, '<meta name="twitter:description" content="X text" data-inertia="twitter:description">'))->toBe(1);
+});
+
+test('a page with no keywords and no description has no keywords or X description tag', function (): void {
+    PageFixtures::create([], ['locale' => 'en', 'title' => 'Plain', 'slug' => 'plain', 'path' => 'plain', 'body' => null]);
+
+    expect($this->get('/en/plain')->assertOk()->getContent())
+        ->toContain('<meta name="twitter:title" content="Plain" data-inertia="twitter:title">')
+        ->not->toContain('name="keywords"')
+        ->not->toContain('twitter:description');
+});

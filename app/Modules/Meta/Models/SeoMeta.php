@@ -5,6 +5,7 @@ namespace App\Modules\Meta\Models;
 use App\Modules\Auth\Concerns\HasActivityLogs;
 use App\Modules\Media\Models\Media;
 use App\Modules\Meta\Database\Factories\SeoMetaFactory;
+use App\Modules\Meta\Enums\TwitterCardEnum;
 use App\Modules\Meta\Observers\SeoMetaObserver;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -31,6 +32,10 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * @property int|null $og_image_id
  * @property string|null $og_image_alt
  * @property int|null $twitter_image_id
+ * @property string|null $twitter_title
+ * @property string|null $twitter_description
+ * @property TwitterCardEnum|null $twitter_card
+ * @property string|null $keywords
  * @property string|null $canonical_url
  * @property bool $noindex
  * @property bool $nofollow
@@ -41,7 +46,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  */
 #[Table(name: 'seo_meta')]
 #[UseFactory(SeoMetaFactory::class)]
-#[Fillable(['metable_type', 'metable_id', 'locale', 'seo_title', 'seo_description', 'og_title', 'og_description', 'og_image_id', 'og_image_alt', 'twitter_image_id', 'canonical_url', 'noindex', 'nofollow'])]
+#[Fillable(['metable_type', 'metable_id', 'locale', 'seo_title', 'seo_description', 'og_title', 'og_description', 'og_image_id', 'og_image_alt', 'twitter_image_id', 'twitter_title', 'twitter_description', 'twitter_card', 'keywords', 'canonical_url', 'noindex', 'nofollow'])]
 #[ObservedBy([SeoMetaObserver::class])]
 class SeoMeta extends Model
 {
@@ -80,6 +85,7 @@ class SeoMeta extends Model
     protected function casts(): array
     {
         return [
+            'twitter_card' => TwitterCardEnum::class,
             'noindex' => 'boolean',
             'nofollow' => 'boolean',
         ];

@@ -6,6 +6,7 @@ use App\Modules\Media\Models\Media;
 use App\Modules\Media\Repositories\Contracts\MediaRepositoryContract;
 use App\Modules\Media\Services\MediaUrlService;
 use App\Modules\Meta\Contracts\SeoMetableContract;
+use App\Modules\Meta\Enums\TwitterCardEnum;
 use App\Modules\Meta\Models\SeoMeta;
 use App\Modules\Meta\Rules\SocialImageRule;
 use App\Modules\Settings\Enums\ImagePreviewEnum;
@@ -36,7 +37,7 @@ class SeoMetaResolver
     /**
      * The final head values of one owner and locale. The owner's `seoMeta` relation and its images should be loaded.
      *
-     * @return array{title: string, description: string|null, robots: string, canonical_url: string|null, og_type: string, og_title: string, og_description: string|null, og_image: array{url: string, alt: string, width: int|null, height: int|null}|null, twitter_card: string, twitter_image: string|null, twitter_site: string|null, site_name: string, verification: array<string, string>}
+     * @return array{title: string, description: string|null, keywords: string|null, robots: string, canonical_url: string|null, og_type: string, og_title: string, og_description: string|null, og_image: array{url: string, alt: string, width: int|null, height: int|null}|null, twitter_card: string, twitter_title: string, twitter_description: string|null, twitter_image: string|null, twitter_site: string|null, site_name: string, verification: array<string, string>}
      */
     public function resolve(SeoMetableContract&Model $owner, string $locale): array
     {
@@ -47,6 +48,7 @@ class SeoMetaResolver
         $title = $stored->seo_title ?? $contentTitle.$this->titleSuffix($owner, $contentTitle);
         $description = $stored->seo_description ?? $this->plainText($owner->seoDescriptionSource($locale));
         $ogTitle = $stored->og_title ?? $stored->seo_title ?? $contentTitle;
+        $ogDescription = $stored->og_description ?? $description;
         $ogImage = $this->usable($stored?->ogImage) ?? $this->automaticImage($owner);
         $twitterImage = $this->usable($stored?->twitterImage) ?? $ogImage;
 
@@ -54,18 +56,21 @@ class SeoMetaResolver
             ...$this->siteValues(),
             'title' => $title,
             'description' => $description,
+            'keywords' => $stored?->keywords,
             'robots' => $this->robots($stored),
             'canonical_url' => $stored->canonical_url ?? $owner->seoUrl($locale),
             'og_type' => $owner->seoOgType(),
             'og_title' => $ogTitle,
-            'og_description' => $stored->og_description ?? $description,
+            'og_description' => $ogDescription,
             'og_image' => $ogImage === null ? null : [
                 'url' => $this->imageUrl($ogImage),
                 'alt' => $stored->og_image_alt ?? (filled($ogImage->alt_text) ? $ogImage->alt_text : $ogTitle),
                 'width' => isset($ogImage->metadata['width']) ? (int) $ogImage->metadata['width'] : null,
                 'height' => isset($ogImage->metadata['height']) ? (int) $ogImage->metadata['height'] : null,
             ],
-            'twitter_card' => $twitterImage === null ? 'summary' : 'summary_large_image',
+            'twitter_card' => ($stored?->twitter_card ?? $this->automaticCard($twitterImage))->value,
+            'twitter_title' => $stored->twitter_title ?? $ogTitle,
+            'twitter_description' => $stored->twitter_description ?? $ogDescription,
             'twitter_image' => $twitterImage === null ? null : $this->imageUrl($twitterImage),
         ];
     }
@@ -104,7 +109,7 @@ class SeoMetaResolver
     /**
      * Head values for a response with no owner, such as the not-found page or a theme preview.
      *
-     * @return array{title: string, description: null, robots: null, canonical_url: null, og_type: string, og_title: string, og_description: null, og_image: null, twitter_card: string, twitter_image: null, twitter_site: string|null, site_name: string, verification: array<string, string>}
+     * @return array{title: string, description: null, keywords: null, robots: null, canonical_url: null, og_type: string, og_title: string, og_description: null, og_image: null, twitter_card: string, twitter_title: string, twitter_description: null, twitter_image: null, twitter_site: string|null, site_name: string, verification: array<string, string>}
      */
     public function fallback(string $title): array
     {
@@ -112,13 +117,16 @@ class SeoMetaResolver
             ...$this->siteValues(),
             'title' => $title.$this->titleSuffix(null, $title),
             'description' => null,
+            'keywords' => null,
             'robots' => null,
             'canonical_url' => null,
             'og_type' => 'website',
             'og_title' => $title,
             'og_description' => null,
             'og_image' => null,
-            'twitter_card' => 'summary',
+            'twitter_card' => TwitterCardEnum::Summary->value,
+            'twitter_title' => $title,
+            'twitter_description' => null,
             'twitter_image' => null,
         ];
     }
@@ -192,6 +200,14 @@ class SeoMetaResolver
         }
 
         return " {$separator} {$siteName}";
+    }
+
+    /**
+     * A large image card when there is an image to show. `automatic-meta.ts` repeats this rule for the form.
+     */
+    private function automaticCard(?Media $twitterImage): TwitterCardEnum
+    {
+        return $twitterImage === null ? TwitterCardEnum::Summary : TwitterCardEnum::SummaryLargeImage;
     }
 
     private function automaticImage(SeoMetableContract $owner): ?Media

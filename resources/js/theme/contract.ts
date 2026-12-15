@@ -4,6 +4,8 @@
  */
 import type { ComponentType } from 'react';
 
+import type { TwitterCardEnum } from '@/types/generated';
+
 export type ThemePage = {
     locale: string;
     title: string;
@@ -23,13 +25,17 @@ export type ThemePage = {
 export type ThemeSeo = {
     title: string;
     description: string | null;
+    /** Comma-separated keywords, or null when none are stored. */
+    keywords: string | null;
     /** For example `noindex, nofollow`, or null when the page may be indexed and followed. */
     robots: string | null;
     og_type: string;
     og_title: string;
     og_description: string | null;
     og_image: ThemeSeoImage | null;
-    twitter_card: 'summary' | 'summary_large_image';
+    twitter_card: TwitterCardEnum;
+    twitter_title: string;
+    twitter_description: string | null;
     twitter_image: string | null;
     /** The site's X handle with its `@`, or null. */
     twitter_site: string | null;

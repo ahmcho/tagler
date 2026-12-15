@@ -1,4 +1,5 @@
 import { TriangleAlert } from 'lucide-react';
+import { SelectField } from '@/components/select-field';
 import {
     Alert,
     AlertContent,
@@ -13,7 +14,12 @@ import {
 import { Input } from '@/components/tailgrids/core/input';
 import { TextField } from '@/components/tailgrids/core/text-field';
 import { Toggle } from '@/components/tailgrids/core/toggle';
-import { DESCRIPTION_LENGTH, TITLE_HINT_LENGTH } from '../lib/automatic-meta';
+import { TwitterCardEnum } from '@/types/generated';
+import {
+    automaticTwitterMeta,
+    DESCRIPTION_LENGTH,
+    TITLE_HINT_LENGTH,
+} from '../lib/automatic-meta';
 import type { AutomaticMetaText } from '../lib/automatic-meta';
 import type {
     SeoMetaAutomatic,
@@ -55,6 +61,18 @@ export function SeoMetaFields({
     const socialTitle = value.seo_title ?? automaticText.og_title;
     const description = value.seo_description ?? automaticText.seo_description;
     const address = value.canonical_url || automatic?.canonical_url || '';
+    const twitter = automaticTwitterMeta({
+        title: value.og_title ?? socialTitle,
+        description: value.og_description ?? description,
+        hasImage: Boolean(
+            value.twitter_image || value.og_image || automatic?.og_image,
+        ),
+    });
+    const cardLabels: Record<TwitterCardEnum, string> = {
+        [TwitterCardEnum.Summary]: strings.twitter_card_summary,
+        [TwitterCardEnum.SummaryLargeImage]:
+            strings.twitter_card_summary_large_image,
+    };
 
     return (
         <section className="flex flex-col gap-6 rounded-xl border border-base-200 p-4 md:p-6">
@@ -95,49 +113,96 @@ export function SeoMetaFields({
                 maxLength={500}
                 error={errorFor('seo_description')}
             />
-            <MetaTextField
-                label={strings.og_title}
-                value={value.og_title}
-                automatic={socialTitle}
-                onChange={(next) => set('og_title', next)}
-                strings={strings}
-                maxLength={255}
-                error={errorFor('og_title')}
-            />
-            <MetaTextField
-                label={strings.og_description}
-                value={value.og_description}
-                automatic={description}
-                onChange={(next) => set('og_description', next)}
-                strings={strings}
-                maxLength={500}
-                error={errorFor('og_description')}
-            />
-
             <div className="grid gap-6 lg:grid-cols-2">
-                <MetaImageField
-                    label={strings.og_image}
-                    value={value.og_image}
-                    onChange={(next) => set('og_image', next)}
-                    automatic={automatic?.og_image ?? null}
-                    strings={strings}
-                    error={errorFor('og_image')}
-                    alt={{
-                        value: value.og_image_alt,
-                        onChange: (next) => set('og_image_alt', next),
-                        fallback: value.og_title ?? socialTitle,
-                        error: errorFor('og_image_alt'),
-                    }}
-                />
-                <MetaImageField
-                    label={strings.twitter_image}
-                    value={value.twitter_image}
-                    onChange={(next) => set('twitter_image', next)}
-                    automatic={null}
-                    emptyLabel={strings.twitter_uses_og}
-                    strings={strings}
-                    error={errorFor('twitter_image')}
-                />
+                <div className="flex min-w-0 flex-col gap-6">
+                    <MetaTextField
+                        label={strings.og_title}
+                        value={value.og_title}
+                        automatic={socialTitle}
+                        onChange={(next) => set('og_title', next)}
+                        strings={strings}
+                        maxLength={255}
+                        error={errorFor('og_title')}
+                    />
+                    <MetaTextField
+                        label={strings.og_description}
+                        value={value.og_description}
+                        automatic={description}
+                        onChange={(next) => set('og_description', next)}
+                        strings={strings}
+                        maxLength={500}
+                        error={errorFor('og_description')}
+                    />
+                    <MetaImageField
+                        label={strings.og_image}
+                        value={value.og_image}
+                        onChange={(next) => set('og_image', next)}
+                        automatic={automatic?.og_image ?? null}
+                        strings={strings}
+                        error={errorFor('og_image')}
+                        alt={{
+                            value: value.og_image_alt,
+                            onChange: (next) => set('og_image_alt', next),
+                            fallback: value.og_title ?? socialTitle,
+                            error: errorFor('og_image_alt'),
+                        }}
+                    />
+                </div>
+                <div className="flex min-w-0 flex-col gap-6">
+                    <MetaTextField
+                        label={strings.twitter_title}
+                        value={value.twitter_title}
+                        automatic={twitter.twitter_title}
+                        onChange={(next) => set('twitter_title', next)}
+                        strings={strings}
+                        maxLength={255}
+                        error={errorFor('twitter_title')}
+                    />
+                    <MetaTextField
+                        label={strings.twitter_description}
+                        value={value.twitter_description}
+                        automatic={twitter.twitter_description}
+                        onChange={(next) => set('twitter_description', next)}
+                        strings={strings}
+                        maxLength={500}
+                        error={errorFor('twitter_description')}
+                    />
+                    <div className="flex flex-col gap-1.5">
+                        <SelectField
+                            label={strings.twitter_card}
+                            value={value.twitter_card ?? ''}
+                            onChange={(next) =>
+                                set(
+                                    'twitter_card',
+                                    next === ''
+                                        ? null
+                                        : (next as TwitterCardEnum),
+                                )
+                            }
+                            allOptionLabel={`${strings.automatic}: ${cardLabels[twitter.twitter_card]}`}
+                            options={Object.values(TwitterCardEnum).map(
+                                (card) => ({
+                                    value: card,
+                                    label: cardLabels[card],
+                                }),
+                            )}
+                        />
+                        {errorFor('twitter_card') && (
+                            <p className="text-sm text-input-error">
+                                {errorFor('twitter_card')}
+                            </p>
+                        )}
+                    </div>
+                    <MetaImageField
+                        label={strings.twitter_image}
+                        value={value.twitter_image}
+                        onChange={(next) => set('twitter_image', next)}
+                        automatic={null}
+                        emptyLabel={strings.twitter_uses_og}
+                        strings={strings}
+                        error={errorFor('twitter_image')}
+                    />
+                </div>
             </div>
 
             <div className="flex flex-col gap-3">
@@ -175,6 +240,19 @@ export function SeoMetaFields({
                 <summary className="w-fit cursor-pointer text-sm font-medium text-title-50">
                     {strings.advanced}
                 </summary>
+                <TextField
+                    value={value.keywords ?? ''}
+                    onChange={(next) =>
+                        set('keywords', next === '' ? null : next)
+                    }
+                    invalid={Boolean(errorFor('keywords'))}
+                    className="mt-3 flex w-full flex-col gap-1.5"
+                >
+                    <FieldLabel>{strings.keywords}</FieldLabel>
+                    <Input className="w-full" maxLength={255} />
+                    <FieldDescription>{strings.keywords_help}</FieldDescription>
+                    <FieldError>{errorFor('keywords')}</FieldError>
+                </TextField>
                 <TextField
                     value={value.canonical_url ?? ''}
                     onChange={(next) =>

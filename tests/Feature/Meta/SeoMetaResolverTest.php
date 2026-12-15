@@ -43,6 +43,9 @@ test('every value is automatic when nothing is stored', function (): void {
         ->og_description->toBe('We build things.')
         ->og_image->toBeNull()
         ->twitter_card->toBe('summary')
+        ->twitter_title->toBe('About us')
+        ->twitter_description->toBe('We build things.')
+        ->keywords->toBeNull()
         ->twitter_image->toBeNull()
         ->robots->toBe('max-image-preview:large')
         ->og_type->toBe('website');
@@ -207,3 +210,37 @@ test('the site name and the X handle come from the settings, with one leading @'
     'without @' => ['tagler', '@tagler'],
     'empty' => ['', null],
 ]);
+
+test('the X text falls back to the resolved Open Graph text', function (): void {
+    expect(resolvedMeta([], ['og_title' => 'Shared title', 'og_description' => 'Shared text']))
+        ->twitter_title->toBe('Shared title')
+        ->twitter_description->toBe('Shared text')
+        ->and(resolvedMeta([], ['seo_title' => 'Search title']))
+        ->twitter_title->toBe('Search title');
+});
+
+test('the automatic X card is large only when there is an image', function (): void {
+    expect(resolvedMeta([], ['og_image_id' => sharedImage()->id]))->twitter_card->toBe('summary_large_image')
+        ->and(resolvedMeta())->twitter_card->toBe('summary');
+});
+
+test('stored X text, X card and keywords win over the automatic values', function (): void {
+    expect(resolvedMeta([], [
+        'og_image_id' => sharedImage()->id,
+        'twitter_title' => 'X title',
+        'twitter_description' => 'X text',
+        'twitter_card' => 'summary',
+        'keywords' => 'lakes, maps',
+    ]))
+        ->twitter_title->toBe('X title')
+        ->twitter_description->toBe('X text')
+        ->twitter_card->toBe('summary')
+        ->keywords->toBe('lakes, maps');
+});
+
+test('the fallback head has the X text and no keywords', function (): void {
+    expect(app(SeoMetaResolver::class)->fallback('Missing'))
+        ->twitter_title->toBe('Missing')
+        ->twitter_description->toBeNull()
+        ->keywords->toBeNull();
+});

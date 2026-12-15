@@ -1,3 +1,5 @@
+import { TwitterCardEnum } from '@/types/generated';
+
 /**
  * The automatic text values of the meta form, computed live while the user edits the title and body.
  * `App\Modules\Meta\Services\SeoMetaResolver::plainText()` is the server copy of these rules. Both run the cases in
@@ -125,5 +127,29 @@ export function automaticMetaText(content: {
         seo_title: title === '' ? '' : title + (content.titleSuffix ?? ''),
         seo_description: plainText(html) ?? '',
         og_title: title,
+    };
+}
+
+export type AutomaticTwitterMeta = {
+    twitter_title: string;
+    twitter_description: string;
+    twitter_card: TwitterCardEnum;
+};
+
+/**
+ * The automatic X (Twitter) values: the shown social title and description, and a large image card when there is an
+ * image. `SeoMetaResolver::resolve()` holds the same rules; SeoMetaResolverTest checks the same cases.
+ */
+export function automaticTwitterMeta(social: {
+    title: string;
+    description: string;
+    hasImage: boolean;
+}): AutomaticTwitterMeta {
+    return {
+        twitter_title: social.title,
+        twitter_description: social.description,
+        twitter_card: social.hasImage
+            ? TwitterCardEnum.SummaryLargeImage
+            : TwitterCardEnum.Summary,
     };
 }

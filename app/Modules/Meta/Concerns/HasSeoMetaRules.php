@@ -3,8 +3,10 @@
 namespace App\Modules\Meta\Concerns;
 
 use App\Modules\Media\Repositories\Contracts\MediaRepositoryContract;
+use App\Modules\Meta\Enums\TwitterCardEnum;
 use App\Modules\Meta\Rules\SocialImageRule;
 use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Validation\Rule;
 
 /**
  * The meta rules for an owner's form request. The owner nests the meta under a prefix, for example
@@ -30,6 +32,10 @@ trait HasSeoMetaRules
             'og_image_id' => filled($meta['og_image'] ?? null) ? $media->findByUuid($meta['og_image'])?->id : null,
             'og_image_alt' => $meta['og_image_alt'] ?? null,
             'twitter_image_id' => filled($meta['twitter_image'] ?? null) ? $media->findByUuid($meta['twitter_image'])?->id : null,
+            'twitter_title' => $meta['twitter_title'] ?? null,
+            'twitter_description' => $meta['twitter_description'] ?? null,
+            'twitter_card' => $meta['twitter_card'] ?? null,
+            'keywords' => $meta['keywords'] ?? null,
             'canonical_url' => $meta['canonical_url'] ?? null,
             'noindex' => (bool) ($meta['noindex'] ?? false),
             'nofollow' => (bool) ($meta['nofollow'] ?? false),
@@ -52,6 +58,10 @@ trait HasSeoMetaRules
             "{$prefix}.og_image" => $image,
             "{$prefix}.og_image_alt" => ['nullable', 'string', 'max:420'],
             "{$prefix}.twitter_image" => $image,
+            "{$prefix}.twitter_title" => ['nullable', 'string', 'max:255'],
+            "{$prefix}.twitter_description" => ['nullable', 'string', 'max:500'],
+            "{$prefix}.twitter_card" => ['nullable', Rule::enum(TwitterCardEnum::class)],
+            "{$prefix}.keywords" => ['nullable', 'string', 'max:255'],
             "{$prefix}.canonical_url" => ['nullable', 'string', 'max:2048', 'url:'.implode(',', $this->canonicalSchemes())],
             "{$prefix}.noindex" => ['sometimes', 'boolean'],
             "{$prefix}.nofollow" => ['sometimes', 'boolean'],
@@ -67,7 +77,8 @@ trait HasSeoMetaRules
     {
         $fields = [
             'seo_title', 'seo_description', 'og_title', 'og_description', 'og_image',
-            'og_image_alt', 'twitter_image', 'canonical_url', 'noindex', 'nofollow',
+            'og_image_alt', 'twitter_image', 'twitter_title', 'twitter_description', 'twitter_card', 'keywords',
+            'canonical_url', 'noindex', 'nofollow',
         ];
 
         $names = [];

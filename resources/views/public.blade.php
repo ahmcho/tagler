@@ -22,6 +22,9 @@
                 @if ($seo['description'])
                     <meta name="description" content="{{ $seo['description'] }}" data-inertia="description">
                 @endif
+                @if ($seo['keywords'] ?? null)
+                    <meta name="keywords" content="{{ $seo['keywords'] }}" data-inertia="keywords">
+                @endif
                 @if ($seo['robots'])
                     <meta name="robots" content="{{ $seo['robots'] }}" data-inertia="robots">
                 @endif
@@ -45,6 +48,10 @@
                     @endif
                 @endif
                 <meta name="twitter:card" content="{{ $seo['twitter_card'] }}" data-inertia="twitter:card">
+                <meta name="twitter:title" content="{{ $seo['twitter_title'] }}" data-inertia="twitter:title">
+                @if ($seo['twitter_description'])
+                    <meta name="twitter:description" content="{{ $seo['twitter_description'] }}" data-inertia="twitter:description">
+                @endif
                 @if ($seo['twitter_image'])
                     <meta name="twitter:image" content="{{ $seo['twitter_image'] }}" data-inertia="twitter:image">
                 @endif

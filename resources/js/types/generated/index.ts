@@ -150,3 +150,7 @@ export enum TranslationGroupEnum {
     Validation = 'validation',
     Translations = 'translations',
 }
+export enum TwitterCardEnum {
+    Summary = 'summary',
+    SummaryLargeImage = 'summary_large_image',
+}

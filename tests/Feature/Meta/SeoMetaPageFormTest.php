@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
 use App\Modules\Media\Models\Media;
+use App\Modules\Meta\Enums\TwitterCardEnum;
 use App\Modules\Meta\Models\SeoMeta;
 use App\Modules\Pages\Models\PageRevision;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -129,7 +130,33 @@ test('the meta lengths are limited', function (string $field, int $max): void {
     'og_title' => ['og_title', 255],
     'og_description' => ['og_description', 500],
     'og_image_alt' => ['og_image_alt', 420],
+    'twitter_title' => ['twitter_title', 255],
+    'twitter_description' => ['twitter_description', 500],
+    'keywords' => ['keywords', 255],
 ]);
+
+test('saving the X text, X card and keywords stores them', function (): void {
+    $this->actingAs($this->admin)
+        ->put(route('pages.update', $this->page), metaPayload([
+            'twitter_title' => 'X title',
+            'twitter_description' => 'X text',
+            'twitter_card' => 'summary_large_image',
+            'keywords' => 'lakes, maps',
+        ]))
+        ->assertSessionHasNoErrors();
+
+    expect(SeoMeta::query()->sole())
+        ->twitter_title->toBe('X title')
+        ->twitter_description->toBe('X text')
+        ->twitter_card->toBe(TwitterCardEnum::SummaryLargeImage)
+        ->keywords->toBe('lakes, maps');
+});
+
+test('an unknown X card is rejected', function (): void {
+    $this->actingAs($this->admin)
+        ->put(route('pages.update', $this->page), metaPayload(['twitter_card' => 'player']))
+        ->assertSessionHasErrors('translations.en.meta.twitter_card');
+});
 
 test('meta of a locale with no title and slug does not make the locale count as filled', function (): void {
     $payload = PageFixtures::payload([], ['az' => ['meta' => ['noindex' => false, 'nofollow' => false]]]);

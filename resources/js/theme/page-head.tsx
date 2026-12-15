@@ -20,6 +20,13 @@ export function PageHead({ page }: { page: ThemePage }): ReactNode {
                     content={seo.description}
                 />
             )}
+            {seo.keywords && (
+                <meta
+                    head-key="keywords"
+                    name="keywords"
+                    content={seo.keywords}
+                />
+            )}
             {seo.robots && (
                 <meta head-key="robots" name="robots" content={seo.robots} />
             )}
@@ -81,6 +88,18 @@ export function PageHead({ page }: { page: ThemePage }): ReactNode {
                 name="twitter:card"
                 content={seo.twitter_card}
             />
+            <meta
+                head-key="twitter:title"
+                name="twitter:title"
+                content={seo.twitter_title}
+            />
+            {seo.twitter_description && (
+                <meta
+                    head-key="twitter:description"
+                    name="twitter:description"
+                    content={seo.twitter_description}
+                />
+            )}
             {seo.twitter_image && (
                 <meta
                     head-key="twitter:image"
