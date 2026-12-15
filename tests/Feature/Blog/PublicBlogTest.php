@@ -100,3 +100,12 @@ test('the list and a post use the words of the requested locale', function (): v
     $this->get("/{$other}/blog/salam")->assertInertia(fn (Assert $page) => $page
         ->where('labels.about_author', trans('blog.public.about_author', [], $other)));
 });
+
+test('the Russian view label uses the right plural form', function (int $count, string $label): void {
+    expect(trans_choice('blog.public.views', $count, ['count' => $count], 'ru'))->toBe($label);
+})->with([
+    [1, '1 просмотр'],
+    [2, '2 просмотра'],
+    [5, '5 просмотров'],
+    [21, '21 просмотр'],
+]);

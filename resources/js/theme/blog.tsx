@@ -32,7 +32,10 @@ export function ThemeImg({
     );
 }
 
-/** The "Part N of M" box with a link to each readable part. */
+/**
+ * The "Part N of M" box with a link to each readable part. Post links never prefetch: a prefetch is a request to the
+ * post, so it would count a view the visitor never made.
+ */
 export function SeriesBox({
     series,
     className,
@@ -51,9 +54,7 @@ export function SeriesBox({
                         {part.current ? (
                             <span aria-current="page">{part.title}</span>
                         ) : (
-                            <Link href={part.url} prefetch="hover">
-                                {part.title}
-                            </Link>
+                            <Link href={part.url}>{part.title}</Link>
                         )}
                     </li>
                 ))}
@@ -104,9 +105,7 @@ export function PostList({
                     <article>
                         {post.cover && <ThemeImg image={post.cover} />}
                         <h2>
-                            <Link href={post.url} prefetch="hover">
-                                {post.title}
-                            </Link>
+                            <Link href={post.url}>{post.title}</Link>
                         </h2>
                         {post.subtitle && <p>{post.subtitle}</p>}
                         <p>

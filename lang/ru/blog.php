@@ -37,6 +37,6 @@ return [
         'by' => 'Автор',
         'part_of' => 'Часть :number из :total',
         'page_of' => 'Страница :number из :total',
-        'views' => '{0} Нет просмотров|:count просмотр|:count просмотра|:count просмотров',
+        'views' => ':count просмотр|:count просмотра|:count просмотров',
     ],
 ];
