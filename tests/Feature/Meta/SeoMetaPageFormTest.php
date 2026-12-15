@@ -5,6 +5,7 @@ use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
 use App\Modules\Media\Models\Media;
 use App\Modules\Meta\Enums\TwitterCardEnum;
 use App\Modules\Meta\Models\SeoMeta;
+use App\Modules\Pages\Models\Page;
 use App\Modules\Pages\Models\PageRevision;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\PageFixtures;
@@ -232,10 +233,68 @@ test('an old revision that still holds SEO fields opens with the live meta', fun
             ->where('model.translations.en.meta.seo_title', 'Live'));
 });
 
-test('a new revision does not hold meta', function (): void {
+test('a new revision holds the meta of each locale, with image uuids', function (): void {
+    $image = formImage();
+
     $this->actingAs($this->admin)
-        ->put(route('pages.update', $this->page), metaPayload(['seo_title' => 'Custom']))
+        ->put(route('pages.update', $this->page), metaPayload(['seo_title' => 'Custom', 'og_image' => $image->uuid, 'twitter_card' => 'summary']))
         ->assertSessionHasNoErrors();
 
-    expect(PageRevision::query()->latest('id')->first()->snapshot['translations']['en'])->not->toHaveKeys(['seo_title', 'meta']);
+    expect(PageRevision::query()->latest('id')->first()->snapshot['translations']['en']['meta'])
+        ->seo_title->toBe('Custom')
+        ->og_image->toBe($image->uuid)
+        ->twitter_card->toBe('summary')
+        ->og_title->toBeNull();
 });
+
+test('a revision with meta opens with its own meta', function (): void {
+    SeoMeta::factory()->forOwner($this->page, 'en')->create(['seo_title' => 'Live']);
+    $revision = revisionWithMeta($this->page, ['seo_title' => 'Old SEO', 'keywords' => 'old']);
+
+    $this->actingAs($this->admin)
+        ->get(route('pages.edit', ['page' => $this->page, 'revision' => $revision->id]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('model.translations.en.meta.seo_title', 'Old SEO')
+            ->where('model.translations.en.meta.keywords', 'old')
+            ->where('model.translations.en.meta.twitter_title', null)
+            ->where('model.translations.en.meta.noindex', false));
+});
+
+test('a revision with automatic meta resets the live custom meta to automatic', function (): void {
+    SeoMeta::factory()->forOwner($this->page, 'en')->create(['seo_title' => 'Live']);
+    $revision = revisionWithMeta($this->page, []);
+
+    $this->actingAs($this->admin)
+        ->get(route('pages.edit', ['page' => $this->page, 'revision' => $revision->id]))
+        ->assertInertia(fn (Assert $page) => $page->where('model.translations.en.meta.seo_title', null));
+});
+
+test('a revision image that can no longer be shared opens as no image', function (): void {
+    $kept = formImage();
+    $trashed = formImage();
+    $trashed->delete();
+    $revision = revisionWithMeta($this->page, ['og_image' => $kept->uuid, 'twitter_image' => $trashed->uuid]);
+
+    $this->actingAs($this->admin)
+        ->get(route('pages.edit', ['page' => $this->page, 'revision' => $revision->id]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('model.translations.en.meta.og_image', $kept->uuid)
+            ->where('model.translations.en.meta.twitter_image', null));
+});
+
+/**
+ * A revision whose English translation holds this meta. Keys left out are automatic (null).
+ *
+ * @param  array<string, mixed>  $meta
+ */
+function revisionWithMeta(Page $page, array $meta): PageRevision
+{
+    return PageRevision::factory()->create([
+        'page_id' => $page->id,
+        'snapshot' => [
+            'status' => 'published',
+            'parent_id' => null,
+            'translations' => ['en' => ['title' => 'Old', 'slug' => 'about', 'meta' => $meta]],
+        ],
+    ]);
+}

@@ -3,6 +3,7 @@
 namespace App\Modules\Pages\Services;
 
 use App\Modules\Meta\Repositories\Contracts\SeoMetaRepositoryContract;
+use App\Modules\Meta\Resources\SeoMetaFormResource;
 use App\Modules\Pages\Concerns\HasPageTranslations;
 use App\Modules\Pages\Enums\BodyFormatEnum;
 use App\Modules\Pages\Enums\PageStatusEnum;
@@ -194,7 +195,7 @@ class PageService extends BaseCrudService implements PageServiceContract
      */
     private function recordRevision(Page $page): void
     {
-        $page->load('translations');
+        $page->load(['translations', 'seoMeta.ogImage', 'seoMeta.twitterImage']);
 
         $this->revisionRepository->create([
             'page_id' => $page->id,
@@ -206,8 +207,9 @@ class PageService extends BaseCrudService implements PageServiceContract
     }
 
     /**
-     * The page in the same shape as a save payload, so a revision can be loaded back into the form. Search and
-     * social meta are not part of a revision.
+     * The page in the same shape as a save payload, so a revision can be loaded back into the form. Each locale
+     * holds its stored meta with image uuids. A locale with only automatic meta holds all nulls, so loading the
+     * revision resets it to automatic.
      *
      * @return array<string, mixed>
      */
@@ -222,12 +224,13 @@ class PageService extends BaseCrudService implements PageServiceContract
             'theme_layout' => $page->theme_layout,
             'translations' => collect($page->translationsMap())
                 ->only($page->availableLocales())
-                ->map(fn (array $values): array => [
+                ->map(fn (array $values, string $locale): array => [
                     'title' => $values['title'],
                     'subtitle' => $values['subtitle'] ?? null,
                     'slug' => $values['slug'],
                     'body' => $values['body'] ?? null,
                     'body_format' => $values['body_format'] ?? BodyFormatEnum::Html->value,
+                    'meta' => SeoMetaFormResource::make($page->seoMetaFor($locale))->resolve(),
                 ])
                 ->all(),
         ];

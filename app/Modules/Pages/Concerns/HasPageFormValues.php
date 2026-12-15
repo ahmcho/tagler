@@ -2,7 +2,9 @@
 
 namespace App\Modules\Pages\Concerns;
 
+use App\Modules\Media\Repositories\Contracts\MediaRepositoryContract;
 use App\Modules\Meta\Resources\SeoMetaFormResource;
+use App\Modules\Meta\Rules\SocialImageRule;
 use App\Modules\Meta\Services\SeoMetaResolver;
 use App\Modules\Pages\Enums\BodyFormatEnum;
 use App\Modules\Pages\Enums\LocaleEnum;
@@ -55,8 +57,8 @@ trait HasPageFormValues
     }
 
     /**
-     * The form model. Every supported locale gets an entry, blank when the page has no translation there. Meta is
-     * always the saved meta, also when the values come from a revision, because revisions do not hold meta.
+     * The form model. Every supported locale gets an entry, blank when the page has no translation there. Meta comes
+     * from the revision when it holds meta, else it is the saved meta. Older revisions hold no meta.
      *
      * @param  array{parent_id: int|null, status: PageStatusEnum, publish_date: string|null, publish_time: string|null, layout: string, theme_layout: bool, translations: array<string, array<string, mixed>|null>}  $values
      * @return array<string, mixed>
@@ -68,7 +70,9 @@ trait HasPageFormValues
         foreach (LocaleEnum::codes() as $locale) {
             $translations[$locale] = [
                 ...$this->formTranslation($values['translations'][$locale] ?? null),
-                'meta' => SeoMetaFormResource::make($page?->seoMetaFor($locale))->resolve(),
+                'meta' => is_array($values['translations'][$locale]['meta'] ?? null)
+                    ? $this->revisionMeta($values['translations'][$locale]['meta'])
+                    : SeoMetaFormResource::make($page?->seoMetaFor($locale))->resolve(),
             ];
         }
 
@@ -82,6 +86,27 @@ trait HasPageFormValues
             'theme_layout' => $values['theme_layout'],
             'translations' => $translations,
         ];
+    }
+
+    /**
+     * One locale's meta from a revision, in the form shape. An image that can no longer be shared becomes null, as
+     * `SeoMetaFormResource` does for saved meta, so a save does not fail on a field the user did not touch.
+     *
+     * @param  array<string, mixed>  $meta
+     * @return array<string, mixed>
+     */
+    private function revisionMeta(array $meta): array
+    {
+        $values = [...SeoMetaFormResource::make(null)->resolve(), ...$meta];
+        $media = app(MediaRepositoryContract::class);
+
+        foreach (['og_image', 'twitter_image'] as $field) {
+            if (filled($values[$field]) && ! SocialImageRule::accepts($media->findByUuid((string) $values[$field]))) {
+                $values[$field] = null;
+            }
+        }
+
+        return $values;
     }
 
     /**
