@@ -1,16 +1,19 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import {
+    ChevronRight,
     FileText,
     History,
     Images,
     KeyRound,
     LayoutGrid,
     Library,
+    List,
     Newspaper,
     Palette,
     ShieldCheck,
     Users,
 } from 'lucide-react';
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import {
     Sidebar,
@@ -46,10 +49,22 @@ type NavigationItem = {
     ability?: string;
 };
 
+/** A parent row that opens a nested menu. It shows when the user may open at least one child. */
+type NavigationParent = {
+    label: string;
+    icon: ReactNode;
+    children: NavigationItem[];
+};
+
+type NavigationEntry = NavigationItem | NavigationParent;
+
 type NavigationGroup = {
     label: string;
-    items: NavigationItem[];
+    items: NavigationEntry[];
 };
+
+const isParent = (entry: NavigationEntry): entry is NavigationParent =>
+    'children' in entry;
 
 const ungroupedItems: NavigationItem[] = [
     {
@@ -72,15 +87,21 @@ const navigationGroups: NavigationGroup[] = [
             },
             {
                 label: 'Posts',
-                href: postsIndex.url(),
                 icon: <Newspaper />,
-                ability: 'blog.index',
-            },
-            {
-                label: 'Series',
-                href: seriesIndex.url(),
-                icon: <Library />,
-                ability: 'series.index',
+                children: [
+                    {
+                        label: 'All posts',
+                        href: postsIndex.url(),
+                        icon: <List />,
+                        ability: 'blog.index',
+                    },
+                    {
+                        label: 'Series',
+                        href: seriesIndex.url(),
+                        icon: <Library />,
+                        ability: 'series.index',
+                    },
+                ],
             },
             {
                 label: 'Media',
@@ -160,7 +181,20 @@ export function AppSidebar({ name, icon }: { name: string; icon: string }) {
     const visibleGroups = navigationGroups
         .map((group) => ({
             ...group,
-            items: group.items.filter(isAllowed),
+            items: group.items
+                .map((entry) =>
+                    isParent(entry)
+                        ? {
+                              ...entry,
+                              children: entry.children.filter(isAllowed),
+                          }
+                        : entry,
+                )
+                .filter((entry) =>
+                    isParent(entry)
+                        ? entry.children.length > 0
+                        : isAllowed(entry),
+                ),
         }))
         .filter((group) => group.items.length > 0);
 
@@ -213,33 +247,109 @@ export function AppSidebar({ name, icon }: { name: string; icon: string }) {
                         <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
                         <SidebarGroupContent>
                             <SidebarMenuSub className="group-data-[collapsible=icon]:ml-0 group-data-[collapsible=icon]:block group-data-[collapsible=icon]:border-l-0 group-data-[collapsible=icon]:px-0">
-                                {group.items.map((item) => (
-                                    <SidebarMenuSubItem key={item.href}>
-                                        <Link
-                                            href={item.href}
-                                            prefetch="hover"
-                                            data-sidebar="menu-sub-button"
-                                            data-active={isActive(item)}
-                                            aria-label={item.label}
-                                            title={item.label}
-                                            className={cn(
-                                                subButtonClassName,
-                                                'group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0',
-                                                activeSubItemClassName,
-                                            )}
-                                        >
-                                            {item.icon}
-                                            <span className="group-data-[collapsible=icon]:hidden">
-                                                {item.label}
-                                            </span>
-                                        </Link>
-                                    </SidebarMenuSubItem>
-                                ))}
+                                {group.items.map((entry) =>
+                                    isParent(entry) ? (
+                                        <NavigationParentItem
+                                            key={entry.label}
+                                            parent={entry}
+                                            isActive={isActive}
+                                        />
+                                    ) : (
+                                        <NavigationLink
+                                            key={entry.href}
+                                            item={entry}
+                                            isActive={isActive(entry)}
+                                        />
+                                    ),
+                                )}
                             </SidebarMenuSub>
                         </SidebarGroupContent>
                     </SidebarGroup>
                 ))}
             </SidebarContent>
         </Sidebar>
+    );
+}
+
+function NavigationLink({
+    item,
+    isActive,
+}: {
+    item: NavigationItem;
+    isActive: boolean;
+}) {
+    return (
+        <SidebarMenuSubItem>
+            <Link
+                href={item.href}
+                prefetch="hover"
+                data-sidebar="menu-sub-button"
+                data-active={isActive}
+                aria-label={item.label}
+                title={item.label}
+                className={cn(
+                    subButtonClassName,
+                    'group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0',
+                    activeSubItemClassName,
+                )}
+            >
+                {item.icon}
+                <span className="group-data-[collapsible=icon]:hidden">
+                    {item.label}
+                </span>
+            </Link>
+        </SidebarMenuSubItem>
+    );
+}
+
+/** A row with a chevron that opens its child links. It starts open when the current page is one of them. */
+function NavigationParentItem({
+    parent,
+    isActive,
+}: {
+    parent: NavigationParent;
+    isActive: (item: NavigationItem) => boolean;
+}) {
+    const hasActiveChild = parent.children.some(isActive);
+    const [open, setOpen] = useState(hasActiveChild);
+
+    return (
+        <SidebarMenuSubItem>
+            <button
+                type="button"
+                aria-expanded={open}
+                aria-label={parent.label}
+                title={parent.label}
+                onClick={() => setOpen((current) => !current)}
+                className={cn(
+                    subButtonClassName,
+                    'w-full cursor-pointer group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0',
+                    hasActiveChild && !open && 'text-primary-500',
+                )}
+            >
+                {parent.icon}
+                <span className="flex-1 text-left group-data-[collapsible=icon]:hidden">
+                    {parent.label}
+                </span>
+                <ChevronRight
+                    aria-hidden
+                    className={cn(
+                        'transition-transform group-data-[collapsible=icon]:hidden',
+                        open && 'rotate-90',
+                    )}
+                />
+            </button>
+            {open && (
+                <ul className="mt-1 ml-3.5 flex flex-col gap-1 border-l border-base-200 pl-2 group-data-[collapsible=icon]:ml-0 group-data-[collapsible=icon]:border-l-0 group-data-[collapsible=icon]:pl-0">
+                    {parent.children.map((child) => (
+                        <NavigationLink
+                            key={child.href}
+                            item={child}
+                            isActive={isActive(child)}
+                        />
+                    ))}
+                </ul>
+            )}
+        </SidebarMenuSubItem>
     );
 }
