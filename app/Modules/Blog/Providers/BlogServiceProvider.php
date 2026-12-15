@@ -4,16 +4,42 @@ namespace App\Modules\Blog\Providers;
 
 use App\Modules\Auth\Support\AbilityRegistry;
 use App\Modules\Auth\Support\PermissionRegistry;
+use App\Modules\Blog\Console\Commands\PublishScheduledPosts;
 use App\Modules\Blog\Models\Post;
 use App\Modules\Blog\Models\Series;
+use App\Modules\Blog\Repositories\Contracts\PostRepositoryContract;
+use App\Modules\Blog\Repositories\Contracts\PostRevisionRepositoryContract;
+use App\Modules\Blog\Repositories\Contracts\SeriesRepositoryContract;
+use App\Modules\Blog\Repositories\PostRepository;
+use App\Modules\Blog\Repositories\PostRevisionRepository;
+use App\Modules\Blog\Repositories\SeriesRepository;
+use App\Modules\Blog\Services\Contracts\PostServiceContract;
+use App\Modules\Blog\Services\PostService;
 use App\Modules\Blog\Support\PublicPostCache;
 use App\Modules\Meta\Events\SeoDefaultsChanged;
 use Crud\Providers\ModuleServiceProvider;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Event;
 
 class BlogServiceProvider extends ModuleServiceProvider
 {
+    /**
+     * @var array<class-string, class-string>
+     */
+    protected array $repositories = [
+        PostRepositoryContract::class => PostRepository::class,
+        PostRevisionRepositoryContract::class => PostRevisionRepository::class,
+        SeriesRepositoryContract::class => SeriesRepository::class,
+    ];
+
+    /**
+     * @var array<class-string, class-string>
+     */
+    protected array $services = [
+        PostServiceContract::class => PostService::class,
+    ];
+
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
@@ -24,6 +50,16 @@ class BlogServiceProvider extends ModuleServiceProvider
 
         $this->registerPermissions();
         $this->registerAbilities();
+        $this->registerConsole();
+    }
+
+    private function registerConsole(): void
+    {
+        $this->commands([PublishScheduledPosts::class]);
+
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule->command(PublishScheduledPosts::class)->everyMinute()->withoutOverlapping();
+        });
     }
 
     private function registerPermissions(): void

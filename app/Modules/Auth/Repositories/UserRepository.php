@@ -5,6 +5,7 @@ namespace App\Modules\Auth\Repositories;
 use App\Models\User;
 use App\Modules\Auth\Repositories\Contracts\UserRepositoryContract;
 use Crud\Repositories\EloquentRepository;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 
 class UserRepository extends EloquentRepository implements UserRepositoryContract
@@ -25,6 +26,16 @@ class UserRepository extends EloquentRepository implements UserRepositoryContrac
         $user = $this->model->newQuery()->where('email', $email)->first();
 
         return $user;
+    }
+
+    public function search(string $term): LengthAwarePaginator
+    {
+        return $this->model->newQuery()
+            ->select(['id', 'name'])
+            ->whereLike('name', "%{$term}%")
+            ->orderBy('name')
+            ->orderBy('id')
+            ->paginate(20);
     }
 
     /**

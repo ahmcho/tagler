@@ -1,0 +1,75 @@
+import { useForm } from '@inertiajs/react';
+import { Newspaper } from 'lucide-react';
+import { ResourceEditContent } from '@/components/resource/resource-edit-content';
+import { PostFields, postFormData } from '@/modules/blog/components/post-form';
+import type {
+    PostFormData,
+    PostFormProps,
+    PostModel,
+} from '@/modules/blog/components/post-form';
+import {
+    RevisionList,
+    RevisionNotice,
+} from '@/modules/pages/components/revision-history';
+import type {
+    LoadedRevision,
+    Revision,
+} from '@/modules/pages/components/revision-history';
+import { edit, index, update } from '@/routes/posts';
+
+type Props = PostFormProps & {
+    model: PostModel & { id: number };
+    revisions: Revision[];
+    loadedRevision: LoadedRevision;
+};
+
+/** The form is keyed by the open revision, so opening another revision remounts it with new starting values. */
+export default function Edit(props: Props) {
+    return <EditForm key={props.loadedRevision?.id ?? 'current'} {...props} />;
+}
+
+function EditForm({ revisions, loadedRevision, ...props }: Props) {
+    const form = useForm<PostFormData>(postFormData(props.model));
+    const editUrl = edit.url(props.model.id);
+
+    return (
+        <ResourceEditContent
+            pageTitle={`Edit post ${titleOf(props)}`}
+            model={props.model}
+            form={form}
+            storeUrl={null}
+            updateUrl={update.url(props.model.id)}
+            resourceName="post"
+            backHref={index.url()}
+        >
+            {loadedRevision && (
+                <RevisionNotice
+                    editUrl={editUrl}
+                    createdAt={loadedRevision.created_at}
+                />
+            )}
+
+            <PostFields form={form} {...props} />
+
+            <RevisionList
+                editUrl={editUrl}
+                revisions={revisions}
+                openRevisionId={loadedRevision?.id ?? null}
+            />
+        </ResourceEditContent>
+    );
+}
+
+function titleOf(props: PostFormProps): string {
+    return props.model.translations[props.defaultLocale]?.title ?? '';
+}
+
+Edit.layout = (props: Props) => ({
+    breadcrumbs: [
+        { title: 'Posts', href: index.url(), icon: <Newspaper /> },
+        {
+            title: `Edit post ${titleOf(props)}`,
+            href: edit.url(props.model.id),
+        },
+    ],
+});
