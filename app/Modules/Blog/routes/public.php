@@ -2,6 +2,7 @@
 
 use App\Modules\Blog\Controllers\PostPreviewController;
 use App\Modules\Blog\Controllers\PublicBlogController;
+use App\Modules\Blog\Middleware\CountPostView;
 use App\Modules\Pages\Enums\LocaleEnum;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +19,7 @@ Route::get("{locale}/{$blogPath}", [PublicBlogController::class, 'index'])
 
 Route::get("{locale}/{$blogPath}/{slug}", [PublicBlogController::class, 'show'])
     ->where(['locale' => $localeCodes, 'slug' => '[a-z0-9]+(?:-[a-z0-9]+)*'])
+    ->middleware(CountPostView::class)
     ->name('blog.public.show');
 
 Route::get('preview/posts/{post}/{locale}', PostPreviewController::class)

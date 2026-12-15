@@ -3,6 +3,7 @@
 namespace App\Modules\Blog\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Blog\Middleware\CountPostView;
 use App\Modules\Blog\Repositories\Contracts\PostRepositoryContract;
 use App\Modules\Blog\Services\PublicBlogProps;
 use App\Modules\Pages\Controllers\PublicNotFoundController;
@@ -46,6 +47,8 @@ class PublicBlogController extends Controller
         if ($post === null) {
             return PublicNotFoundController::response($request);
         }
+
+        $request->attributes->set(CountPostView::POST_ATTRIBUTE, $post->id);
 
         return $this->render($request, $locale, $this->themes->componentFor('blog.post', self::POST_VIEW), $this->props->forPost($post, $locale));
     }

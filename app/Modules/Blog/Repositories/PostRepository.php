@@ -87,6 +87,11 @@ class PostRepository extends EloquentRepository implements PostRepositoryContrac
             ->all();
     }
 
+    public function incrementViews(int $postId): void
+    {
+        $this->model->newQuery()->whereKey($postId)->toBase()->increment('view_count');
+    }
+
     public function detachSeries(int $seriesId): void
     {
         $this->model->newQuery()->where('series_id', $seriesId)->update(['series_id' => null, 'series_position' => null]);

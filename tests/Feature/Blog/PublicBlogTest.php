@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use App\Modules\Blog\Models\Post;
 use App\Modules\Blog\Models\Series;
 use App\Modules\Theme\Contracts\ThemeServiceContract;
@@ -62,4 +63,29 @@ test('the active theme renders the blog with its blog templates', function (): v
 
     expect($this->get("/{$this->locale}/blog")->viewData('page')['component'])->toBe('theme/default/blog.index')
         ->and($this->get("/{$this->locale}/blog/hello")->viewData('page')['component'])->toBe('theme/default/blog.post');
+});
+
+describe('view count', function (): void {
+    beforeEach(function (): void {
+        $this->post = Post::factory()->withTranslation($this->locale, ['slug' => 'hello'])->create();
+        $this->browser = ['User-Agent' => 'Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0'];
+    });
+
+    test('a visitor counts once per session and the post keeps its updated time', function (): void {
+        $updatedAt = $this->post->updated_at;
+
+        $this->withHeaders($this->browser)->get("/{$this->locale}/blog/hello")->assertOk();
+        $this->withHeaders($this->browser)->get("/{$this->locale}/blog/hello")->assertOk();
+
+        expect($this->post->fresh())->view_count->toBe(1)
+            ->updated_at->toEqual($updatedAt);
+    });
+
+    test('bots, logged-in users and missing posts do not count', function (): void {
+        $this->withHeaders(['User-Agent' => 'Googlebot/2.1'])->get("/{$this->locale}/blog/hello");
+        $this->actingAs(User::factory()->create())->withHeaders($this->browser)->get("/{$this->locale}/blog/hello");
+        $this->withHeaders($this->browser)->get("/{$this->locale}/blog/missing")->assertNotFound();
+
+        expect($this->post->fresh()->view_count)->toBe(0);
+    });
 });

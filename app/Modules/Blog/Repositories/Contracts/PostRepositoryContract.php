@@ -49,6 +49,11 @@ interface PostRepositoryContract extends EloquentRepositoryContract
     public function idsWithCover(int $mediaId): array;
 
     /**
+     * Adds one view without touching `updated_at` or running model events, so the cached props stay.
+     */
+    public function incrementViews(int $postId): void;
+
+    /**
      * Takes every part out of the series. Model events do not run, so the caller clears the cache.
      */
     public function detachSeries(int $seriesId): void;
