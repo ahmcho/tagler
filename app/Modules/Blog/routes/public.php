@@ -17,8 +17,18 @@ Route::get("{locale}/{$blogPath}", [PublicBlogController::class, 'index'])
     ->where(['locale' => $localeCodes])
     ->name('blog.public.index');
 
+$slugPattern = '[a-z0-9]+(?:-[a-z0-9]+)*';
+
+Route::get("{locale}/{$blogPath}/category/{slug}", [PublicBlogController::class, 'category'])
+    ->where(['locale' => $localeCodes, 'slug' => $slugPattern])
+    ->name('blog.public.category');
+
+Route::get("{locale}/{$blogPath}/tag/{slug}", [PublicBlogController::class, 'tag'])
+    ->where(['locale' => $localeCodes, 'slug' => $slugPattern])
+    ->name('blog.public.tag');
+
 Route::get("{locale}/{$blogPath}/{slug}", [PublicBlogController::class, 'show'])
-    ->where(['locale' => $localeCodes, 'slug' => '[a-z0-9]+(?:-[a-z0-9]+)*'])
+    ->where(['locale' => $localeCodes, 'slug' => $slugPattern])
     ->middleware(CountPostView::class)
     ->name('blog.public.show');
 

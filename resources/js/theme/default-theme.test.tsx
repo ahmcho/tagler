@@ -313,6 +313,11 @@ describe('default theme', () => {
         empty: 'No posts yet.',
         read_more: 'Read more',
         by: 'Author',
+        categories: 'Categories',
+        tags: 'Tags',
+        related: 'Related posts',
+        previous_post: 'Previous post',
+        next_post: 'Next post',
     };
 
     it('renders the blog list with links and the pagination', () => {
@@ -348,7 +353,7 @@ describe('default theme', () => {
         expect(html).not.toContain('Newer posts');
     });
 
-    it('renders a post with its series box and author box', () => {
+    it('renders a post with its series box, author box, terms, navigation and related posts', () => {
         const html = renderToStaticMarkup(
             createElement(templates['blog.post'], {
                 page,
@@ -383,6 +388,23 @@ describe('default theme', () => {
                             },
                         ],
                     },
+                    categories: [
+                        { name: 'News', url: '/en/blog/category/news' },
+                    ],
+                    tags: [{ name: 'PHP', url: '/en/blog/tag/php' }],
+                    related: [
+                        {
+                            title: 'Third post',
+                            subtitle: null,
+                            excerpt: null,
+                            url: '/en/blog/third',
+                            cover: null,
+                            published_at: '02.12.2026',
+                            author_name: null,
+                        },
+                    ],
+                    previous: { title: 'First part', url: '/en/blog/first' },
+                    next: null,
                 },
                 body: '<p>Post body</p>',
                 labels,
@@ -396,5 +418,13 @@ describe('default theme', () => {
         expect(html).toContain('<p>Post body</p>');
         expect(html).toContain('Writes code.');
         expect(html).toContain('2 views');
+        expect(html).toContain('<a href="/en/blog/category/news">News</a>');
+        expect(html).toContain('<a href="/en/blog/tag/php">PHP</a>');
+        expect(html).toContain(
+            '<a href="/en/blog/first">Previous post: First part</a>',
+        );
+        expect(html).not.toContain('Next post:');
+        expect(html).toContain('<h2>Related posts</h2>');
+        expect(html).toContain('<a href="/en/blog/third">Third post</a>');
     });
 });

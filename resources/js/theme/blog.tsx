@@ -6,8 +6,10 @@ import type {
     ThemeBlogLabels,
     ThemeImage,
     ThemePagination,
+    ThemePostLink,
     ThemePostSummary,
     ThemeSeries,
+    ThemeTermLink,
 } from '@/theme/contract';
 
 /** A public image. Width and height reserve its space while it loads. */
@@ -149,6 +151,97 @@ export function Pagination({
             {pagination.next_url && (
                 <Link href={pagination.next_url} rel="next">
                     {labels.next}
+                </Link>
+            )}
+        </nav>
+    );
+}
+
+/** Links to the category or tag lists of a post. Nothing renders when the list is empty. */
+export function TermLinks({
+    label,
+    terms,
+    className,
+}: {
+    label: string;
+    terms: ThemeTermLink[];
+    className?: string;
+}): ReactNode {
+    if (terms.length === 0) {
+        return null;
+    }
+
+    return (
+        <nav className={className} aria-label={label}>
+            <span>{label}: </span>
+            {terms.map((term, index) => (
+                <span key={term.url}>
+                    {index > 0 && ', '}
+                    <Link href={term.url}>{term.name}</Link>
+                </span>
+            ))}
+        </nav>
+    );
+}
+
+/** The related posts box. Nothing renders when there are none. */
+export function RelatedPosts({
+    posts,
+    labels,
+    className,
+}: {
+    posts: ThemePostSummary[];
+    labels: ThemeBlogLabels;
+    className?: string;
+}): ReactNode {
+    if (posts.length === 0) {
+        return null;
+    }
+
+    return (
+        <aside className={className}>
+            <h2>{labels.related}</h2>
+            <ul>
+                {posts.map((post) => (
+                    <li key={post.url}>
+                        <Link href={post.url}>{post.title}</Link>{' '}
+                        <time>{post.published_at}</time>
+                    </li>
+                ))}
+            </ul>
+        </aside>
+    );
+}
+
+/** Links to the older and newer post. Nothing renders when there is neither. */
+export function PostNavigation({
+    previous,
+    next,
+    labels,
+    className,
+}: {
+    previous: ThemePostLink | null;
+    next: ThemePostLink | null;
+    labels: ThemeBlogLabels;
+    className?: string;
+}): ReactNode {
+    if (previous === null && next === null) {
+        return null;
+    }
+
+    return (
+        <nav
+            className={className}
+            aria-label={`${labels.previous_post} / ${labels.next_post}`}
+        >
+            {previous && (
+                <Link href={previous.url} rel="prev">
+                    {`${labels.previous_post}: ${previous.title}`}
+                </Link>
+            )}
+            {next && (
+                <Link href={next.url} rel="next">
+                    {`${labels.next_post}: ${next.title}`}
                 </Link>
             )}
         </nav>

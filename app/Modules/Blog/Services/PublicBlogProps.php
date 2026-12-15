@@ -3,8 +3,12 @@
 namespace App\Modules\Blog\Services;
 
 use App\Models\User;
+use App\Modules\Blog\Models\Category;
 use App\Modules\Blog\Models\Post;
+use App\Modules\Blog\Models\Tag;
+use App\Modules\Blog\Repositories\Contracts\CategoryRepositoryContract;
 use App\Modules\Blog\Repositories\Contracts\PostRepositoryContract;
+use App\Modules\Blog\Repositories\Contracts\TagRepositoryContract;
 use App\Modules\Blog\Support\PublicPostCache;
 use App\Modules\Media\Models\Media;
 use App\Modules\Media\Services\MediaUrlService;
@@ -20,13 +24,19 @@ use Illuminate\Support\Arr;
 /**
  * The props of the public blog. Every `page` prop has the shape of a public page, because the root view reads its
  * head tags from it. Only what changes on a save is cached: the post's head values, cover and body. What changes
- * with the clock or with another record (liveness of the series parts, the author's profile, the view count and the
- * formatted date) is added on every request.
+ * with the clock or with another record (liveness of the series parts, the author's profile, the view count, the
+ * formatted date, the categories and tags, the related posts and the previous and next post) is added on every
+ * request.
  */
 class PublicBlogProps
 {
+    /** The most related posts a post shows. */
+    private const int RELATED_LIMIT = 3;
+
     public function __construct(
         private readonly PostRepositoryContract $posts,
+        private readonly CategoryRepositoryContract $categories,
+        private readonly TagRepositoryContract $tags,
         private readonly PublicPostCache $cache,
         private readonly SeoMetaResolver $seo,
         private readonly MediaUrlService $mediaUrls,
@@ -51,6 +61,13 @@ class PublicBlogProps
             'views_label' => trans_choice('blog.public.views', $post->view_count, ['count' => $post->view_count]),
             'author' => $this->author($post, $locale),
             'series' => $this->series($post, $locale, $now),
+            'categories' => $this->termLinks($post->categories()->with('translations')->get()->all(), $locale),
+            'tags' => $this->termLinks($post->tags()->with('translations')->get()->all(), $locale),
+            'related' => $this->posts->relatedLive($post, $locale, $now, self::RELATED_LIMIT)
+                ->map(fn (Post $related): array => $this->summary($related, $locale))
+                ->all(),
+            'previous' => $this->postLink($this->posts->adjacentLive($post, $locale, $now, newer: false), $locale),
+            'next' => $this->postLink($this->posts->adjacentLive($post, $locale, $now, newer: true), $locale),
         ];
 
         return [...$props, 'labels' => self::labels()];
@@ -63,48 +80,33 @@ class PublicBlogProps
      */
     public function forIndex(string $locale, int $pageNumber): ?array
     {
-        $perPage = max(1, $this->settings->integer(SettingKeyEnum::BlogPostsPerPage, 10));
-        $paginator = $this->posts->livePage($locale, LocalDateFormatter::now(), $perPage, $pageNumber);
+        return $this->listProps($locale, $pageNumber, null);
+    }
 
-        if ($pageNumber > 1 && $pageNumber > $paginator->lastPage()) {
-            return null;
-        }
+    /**
+     * The blog list of one category, or null when the category has no such slug in this locale or the page number
+     * is past the last page.
+     *
+     * @return array{page: array<string, mixed>, posts: list<array<string, mixed>>, pagination: array<string, mixed>, labels: array<string, string>}|null
+     */
+    public function forCategory(string $locale, string $slug, int $pageNumber): ?array
+    {
+        $category = $this->categories->findBySlug($locale, $slug);
 
-        $title = __('blog.public.index_title');
-        $indexUrl = fn (string $code, int $number = 1): string => rtrim((string) config('app.url'), '/')
-            .'/'.$code.'/'.config('modules.blog.path').($number > 1 ? '?page='.$number : '');
-        $relativeUrl = fn (int $number): string => '/'.$locale.'/'.config('modules.blog.path').($number > 1 ? '?page='.$number : '');
+        return $category === null ? null : $this->listProps($locale, $pageNumber, $category);
+    }
 
-        return [
-            'page' => [
-                'locale' => $locale,
-                'title' => $title,
-                'subtitle' => null,
-                'path' => (string) config('modules.blog.path'),
-                'layout' => null,
-                'seo' => Arr::except($this->seo->fallback($title), 'canonical_url'),
-                'canonical_url' => $indexUrl($locale, $pageNumber),
-                'alternates' => $pageNumber > 1 ? [] : $this->indexAlternates($indexUrl),
-                'og_locale' => PublicPageResource::ogLocaleFor($locale),
-            ],
-            'posts' => array_map(fn (Post $post): array => [
-                'title' => (string) $post->translationFor($locale)?->title,
-                'subtitle' => $post->translationFor($locale)?->subtitle,
-                'excerpt' => $post->translationFor($locale)?->excerpt,
-                'url' => (string) $post->publicUrl($locale),
-                'cover' => $this->image($post->coverImage(), (string) $post->translationFor($locale)?->title),
-                'published_at' => LocalDateFormatter::date($post->publishAt() ?? $post->created_at),
-                'author_name' => $post->author?->name,
-            ], $paginator->items()),
-            'pagination' => [
-                'current_page' => $paginator->currentPage(),
-                'last_page' => $paginator->lastPage(),
-                'previous_url' => $paginator->currentPage() > 1 ? $relativeUrl($paginator->currentPage() - 1) : null,
-                'next_url' => $paginator->hasMorePages() ? $relativeUrl($paginator->currentPage() + 1) : null,
-                'label' => __('blog.public.page_of', ['number' => $paginator->currentPage(), 'total' => $paginator->lastPage()]),
-            ],
-            'labels' => self::labels(),
-        ];
+    /**
+     * The blog list of one tag, or null when the tag has no such slug in this locale or the page number is past the
+     * last page.
+     *
+     * @return array{page: array<string, mixed>, posts: list<array<string, mixed>>, pagination: array<string, mixed>, labels: array<string, string>}|null
+     */
+    public function forTag(string $locale, string $slug, int $pageNumber): ?array
+    {
+        $tag = $this->tags->findBySlug($locale, $slug);
+
+        return $tag === null ? null : $this->listProps($locale, $pageNumber, $tag);
     }
 
     /**
@@ -124,6 +126,55 @@ class PublicBlogProps
             'empty' => __('blog.public.empty'),
             'read_more' => __('blog.public.read_more'),
             'by' => __('blog.public.by'),
+            'categories' => __('blog.public.categories'),
+            'tags' => __('blog.public.tags'),
+            'related' => __('blog.public.related'),
+            'previous_post' => __('blog.public.previous_post'),
+            'next_post' => __('blog.public.next_post'),
+        ];
+    }
+
+    /**
+     * One page of a blog list: every live post, or the posts of one category or tag. The list path and the language
+     * links follow the term, because its slug differs per locale.
+     *
+     * @return array{page: array<string, mixed>, posts: list<array<string, mixed>>, pagination: array<string, mixed>, labels: array<string, string>}|null
+     */
+    private function listProps(string $locale, int $pageNumber, Category|Tag|null $term): ?array
+    {
+        $perPage = max(1, $this->settings->integer(SettingKeyEnum::BlogPostsPerPage, 10));
+        $paginator = $this->posts->livePage($locale, LocalDateFormatter::now(), $perPage, $pageNumber, $term);
+
+        if ($pageNumber > 1 && $pageNumber > $paginator->lastPage()) {
+            return null;
+        }
+
+        $title = $term === null ? __('blog.public.index_title') : (string) $term->translationFor($locale)?->name;
+        $path = fn (string $code): string => $term === null ? '/'.$code.'/'.config('modules.blog.path') : (string) $term->publicUrl($code);
+        $relativeUrl = fn (string $code, int $number = 1): string => $path($code).($number > 1 ? '?page='.$number : '');
+        $absoluteUrl = fn (string $code, int $number = 1): string => rtrim((string) config('app.url'), '/').$relativeUrl($code, $number);
+
+        return [
+            'page' => [
+                'locale' => $locale,
+                'title' => $title,
+                'subtitle' => null,
+                'path' => ltrim($path($locale), '/'),
+                'layout' => null,
+                'seo' => Arr::except($this->seo->fallback($title), 'canonical_url'),
+                'canonical_url' => $absoluteUrl($locale, $pageNumber),
+                'alternates' => $pageNumber > 1 ? [] : $this->listAlternates($term === null ? LocaleEnum::codes() : $term->availableLocales(), $absoluteUrl),
+                'og_locale' => PublicPageResource::ogLocaleFor($locale),
+            ],
+            'posts' => array_map(fn (Post $post): array => $this->summary($post, $locale), $paginator->items()),
+            'pagination' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'previous_url' => $paginator->currentPage() > 1 ? $relativeUrl($locale, $paginator->currentPage() - 1) : null,
+                'next_url' => $paginator->hasMorePages() ? $relativeUrl($locale, $paginator->currentPage() + 1) : null,
+                'label' => __('blog.public.page_of', ['number' => $paginator->currentPage(), 'total' => $paginator->lastPage()]),
+            ],
+            'labels' => self::labels(),
         ];
     }
 
@@ -257,19 +308,69 @@ class PublicBlogProps
     }
 
     /**
-     * The blog list exists in every locale.
+     * One language link per locale the list exists in, plus `x-default`. Empty when it exists in one locale.
      *
-     * @param  callable(string): string  $indexUrl
+     * @param  list<string>  $locales
+     * @param  callable(string): string  $absoluteUrl
      * @return list<array{hreflang: string, url: string}>
      */
-    private function indexAlternates(callable $indexUrl): array
+    private function listAlternates(array $locales, callable $absoluteUrl): array
     {
-        $locales = LocaleEnum::codes();
+        if (count($locales) < 2) {
+            return [];
+        }
+
         sort($locales);
+        $alternates = array_map(fn (string $code): array => ['hreflang' => $code, 'url' => $absoluteUrl($code)], $locales);
+
+        if (in_array(LocaleEnum::default(), $locales, true)) {
+            $alternates[] = ['hreflang' => 'x-default', 'url' => $absoluteUrl(LocaleEnum::default())];
+        }
+
+        return $alternates;
+    }
+
+    /**
+     * One post in a public list.
+     *
+     * @return array{title: string, subtitle: string|null, excerpt: string|null, url: string, cover: array<string, mixed>|null, published_at: string, author_name: string|null}
+     */
+    private function summary(Post $post, string $locale): array
+    {
+        $translation = $post->translationFor($locale);
 
         return [
-            ...array_map(fn (string $code): array => ['hreflang' => $code, 'url' => $indexUrl($code)], $locales),
-            ['hreflang' => 'x-default', 'url' => $indexUrl(LocaleEnum::default())],
+            'title' => (string) $translation?->title,
+            'subtitle' => $translation?->subtitle,
+            'excerpt' => $translation?->excerpt,
+            'url' => (string) $post->publicUrl($locale),
+            'cover' => $this->image($post->coverImage(), (string) $translation?->title),
+            'published_at' => LocalDateFormatter::date($post->publishAt() ?? $post->created_at),
+            'author_name' => $post->author?->name,
         ];
+    }
+
+    /**
+     * @return array{title: string, url: string}|null
+     */
+    private function postLink(?Post $post, string $locale): ?array
+    {
+        return $post === null ? null : ['title' => (string) $post->translationFor($locale)?->title, 'url' => (string) $post->publicUrl($locale)];
+    }
+
+    /**
+     * Links to the categories or tags that exist in this locale, by name.
+     *
+     * @param  array<int, Category|Tag>  $terms
+     * @return list<array{name: string, url: string}>
+     */
+    private function termLinks(array $terms, string $locale): array
+    {
+        return collect($terms)
+            ->filter(fn (Category|Tag $term): bool => $term->translationFor($locale) !== null)
+            ->map(fn (Category|Tag $term): array => ['name' => (string) $term->translationFor($locale)?->name, 'url' => (string) $term->publicUrl($locale)])
+            ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)
+            ->values()
+            ->all();
     }
 }

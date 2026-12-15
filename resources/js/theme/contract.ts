@@ -98,6 +98,12 @@ export type ThemeSeries = {
     parts: { title: string; url: string; current: boolean }[];
 };
 
+/** A link to the list of one category or tag, named in the current locale. */
+export type ThemeTermLink = { name: string; url: string };
+
+/** A link to another post. */
+export type ThemePostLink = { title: string; url: string };
+
 export type ThemePost = {
     title: string;
     subtitle: string | null;
@@ -112,6 +118,15 @@ export type ThemePost = {
     views_label: string;
     author: ThemeAuthor | null;
     series: ThemeSeries | null;
+    /** Only the categories and tags that exist in the current locale. */
+    categories: ThemeTermLink[];
+    tags: ThemeTermLink[];
+    /** Up to 3 other live posts: most shared tags first, then most shared categories, then newest. */
+    related: ThemePostSummary[];
+    /** The older live post in the list order, or null. */
+    previous: ThemePostLink | null;
+    /** The newer live post in the list order, or null. */
+    next: ThemePostLink | null;
 };
 
 /** One post in the blog list. */
@@ -146,9 +161,17 @@ export type ThemeBlogLabels = {
     empty: string;
     read_more: string;
     by: string;
+    categories: string;
+    tags: string;
+    related: string;
+    previous_post: string;
+    next_post: string;
 };
 
-/** Props of the `blog.index` template: one page of the live posts in the current locale. */
+/**
+ * Props of the `blog.index` template: one page of the live posts in the current locale. The list of one category or
+ * tag uses it too, with the term name as `page.title`.
+ */
 export type ThemeBlogIndexProps = {
     page: ThemePage;
     theme: ThemeSettingsContext;

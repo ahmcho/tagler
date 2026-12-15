@@ -2,8 +2,11 @@ import type { ReactNode } from 'react';
 import {
     AuthorBox,
     PageHead,
+    PostNavigation,
+    RelatedPosts,
     RichContent,
     SeriesBox,
+    TermLinks,
     ThemeImg,
 } from '@/theme/api';
 import type { ThemeBlogPostProps } from '@/theme/contract';
@@ -37,9 +40,19 @@ export default function Show({
 
                 {body && <RichContent html={body} />}
 
+                <TermLinks label={labels.categories} terms={post.categories} />
+                <TermLinks label={labels.tags} terms={post.tags} />
+
                 {post.author && (
                     <AuthorBox author={post.author} labels={labels} />
                 )}
+
+                <PostNavigation
+                    previous={post.previous}
+                    next={post.next}
+                    labels={labels}
+                />
+                <RelatedPosts posts={post.related} labels={labels} />
             </article>
         </main>
     );

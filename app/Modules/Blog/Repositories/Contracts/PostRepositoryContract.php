@@ -2,7 +2,9 @@
 
 namespace App\Modules\Blog\Repositories\Contracts;
 
+use App\Modules\Blog\Models\Category;
 use App\Modules\Blog\Models\Post;
+use App\Modules\Blog\Models\Tag;
 use Carbon\CarbonInterface;
 use Crud\Repositories\Contracts\EloquentRepositoryContract;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -35,11 +37,26 @@ interface PostRepositoryContract extends EloquentRepositoryContract
     public function findLiveBySlug(string $locale, string $slug, CarbonInterface $now): ?Post;
 
     /**
-     * One page of the live posts that have this locale, newest first, with translations, cover and author name.
+     * One page of the live posts that have this locale, newest first, with translations, cover and author name. With
+     * a term, only the posts in that category or with that tag.
      *
      * @return LengthAwarePaginator<int, Post>
      */
-    public function livePage(string $locale, CarbonInterface $now, int $perPage, int $page): LengthAwarePaginator;
+    public function livePage(string $locale, CarbonInterface $now, int $perPage, int $page, Category|Tag|null $term = null): LengthAwarePaginator;
+
+    /**
+     * Up to `$limit` other live posts in this locale, ranked by shared tags, then shared categories, then newest,
+     * with translations, cover and author name.
+     *
+     * @return Collection<int, Post>
+     */
+    public function relatedLive(Post $post, string $locale, CarbonInterface $now, int $limit): Collection;
+
+    /**
+     * The live post in this locale just newer (`$newer`) or just older than this one in the list order, with its
+     * translations, or null.
+     */
+    public function adjacentLive(Post $post, string $locale, CarbonInterface $now, bool $newer): ?Post;
 
     /**
      * The ids of the posts that use this image as their cover.

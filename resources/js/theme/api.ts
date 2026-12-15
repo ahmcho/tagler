@@ -9,6 +9,9 @@ export {
     AuthorBox,
     Pagination,
     PostList,
+    PostNavigation,
+    RelatedPosts,
     SeriesBox,
+    TermLinks,
     ThemeImg,
 } from '@/theme/blog';

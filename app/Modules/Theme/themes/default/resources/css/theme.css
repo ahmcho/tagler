@@ -83,3 +83,15 @@
     border-radius: 50%;
     object-fit: cover;
 }
+
+.theme-default__terms {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+}
+
+.theme-default__related ul {
+    margin: 0;
+    padding-left: 1.25rem;
+}

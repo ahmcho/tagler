@@ -3,8 +3,11 @@ import type { CSSProperties, ReactNode } from 'react';
 import {
     AuthorBox,
     PageHead,
+    PostNavigation,
+    RelatedPosts,
     RichContent,
     SeriesBox,
+    TermLinks,
     ThemeImg,
 } from '@/theme/api';
 import type { ThemeBlogPostProps } from '@/theme/contract';
@@ -55,6 +58,14 @@ export default function BlogPost({
 
                     {body && <RichContent html={body} />}
 
+                    <div className="theme-default__terms">
+                        <TermLinks
+                            label={labels.categories}
+                            terms={post.categories}
+                        />
+                        <TermLinks label={labels.tags} terms={post.tags} />
+                    </div>
+
                     {post.author && (
                         <AuthorBox
                             className="theme-default__box theme-default__author"
@@ -62,6 +73,19 @@ export default function BlogPost({
                             labels={labels}
                         />
                     )}
+
+                    <PostNavigation
+                        className="theme-default__pagination"
+                        previous={post.previous}
+                        next={post.next}
+                        labels={labels}
+                    />
+
+                    <RelatedPosts
+                        className="theme-default__box theme-default__related"
+                        posts={post.related}
+                        labels={labels}
+                    />
                 </div>
             </article>
         </main>
