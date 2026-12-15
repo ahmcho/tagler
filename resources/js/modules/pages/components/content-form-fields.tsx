@@ -1,4 +1,6 @@
 import { Info } from 'lucide-react';
+import { useState } from 'react';
+import type { ReactNode } from 'react';
 import {
     ButtonContext,
     Dialog,
@@ -116,6 +118,42 @@ export function LocaleTabs({
                     </button>
                 );
             })}
+        </div>
+    );
+}
+
+/** Language tabs with one panel: the active locale's fields, from `children`. Starts on the default locale. */
+export function LocaleTabPanels({
+    locales,
+    defaultLocale,
+    errors,
+    children,
+}: {
+    locales: ContentLocaleOption[];
+    defaultLocale: string;
+    errors: object;
+    children: (locale: ContentLocaleOption, isDefault: boolean) => ReactNode;
+}) {
+    const [activeLocale, setActiveLocale] = useState(defaultLocale);
+    const locale = locales.find((option) => option.code === activeLocale);
+
+    return (
+        <div className="flex flex-col gap-4">
+            <LocaleTabs
+                locales={locales}
+                activeLocale={activeLocale}
+                errors={errors}
+                onSelect={setActiveLocale}
+            />
+            {locale && (
+                <div
+                    key={locale.code}
+                    role="tabpanel"
+                    className="flex flex-col gap-6"
+                >
+                    {children(locale, locale.code === defaultLocale)}
+                </div>
+            )}
         </div>
     );
 }
