@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Modules\Blog\Models\Post;
 use App\Modules\Blog\Models\Series;
+use App\Modules\Media\Models\Media;
 use App\Modules\Theme\Contracts\ThemeServiceContract;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -109,3 +110,20 @@ test('the Russian view label uses the right plural form', function (int $count, 
     [5, '5 просмотров'],
     [21, '21 просмотр'],
 ]);
+
+test('a post shows its cover and its author box with the avatar and the bio of the locale', function (): void {
+    $author = User::factory()->create(['name' => 'Aysel']);
+    $author->syncTranslations([$this->locale => ['bio' => 'Writes code.']]);
+    $author->attachSingle(User::AVATAR_COLLECTION, Media::factory()->public()->create(['mime_type' => 'image/png', 'alt_text' => '']));
+    $post = Post::factory()->withTranslation($this->locale, ['title' => 'Hello', 'slug' => 'hello'])->create(['author_id' => $author->id]);
+    $post->attachSingle(Post::COVER_COLLECTION, Media::factory()->public()->create(['mime_type' => 'image/png', 'alt_text' => 'A green field']));
+
+    $this->get("/{$this->locale}/blog/hello")
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('post.cover.alt', 'A green field')
+            ->where('post.author.name', 'Aysel')
+            ->where('post.author.bio', 'Writes code.')
+            ->where('post.author.avatar.alt', 'Aysel')
+            ->whereType('post.author.avatar.url', 'string'));
+});

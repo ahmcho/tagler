@@ -168,7 +168,7 @@ class PublicBlogProps
     private function author(Post $post, string $locale): ?array
     {
         /** @var User|null $author */
-        $author = $post->author()->with(['translations', 'media'])->first();
+        $author = $post->author()->with('translations')->first();
 
         if ($author === null) {
             return null;
