@@ -14,6 +14,7 @@ return [
         'reorder_mismatch' => 'Sıra seriyanın hər hissəsini bir dəfə göstərməlidir. Səhifəni yeniləyin və yenidən cəhd edin.',
         'term_needs_name_and_slug' => ':locale versiyasının adı və slug-ı olmalıdır, ya da o boş qalmalıdır.',
         'category_slug_taken' => ':slug slug-ı artıq başqa kateqoriyada istifadə olunur.',
+        'tag_slug_taken' => ':slug slug-ı artıq başqa teqdə istifadə olunur.',
     ],
 
     'messages' => [
@@ -29,6 +30,9 @@ return [
         'category_created' => 'Kateqoriya yaradıldı.',
         'category_updated' => 'Kateqoriya yeniləndi.',
         'category_deleted' => 'Kateqoriya silindi. Onun yazıları saxlanıldı.',
+        'tag_created' => 'Teq yaradıldı.',
+        'tag_updated' => 'Teq yeniləndi.',
+        'tag_deleted' => 'Teq silindi. Onun yazıları saxlanıldı.',
     ],
 
     'public' => [

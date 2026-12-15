@@ -3,6 +3,7 @@
 use App\Modules\Blog\Controllers\CategoryController;
 use App\Modules\Blog\Controllers\PostController;
 use App\Modules\Blog\Controllers\SeriesController;
+use App\Modules\Blog\Controllers\TagController;
 use App\Modules\Pages\Enums\LocaleEnum;
 use Illuminate\Support\Facades\Route;
 
@@ -29,5 +30,9 @@ Route::prefix('admin')->middleware(['auth', 'verified'])->group(function (): voi
 
     Route::resource('categories', CategoryController::class)
         ->names('categories')
+        ->except(['show']);
+
+    Route::resource('tags', TagController::class)
+        ->names('tags')
         ->except(['show']);
 });

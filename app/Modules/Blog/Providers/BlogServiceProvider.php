@@ -15,15 +15,19 @@ use App\Modules\Blog\Repositories\Contracts\CategoryRepositoryContract;
 use App\Modules\Blog\Repositories\Contracts\PostRepositoryContract;
 use App\Modules\Blog\Repositories\Contracts\PostRevisionRepositoryContract;
 use App\Modules\Blog\Repositories\Contracts\SeriesRepositoryContract;
+use App\Modules\Blog\Repositories\Contracts\TagRepositoryContract;
 use App\Modules\Blog\Repositories\PostRepository;
 use App\Modules\Blog\Repositories\PostRevisionRepository;
 use App\Modules\Blog\Repositories\SeriesRepository;
+use App\Modules\Blog\Repositories\TagRepository;
 use App\Modules\Blog\Services\CategoryService;
 use App\Modules\Blog\Services\Contracts\CategoryServiceContract;
 use App\Modules\Blog\Services\Contracts\PostServiceContract;
 use App\Modules\Blog\Services\Contracts\SeriesServiceContract;
+use App\Modules\Blog\Services\Contracts\TagServiceContract;
 use App\Modules\Blog\Services\PostService;
 use App\Modules\Blog\Services\SeriesService;
+use App\Modules\Blog\Services\TagService;
 use App\Modules\Blog\Support\PublicPostCache;
 use App\Modules\Media\Models\Media;
 use App\Modules\Meta\Events\SeoDefaultsChanged;
@@ -42,6 +46,7 @@ class BlogServiceProvider extends ModuleServiceProvider
         PostRevisionRepositoryContract::class => PostRevisionRepository::class,
         SeriesRepositoryContract::class => SeriesRepository::class,
         CategoryRepositoryContract::class => CategoryRepository::class,
+        TagRepositoryContract::class => TagRepository::class,
     ];
 
     /**
@@ -51,6 +56,7 @@ class BlogServiceProvider extends ModuleServiceProvider
         PostServiceContract::class => PostService::class,
         SeriesServiceContract::class => SeriesService::class,
         CategoryServiceContract::class => CategoryService::class,
+        TagServiceContract::class => TagService::class,
     ];
 
     public function boot(): void
@@ -92,6 +98,10 @@ class BlogServiceProvider extends ModuleServiceProvider
             ['name' => 'categories.store', 'description' => 'Create categories'],
             ['name' => 'categories.update', 'description' => 'Edit categories'],
             ['name' => 'categories.destroy', 'description' => 'Delete categories'],
+            ['name' => 'tags.index', 'description' => 'View the tag list'],
+            ['name' => 'tags.store', 'description' => 'Create tags'],
+            ['name' => 'tags.update', 'description' => 'Edit tags'],
+            ['name' => 'tags.destroy', 'description' => 'Delete tags'],
         ]);
     }
 
@@ -107,6 +117,8 @@ class BlogServiceProvider extends ModuleServiceProvider
             'series.store' => [Series::class, 'create'],
             'categories.index' => [Category::class, 'viewAny'],
             'categories.store' => [Category::class, 'create'],
+            'tags.index' => [Tag::class, 'viewAny'],
+            'tags.store' => [Tag::class, 'create'],
         ]);
     }
 }

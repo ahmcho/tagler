@@ -14,6 +14,7 @@ return [
         'reorder_mismatch' => 'Порядок должен содержать каждую часть серии один раз. Обновите страницу и попробуйте снова.',
         'term_needs_name_and_slug' => 'Версии :locale нужны название и slug, иначе оставьте её пустой.',
         'category_slug_taken' => 'Slug :slug уже используется другой категорией.',
+        'tag_slug_taken' => 'Slug :slug уже используется другим тегом.',
     ],
 
     'messages' => [
@@ -29,6 +30,9 @@ return [
         'category_created' => 'Категория создана.',
         'category_updated' => 'Категория обновлена.',
         'category_deleted' => 'Категория удалена. Её записи сохранены.',
+        'tag_created' => 'Тег создан.',
+        'tag_updated' => 'Тег обновлён.',
+        'tag_deleted' => 'Тег удалён. Его записи сохранены.',
     ],
 
     'public' => [

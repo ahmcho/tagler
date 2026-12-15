@@ -14,6 +14,7 @@ return [
         'reorder_mismatch' => 'The order must list every part of the series once. Reload the page and try again.',
         'term_needs_name_and_slug' => 'The :locale version needs a name and a slug, or it must be left empty.',
         'category_slug_taken' => 'The slug :slug is already used by another category.',
+        'tag_slug_taken' => 'The slug :slug is already used by another tag.',
     ],
 
     'messages' => [
@@ -29,6 +30,9 @@ return [
         'category_created' => 'Category created.',
         'category_updated' => 'Category updated.',
         'category_deleted' => 'Category deleted. Its posts are kept.',
+        'tag_created' => 'Tag created.',
+        'tag_updated' => 'Tag updated.',
+        'tag_deleted' => 'Tag deleted. Its posts are kept.',
     ],
 
     'public' => [

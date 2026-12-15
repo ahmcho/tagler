@@ -12,6 +12,7 @@ import {
     Newspaper,
     Palette,
     ShieldCheck,
+    Tags,
     Users,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -39,6 +40,7 @@ import { index as permissionsIndex } from '@/routes/permissions';
 import { index as postsIndex } from '@/routes/posts';
 import { index as rolesIndex } from '@/routes/roles';
 import { index as seriesIndex } from '@/routes/series';
+import { index as tagsIndex } from '@/routes/tags';
 import { index as themesIndex } from '@/routes/themes';
 import { index as usersIndex } from '@/routes/users';
 import { cn } from '@/utils/cn';
@@ -108,6 +110,12 @@ const navigationGroups: NavigationGroup[] = [
                         href: categoriesIndex.url(),
                         icon: <Folder />,
                         ability: 'categories.index',
+                    },
+                    {
+                        label: 'Tags',
+                        href: tagsIndex.url(),
+                        icon: <Tags />,
+                        ability: 'tags.index',
                     },
                 ],
             },
