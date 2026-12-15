@@ -18,7 +18,7 @@ export type UserRecord = {
     can: { update: boolean; delete: boolean };
 };
 
-const USER_MODEL_CLASS = 'App\\Models\\User';
+const USER_MORPH_TYPE = 'user';
 
 /** Edit, Delete and Activity for a user. The index adds View, and the show page uses these as buttons. */
 export function userRowActions(
@@ -62,6 +62,6 @@ export function userRowActions(
                   },
               ]
             : []),
-        activityLogAction<UserRecord>(USER_MODEL_CLASS, (target) => target.id),
+        activityLogAction<UserRecord>(USER_MORPH_TYPE, (target) => target.id),
     ];
 }

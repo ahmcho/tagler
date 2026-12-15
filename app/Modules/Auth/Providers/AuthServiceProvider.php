@@ -30,6 +30,7 @@ use App\Modules\Auth\Support\AdminLogoutResponse;
 use App\Modules\Auth\Support\PermissionRegistry;
 use Crud\Providers\ModuleServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
@@ -78,6 +79,8 @@ class AuthServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
+
+        Relation::morphMap(['user' => User::class]);
 
         $this->configureActions();
         $this->configureAuthentication();

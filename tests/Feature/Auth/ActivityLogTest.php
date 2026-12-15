@@ -107,7 +107,7 @@ test('changing a user name writes an activity entry but changing the password do
     $document = DB::connection('mongodb')->getCollection('activity_log')->findOne();
 
     expect(DB::connection('mongodb')->getCollection('activity_log')->countDocuments())->toBe(1)
-        ->and($document['subject_type'])->toBe(User::class)
+        ->and($document['subject_type'])->toBe('user')
         ->and(iterator_to_array($document['properties']['attributes']))->toBe(['name' => 'New Name'])
         ->and(iterator_to_array($document['properties']['attributes']))->not->toHaveKey('password');
 });
