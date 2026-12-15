@@ -52,7 +52,9 @@ test('the list shows each series with its part count', function (): void {
 test('a series needs a title in the default locale and keeps the others optional', function (): void {
     $this->actingAs(seriesEditor(['series.store']))
         ->post(route('series.store'), ['translations' => [$this->locale => ['title' => '']]])
-        ->assertSessionHasErrors("translations.{$this->locale}.title");
+        ->assertSessionHasErrors([
+            "translations.{$this->locale}.title" => __('validation.required', ['attribute' => __('blog.fields.title', ['locale' => $this->locale])]),
+        ]);
 
     $other = collect(config('app.supported_locales'))->pluck('code')->first(fn (string $code): bool => $code !== $this->locale);
 

@@ -5,6 +5,7 @@ return [
         'cover' => 'Обложка',
         'name' => 'название (:locale)',
         'slug' => 'URL slug (:locale)',
+        'title' => 'заголовок (:locale)',
     ],
 
     'errors' => [

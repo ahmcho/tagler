@@ -34,6 +34,20 @@ class SeriesRequest extends AppFormRequest
     }
 
     /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        $attributes = [];
+
+        foreach (LocaleEnum::codes() as $locale) {
+            $attributes["translations.{$locale}.title"] = __('blog.fields.title', ['locale' => $locale]);
+        }
+
+        return $attributes;
+    }
+
+    /**
      * @return array<int, string>
      */
     protected function sortable(): array

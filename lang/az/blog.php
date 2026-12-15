@@ -5,6 +5,7 @@ return [
         'cover' => 'Üz şəkli',
         'name' => 'ad (:locale)',
         'slug' => 'URL slug (:locale)',
+        'title' => 'başlıq (:locale)',
     ],
 
     'errors' => [
