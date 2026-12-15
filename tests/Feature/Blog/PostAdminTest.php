@@ -4,9 +4,11 @@ use App\Models\User;
 use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
 use App\Modules\Auth\Models\Role;
 use App\Modules\Blog\Enums\PostStatusEnum;
+use App\Modules\Blog\Models\Category;
 use App\Modules\Blog\Models\Post;
 use App\Modules\Blog\Models\PostRevision;
 use App\Modules\Blog\Models\Series;
+use App\Modules\Blog\Models\Tag;
 use App\Modules\Media\Models\Media;
 use App\Modules\Meta\Models\SeoMeta;
 use Illuminate\Support\Str;
@@ -361,5 +363,100 @@ describe('pages', function (): void {
         $this->actingAs(blogEditor(['blog.update']))
             ->get(route('posts.edit', $post))
             ->assertInertia(fn (Assert $page) => $page->where('model.cover', null));
+    });
+});
+
+describe('categories and tags', function (): void {
+    test('a save syncs the categories and tags, records them in the revision and shows them in the form', function (): void {
+        [$news, $guides] = [Category::factory()->withName($this->locale, 'News')->create(), Category::factory()->withName($this->locale, 'Guides')->create()];
+        $php = Tag::factory()->withName($this->locale, 'PHP')->create();
+        $post = Post::factory()->withTranslation($this->locale, ['slug' => 'hello'])->create();
+        $post->categories()->attach($guides);
+
+        $this->actingAs(blogEditor(['blog.update']))
+            ->put(route('posts.update', $post), postPayload(['category_ids' => [$news->id], 'tag_ids' => [$php->id]]))
+            ->assertSessionHasNoErrors();
+
+        expect($post->categories()->pluck('categories.id')->all())->toBe([$news->id])
+            ->and($post->tags()->pluck('tags.id')->all())->toBe([$php->id])
+            ->and(PostRevision::query()->where('post_id', $post->id)->latest('id')->first()->snapshot)
+            ->category_ids->toBe([$news->id])
+            ->tag_ids->toBe([$php->id]);
+
+        $this->actingAs(blogEditor(['blog.update']))
+            ->get(route('posts.edit', $post))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('model.categories', [['value' => $news->id, 'label' => 'News']])
+                ->where('model.tags', [['value' => $php->id, 'label' => 'PHP']]));
+    });
+
+    test('a save without the lists clears them and unknown ids are refused', function (): void {
+        $post = Post::factory()->withTranslation($this->locale, ['slug' => 'hello'])->create();
+        $post->tags()->attach(Tag::factory()->create());
+
+        $this->actingAs(blogEditor(['blog.update']))
+            ->put(route('posts.update', $post), postPayload(['category_ids' => [999999], 'tag_ids' => [999999]]))
+            ->assertSessionHasErrors(['category_ids.0', 'tag_ids.0']);
+
+        $this->actingAs(blogEditor(['blog.update']))
+            ->put(route('posts.update', $post), postPayload())
+            ->assertSessionHasNoErrors();
+
+        expect($post->tags()->count())->toBe(0);
+    });
+
+    test('a revision without lists, or with a deleted tag, opens with what still exists', function (): void {
+        $post = Post::factory()->withTranslation($this->locale, ['slug' => 'hello'])->create();
+        $tag = Tag::factory()->withName($this->locale, 'PHP')->create();
+        $snapshot = ['status' => 'draft', 'translations' => [$this->locale => ['title' => 'Before', 'slug' => 'hello']]];
+        $old = PostRevision::factory()->create(['post_id' => $post->id, 'snapshot' => $snapshot]);
+        $withDeleted = PostRevision::factory()->create(['post_id' => $post->id, 'snapshot' => [...$snapshot, 'tag_ids' => [$tag->id, 999999]]]);
+
+        $this->actingAs(blogEditor(['blog.update']))
+            ->get(route('posts.edit', [$post, 'revision' => $old->id]))
+            ->assertInertia(fn (Assert $page) => $page->where('model.categories', [])->where('model.tags', []));
+
+        $this->actingAs(blogEditor(['blog.update']))
+            ->get(route('posts.edit', [$post, 'revision' => $withDeleted->id]))
+            ->assertInertia(fn (Assert $page) => $page->where('model.tags', [['value' => $tag->id, 'label' => 'PHP']]));
+    });
+
+    test('the list filters by category and by tag and echoes the choice', function (): void {
+        $category = Category::factory()->withName($this->locale, 'News')->create();
+        $tag = Tag::factory()->withName($this->locale, 'PHP')->create();
+        $inCategory = Post::factory()->withTranslation()->create();
+        $tagged = Post::factory()->withTranslation()->create();
+        Post::factory()->withTranslation()->create();
+        $category->posts()->attach($inCategory);
+        $tag->posts()->attach($tagged);
+
+        $this->actingAs(blogEditor(['blog.index']))
+            ->get(route('posts.index', ['category_id' => $category->id]))
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('posts.data', 1)
+                ->where('posts.data.0.id', $inCategory->id)
+                ->where('selectedCategory', ['value' => $category->id, 'label' => 'News']));
+
+        $this->actingAs(blogEditor(['blog.index']))
+            ->get(route('posts.index', ['tag_id' => $tag->id]))
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('posts.data', 1)
+                ->where('posts.data.0.id', $tagged->id)
+                ->where('selectedTag', ['value' => $tag->id, 'label' => 'PHP']));
+    });
+
+    test('the category and tag searches match the default-locale name', function (): void {
+        $category = Category::factory()->withName($this->locale, 'Laravel news')->create();
+        Category::factory()->withName($this->locale, 'Cooking')->create();
+        $tag = Tag::factory()->withName($this->locale, 'Laravel')->create();
+
+        $this->actingAs(blogEditor(['blog.index']))
+            ->getJson(route('posts.categories-search', ['q' => 'laravel']))
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0', ['id' => $category->id, 'name' => 'Laravel news']);
+
+        $this->actingAs(blogEditor(['blog.index']))
+            ->getJson(route('posts.tags-search', ['q' => 'lara']))
+            ->assertJsonPath('data.0', ['id' => $tag->id, 'name' => 'Laravel']);
     });
 });

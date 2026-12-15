@@ -9,8 +9,10 @@ use App\Modules\Blog\Models\Post;
 use App\Modules\Blog\Models\PostRevision;
 use App\Modules\Blog\Requests\PostRequest;
 use App\Modules\Blog\Resources\AuthorSearchResource;
+use App\Modules\Blog\Resources\CategorySearchResource;
 use App\Modules\Blog\Resources\PostResource;
 use App\Modules\Blog\Resources\SeriesSearchResource;
+use App\Modules\Blog\Resources\TagSearchResource;
 use App\Modules\Blog\Services\Contracts\PostServiceContract;
 use App\Modules\Pages\Enums\LocaleEnum;
 use Illuminate\Http\JsonResponse;
@@ -50,6 +52,8 @@ class PostController extends Controller
             'locales' => $this->localeOptions(),
             'selectedAuthor' => $this->authorOption($request->validated('author_id')),
             'selectedSeries' => $this->seriesOption($request->validated('series_id')),
+            'selectedCategory' => $this->categoryOptions([$request->validated('category_id')])[0] ?? null,
+            'selectedTag' => $this->tagOptions([$request->validated('tag_id')])[0] ?? null,
         ]);
     }
 
@@ -139,6 +143,22 @@ class PostController extends Controller
     }
 
     /**
+     * Async search for the categories select.
+     */
+    public function categoriesSearch(Request $request): JsonResponse
+    {
+        return $this->searchResponse(paginator: $this->service->searchCategories((string) $request->query('q', '')), resource: CategorySearchResource::class);
+    }
+
+    /**
+     * Async search for the tags select.
+     */
+    public function tagsSearch(Request $request): JsonResponse
+    {
+        return $this->searchResponse(paginator: $this->service->searchTags((string) $request->query('q', '')), resource: TagSearchResource::class);
+    }
+
+    /**
      * Redirects to a fresh signed preview link for one locale. The link expires after the configured minutes.
      */
     public function preview(Post $post, string $locale): RedirectResponse
@@ -165,6 +185,8 @@ class PostController extends Controller
             'preview' => 'update',
             'authorsSearch' => 'viewAny',
             'seriesSearch' => 'viewAny',
+            'categoriesSearch' => 'viewAny',
+            'tagsSearch' => 'viewAny',
         ]);
     }
 
@@ -173,7 +195,7 @@ class PostController extends Controller
      */
     protected function resourceMethodsWithoutModels(): array
     {
-        return array_merge(parent::resourceMethodsWithoutModels(), ['authorsSearch', 'seriesSearch']);
+        return array_merge(parent::resourceMethodsWithoutModels(), ['authorsSearch', 'seriesSearch', 'categoriesSearch', 'tagsSearch']);
     }
 
     /**

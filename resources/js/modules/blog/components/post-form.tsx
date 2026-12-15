@@ -9,6 +9,7 @@ import {
 } from '@/components/date-picker-field';
 import { SearchableList } from '@/components/searchable-list';
 import type { SelectOption } from '@/components/searchable-list';
+import { SearchableMultiList } from '@/components/searchable-multi-list';
 import {
     FieldDescription,
     FieldError,
@@ -43,7 +44,12 @@ import {
 } from '@/modules/pages/components/page-schedule';
 import { RichTextEditor } from '@/modules/pages/components/rich-text-editor';
 import type { BodyFormatValue } from '@/modules/pages/components/rich-text-editor';
-import { authorsSearch, seriesSearch } from '@/routes/posts';
+import {
+    authorsSearch,
+    categoriesSearch,
+    seriesSearch,
+    tagsSearch,
+} from '@/routes/posts';
 
 export type PostTranslationFormData = {
     title: string;
@@ -68,6 +74,8 @@ export type PostFormData = {
     series_position: string;
     /** Uuid of the cover image, or null. */
     cover: string | null;
+    category_ids: number[];
+    tag_ids: number[];
     translations: Record<string, PostTranslationFormData>;
 };
 
@@ -80,6 +88,8 @@ export type PostModel = {
     author: SelectOption | null;
     series: SelectOption | null;
     series_position: number | null;
+    categories: SelectOption[];
+    tags: SelectOption[];
     cover: string | null;
     translations: Record<string, PostTranslationFormData>;
 };
@@ -108,6 +118,13 @@ function escapeHtml(text: string): string {
         .replaceAll('>', '&gt;');
 }
 
+/** The error of a list field or of any of its items, for example `tag_ids.2`. */
+function listError(errors: object, name: string): string | undefined {
+    return Object.entries(errors as Record<string, string>).find(
+        ([key]) => key === name || key.startsWith(`${name}.`),
+    )?.[1];
+}
+
 /** The initial `useForm` data of a post model. */
 export function postFormData(model: PostModel): PostFormData {
     return {
@@ -119,6 +136,8 @@ export function postFormData(model: PostModel): PostFormData {
         series_position:
             model.series_position === null ? '' : String(model.series_position),
         cover: model.cover,
+        category_ids: model.categories.map((option) => Number(option.value)),
+        tag_ids: model.tags.map((option) => Number(option.value)),
         translations: model.translations,
     };
 }
@@ -139,12 +158,19 @@ export function PostFields({
     const [activeLocale, setActiveLocale] = useState(defaultLocale);
     const [author, setAuthor] = useState(model.author);
     const [series, setSeries] = useState(model.series);
+    const [categories, setCategories] = useState(model.categories);
+    const [tags, setTags] = useState(model.tags);
     const { timeHourCycle, dateFormat } = usePage().props;
     const authors = useSearch<SearchItem>({ route: authorsSearch, toOption });
     const seriesOptions = useSearch<SearchItem>({
         route: seriesSearch,
         toOption,
     });
+    const categoryOptions = useSearch<SearchItem>({
+        route: categoriesSearch,
+        toOption,
+    });
+    const tagOptions = useSearch<SearchItem>({ route: tagsSearch, toOption });
 
     const scheduleIssue = scheduleError(
         form.data.status,
@@ -259,6 +285,54 @@ export function PostFields({
                     </FieldDescription>
                     <FieldError>{form.errors.series_position}</FieldError>
                 </TextField>
+
+                <div className="flex flex-col gap-1.5">
+                    <FieldLabel htmlFor="post-categories">
+                        Categories
+                    </FieldLabel>
+                    <SearchableMultiList
+                        inputId="post-categories"
+                        placeholder="Search categories"
+                        loadingMessage="Loading categories…"
+                        noOptionsMessage="No categories found"
+                        loadOptions={categoryOptions.loadOptions}
+                        value={categories}
+                        onChange={(options) => {
+                            setCategories(options);
+                            form.setData(
+                                'category_ids',
+                                options.map((option) => Number(option.value)),
+                            );
+                        }}
+                        hasError={Boolean(
+                            listError(form.errors, 'category_ids'),
+                        )}
+                    />
+                    <ErrorMessage
+                        message={listError(form.errors, 'category_ids')}
+                    />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                    <FieldLabel htmlFor="post-tags">Tags</FieldLabel>
+                    <SearchableMultiList
+                        inputId="post-tags"
+                        placeholder="Search tags"
+                        loadingMessage="Loading tags…"
+                        noOptionsMessage="No tags found"
+                        loadOptions={tagOptions.loadOptions}
+                        value={tags}
+                        onChange={(options) => {
+                            setTags(options);
+                            form.setData(
+                                'tag_ids',
+                                options.map((option) => Number(option.value)),
+                            );
+                        }}
+                        hasError={Boolean(listError(form.errors, 'tag_ids'))}
+                    />
+                    <ErrorMessage message={listError(form.errors, 'tag_ids')} />
+                </div>
 
                 <div className="md:col-span-2">
                     <MediaPickerField

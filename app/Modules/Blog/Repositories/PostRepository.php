@@ -157,6 +157,26 @@ class PostRepository extends EloquentRepository implements PostRepositoryContrac
     }
 
     /**
+     * @param  Builder<Post>  $query
+     */
+    protected function addCategoryIdCondition(Builder $query, mixed $categoryId): void
+    {
+        if (filled($categoryId)) {
+            $query->whereHas('categories', fn (Builder $categories) => $categories->whereKey((int) $categoryId));
+        }
+    }
+
+    /**
+     * @param  Builder<Post>  $query
+     */
+    protected function addTagIdCondition(Builder $query, mixed $tagId): void
+    {
+        if (filled($tagId)) {
+            $query->whereHas('tags', fn (Builder $tags) => $tags->whereKey((int) $tagId));
+        }
+    }
+
+    /**
      * Matches the default-locale title, case-insensitive.
      *
      * @param  Builder<Post>  $query

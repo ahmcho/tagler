@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('admin')->middleware(['auth', 'verified'])->group(function (): void {
     Route::get('posts-authors-search', [PostController::class, 'authorsSearch'])->name('posts.authors-search');
     Route::get('posts-series-search', [PostController::class, 'seriesSearch'])->name('posts.series-search');
+    Route::get('posts-categories-search', [PostController::class, 'categoriesSearch'])->name('posts.categories-search');
+    Route::get('posts-tags-search', [PostController::class, 'tagsSearch'])->name('posts.tags-search');
 
     Route::resource('posts', PostController::class)
         ->names('posts')

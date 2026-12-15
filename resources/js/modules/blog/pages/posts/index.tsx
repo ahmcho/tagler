@@ -15,7 +15,14 @@ import type {
 } from '@/modules/pages/components/content-form-fields';
 import { LocaleFlag } from '@/modules/pages/components/locale-flag';
 import { PageStatusBadge } from '@/modules/pages/components/page-status-badge';
-import { authorsSearch, create, index, seriesSearch } from '@/routes/posts';
+import {
+    authorsSearch,
+    categoriesSearch,
+    create,
+    index,
+    seriesSearch,
+    tagsSearch,
+} from '@/routes/posts';
 
 type Props = {
     posts: {
@@ -30,12 +37,16 @@ type Props = {
         title?: string;
         author_id?: string;
         series_id?: string;
+        category_id?: string;
+        tag_id?: string;
         sort?: string;
         direction?: 'asc' | 'desc';
     };
     locales: ContentLocaleOption[];
     selectedAuthor: SelectOption | null;
     selectedSeries: SelectOption | null;
+    selectedCategory: SelectOption | null;
+    selectedTag: SelectOption | null;
 };
 
 type SearchItem = { id: number; name: string };
@@ -106,10 +117,17 @@ export default function Index({
     locales,
     selectedAuthor,
     selectedSeries,
+    selectedCategory,
+    selectedTag,
 }: Props) {
     const ability = useAbility();
     const authors = useSearch<SearchItem>({ route: authorsSearch, toOption });
     const series = useSearch<SearchItem>({ route: seriesSearch, toOption });
+    const categories = useSearch<SearchItem>({
+        route: categoriesSearch,
+        toOption,
+    });
+    const tags = useSearch<SearchItem>({ route: tagsSearch, toOption });
     const columns = createColumns(
         new Map(locales.map((locale) => [locale.code, locale])),
     );
@@ -184,6 +202,26 @@ export default function Index({
                             noOptionsMessage: 'No series found',
                             loadOptions: series.loadOptions,
                             initialOption: selectedSeries,
+                        },
+                        {
+                            type: 'searchable',
+                            name: 'category_id',
+                            label: 'Category',
+                            placeholder: 'Search categories',
+                            loadingMessage: 'Loading categories…',
+                            noOptionsMessage: 'No categories found',
+                            loadOptions: categories.loadOptions,
+                            initialOption: selectedCategory,
+                        },
+                        {
+                            type: 'searchable',
+                            name: 'tag_id',
+                            label: 'Tag',
+                            placeholder: 'Search tags',
+                            loadingMessage: 'Loading tags…',
+                            noOptionsMessage: 'No tags found',
+                            loadOptions: tags.loadOptions,
+                            initialOption: selectedTag,
                         },
                     ],
                 }}

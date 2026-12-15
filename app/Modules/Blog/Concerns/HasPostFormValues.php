@@ -4,8 +4,10 @@ namespace App\Modules\Blog\Concerns;
 
 use App\Models\User;
 use App\Modules\Blog\Enums\PostStatusEnum;
+use App\Modules\Blog\Models\Category;
 use App\Modules\Blog\Models\Post;
 use App\Modules\Blog\Models\Series;
+use App\Modules\Blog\Models\Tag;
 use App\Modules\Media\Repositories\Contracts\MediaRepositoryContract;
 use App\Modules\Meta\Resources\SeoMetaFormResource;
 use App\Modules\Meta\Rules\SocialImageRule;
@@ -39,6 +41,8 @@ trait HasPostFormValues
             'series_id' => $post?->series_id,
             'series_position' => $post?->series_position,
             'cover' => $post?->coverImage()?->uuid,
+            'category_ids' => $post?->categories()->pluck('categories.id')->all() ?? [],
+            'tag_ids' => $post?->tags()->pluck('tags.id')->all() ?? [],
             'translations' => collect(LocaleEnum::codes())
                 ->mapWithKeys(fn (string $locale): array => [$locale => $post?->translationFor($locale) === null ? null : Arr::only($post->translationFor($locale)->values, self::$translationFields)])
                 ->filter()
@@ -82,6 +86,8 @@ trait HasPostFormValues
             'author' => $this->authorOption($values['author_id'] ?? null),
             'series' => $this->seriesOption($values['series_id'] ?? null),
             'series_position' => $values['series_position'] ?? null,
+            'categories' => $this->categoryOptions($values['category_ids'] ?? []),
+            'tags' => $this->tagOptions($values['tag_ids'] ?? []),
             'cover' => $this->shareableUuid($values['cover'] ?? null),
             'translations' => $translations,
         ];
@@ -175,6 +181,44 @@ trait HasPostFormValues
         $series = filled($seriesId) ? Series::query()->with('translations')->find((int) $seriesId) : null;
 
         return $series === null ? null : ['value' => $series->id, 'label' => self::seriesLabel($series)];
+    }
+
+    /**
+     * The picked categories that still exist, named in the default locale. A revision may name a deleted one.
+     *
+     * @param  array<int, mixed>  $categoryIds
+     * @return list<array{value: int, label: string}>
+     */
+    private function categoryOptions(array $categoryIds): array
+    {
+        $ids = array_map(intval(...), array_filter($categoryIds, filled(...)));
+
+        return $ids === [] ? [] : Category::query()->with('translations')->findMany($ids)
+            ->map(fn (Category $category): array => [
+                'value' => $category->id,
+                'label' => $category->translationFor(LocaleEnum::default())?->name ?? '#'.$category->id,
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The picked tags that still exist, named in the default locale. A revision may name a deleted one.
+     *
+     * @param  array<int, mixed>  $tagIds
+     * @return list<array{value: int, label: string}>
+     */
+    private function tagOptions(array $tagIds): array
+    {
+        $ids = array_map(intval(...), array_filter($tagIds, filled(...)));
+
+        return $ids === [] ? [] : Tag::query()->with('translations')->findMany($ids)
+            ->map(fn (Tag $tag): array => [
+                'value' => $tag->id,
+                'label' => $tag->translationFor(LocaleEnum::default())?->name ?? '#'.$tag->id,
+            ])
+            ->values()
+            ->all();
     }
 
     /**

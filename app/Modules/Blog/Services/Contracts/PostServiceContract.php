@@ -3,9 +3,11 @@
 namespace App\Modules\Blog\Services\Contracts;
 
 use App\Models\User;
+use App\Modules\Blog\Models\Category;
 use App\Modules\Blog\Models\Post;
 use App\Modules\Blog\Models\PostRevision;
 use App\Modules\Blog\Models\Series;
+use App\Modules\Blog\Models\Tag;
 use Carbon\CarbonInterface;
 use Crud\Services\Contracts\BaseCrudServiceContract;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -60,4 +62,18 @@ interface PostServiceContract extends BaseCrudServiceContract
      * @return LengthAwarePaginator<int, Series>
      */
     public function searchSeries(string $term): LengthAwarePaginator;
+
+    /**
+     * One page of categories for the post form, with their translations loaded.
+     *
+     * @return LengthAwarePaginator<int, Category>
+     */
+    public function searchCategories(string $term): LengthAwarePaginator;
+
+    /**
+     * One page of tags for the post form, with their translations loaded.
+     *
+     * @return LengthAwarePaginator<int, Tag>
+     */
+    public function searchTags(string $term): LengthAwarePaginator;
 }

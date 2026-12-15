@@ -6,9 +6,11 @@ use App\Modules\Auth\Repositories\Contracts\UserRepositoryContract;
 use App\Modules\Blog\Enums\PostStatusEnum;
 use App\Modules\Blog\Models\Post;
 use App\Modules\Blog\Models\PostRevision;
+use App\Modules\Blog\Repositories\Contracts\CategoryRepositoryContract;
 use App\Modules\Blog\Repositories\Contracts\PostRepositoryContract;
 use App\Modules\Blog\Repositories\Contracts\PostRevisionRepositoryContract;
 use App\Modules\Blog\Repositories\Contracts\SeriesRepositoryContract;
+use App\Modules\Blog\Repositories\Contracts\TagRepositoryContract;
 use App\Modules\Blog\Services\Contracts\PostServiceContract;
 use App\Modules\Blog\Support\PublicPostCache;
 use App\Modules\Media\Repositories\Contracts\MediaRepositoryContract;
@@ -37,6 +39,8 @@ class PostService extends BaseCrudService implements PostServiceContract
         private readonly PostRepositoryContract $postRepository,
         private readonly PostRevisionRepositoryContract $revisionRepository,
         private readonly SeriesRepositoryContract $seriesRepository,
+        private readonly CategoryRepositoryContract $categoryRepository,
+        private readonly TagRepositoryContract $tagRepository,
         private readonly UserRepositoryContract $userRepository,
         private readonly SeoMetaRepositoryContract $seoMetaRepository,
         private readonly MediaRepositoryContract $mediaRepository,
@@ -152,8 +156,19 @@ class PostService extends BaseCrudService implements PostServiceContract
         return $this->seriesRepository->search($term);
     }
 
+    public function searchCategories(string $term): LengthAwarePaginator
+    {
+        return $this->categoryRepository->search($term);
+    }
+
+    public function searchTags(string $term): LengthAwarePaginator
+    {
+        return $this->tagRepository->search($term);
+    }
+
     /**
-     * Everything a save writes after the post row: translations, meta, cover, series place and the revision.
+     * Everything a save writes after the post row: translations, meta, cover, categories, tags, series place and the
+     * revision. The public post props read categories and tags on each request, so the pivots need no cache clear.
      *
      * @param  array<string, mixed>  $payload
      */
@@ -161,6 +176,8 @@ class PostService extends BaseCrudService implements PostServiceContract
     {
         $this->syncTranslations($post, $payload['translations']);
         $this->syncCover($post, $payload['cover'] ?? null);
+        $post->categories()->sync($payload['category_ids'] ?? []);
+        $post->tags()->sync($payload['tag_ids'] ?? []);
         $this->placeInSeries($post, $previousSeriesId, isset($payload['series_position']) ? (int) $payload['series_position'] : null);
         $this->recordRevision($post);
     }
@@ -292,7 +309,7 @@ class PostService extends BaseCrudService implements PostServiceContract
      */
     private function recordRevision(Post $post): void
     {
-        $post->load(['translations', 'cover', 'seoMeta.ogImage', 'seoMeta.twitterImage']);
+        $post->load(['translations', 'cover', 'categories:id', 'tags:id', 'seoMeta.ogImage', 'seoMeta.twitterImage']);
 
         $this->revisionRepository->create([
             'post_id' => $post->id,
@@ -318,6 +335,8 @@ class PostService extends BaseCrudService implements PostServiceContract
             'series_id' => $post->series_id,
             'series_position' => $post->series_position,
             'cover' => $post->coverImage()?->uuid,
+            'category_ids' => $post->categories->modelKeys(),
+            'tag_ids' => $post->tags->modelKeys(),
             'translations' => collect($post->translationsMap())
                 ->only($post->availableLocales())
                 ->map(fn (array $values, string $locale): array => [

@@ -32,7 +32,7 @@ class PostRequest extends AppFormRequest
      *
      * @var array<int, string>
      */
-    protected array $customFilters = ['status', 'live', 'title', 'author_id', 'series_id'];
+    protected array $customFilters = ['status', 'live', 'title', 'author_id', 'series_id', 'category_id', 'tag_id'];
 
     /**
      * @return array<string, mixed>
@@ -48,6 +48,10 @@ class PostRequest extends AppFormRequest
                 'series_id' => ['nullable', 'integer', 'exists:series,id'],
                 'series_position' => ['nullable', 'integer', 'min:1'],
                 'cover' => ['nullable', 'string', new SocialImageRule],
+                'category_ids' => ['nullable', 'array'],
+                'category_ids.*' => ['integer', 'distinct', 'exists:categories,id'],
+                'tag_ids' => ['nullable', 'array'],
+                'tag_ids.*' => ['integer', 'distinct', 'exists:tags,id'],
                 'translations' => ['required', 'array'],
                 ...$this->translationRules(),
             ],
@@ -57,6 +61,8 @@ class PostRequest extends AppFormRequest
                 'title' => ['nullable', 'string', 'max:255'],
                 'author_id' => ['nullable', 'integer'],
                 'series_id' => ['nullable', 'integer'],
+                'category_id' => ['nullable', 'integer'],
+                'tag_id' => ['nullable', 'integer'],
             ],
         };
     }
