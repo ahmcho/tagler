@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Support\Carbon;
 
@@ -49,6 +50,8 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, Media> $cover
  * @property-read User|null $author
  * @property-read Series|null $series
+ * @property-read Collection<int, Category> $categories
+ * @property-read Collection<int, Tag> $tags
  */
 #[Table(name: 'posts')]
 #[UseFactory(PostFactory::class)]
@@ -212,6 +215,22 @@ class Post extends Model implements SeoMetableContract
     public function series(): BelongsTo
     {
         return $this->belongsTo(Series::class);
+    }
+
+    /**
+     * @return BelongsToMany<Category, $this>
+     */
+    public function categories(): BelongsToMany
+    {
+        return $this->belongsToMany(Category::class);
+    }
+
+    /**
+     * @return BelongsToMany<Tag, $this>
+     */
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class);
     }
 
     /**

@@ -5,8 +5,10 @@ namespace App\Modules\Blog\Providers;
 use App\Modules\Auth\Support\AbilityRegistry;
 use App\Modules\Auth\Support\PermissionRegistry;
 use App\Modules\Blog\Console\Commands\PublishScheduledPosts;
+use App\Modules\Blog\Models\Category;
 use App\Modules\Blog\Models\Post;
 use App\Modules\Blog\Models\Series;
+use App\Modules\Blog\Models\Tag;
 use App\Modules\Blog\Observers\CoverMediaObserver;
 use App\Modules\Blog\Repositories\Contracts\PostRepositoryContract;
 use App\Modules\Blog\Repositories\Contracts\PostRevisionRepositoryContract;
@@ -50,7 +52,7 @@ class BlogServiceProvider extends ModuleServiceProvider
         $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
         $this->mergeConfigFrom(__DIR__.'/../config/blog.php', 'modules.blog');
 
-        Relation::morphMap(['post' => Post::class, 'series' => Series::class]);
+        Relation::morphMap(['post' => Post::class, 'series' => Series::class, 'category' => Category::class, 'tag' => Tag::class]);
         Event::listen(SeoDefaultsChanged::class, fn () => $this->app->make(PublicPostCache::class)->flushAll());
         Media::observe(CoverMediaObserver::class);
 
