@@ -10,6 +10,7 @@ use App\Modules\Theme\Models\Theme;
 use App\Modules\Theme\Models\ThemeSource;
 use App\Modules\Theme\Repositories\Contracts\ThemeSourceRepositoryContract;
 use App\Modules\Theme\Repositories\Contracts\ThemeSourceRevisionRepositoryContract;
+use App\Modules\Theme\Support\PublicThemeView;
 use App\Modules\Theme\Support\ThemeAudit;
 use Crud\Exceptions\ModelHasRelationsException;
 use Illuminate\Database\Eloquent\Collection;
@@ -68,6 +69,11 @@ class ThemeSourceService implements ThemeSourceServiceContract
                 'source' => $source->label(),
                 'sources' => implode(', ', $users),
             ]));
+        }
+
+        // Templates extend the `layout` variable, which falls back to the default layout, so no source names it.
+        if ($source->type === ThemeSourceTypeEnum::Layout && $source->name === PublicThemeView::DEFAULT_LAYOUT) {
+            throw new ModelHasRelationsException(__('theme.errors.default_layout', ['source' => $source->label()]));
         }
 
         DB::transaction(function () use ($source, $userId): void {

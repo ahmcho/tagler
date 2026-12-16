@@ -5,6 +5,7 @@ return [
         'unknown_theme' => 'The theme ":slug" is not installed or is not valid.',
         'setting_invalid' => 'Enter a valid value for ":label".',
         'source_in_use' => 'You cannot delete ":source". These sources use it: :sources.',
+        'default_layout' => 'You cannot delete ":source". Pages without their own layout use it.',
         'twig' => 'Twig error on line :line: :message',
     ],
     'messages' => [

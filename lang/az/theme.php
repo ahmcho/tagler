@@ -5,6 +5,7 @@ return [
         'unknown_theme' => '":slug" mövzusu quraşdırılmayıb və ya etibarlı deyil.',
         'setting_invalid' => '":label" üçün düzgün dəyər daxil edin.',
         'source_in_use' => '":source" silinə bilməz. Onu bu mənbələr istifadə edir: :sources.',
+        'default_layout' => '":source" silinə bilməz. Öz şablonu olmayan səhifələr onu istifadə edir.',
         'twig' => 'Twig xətası, sətir :line: :message',
     ],
     'messages' => [

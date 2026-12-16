@@ -5,6 +5,7 @@ return [
         'unknown_theme' => 'Тема ":slug" не установлена или некорректна.',
         'setting_invalid' => 'Введите корректное значение для поля ":label".',
         'source_in_use' => 'Нельзя удалить ":source". Его используют: :sources.',
+        'default_layout' => 'Нельзя удалить ":source". Его используют страницы без своего макета.',
         'twig' => 'Ошибка Twig в строке :line: :message',
     ],
     'messages' => [

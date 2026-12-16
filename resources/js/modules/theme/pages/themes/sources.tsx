@@ -173,7 +173,10 @@ export default function Sources({
                         theme={theme}
                         type={type}
                         name={name}
-                        canDelete={can_create}
+                        canDelete={
+                            can_create &&
+                            !(type === 'layout' && name === 'default')
+                        }
                         locales={locales}
                         files={files}
                     />

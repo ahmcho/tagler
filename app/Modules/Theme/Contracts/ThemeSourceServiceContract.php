@@ -21,7 +21,7 @@ interface ThemeSourceServiceContract
     /**
      * Deletes a source and logs it.
      *
-     * @throws ModelHasRelationsException when another source of the theme uses it
+     * @throws ModelHasRelationsException when another source of the theme uses it, or it is the default layout
      */
     public function delete(ThemeSource $source, ?int $userId = null): void;
 

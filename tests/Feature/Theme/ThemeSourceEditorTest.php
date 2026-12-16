@@ -151,3 +151,12 @@ test('restore puts an older revision back', function (): void {
 
     expect(storedSource('partial', 'page-header')->body)->toBe($original->body);
 });
+
+test('the default layout cannot be deleted', function (): void {
+    $this->actingAs(sourceEditor(['themes.layouts']))
+        ->from(route('themes.sources.index', ['slug' => 'default', 'type' => 'layout']))
+        ->delete(route('themes.sources.destroy', ['slug' => 'default', 'type' => 'layout', 'name' => 'default']))
+        ->assertRedirect(route('themes.sources.index', ['slug' => 'default', 'type' => 'layout']));
+
+    expect(storedSource('layout', 'default'))->not->toBeNull();
+});
