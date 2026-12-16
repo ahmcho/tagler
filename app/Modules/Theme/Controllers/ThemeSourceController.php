@@ -53,6 +53,7 @@ class ThemeSourceController extends Controller
             'can_create' => $sourceType !== ThemeSourceTypeEnum::Template,
             'locales' => $sourceType === ThemeSourceTypeEnum::Content ? $this->localeOptions() : [],
             'files' => $name === null ? [] : $this->files($slug, $sourceType, $name),
+            'status' => session('status'),
         ]);
     }
 
