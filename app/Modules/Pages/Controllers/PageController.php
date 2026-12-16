@@ -10,6 +10,9 @@ use App\Modules\Pages\Models\PageRevision;
 use App\Modules\Pages\Requests\PageRequest;
 use App\Modules\Pages\Resources\PageResource;
 use App\Modules\Pages\Services\Contracts\PageServiceContract;
+use App\Modules\Theme\Contracts\ThemeServiceContract;
+use App\Modules\Theme\Enums\ThemeSourceTypeEnum;
+use App\Modules\Theme\Support\PublicThemeView;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
@@ -26,6 +29,7 @@ class PageController extends Controller
 
     public function __construct(
         private readonly PageServiceContract $service,
+        private readonly ThemeServiceContract $themes,
     ) {
         $this->authorizeResource(Page::class, 'page');
     }
@@ -57,6 +61,7 @@ class PageController extends Controller
         return Inertia::render('pages/create', [
             'model' => $this->formModel(null, $this->pageValues(null)),
             'parents' => $this->parentOptions(null),
+            'layoutField' => $this->layoutField(),
             'metaAutomatic' => $this->metaAutomatic(null),
             'metaStrings' => __('meta.form'),
             'locales' => $this->localeOptions(),
@@ -85,6 +90,7 @@ class PageController extends Controller
                 ? $this->pageValues($page)
                 : $this->snapshotValues($revision->snapshot)),
             'parents' => $this->parentOptions($page),
+            'layoutField' => $this->layoutField(),
             'metaAutomatic' => $this->metaAutomatic($page),
             'metaStrings' => __('meta.form'),
             'locales' => $this->localeOptions(),
@@ -187,6 +193,23 @@ class PageController extends Controller
     /**
      * The revision named in the request. It must belong to this page, or the request gets a 404.
      */
+    /**
+     * The layout select: the active theme's layouts. The empty value uses the theme's default layout.
+     *
+     * @return array{label: string, default_label: string, options: list<string>}
+     */
+    private function layoutField(): array
+    {
+        $layouts = $this->themes->activeTheme()?->names(ThemeSourceTypeEnum::Layout) ?? [];
+        sort($layouts);
+
+        return [
+            'label' => __('pages.form.layout'),
+            'default_label' => __('pages.form.layout_default', ['layout' => PublicThemeView::DEFAULT_LAYOUT]),
+            'options' => $layouts,
+        ];
+    }
+
     private function requestedRevision(Request $request, Page $page): ?PageRevision
     {
         if (! $request->filled('revision')) {

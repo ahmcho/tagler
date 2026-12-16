@@ -3,6 +3,7 @@ import { FileText } from 'lucide-react';
 import { ResourceCreateContent } from '@/components/resource/resource-create-content';
 import type {
     PageFormData,
+    PageLayoutField,
     PageLocaleOption,
     PageParentOption,
 } from '@/modules/pages/components/page-form';
@@ -11,6 +12,7 @@ import { create, index, store } from '@/routes/pages';
 
 type Props = {
     parents: PageParentOption[];
+    layoutField: PageLayoutField;
     locales: PageLocaleOption[];
     defaultLocale: string;
     model: PageFormData & { id: null };
@@ -19,6 +21,7 @@ type Props = {
 export default function Create({
     model,
     parents,
+    layoutField,
     locales,
     defaultLocale,
 }: Props) {
@@ -28,7 +31,6 @@ export default function Create({
         publish_date: model.publish_date ?? '',
         publish_time: model.publish_time ?? '',
         layout: model.layout,
-        theme_layout: model.theme_layout,
         translations: model.translations,
     });
 
@@ -45,6 +47,7 @@ export default function Create({
             <PageFields
                 form={form}
                 parents={parents}
+                layoutField={layoutField}
                 locales={locales}
                 defaultLocale={defaultLocale}
             />

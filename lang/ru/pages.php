@@ -28,4 +28,8 @@ return [
         'homepage_assigned' => 'Главная страница обновлена.',
         'cache_cleared' => 'Кэш страниц очищен.',
     ],
+    'form' => [
+        'layout' => 'Макет',
+        'layout_default' => 'Макет темы по умолчанию (:layout)',
+    ],
 ];

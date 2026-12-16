@@ -28,4 +28,8 @@ return [
         'homepage_assigned' => 'Homepage updated.',
         'cache_cleared' => 'Page cache cleared.',
     ],
+    'form' => [
+        'layout' => 'Layout',
+        'layout_default' => 'Theme default (:layout)',
+    ],
 ];

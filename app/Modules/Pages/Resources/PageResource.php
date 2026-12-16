@@ -34,7 +34,6 @@ class PageResource extends JsonResource
             'is_live' => $isLive,
             'locales' => $this->availableLocales(),
             'layout' => $this->layout,
-            'theme_layout' => $this->theme_layout,
             'publish_date' => $this->publish_date ? LocalDateFormatter::dateTime($this->publish_date) : null,
             'publish_time' => $this->publish_time,
             'updated_at' => $this->updated_at ? LocalDateFormatter::dateTime($this->updated_at) : null,

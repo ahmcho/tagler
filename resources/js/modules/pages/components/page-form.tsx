@@ -6,6 +6,7 @@ import {
     DatePickerField,
     toCalendarDate,
 } from '@/components/date-picker-field';
+import { SelectField } from '@/components/select-field';
 import { FieldError, FieldLabel } from '@/components/tailgrids/core/field';
 import { Input } from '@/components/tailgrids/core/input';
 import {
@@ -18,7 +19,6 @@ import {
     SelectValue,
 } from '@/components/tailgrids/core/select';
 import { TextField } from '@/components/tailgrids/core/text-field';
-import { Toggle } from '@/components/tailgrids/core/toggle';
 import { SeoMetaFields } from '@/modules/meta/components/seo-meta-fields';
 import { automaticMetaText } from '@/modules/meta/lib/automatic-meta';
 import type {
@@ -83,15 +83,23 @@ export type PageFormData = {
     publish_date: string;
     /** Publish time as `HH:mm` (24-hour), or empty. */
     publish_time: string;
+    /** A layout of the active theme, or empty for the theme's default layout. */
     layout: string;
-    /** Whether the active theme's template shows this page. Off means the plain view. */
-    theme_layout: boolean;
     translations: Record<string, PageTranslationFormData>;
+};
+
+/** The layout select, built by the server with translated labels. */
+export type PageLayoutField = {
+    label: string;
+    /** The label of the empty value, which uses the theme's default layout. */
+    default_label: string;
+    options: string[];
 };
 
 type Props = {
     form: InertiaFormProps<PageFormData>;
     parents: PageParentOption[];
+    layoutField: PageLayoutField;
     locales: PageLocaleOption[];
     defaultLocale: string;
 };
@@ -144,7 +152,13 @@ function ParentSelect({
  * Page fields. Page-wide fields come first. The locale tabs hold the fields
  * that differ per language. The shared `ResourceForm` provides the form and buttons.
  */
-export function PageFields({ form, parents, locales, defaultLocale }: Props) {
+export function PageFields({
+    form,
+    parents,
+    layoutField,
+    locales,
+    defaultLocale,
+}: Props) {
     const [activeLocale, setActiveLocale] = useState(defaultLocale);
     const { timeHourCycle, dateFormat, metaAutomatic, metaStrings } =
         usePage<PageMetaProps>().props;
@@ -203,23 +217,12 @@ export function PageFields({ form, parents, locales, defaultLocale }: Props) {
                     )}
                 />
 
-                <TextField
+                <SelectField
+                    label={layoutField.label}
                     value={form.data.layout}
                     onChange={(value) => form.setData('layout', value)}
-                    invalid={Boolean(form.errors.layout)}
-                    className="flex w-full flex-col gap-1.5"
-                >
-                    <FieldLabel>Layout key</FieldLabel>
-                    <Input className="w-full" />
-                    <FieldError>{form.errors.layout}</FieldError>
-                </TextField>
-
-                <Toggle
-                    label="Use the theme layout"
-                    checked={form.data.theme_layout}
-                    onChange={(event) =>
-                        form.setData('theme_layout', event.target.checked)
-                    }
+                    options={layoutField.options}
+                    allOptionLabel={layoutField.default_label}
                 />
             </div>
 

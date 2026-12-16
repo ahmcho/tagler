@@ -4,6 +4,7 @@ import { ResourceEditContent } from '@/components/resource/resource-edit-content
 import { PreviewLinks } from '@/modules/pages/components/content-form-fields';
 import type {
     PageFormData,
+    PageLayoutField,
     PageLocaleOption,
     PageParentOption,
 } from '@/modules/pages/components/page-form';
@@ -20,6 +21,7 @@ import { edit, index, preview, update } from '@/routes/pages';
 
 type Props = {
     parents: PageParentOption[];
+    layoutField: PageLayoutField;
     locales: PageLocaleOption[];
     defaultLocale: string;
     model: PageFormData & { id: number };
@@ -38,6 +40,7 @@ export default function Edit(props: Props) {
 function EditForm({
     model,
     parents,
+    layoutField,
     locales,
     defaultLocale,
     revisions,
@@ -49,7 +52,6 @@ function EditForm({
         publish_date: model.publish_date ?? '',
         publish_time: model.publish_time ?? '',
         layout: model.layout,
-        theme_layout: model.theme_layout,
         translations: model.translations,
     });
 
@@ -75,6 +77,7 @@ function EditForm({
             <PageFields
                 form={form}
                 parents={parents}
+                layoutField={layoutField}
                 locales={locales}
                 defaultLocale={defaultLocale}
             />

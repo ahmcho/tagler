@@ -46,6 +46,21 @@ final readonly class ThemeManifest
     }
 
     /**
+     * The names of the theme's sources of one type, such as `default` and `blank` for layouts.
+     *
+     * @return list<string>
+     */
+    public function names(ThemeSourceTypeEnum $type): array
+    {
+        $prefix = $type->value.'/';
+
+        return array_values(array_map(
+            fn (string $source): string => substr($source, strlen($prefix)),
+            array_filter($this->sources, fn (string $source): bool => str_starts_with($source, $prefix)),
+        ));
+    }
+
+    /**
      * Whether the theme has the source behind a React template key.
      */
     public function provides(string $templateKey): bool

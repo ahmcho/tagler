@@ -43,7 +43,6 @@ class PageRequest extends AppFormRequest
                 'publish_date' => ['nullable', 'date_format:Y-m-d', Rule::requiredIf(fn (): bool => $this->enum('status', PageStatusEnum::class) === PageStatusEnum::Scheduled)],
                 'publish_time' => ['nullable', 'date_format:H:i', Rule::requiredIf(fn (): bool => $this->enum('status', PageStatusEnum::class) === PageStatusEnum::Scheduled)],
                 'layout' => ['nullable', 'string', 'max:64'],
-                'theme_layout' => ['sometimes', 'boolean'],
                 'translations' => ['required', 'array'],
                 ...$this->translationRules(),
             ],

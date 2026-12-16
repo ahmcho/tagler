@@ -221,7 +221,6 @@ class PageService extends BaseCrudService implements PageServiceContract
             'publish_date' => $page->publish_date?->toDateString(),
             'publish_time' => $page->publish_time,
             'layout' => $page->layout,
-            'theme_layout' => $page->theme_layout,
             'translations' => collect($page->translationsMap())
                 ->only($page->availableLocales())
                 ->map(fn (array $values, string $locale): array => [
@@ -280,7 +279,6 @@ class PageService extends BaseCrudService implements PageServiceContract
             'parent_id' => $parent?->id,
             'status' => $payload['status'],
             'layout' => $payload['layout'] ?? null,
-            'theme_layout' => (bool) ($payload['theme_layout'] ?? true),
             'publish_date' => $payload['publish_date'] ?? null,
             'publish_time' => $payload['publish_time'] ?? null,
         ];

@@ -28,4 +28,8 @@ return [
         'homepage_assigned' => 'Ana səhifə yeniləndi.',
         'cache_cleared' => 'Səhifə keşi təmizləndi.',
     ],
+    'form' => [
+        'layout' => 'Maket',
+        'layout_default' => 'Mövzunun standart maketi (:layout)',
+    ],
 ];

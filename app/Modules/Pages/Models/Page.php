@@ -40,7 +40,6 @@ use Illuminate\Support\Carbon;
  * @property PageStatusEnum $status
  * @property bool $is_homepage
  * @property string|null $layout
- * @property bool $theme_layout Whether the active theme's template shows this page
  * @property CarbonInterface|null $publish_date
  * @property string|null $publish_time Time of day as `HH:MM`
  * @property CarbonInterface|null $created_at
@@ -49,7 +48,7 @@ use Illuminate\Support\Carbon;
  */
 #[Table(name: 'pages')]
 #[UseFactory(PageFactory::class)]
-#[Fillable(['parent_id', 'status', 'layout', 'theme_layout', 'publish_date', 'publish_time'])]
+#[Fillable(['parent_id', 'status', 'layout', 'publish_date', 'publish_time'])]
 #[ObservedBy([PageObserver::class])]
 class Page extends Model implements SeoMetableContract
 {
@@ -226,7 +225,6 @@ class Page extends Model implements SeoMetableContract
         return [
             'status' => PageStatusEnum::class,
             'is_homepage' => 'boolean',
-            'theme_layout' => 'boolean',
             'publish_date' => 'date',
         ];
     }

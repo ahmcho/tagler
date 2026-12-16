@@ -20,7 +20,7 @@ trait HasPageFormValues
     /**
      * The form values of a saved page.
      *
-     * @return array{parent_id: int|null, status: PageStatusEnum, publish_date: string|null, publish_time: string|null, layout: string, theme_layout: bool, translations: array<string, array<string, mixed>|null>}
+     * @return array{parent_id: int|null, status: PageStatusEnum, publish_date: string|null, publish_time: string|null, layout: string, translations: array<string, array<string, mixed>|null>}
      */
     private function pageValues(?Page $page): array
     {
@@ -30,7 +30,6 @@ trait HasPageFormValues
             'publish_date' => $page?->publish_date?->format('Y-m-d'),
             'publish_time' => $page?->publish_time,
             'layout' => $page->layout ?? '',
-            'theme_layout' => $page === null || $page->theme_layout,
             'translations' => collect(LocaleEnum::codes())
                 ->mapWithKeys(fn (string $locale): array => [$locale => $page?->translationFor($locale) === null ? null : Arr::only($page->translationFor($locale)->values, self::TRANSLATION_FIELDS)])
                 ->all(),
@@ -41,7 +40,7 @@ trait HasPageFormValues
      * The form values stored in a revision, in the same shape as `pageValues()`.
      *
      * @param  array<string, mixed>  $snapshot
-     * @return array{parent_id: int|null, status: PageStatusEnum, publish_date: string|null, publish_time: string|null, layout: string, theme_layout: bool, translations: array<string, array<string, mixed>|null>}
+     * @return array{parent_id: int|null, status: PageStatusEnum, publish_date: string|null, publish_time: string|null, layout: string, translations: array<string, array<string, mixed>|null>}
      */
     private function snapshotValues(array $snapshot): array
     {
@@ -50,8 +49,8 @@ trait HasPageFormValues
             'status' => PageStatusEnum::tryFrom((string) ($snapshot['status'] ?? '')) ?? PageStatusEnum::Draft,
             'publish_date' => $snapshot['publish_date'] ?? null,
             'publish_time' => $snapshot['publish_time'] ?? null,
-            'layout' => (string) ($snapshot['layout'] ?? ''),
-            'theme_layout' => (bool) ($snapshot['theme_layout'] ?? true),
+            // Revisions saved before the theme_layout toggle was removed: "off" is now the `blank` layout.
+            'layout' => ($snapshot['theme_layout'] ?? true) === false ? 'blank' : (string) ($snapshot['layout'] ?? ''),
             'translations' => $snapshot['translations'] ?? [],
         ];
     }
@@ -60,7 +59,7 @@ trait HasPageFormValues
      * The form model. Every supported locale gets an entry, blank when the page has no translation there. Meta comes
      * from the revision when it holds meta, else it is the saved meta. Older revisions hold no meta.
      *
-     * @param  array{parent_id: int|null, status: PageStatusEnum, publish_date: string|null, publish_time: string|null, layout: string, theme_layout: bool, translations: array<string, array<string, mixed>|null>}  $values
+     * @param  array{parent_id: int|null, status: PageStatusEnum, publish_date: string|null, publish_time: string|null, layout: string, translations: array<string, array<string, mixed>|null>}  $values
      * @return array<string, mixed>
      */
     private function formModel(?Page $page, array $values): array
@@ -83,7 +82,6 @@ trait HasPageFormValues
             'publish_date' => $values['publish_date'],
             'publish_time' => $values['publish_time'],
             'layout' => $values['layout'],
-            'theme_layout' => $values['theme_layout'],
             'translations' => $translations,
         ];
     }
