@@ -33,7 +33,8 @@
         "spatie/laravel-permission": "^8.3",
         "spatie/laravel-typescript-transformer": "^3.3",
         "symfony/html-sanitizer": "^8.1",
-        "tagler/crud": "@dev"
+        "tagler/crud": "@dev",
+        "twig/twig": "^3.31"
     },
     "require-dev": {
         "barryvdh/laravel-ide-helper": "^3.7",
