@@ -15,7 +15,8 @@ test('an asset is served with its type and a long cache life', function (): void
 
     $response->assertOk()
         ->assertHeader('Content-Type', 'text/css; charset=UTF-8')
-        ->assertHeader('X-Content-Type-Options', 'nosniff');
+        ->assertHeader('X-Content-Type-Options', 'nosniff')
+        ->assertHeaderMissing('Set-Cookie');
     expect($response->getContent())->toBe('body{color:red}')
         ->and($response->headers->get('Cache-Control'))->toContain('max-age=31536000')->toContain('immutable');
 });

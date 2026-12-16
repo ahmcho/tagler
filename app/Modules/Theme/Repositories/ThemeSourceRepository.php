@@ -32,6 +32,7 @@ class ThemeSourceRepository extends EloquentRepository implements ThemeSourceRep
             ->where('type', $type)
             ->where('name', $name)
             ->where('locale', $locale)
+            ->orderBy('id')
             ->first();
     }
 
