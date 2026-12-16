@@ -7,6 +7,7 @@ return [
         'source_in_use' => 'You cannot delete ":source". These sources use it: :sources.',
         'default_layout' => 'You cannot delete ":source". Pages without their own layout use it.',
         'twig' => 'Twig error on line :line: :message',
+        'content_empty' => 'Write text in at least one locale. An empty content block is not saved.',
     ],
     'messages' => [
         'activated' => 'The theme ":name" is now active.',

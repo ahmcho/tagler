@@ -7,6 +7,7 @@ return [
         'source_in_use' => '":source" silinə bilməz. Onu bu mənbələr istifadə edir: :sources.',
         'default_layout' => '":source" silinə bilməz. Öz şablonu olmayan səhifələr onu istifadə edir.',
         'twig' => 'Twig xətası, sətir :line: :message',
+        'content_empty' => 'Ən azı bir dildə mətn yazın. Boş məzmun bloku saxlanılmır.',
     ],
     'messages' => [
         'activated' => '":name" mövzusu indi aktivdir.',

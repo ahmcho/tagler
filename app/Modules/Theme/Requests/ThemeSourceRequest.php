@@ -41,7 +41,8 @@ class ThemeSourceRequest extends AppFormRequest
     }
 
     /**
-     * Compiles a Twig body as the public site would, so a syntax error or a refused tag blocks the save.
+     * Compiles a Twig body as the public site would, so a syntax error or a refused tag blocks the save. A new
+     * content block with every locale empty would store nothing, so it is refused.
      *
      * @return array<int, callable(Validator): void>
      */
@@ -50,6 +51,12 @@ class ThemeSourceRequest extends AppFormRequest
         return [
             function (Validator $validator): void {
                 $type = $this->sourceType();
+
+                if ($type === ThemeSourceTypeEnum::Content && $validator->errors()->isEmpty() && $this->storesNothing()) {
+                    $validator->errors()->add('bodies', __('theme.errors.content_empty'));
+
+                    return;
+                }
 
                 if (! $type->isTwig() || $validator->errors()->isNotEmpty()) {
                     return;
@@ -67,6 +74,14 @@ class ThemeSourceRequest extends AppFormRequest
                 }
             },
         ];
+    }
+
+    private function storesNothing(): bool
+    {
+        $bodies = array_filter((array) $this->input('bodies'), fn (mixed $body): bool => is_string($body) && $body !== '');
+
+        return $bodies === [] && ! app(ThemeServiceContract::class)->findOrFail((string) $this->route('slug'))
+            ->has(ThemeSourceTypeEnum::Content, (string) $this->route('name'));
     }
 
     private function sourceType(): ThemeSourceTypeEnum

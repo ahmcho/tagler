@@ -117,6 +117,16 @@ test('a content block saves each locale and skips an empty new one', function ()
         ->and(storedSource('content', 'intro', 'ru'))->toBeNull();
 });
 
+test('a new content block with every locale empty is refused', function (): void {
+    $this->actingAs(sourceEditor(['themes.content']))
+        ->put(route('themes.sources.update', ['slug' => 'default', 'type' => 'content', 'name' => 'intro']), [
+            'bodies' => ['az' => '', 'en' => null, 'ru' => ''],
+        ])
+        ->assertSessionHasErrors(['bodies' => 'Write text in at least one locale. An empty content block is not saved.']);
+
+    expect(storedSource('content', 'intro', 'az'))->toBeNull();
+});
+
 test('a partial that another source uses cannot be deleted', function (): void {
     $this->actingAs(sourceEditor(['themes.partials']))
         ->from(route('themes.sources.index', ['slug' => 'default', 'type' => 'partial']))

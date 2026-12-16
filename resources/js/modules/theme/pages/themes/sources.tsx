@@ -83,6 +83,9 @@ export default function Sources({
             ),
         );
     const newNameIsValid = NAME_PATTERN.test(newName);
+    // A name opened with New is not stored until its first save. It shows in the list so the admin sees it.
+    const listedNames =
+        name === null || names.includes(name) ? names : [...names, name].sort();
 
     return (
         <ResourcePage title={`${theme.name}: ${typeLabels[type]}`}>
@@ -104,12 +107,12 @@ export default function Sources({
                         <CardTitle>{typeLabels[type]}</CardTitle>
                     </CardHeader>
                     <CardContent className="flex flex-col gap-1">
-                        {names.length === 0 && (
+                        {listedNames.length === 0 && (
                             <span className="text-sm text-title-50">
                                 None yet.
                             </span>
                         )}
-                        {names.map((option) => (
+                        {listedNames.map((option) => (
                             <Button
                                 key={option}
                                 variant={option === name ? 'primary' : 'ghost'}
@@ -121,6 +124,11 @@ export default function Sources({
                             >
                                 <FileCode className="size-4" />
                                 {option}
+                                {!names.includes(option) && (
+                                    <span className="ml-auto text-xs font-normal">
+                                        not saved
+                                    </span>
+                                )}
                             </Button>
                         ))}
                         {can_create && (
@@ -328,12 +336,12 @@ function SourceEditor({
                             editor(files[0])
                         )}
 
-                        {form.errors.body && (
+                        {(form.errors.body ?? form.errors.bodies) && (
                             <span
                                 role="alert"
                                 className="text-sm text-input-error"
                             >
-                                {form.errors.body}
+                                {form.errors.body ?? form.errors.bodies}
                             </span>
                         )}
                         {active?.warnings.map((warning) => (
