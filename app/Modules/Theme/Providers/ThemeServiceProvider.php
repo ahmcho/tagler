@@ -82,6 +82,14 @@ class ThemeServiceProvider extends ModuleServiceProvider
             ['name' => 'themes.index', 'description' => 'View the theme list and preview themes'],
             ['name' => 'themes.activate', 'description' => 'Activate a theme'],
             ['name' => 'themes.update', 'description' => 'Change theme settings'],
+            ['name' => 'themes.layouts', 'description' => 'Edit and delete theme layouts'],
+            ['name' => 'themes.partials', 'description' => 'Edit and delete theme partials'],
+            ['name' => 'themes.templates', 'description' => 'Edit and delete theme templates'],
+            ['name' => 'themes.content', 'description' => 'Edit and delete theme content blocks'],
+            ['name' => 'themes.assets', 'description' => 'Edit and delete theme CSS and JS assets'],
+            ['name' => 'themes.import', 'description' => 'Import a theme package'],
+            ['name' => 'themes.export', 'description' => 'Export a theme package'],
+            ['name' => 'themes.duplicate', 'description' => 'Duplicate a theme'],
         ]);
     }
 }
