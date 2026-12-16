@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Modules\Pages\Support\PagePath;
 use App\Modules\Theme\Contracts\ThemeRegistryContract;
 use App\Modules\Theme\Contracts\ThemeServiceContract;
@@ -9,6 +10,7 @@ use App\Modules\Theme\Models\Theme;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\URL;
 use Inertia\Testing\AssertableInertia as Assert;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\Support\PageFixtures;
 use Tests\Support\ThemeFixtures;
 
@@ -168,4 +170,12 @@ test('a saved theme source shows on the next request and flushes the public page
 
     $this->get('/')->assertOk()->assertSee('<p>Edited Welcome</p>', false);
     expect(Cache::get('pages.public.version'))->toBe($version + 1);
+});
+
+test('an Inertia visit to a Twig page becomes a full page load', function (): void {
+    homepage($this->locale);
+
+    $this->get('/', ['X-Inertia' => 'true', 'X-Inertia-Version' => app(HandleInertiaRequests::class)->version(request())])
+        ->assertStatus(Response::HTTP_CONFLICT)
+        ->assertHeader('X-Inertia-Location', url('/'));
 });

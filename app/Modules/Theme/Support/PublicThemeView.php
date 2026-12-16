@@ -44,6 +44,11 @@ final class PublicThemeView
             return $this->react($request, $fallbackComponent, $props, $status);
         }
 
+        // A visit from a React page (a link or a prefetch) cannot show Twig HTML, so it becomes a full page load.
+        if ($request->header('X-Inertia') !== null) {
+            return Inertia::location($request->fullUrl());
+        }
+
         $locale = app()->getLocale();
         $html = $this->renderer->render($theme, ThemeRenderer::templateName($type, $name), $locale, [
             ...$props,
