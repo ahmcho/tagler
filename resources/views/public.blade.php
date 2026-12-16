@@ -65,6 +65,27 @@
                 @foreach ($props['alternates'] ?? [] as $alternate)
                     <link rel="alternate" hreflang="{{ $alternate['hreflang'] }}" href="{{ $alternate['url'] }}" data-inertia="alternate:{{ $alternate['hreflang'] }}">
                 @endforeach
+                @if ($props['feed'] ?? null)
+                    <link rel="alternate" type="application/rss+xml" title="{{ $props['feed']['title'] }}" href="{{ $props['feed']['url'] }}" data-inertia="feed">
+                @endif
+                @if ($article = $props['article'] ?? null)
+                    <meta property="article:published_time" content="{{ $article['published_time'] }}" data-inertia="article:published_time">
+                    @if ($article['modified_time'])
+                        <meta property="article:modified_time" content="{{ $article['modified_time'] }}" data-inertia="article:modified_time">
+                    @endif
+                    @if ($article['author'])
+                        <meta property="article:author" content="{{ $article['author'] }}" data-inertia="article:author">
+                    @endif
+                    @if ($article['section'])
+                        <meta property="article:section" content="{{ $article['section'] }}" data-inertia="article:section">
+                    @endif
+                    @foreach ($article['tags'] as $index => $tag)
+                        <meta property="article:tag" content="{{ $tag }}" data-inertia="article:tag:{{ $index }}">
+                    @endforeach
+                @endif
+                @if ($props['json_ld'] ?? null)
+                    <script type="application/ld+json" data-inertia="json-ld">@json($props['json_ld'])</script>
+                @endif
             @endif
         </x-inertia::head>
     </head>

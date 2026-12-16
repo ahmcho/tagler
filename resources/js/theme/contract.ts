@@ -20,6 +20,22 @@ export type ThemePage = {
     alternates: ThemeAlternate[];
     /** The Open Graph locale, for example en_GB. */
     og_locale: string;
+    /** The blog's RSS feed. Only blog pages have it. */
+    feed?: { url: string; title: string };
+    /** The `article:*` values. Only post pages have them. */
+    article?: ThemeArticleMeta;
+    /** The schema.org `BlogPosting` of a post. Only post pages have it. */
+    json_ld?: Record<string, unknown>;
+};
+
+export type ThemeArticleMeta = {
+    /** ISO 8601. */
+    published_time: string;
+    modified_time: string | null;
+    author: string | null;
+    /** The first category by name, or null. */
+    section: string | null;
+    tags: string[];
 };
 
 export type ThemeSeo = {

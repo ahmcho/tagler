@@ -45,6 +45,16 @@ class PublicBlogController extends Controller
         return $this->renderList($request, $locale, fn (int $pageNumber): ?array => $this->props->forTag($locale, $slug, $pageNumber));
     }
 
+    /**
+     * The RSS 2.0 feed of a locale: the newest live posts, excerpt only.
+     */
+    public function feed(string $locale): Response
+    {
+        app()->setLocale($locale);
+
+        return response()->view('blog.feed', $this->props->forFeed($locale), 200, ['Content-Type' => 'application/rss+xml; charset=UTF-8']);
+    }
+
     public function show(Request $request, PostRepositoryContract $posts, string $locale, string $slug): Response
     {
         app()->setLocale($locale);

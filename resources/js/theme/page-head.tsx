@@ -8,7 +8,7 @@ import type { ThemePage } from '@/theme/contract';
  * resources/views/public.blade.php, so the browser keeps one copy of each tag.
  */
 export function PageHead({ page }: { page: ThemePage }): ReactNode {
-    const { seo } = page;
+    const { seo, article } = page;
     const image = seo.og_image;
 
     return (
@@ -137,6 +137,63 @@ export function PageHead({ page }: { page: ThemePage }): ReactNode {
                     href={alternate.url}
                 />
             ))}
+            {page.feed && (
+                <link
+                    head-key="feed"
+                    rel="alternate"
+                    type="application/rss+xml"
+                    title={page.feed.title}
+                    href={page.feed.url}
+                />
+            )}
+            {article && (
+                <meta
+                    head-key="article:published_time"
+                    property="article:published_time"
+                    content={article.published_time}
+                />
+            )}
+            {article?.modified_time && (
+                <meta
+                    head-key="article:modified_time"
+                    property="article:modified_time"
+                    content={article.modified_time}
+                />
+            )}
+            {article?.author && (
+                <meta
+                    head-key="article:author"
+                    property="article:author"
+                    content={article.author}
+                />
+            )}
+            {article?.section && (
+                <meta
+                    head-key="article:section"
+                    property="article:section"
+                    content={article.section}
+                />
+            )}
+            {article?.tags.map((tag, index) => (
+                <meta
+                    key={index}
+                    head-key={`article:tag:${index}`}
+                    property="article:tag"
+                    content={tag}
+                />
+            ))}
+            {page.json_ld && (
+                <script
+                    head-key="json-ld"
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{
+                        __html: JSON.stringify(page.json_ld).replace(
+                            /</g,
+                            '\\u003c',
+                        ),
+                    }}
+                />
+            )}
         </Head>
     );
 }

@@ -17,6 +17,10 @@ Route::get("{locale}/{$blogPath}", [PublicBlogController::class, 'index'])
     ->where(['locale' => $localeCodes])
     ->name('blog.public.index');
 
+Route::get("{locale}/{$blogPath}/feed.xml", [PublicBlogController::class, 'feed'])
+    ->where(['locale' => $localeCodes])
+    ->name('blog.public.feed');
+
 $slugPattern = '[a-z0-9]+(?:-[a-z0-9]+)*';
 
 Route::get("{locale}/{$blogPath}/category/{slug}", [PublicBlogController::class, 'category'])

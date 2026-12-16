@@ -253,3 +253,63 @@ describe('related posts', function (): void {
         expect($first->id)->toBeLessThan($second->id)->and($older->id)->toBeLessThan($first->id);
     });
 });
+
+describe('feed and article head', function (): void {
+    beforeEach(function (): void {
+        $this->other = collect(config('app.supported_locales'))->pluck('code')->first(fn (string $code): bool => $code !== $this->locale);
+    });
+
+    test('the feed lists the 20 newest live posts of the locale with their excerpt only', function (): void {
+        foreach (range(1, 21) as $day) {
+            Post::factory()->withTranslation($this->locale, ['title' => "Post {$day}", 'slug' => "post-{$day}", 'excerpt' => "Short {$day}", 'body' => '<p>Secret body</p>'])
+                ->create(['publish_date' => now()->subDays($day)]);
+        }
+        Post::factory()->draft()->withTranslation($this->locale, ['title' => 'Draft', 'slug' => 'draft'])->create();
+        Post::factory()->withTranslation($this->other, ['title' => 'Elsewhere', 'slug' => 'elsewhere'])->create();
+
+        $response = $this->get("/{$this->locale}/blog/feed.xml")
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/rss+xml; charset=UTF-8');
+        $channel = simplexml_load_string($response->getContent())->channel;
+
+        expect($channel->item)->toHaveCount(20)
+            ->and((string) $channel->item[0]->title)->toBe('Post 1')
+            ->and((string) $channel->item[0]->link)->toBe(rtrim(config('app.url'), '/')."/{$this->locale}/blog/post-1")
+            ->and((string) $channel->item[0]->description)->toBe('Short 1')
+            ->and($response->getContent())->not->toContain('Post 21')->not->toContain('Draft')->not->toContain('Elsewhere')->not->toContain('Secret body');
+    });
+
+    test('a post page has its article tags and BlogPosting once in the head, escaped', function (): void {
+        $author = User::factory()->create(['name' => 'Aysel']);
+        $post = Post::factory()->withTranslation($this->locale, ['title' => 'Hi </script><b>x', 'slug' => 'hello', 'excerpt' => 'Short'])->create(['author_id' => $author->id]);
+        $post->categories()->attach([
+            Category::factory()->withName($this->locale, 'Zebra', 'zebra')->create()->id,
+            Category::factory()->withName($this->locale, 'Apple', 'apple')->create()->id,
+        ]);
+        $post->tags()->attach(Tag::factory()->withName($this->locale, 'PHP', 'php')->create());
+
+        $response = $this->get("/{$this->locale}/blog/hello")
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('page.article.author', 'Aysel')
+                ->where('page.article.section', 'Apple')
+                ->where('page.article.tags', ['PHP'])
+                ->where('page.json_ld.@type', 'BlogPosting')
+                ->where('page.json_ld.headline', 'Hi </script><b>x')
+                ->where('page.json_ld.author.name', 'Aysel')
+                ->where('page.feed.url', rtrim(config('app.url'), '/')."/{$this->locale}/blog/feed.xml"));
+        $html = $response->getContent();
+
+        expect(substr_count($html, 'application/rss+xml'))->toBe(1)
+            ->and(substr_count($html, 'application/ld+json'))->toBe(1)
+            ->and(substr_count($html, 'property="article:section"'))->toBe(1)
+            ->and($html)->not->toContain('</script><b>x');
+    });
+
+    test('a list page links the feed and has no article tags', function (): void {
+        $this->get("/{$this->locale}/blog")
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('page.feed.url')
+                ->missing('page.article')
+                ->missing('page.json_ld'));
+    });
+});

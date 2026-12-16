@@ -34,6 +34,9 @@ class PublicBlogProps
     /** The most related posts a post shows. */
     private const int RELATED_LIMIT = 3;
 
+    /** The most posts the RSS feed lists. */
+    private const int FEED_LIMIT = 20;
+
     public function __construct(
         private readonly PostRepositoryContract $posts,
         private readonly CategoryRepositoryContract $categories,
@@ -69,6 +72,13 @@ class PublicBlogProps
                 ->all(),
             'previous' => $this->postLink($this->posts->adjacentLive($post, $locale, $now, newer: false), $locale),
             'next' => $this->postLink($this->posts->adjacentLive($post, $locale, $now, newer: true), $locale),
+        ];
+        $article = $this->articleMeta($post, $props['post']);
+        $props['page'] = [
+            ...$props['page'],
+            'feed' => $this->feedLink($locale),
+            'article' => $article,
+            'json_ld' => $this->blogPosting($props['page'], $props['post'], $article),
         ];
 
         return [...$props, 'labels' => self::labels()];
@@ -108,6 +118,29 @@ class PublicBlogProps
         $tag = $this->tags->findBySlug($locale, $slug);
 
         return $tag === null ? null : $this->listProps($locale, $pageNumber, $tag);
+    }
+
+    /**
+     * The RSS channel of a locale: the newest live posts, each with its excerpt only.
+     *
+     * @return array{title: string, link: string, feed_url: string, language: string, items: list<array{title: string, link: string, published_at: string, description: string|null}>}
+     */
+    public function forFeed(string $locale): array
+    {
+        $posts = $this->posts->livePage($locale, LocalDateFormatter::now(), self::FEED_LIMIT, 1)->items();
+
+        return [
+            'title' => $this->feedTitle(),
+            'link' => $this->absoluteBlogUrl($locale),
+            'feed_url' => $this->feedLink($locale)['url'],
+            'language' => $locale,
+            'items' => array_map(fn (Post $post): array => [
+                'title' => (string) $post->translationFor($locale)?->title,
+                'link' => (string) $post->absoluteUrl($locale),
+                'published_at' => ($post->publishAt() ?? $post->created_at)->toRssString(),
+                'description' => $post->translationFor($locale)?->excerpt,
+            ], $posts),
+        ];
     }
 
     /**
@@ -166,6 +199,7 @@ class PublicBlogProps
                 'canonical_url' => $absoluteUrl($locale, $pageNumber),
                 'alternates' => $pageNumber > 1 ? [] : $this->listAlternates($term === null ? LocaleEnum::codes() : $term->availableLocales(), $absoluteUrl),
                 'og_locale' => PublicPageResource::ogLocaleFor($locale),
+                'feed' => $this->feedLink($locale),
             ],
             'posts' => array_map(fn (Post $post): array => $this->summary($post, $locale), $paginator->items()),
             'pagination' => [
@@ -329,6 +363,71 @@ class PublicBlogProps
         }
 
         return $alternates;
+    }
+
+    /**
+     * The RSS link of the blog in one locale.
+     *
+     * @return array{url: string, title: string}
+     */
+    private function feedLink(string $locale): array
+    {
+        return ['url' => $this->absoluteBlogUrl($locale).'/feed.xml', 'title' => $this->feedTitle()];
+    }
+
+    private function feedTitle(): string
+    {
+        return $this->settings->string(SettingKeyEnum::AppName).' – '.__('blog.public.index_title');
+    }
+
+    private function absoluteBlogUrl(string $locale): string
+    {
+        return rtrim((string) config('app.url'), '/').'/'.$locale.'/'.config('modules.blog.path');
+    }
+
+    /**
+     * The `article:*` head values. The section is the first category by name.
+     *
+     * @param  array<string, mixed>  $postProps
+     * @return array{published_time: string, modified_time: string|null, author: string|null, section: string|null, tags: list<string>}
+     */
+    private function articleMeta(Post $post, array $postProps): array
+    {
+        return [
+            'published_time' => ($post->publishAt() ?? $post->created_at ?? LocalDateFormatter::now())->toIso8601String(),
+            'modified_time' => $post->updated_at?->toIso8601String(),
+            'author' => $postProps['author']['name'] ?? null,
+            'section' => $postProps['categories'][0]['name'] ?? null,
+            'tags' => array_column($postProps['tags'], 'name'),
+        ];
+    }
+
+    /**
+     * The schema.org `BlogPosting` of a post, without empty values.
+     *
+     * @param  array<string, mixed>  $pageProps
+     * @param  array<string, mixed>  $postProps
+     * @param  array{published_time: string, modified_time: string|null, author: string|null, section: string|null, tags: list<string>}  $article
+     * @return array<string, mixed>
+     */
+    private function blogPosting(array $pageProps, array $postProps, array $article): array
+    {
+        return array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'BlogPosting',
+            'headline' => $postProps['title'],
+            'description' => $postProps['excerpt'],
+            'image' => $postProps['cover']['url'] ?? null,
+            'datePublished' => $article['published_time'],
+            'dateModified' => $article['modified_time'],
+            'author' => $article['author'] === null ? null : ['@type' => 'Person', 'name' => $article['author']],
+            'publisher' => ['@type' => 'Organization', 'name' => $pageProps['seo']['site_name']],
+            'url' => $pageProps['canonical_url'],
+            'mainEntityOfPage' => $pageProps['canonical_url'],
+            'inLanguage' => $pageProps['locale'],
+            'articleSection' => $article['section'],
+            'keywords' => $article['tags'] === [] ? null : implode(', ', $article['tags']),
+        ], fn (mixed $value): bool => filled($value));
     }
 
     /**
