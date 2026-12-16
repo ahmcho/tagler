@@ -142,6 +142,8 @@ export enum ThemeAuditEventEnum {
     Saved = 'saved',
     Deleted = 'deleted',
     Restored = 'restored',
+    Renamed = 'renamed',
+    Duplicated = 'duplicated',
     Installed = 'installed',
     Updated = 'updated',
 }

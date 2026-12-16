@@ -8,6 +8,7 @@ return [
         'default_layout' => 'You cannot delete ":source". Pages without their own layout use it.',
         'twig' => 'Twig error on line :line: :message',
         'content_empty' => 'Write text in at least one locale. An empty content block is not saved.',
+        'name_taken' => 'A content block named ":name" already exists.',
     ],
     'messages' => [
         'activated' => 'The theme ":name" is now active.',
@@ -16,6 +17,9 @@ return [
         'source_saved' => 'Saved :source.',
         'source_deleted' => 'Deleted :source.',
         'source_restored' => 'Restored :source.',
+        'source_renamed' => 'Renamed :source to :name.',
+        'source_renamed_with_calls' => 'Renamed :source to :name. Updated the calls in: :sources.',
+        'source_duplicated' => 'Duplicated :source as :name.',
     ],
     'preview' => [
         'title' => 'Sample page title',
@@ -41,6 +45,8 @@ return [
         'saved' => 'Saved',
         'deleted' => 'Deleted',
         'restored' => 'Restored',
+        'renamed' => 'Renamed',
+        'duplicated' => 'Duplicated',
         'installed' => 'Installed',
         'updated' => 'Updated',
     ],

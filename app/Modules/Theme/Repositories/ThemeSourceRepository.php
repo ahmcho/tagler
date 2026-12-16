@@ -51,6 +51,19 @@ class ThemeSourceRepository extends EloquentRepository implements ThemeSourceRep
             ->get();
     }
 
+    /**
+     * @return Collection<int, ThemeSource>
+     */
+    public function forName(int $themeId, ThemeSourceTypeEnum $type, string $name): Collection
+    {
+        return $this->model->newQuery()
+            ->where('theme_id', $themeId)
+            ->where('type', $type)
+            ->where('name', $name)
+            ->orderBy('locale')
+            ->get();
+    }
+
     public function hasOtherLocale(ThemeSource $source): bool
     {
         return $this->model->newQuery()

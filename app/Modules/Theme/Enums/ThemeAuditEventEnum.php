@@ -14,6 +14,8 @@ enum ThemeAuditEventEnum: string
     case Saved = 'saved';
     case Deleted = 'deleted';
     case Restored = 'restored';
+    case Renamed = 'renamed';
+    case Duplicated = 'duplicated';
     case Installed = 'installed';
     case Updated = 'updated';
 

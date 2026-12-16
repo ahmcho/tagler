@@ -7,6 +7,7 @@ use App\Modules\Theme\Contracts\ThemeServiceContract;
 use App\Modules\Theme\Contracts\ThemeSourceServiceContract;
 use App\Modules\Theme\Enums\ThemeSourceTypeEnum;
 use App\Modules\Theme\Models\ThemeSourceRevision;
+use App\Modules\Theme\Requests\ThemeSourceNameRequest;
 use App\Modules\Theme\Requests\ThemeSourceRequest;
 use App\Modules\Theme\Support\PublicThemeView;
 use Crud\Exceptions\ModelHasRelationsException;
@@ -82,18 +83,23 @@ class ThemeSourceController extends Controller
     }
 
     /**
-     * Deletes one source. For a content block, `?locale=` names the locale to delete.
+     * Deletes one source. For a content block, `?locale=` names the locale to delete; without it, every locale of
+     * the block is deleted.
      */
     public function destroy(Request $request, string $slug, string $type, string $name): RedirectResponse
     {
         $sourceType = ThemeSourceTypeEnum::from($type);
         abort_if($sourceType === ThemeSourceTypeEnum::Template, 404);
 
-        $source = $this->sources->find($slug, $sourceType, $name, $request->query('locale'));
-        abort_if($source === null, 404);
+        $locale = $request->query('locale');
+        $wholeBlock = $sourceType === ThemeSourceTypeEnum::Content && ($locale === null || $locale === '');
+        $source = $wholeBlock ? null : $this->sources->find($slug, $sourceType, $name, $locale);
+        abort_if(! $wholeBlock && $source === null, 404);
 
         try {
-            $this->sources->delete($source, $request->user()?->id);
+            $wholeBlock
+                ? $this->sources->deleteContent($this->themes->modelOrFail($slug), $name, $request->user()?->id)
+                : $this->sources->delete($source, $request->user()?->id);
         } catch (ModelHasRelationsException $exception) {
             Inertia::flash('toast', ['type' => 'error', 'message' => $exception->getMessage()]);
 
@@ -101,7 +107,36 @@ class ThemeSourceController extends Controller
         }
 
         return redirect()->route('themes.sources.index', ['slug' => $slug, 'type' => $type])
-            ->with('status', __('theme.messages.source_deleted', ['source' => $source->label()]));
+            ->with('status', __('theme.messages.source_deleted', ['source' => $source?->label() ?? 'content/'.$name]));
+    }
+
+    /**
+     * Renames a content block and the `content()` calls to it.
+     */
+    public function rename(ThemeSourceNameRequest $request, string $slug, string $type, string $name): RedirectResponse
+    {
+        abort_unless($type === ThemeSourceTypeEnum::Content->value, 404);
+
+        $newName = (string) $request->validated('new_name');
+        $changed = $this->sources->renameContent($this->themes->modelOrFail($slug), $name, $newName, $request->user()?->id);
+
+        $message = $changed === []
+            ? __('theme.messages.source_renamed', ['source' => 'content/'.$name, 'name' => $newName])
+            : __('theme.messages.source_renamed_with_calls', ['source' => 'content/'.$name, 'name' => $newName, 'sources' => implode(', ', $changed)]);
+
+        return redirect()->route('themes.sources.index', ['slug' => $slug, 'type' => $type, 'name' => $newName])
+            ->with('status', $message);
+    }
+
+    public function duplicate(ThemeSourceNameRequest $request, string $slug, string $type, string $name): RedirectResponse
+    {
+        abort_unless($type === ThemeSourceTypeEnum::Content->value, 404);
+
+        $newName = (string) $request->validated('new_name');
+        $this->sources->duplicateContent($this->themes->modelOrFail($slug), $name, $newName, $request->user()?->id);
+
+        return redirect()->route('themes.sources.index', ['slug' => $slug, 'type' => $type, 'name' => $newName])
+            ->with('status', __('theme.messages.source_duplicated', ['source' => 'content/'.$name, 'name' => $newName]));
     }
 
     /**

@@ -107,6 +107,71 @@ class ThemeSourceService implements ThemeSourceServiceContract
         return $source;
     }
 
+    public function renameContent(Theme $theme, string $name, string $newName, ?int $userId = null): array
+    {
+        $blocks = $this->contentBlock($theme, $name);
+
+        $changed = DB::transaction(function () use ($theme, $name, $newName, $blocks, $userId): array {
+            foreach ($blocks as $block) {
+                $this->sources->update($block, ['name' => $newName]);
+            }
+
+            $changed = [];
+
+            foreach ($this->contentCallers($theme, $name) as $caller) {
+                $body = (string) preg_replace(self::contentCallPattern($name), "content(\${1}{$newName}\${1})", $caller->body);
+                $this->save($theme, $caller->type, $caller->name, $caller->locale, $body, $userId);
+                $changed[] = $caller->label();
+            }
+
+            $this->audit->log($theme, ThemeAuditEventEnum::Renamed, $userId, ['source' => 'content/'.$name, 'to' => 'content/'.$newName]);
+
+            return $changed;
+        });
+
+        $this->registry->forget();
+
+        return $changed;
+    }
+
+    public function duplicateContent(Theme $theme, string $name, string $newName, ?int $userId = null): void
+    {
+        $blocks = $this->contentBlock($theme, $name);
+
+        DB::transaction(function () use ($theme, $name, $newName, $blocks, $userId): void {
+            foreach ($blocks as $block) {
+                $this->save($theme, ThemeSourceTypeEnum::Content, $newName, $block->locale, $block->body, $userId, log: false);
+            }
+
+            $this->audit->log($theme, ThemeAuditEventEnum::Duplicated, $userId, ['source' => 'content/'.$name, 'to' => 'content/'.$newName]);
+        });
+
+        $this->registry->forget();
+    }
+
+    public function deleteContent(Theme $theme, string $name, ?int $userId = null): void
+    {
+        $blocks = $this->contentBlock($theme, $name);
+        $callers = $this->contentCallers($theme, $name);
+
+        if ($callers->isNotEmpty()) {
+            throw new ModelHasRelationsException(__('theme.errors.source_in_use', [
+                'source' => 'content/'.$name,
+                'sources' => $callers->map(fn (ThemeSource $caller): string => $caller->label())->implode(', '),
+            ]));
+        }
+
+        DB::transaction(function () use ($theme, $name, $blocks, $userId): void {
+            foreach ($blocks as $block) {
+                $this->sources->deleteById($block->id);
+            }
+
+            $this->audit->log($theme, ThemeAuditEventEnum::Deleted, $userId, ['source' => 'content/'.$name]);
+        });
+
+        $this->registry->forget();
+    }
+
     public function find(string $themeSlug, ThemeSourceTypeEnum $type, string $name, ?string $locale): ?ThemeSource
     {
         return $this->sources->findSourceForThemeSlug($themeSlug, $type, $name, $type === ThemeSourceTypeEnum::Content ? $locale : null);
@@ -161,6 +226,37 @@ class ThemeSourceService implements ThemeSourceServiceContract
     {
         return $source->type === ThemeSourceTypeEnum::Content
             && $this->sources->hasOtherLocale($source);
+    }
+
+    /**
+     * @return Collection<int, ThemeSource>
+     */
+    private function contentBlock(Theme $theme, string $name): Collection
+    {
+        $blocks = $this->sources->forName($theme->id, ThemeSourceTypeEnum::Content, $name);
+
+        if ($blocks->isEmpty()) {
+            throw new NotFoundHttpException;
+        }
+
+        return $blocks;
+    }
+
+    /**
+     * The Twig sources of the theme that call `content('name')`. A content block is HTML, so its text is not a call.
+     *
+     * @return Collection<int, ThemeSource>
+     */
+    private function contentCallers(Theme $theme, string $name): Collection
+    {
+        return $this->sources->containing($theme->id, $name, 0)
+            ->filter(fn (ThemeSource $source): bool => $source->type->isTwig() && preg_match(self::contentCallPattern($name), $source->body) === 1)
+            ->values();
+    }
+
+    private static function contentCallPattern(string $name): string
+    {
+        return "/\\bcontent\\(\\s*(['\"])".preg_quote($name, '/').'\\1\\s*\\)/';
     }
 
     private function recordRevision(ThemeSource $source, ?int $userId): void

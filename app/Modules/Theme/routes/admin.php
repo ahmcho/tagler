@@ -38,6 +38,8 @@ Route::prefix('admin')->middleware(['auth', 'verified'])->group(function (): voi
             Route::get('/', [ThemeSourceController::class, 'index'])->name('index');
             Route::put('{name}', [ThemeSourceController::class, 'update'])->name('update');
             Route::delete('{name}', [ThemeSourceController::class, 'destroy'])->name('destroy');
+            Route::put('{name}/rename', [ThemeSourceController::class, 'rename'])->name('rename');
+            Route::post('{name}/duplicate', [ThemeSourceController::class, 'duplicate'])->name('duplicate');
             Route::post('{name}/revisions/{revision}/restore', [ThemeSourceController::class, 'restore'])
                 ->whereNumber('revision')
                 ->name('restore');

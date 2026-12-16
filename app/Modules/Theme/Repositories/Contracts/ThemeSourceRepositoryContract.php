@@ -32,6 +32,13 @@ interface ThemeSourceRepositoryContract extends EloquentRepositoryContract
     public function hasOtherLocale(ThemeSource $source): bool;
 
     /**
+     * Every row of one source name, such as each locale of a content block.
+     *
+     * @return Collection<int, ThemeSource>
+     */
+    public function forName(int $themeId, ThemeSourceTypeEnum $type, string $name): Collection;
+
+    /**
      * Every source of the theme with this slug, with its body. The public renderer reads them in one query.
      *
      * @return Collection<int, ThemeSource>

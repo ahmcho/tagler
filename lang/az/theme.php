@@ -8,6 +8,7 @@ return [
         'default_layout' => '":source" silinə bilməz. Öz şablonu olmayan səhifələr onu istifadə edir.',
         'twig' => 'Twig xətası, sətir :line: :message',
         'content_empty' => 'Ən azı bir dildə mətn yazın. Boş məzmun bloku saxlanılmır.',
+        'name_taken' => '":name" adlı məzmun bloku artıq var.',
     ],
     'messages' => [
         'activated' => '":name" mövzusu indi aktivdir.',
@@ -16,6 +17,9 @@ return [
         'source_saved' => ':source saxlanıldı.',
         'source_deleted' => ':source silindi.',
         'source_restored' => ':source bərpa edildi.',
+        'source_renamed' => ':source adı :name olaraq dəyişdirildi.',
+        'source_renamed_with_calls' => ':source adı :name olaraq dəyişdirildi. Çağırışlar yeniləndi: :sources.',
+        'source_duplicated' => ':source :name adı ilə kopyalandı.',
     ],
     'preview' => [
         'title' => 'Nümunə səhifə başlığı',
@@ -41,6 +45,8 @@ return [
         'saved' => 'Saxlanıldı',
         'deleted' => 'Silindi',
         'restored' => 'Bərpa edildi',
+        'renamed' => 'Adı dəyişdirildi',
+        'duplicated' => 'Kopyalandı',
         'installed' => 'Quraşdırıldı',
         'updated' => 'Yeniləndi',
     ],

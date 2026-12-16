@@ -170,3 +170,89 @@ test('the default layout cannot be deleted', function (): void {
 
     expect(storedSource('layout', 'default'))->not->toBeNull();
 });
+
+function contentBlockWithCaller(object $test): void
+{
+    $sources = app(ThemeSourceServiceContract::class);
+    $sources->save($test->theme, ThemeSourceTypeEnum::Content, 'intro', 'az', '<p>Salam</p>');
+    $sources->save($test->theme, ThemeSourceTypeEnum::Content, 'intro', 'en', '<p>Hello</p>');
+    $sources->save($test->theme, ThemeSourceTypeEnum::Partial, 'promo', null, "<aside>{{ content('intro') }}</aside>");
+}
+
+test('a content block rename moves every locale and its revisions and updates the calls', function (): void {
+    contentBlockWithCaller($this);
+    $revisionId = storedSource('content', 'intro', 'az')->revisions()->value('id');
+
+    $this->actingAs(sourceEditor(['themes.content']))
+        ->put(route('themes.sources.rename', ['slug' => 'default', 'type' => 'content', 'name' => 'intro']), ['new_name' => 'welcome'])
+        ->assertRedirect(route('themes.sources.index', ['slug' => 'default', 'type' => 'content', 'name' => 'welcome']))
+        ->assertSessionHas('status', 'Renamed content/intro to welcome. Updated the calls in: partial/promo.');
+
+    expect(storedSource('content', 'intro', 'az'))->toBeNull()
+        ->and(storedSource('content', 'welcome', 'az')->revisions()->value('id'))->toBe($revisionId)
+        ->and(storedSource('content', 'welcome', 'en')->body)->toBe('<p>Hello</p>')
+        ->and(storedSource('partial', 'promo')->body)->toBe("<aside>{{ content('welcome') }}</aside>");
+});
+
+test('a content block cannot take a name that is in use', function (string $route): void {
+    contentBlockWithCaller($this);
+    app(ThemeSourceServiceContract::class)->save($this->theme, ThemeSourceTypeEnum::Content, 'taken', 'en', '<p>x</p>');
+
+    $this->actingAs(sourceEditor(['themes.content']))
+        ->from(route('themes.sources.index', ['slug' => 'default', 'type' => 'content']))
+        ->{$route === 'rename' ? 'put' : 'post'}(route("themes.sources.{$route}", ['slug' => 'default', 'type' => 'content', 'name' => 'intro']), ['new_name' => 'taken'])
+        ->assertSessionHasErrors(['new_name' => 'A content block named "taken" already exists.']);
+})->with(['rename', 'duplicate']);
+
+test('a content block duplicate copies every locale', function (): void {
+    contentBlockWithCaller($this);
+
+    $this->actingAs(sourceEditor(['themes.content']))
+        ->post(route('themes.sources.duplicate', ['slug' => 'default', 'type' => 'content', 'name' => 'intro']), ['new_name' => 'intro-copy'])
+        ->assertRedirect(route('themes.sources.index', ['slug' => 'default', 'type' => 'content', 'name' => 'intro-copy']));
+
+    expect(storedSource('content', 'intro-copy', 'az')->body)->toBe('<p>Salam</p>')
+        ->and(storedSource('content', 'intro-copy', 'en')->body)->toBe('<p>Hello</p>')
+        ->and(storedSource('content', 'intro', 'az'))->not->toBeNull();
+});
+
+test('a whole content block cannot be deleted while a source calls it', function (): void {
+    contentBlockWithCaller($this);
+
+    $this->actingAs(sourceEditor(['themes.content']))
+        ->from(route('themes.sources.index', ['slug' => 'default', 'type' => 'content']))
+        ->delete(route('themes.sources.destroy', ['slug' => 'default', 'type' => 'content', 'name' => 'intro']))
+        ->assertRedirect(route('themes.sources.index', ['slug' => 'default', 'type' => 'content']));
+
+    expect(storedSource('content', 'intro', 'az'))->not->toBeNull()
+        ->and(storedSource('content', 'intro', 'en'))->not->toBeNull();
+});
+
+test('an unused content block is deleted in every locale', function (): void {
+    contentBlockWithCaller($this);
+    app(ThemeSourceServiceContract::class)->delete(storedSource('partial', 'promo'));
+
+    $this->actingAs(sourceEditor(['themes.content']))
+        ->delete(route('themes.sources.destroy', ['slug' => 'default', 'type' => 'content', 'name' => 'intro']))
+        ->assertSessionHas('status', 'Deleted content/intro.');
+
+    expect(storedSource('content', 'intro', 'az'))->toBeNull()
+        ->and(storedSource('content', 'intro', 'en'))->toBeNull();
+});
+
+test('rename and duplicate are for content blocks only', function (): void {
+    $this->actingAs(sourceEditor(['themes.partials']))
+        ->put(route('themes.sources.rename', ['slug' => 'default', 'type' => 'partial', 'name' => 'page-header']), ['new_name' => 'top'])
+        ->assertNotFound();
+
+    $this->actingAs(sourceEditor(['themes.partials']))
+        ->post(route('themes.sources.duplicate', ['slug' => 'default', 'type' => 'content', 'name' => 'intro']), ['new_name' => 'copy'])
+        ->assertForbidden();
+});
+
+test('the editor passes the flashed status to the page', function (): void {
+    $this->actingAs(sourceEditor(['themes.partials']))
+        ->withSession(['status' => 'Saved partial/page-header.'])
+        ->get(route('themes.sources.index', ['slug' => 'default', 'type' => 'partial']))
+        ->assertInertia(fn (Assert $page) => $page->where('status', 'Saved partial/page-header.'));
+});

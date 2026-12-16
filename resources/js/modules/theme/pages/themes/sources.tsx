@@ -1,6 +1,6 @@
 import { router, useForm } from '@inertiajs/react';
 import { FileCode, History, Palette, Plus, Save, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import type { FormEvent } from 'react';
 import { CodeEditor } from '@/components/code-editor';
 import { ResourceConfirmDialog } from '@/components/resource/resource-confirm-dialog';
@@ -29,8 +29,18 @@ import {
 import { TextField } from '@/components/tailgrids/core/text-field';
 import type { ContentLocaleOption } from '@/modules/pages/components/content-form-fields';
 import { LocaleFlag } from '@/modules/pages/components/locale-flag';
+import { ContentBlockMenu } from '@/modules/theme/components/content-block-menu';
+import type { ContentBlockAction } from '@/modules/theme/components/content-block-menu';
+import { SourceNameDialog } from '@/modules/theme/components/source-name-dialog';
 import { index as themesIndex } from '@/routes/themes';
-import { destroy, index, restore, update } from '@/routes/themes/sources';
+import {
+    destroy,
+    duplicate,
+    index,
+    rename,
+    restore,
+    update,
+} from '@/routes/themes/sources';
 
 type SourceType = 'layout' | 'partial' | 'template' | 'content';
 
@@ -75,6 +85,31 @@ export default function Sources({
     files,
 }: Props) {
     const [newName, setNewName] = useState('');
+    const [nameDialog, setNameDialog] = useState<{
+        action: 'rename' | 'duplicate';
+        name: string;
+    } | null>(null);
+    const [pending, setPending] = useState<PendingConfirm | null>(null);
+    const blockAction = (option: string, action: ContentBlockAction) => {
+        if (action !== 'delete') {
+            setNameDialog({ action, name: option });
+
+            return;
+        }
+
+        setPending({
+            title: 'Delete content block',
+            description: `Delete content/${option} in every locale? You cannot undo this.`,
+            confirmLabel: 'Delete',
+            icon: <Trash2 className="size-4" />,
+            tone: 'danger',
+            run: ({ onFinish }) =>
+                router.delete(
+                    destroy.url({ slug: theme.slug, type, name: option }),
+                    { preserveScroll: true, onFinish },
+                ),
+        });
+    };
     const visit = (nextType: SourceType, nextName?: string) =>
         router.visit(
             index.url(
@@ -112,25 +147,43 @@ export default function Sources({
                                 None yet.
                             </span>
                         )}
-                        {listedNames.map((option) => (
-                            <Button
-                                key={option}
-                                variant={option === name ? 'primary' : 'ghost'}
-                                appearance={
-                                    option === name ? 'fill' : 'outline'
-                                }
-                                className="justify-start"
-                                onPress={() => visit(type, option)}
-                            >
-                                <FileCode className="size-4" />
-                                {option}
-                                {!names.includes(option) && (
-                                    <span className="ml-auto text-xs font-normal">
-                                        not saved
-                                    </span>
-                                )}
-                            </Button>
-                        ))}
+                        {listedNames.map((option) => {
+                            const row = (
+                                <Button
+                                    variant={
+                                        option === name ? 'primary' : 'ghost'
+                                    }
+                                    appearance={
+                                        option === name ? 'fill' : 'outline'
+                                    }
+                                    className="justify-start"
+                                    onPress={() => visit(type, option)}
+                                >
+                                    <FileCode className="size-4" />
+                                    {option}
+                                    {!names.includes(option) && (
+                                        <span className="ml-auto text-xs font-normal">
+                                            not saved
+                                        </span>
+                                    )}
+                                </Button>
+                            );
+
+                            return type === 'content' &&
+                                names.includes(option) ? (
+                                <ContentBlockMenu
+                                    key={option}
+                                    name={option}
+                                    onAction={(action) =>
+                                        blockAction(option, action)
+                                    }
+                                >
+                                    {row}
+                                </ContentBlockMenu>
+                            ) : (
+                                <Fragment key={option}>{row}</Fragment>
+                            );
+                        })}
                         {can_create && (
                             <form
                                 noValidate
@@ -190,6 +243,37 @@ export default function Sources({
                     />
                 )}
             </div>
+
+            {nameDialog && (
+                <SourceNameDialog
+                    title={
+                        nameDialog.action === 'rename'
+                            ? `Rename content/${nameDialog.name}`
+                            : `Duplicate content/${nameDialog.name}`
+                    }
+                    submitLabel={
+                        nameDialog.action === 'rename' ? 'Rename' : 'Duplicate'
+                    }
+                    initialName={
+                        nameDialog.action === 'rename'
+                            ? nameDialog.name
+                            : `${nameDialog.name}-copy`
+                    }
+                    url={(nameDialog.action === 'rename'
+                        ? rename
+                        : duplicate
+                    ).url({ slug: theme.slug, type, name: nameDialog.name })}
+                    method={nameDialog.action === 'rename' ? 'put' : 'post'}
+                    onClose={() => setNameDialog(null)}
+                />
+            )}
+            <ResourceConfirmDialog
+                pending={pending}
+                onClose={() => setPending(null)}
+                onConfirm={() =>
+                    pending?.run({ onFinish: () => setPending(null) })
+                }
+            />
         </ResourcePage>
     );
 }

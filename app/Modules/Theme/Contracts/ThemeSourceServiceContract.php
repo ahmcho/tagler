@@ -26,6 +26,31 @@ interface ThemeSourceServiceContract
     public function delete(ThemeSource $source, ?int $userId = null): void;
 
     /**
+     * Gives every locale of a content block a new name, and changes `content('old')` to `content('new')` in the
+     * Twig sources that call it. The revisions stay with the block.
+     *
+     * @return list<string> the labels of the sources whose calls changed
+     *
+     * @throws NotFoundHttpException when the block does not exist
+     */
+    public function renameContent(Theme $theme, string $name, string $newName, ?int $userId = null): array;
+
+    /**
+     * Copies every locale of a content block to a new name.
+     *
+     * @throws NotFoundHttpException when the block does not exist
+     */
+    public function duplicateContent(Theme $theme, string $name, string $newName, ?int $userId = null): void;
+
+    /**
+     * Deletes every locale of a content block.
+     *
+     * @throws ModelHasRelationsException when a Twig source of the theme calls the block
+     * @throws NotFoundHttpException when the block does not exist
+     */
+    public function deleteContent(Theme $theme, string $name, ?int $userId = null): void;
+
+    /**
      * Puts a revision's body back. The restore keeps a new revision, so it can be undone too.
      *
      * @throws NotFoundHttpException when the revision does not belong to the source
