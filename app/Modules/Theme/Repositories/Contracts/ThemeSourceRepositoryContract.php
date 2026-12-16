@@ -15,6 +15,11 @@ interface ThemeSourceRepositoryContract extends EloquentRepositoryContract
     public function findSource(int $themeId, ThemeSourceTypeEnum $type, string $name, ?string $locale): ?ThemeSource;
 
     /**
+     * The source with this key in the theme with this slug. Pass a null locale for every type but content.
+     */
+    public function findSourceForThemeSlug(string $slug, ThemeSourceTypeEnum $type, string $name, ?string $locale): ?ThemeSource;
+
+    /**
      * The other sources of a theme whose body contains the text. A cheap pre-filter for the delete guard.
      *
      * @return Collection<int, ThemeSource>
@@ -25,4 +30,11 @@ interface ThemeSourceRepositoryContract extends EloquentRepositoryContract
      * Whether another row with the same type and name exists, which for content means another locale.
      */
     public function hasOtherLocale(ThemeSource $source): bool;
+
+    /**
+     * Every source of the theme with this slug, with its body. The public renderer reads them in one query.
+     *
+     * @return Collection<int, ThemeSource>
+     */
+    public function forThemeSlug(string $slug): Collection;
 }

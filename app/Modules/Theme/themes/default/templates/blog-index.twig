@@ -1,6 +1,10 @@
-{# Placeholder. The React theme renders the public site until this theme is converted to Twig. #}
-{% extends 'layouts/default' %}
+{# The blog list, and the list of one category or tag. #}
+{% extends layout %}
 
 {% block body %}
-    <h1>{{ page.title }}</h1>
+    {% partial 'page-header' %}
+    <div class="theme-default__body">
+        {% partial 'post-list' with {posts: posts} only %}
+        {% partial 'pagination' with {pagination: pagination} only %}
+    </div>
 {% endblock %}

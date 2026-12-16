@@ -1,4 +1,4 @@
-/* Values come from the theme settings as CSS custom properties. The fallbacks match the defaults in theme.json. */
+/* Values come from the theme settings as CSS custom properties, which cms_head() sets on :root. The fallbacks match the defaults in theme.json. */
 .theme-default {
     font-family: var(--theme-font, system-ui, sans-serif);
     line-height: 1.6;

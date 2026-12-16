@@ -1,0 +1,4 @@
+{# Links to the category or tag lists of a post. Nothing renders when the list is empty. #}
+{% if terms %}
+    <nav aria-label="{{ label }}"><span>{{ label }}: </span>{% for term in terms %}{% if not loop.first %}, {% endif %}<a href="{{ term.url }}">{{ term.name }}</a>{% endfor %}</nav>
+{% endif %}

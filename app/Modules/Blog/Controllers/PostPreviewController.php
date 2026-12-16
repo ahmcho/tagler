@@ -5,9 +5,8 @@ namespace App\Modules\Blog\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Blog\Models\Post;
 use App\Modules\Blog\Services\PublicBlogProps;
-use App\Modules\Theme\Contracts\ThemeServiceContract;
+use App\Modules\Theme\Support\PublicThemeView;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -16,19 +15,15 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class PostPreviewController extends Controller
 {
-    public function __invoke(Request $request, Post $post, string $locale, PublicBlogProps $props, ThemeServiceContract $themes): Response
+    public function __invoke(Request $request, Post $post, string $locale, PublicBlogProps $props, PublicThemeView $view): Response
     {
         $post->load('translations');
 
         abort_if($post->translationFor($locale) === null, Response::HTTP_NOT_FOUND);
 
         app()->setLocale($locale);
-        Inertia::setRootView('public');
 
-        $response = Inertia::render($themes->componentFor('blog.post', PublicBlogController::POST_VIEW), [
-            ...$props->forPost($post, $locale, cached: false),
-            'theme' => ['tokens' => $themes->activeTokens()],
-        ])->toResponse($request);
+        $response = $view->respond($request, 'blog-post', $props->forPost($post, $locale, cached: false), PublicBlogController::POST_VIEW);
 
         $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
         $response->headers->set('Cache-Control', 'no-store, private');

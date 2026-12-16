@@ -67,10 +67,16 @@ test('the series box counts only live parts', function (): void {
 test('the active theme renders the blog with its blog templates', function (): void {
     ThemeFixtures::installDefault();
     app(ThemeServiceContract::class)->activate('default');
-    Post::factory()->withTranslation($this->locale, ['slug' => 'hello'])->create();
+    Post::factory()->withTranslation($this->locale, ['slug' => 'hello', 'title' => 'Hello post'])->create();
 
-    expect($this->get("/{$this->locale}/blog")->viewData('page')['component'])->toBe('theme/default/blog.index')
-        ->and($this->get("/{$this->locale}/blog/hello")->viewData('page')['component'])->toBe('theme/default/blog.post');
+    $this->get("/{$this->locale}/blog")
+        ->assertOk()
+        ->assertSee('<ul class="theme-default__posts">', false)
+        ->assertSee('<a href="/'.$this->locale.'/blog/hello">Hello post</a>', false);
+    $this->get("/{$this->locale}/blog/hello")
+        ->assertOk()
+        ->assertSee('<h1>Hello post</h1>', false)
+        ->assertSee('<p class="theme-default__meta">', false);
 });
 
 describe('view count', function (): void {

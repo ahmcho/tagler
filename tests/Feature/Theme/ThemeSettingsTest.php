@@ -76,9 +76,8 @@ test('saving valid values stores them, applies them to the public page and recor
         ->subject_type->toBe('theme');
 
     $this->get('/'.config('app.locale'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('theme.tokens.--theme-primary-color', '#112233')
-            ->where('theme.tokens.--theme-font', 'Georgia, serif'));
+        ->assertSee('--theme-primary-color:#112233;', false)
+        ->assertSee('--theme-font:Georgia, serif;', false);
 });
 
 test('an invalid colour is rejected and nothing is stored', function (): void {
@@ -105,8 +104,7 @@ test('a stored value that is no longer valid falls back to the default', functio
     app(ThemeRegistryContract::class)->forget();
 
     $this->get('/'.config('app.locale'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('theme.tokens.--theme-font', 'system-ui, sans-serif'));
+        ->assertSee('--theme-font:system-ui, sans-serif;', false);
 });
 
 test('a font default that the CMS does not provide is rejected', function (): void {

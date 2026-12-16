@@ -21,7 +21,7 @@ interface ThemeRegistryContract
     public function active(): ?ThemeManifest;
 
     /**
-     * Drops the cache. Call it after any write to a theme or its sources.
+     * Drops the cache and the public page and post caches. Call it after any write to a theme or its sources.
      */
     public function forget(): void;
 }

@@ -100,6 +100,20 @@ class ThemeSourceService implements ThemeSourceServiceContract
         return $source;
     }
 
+    public function findAsset(string $themeSlug, string $path): ?ThemeSource
+    {
+        return $this->sources->findSourceForThemeSlug($themeSlug, ThemeSourceTypeEnum::Asset, $path, null);
+    }
+
+    public function warnings(ThemeSourceTypeEnum $type, string $body): array
+    {
+        if ($type === ThemeSourceTypeEnum::Layout && preg_match('/\{\{-?\s*cms_head\(\s*\)/', $body) !== 1) {
+            return [__('theme.warnings.missing_cms_head')];
+        }
+
+        return [];
+    }
+
     public function usedBy(ThemeSource $source): array
     {
         $name = preg_quote($source->name, '/');

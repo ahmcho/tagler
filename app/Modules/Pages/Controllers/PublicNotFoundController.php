@@ -7,15 +7,14 @@ use App\Modules\Meta\Services\SeoMetaResolver;
 use App\Modules\Pages\Enums\LocaleEnum;
 use App\Modules\Pages\Resources\PublicPageResource;
 use App\Modules\Pages\Services\PageComponentResolver;
-use App\Modules\Theme\Contracts\ThemeServiceContract;
+use App\Modules\Theme\Support\PublicThemeView;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
-use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * The 404 page for visitors. It uses the `public` root view. Its props have the same shape as a public page, so the
- * default theme's not-found template and the plain fallback both receive a `page`, no body and no children.
+ * The 404 page for visitors. Its props have the same shape as a public page, so the theme's `404` template and the
+ * plain fallback both receive a `page`, no body and no children.
  */
 class PublicNotFoundController extends Controller
 {
@@ -26,8 +25,6 @@ class PublicNotFoundController extends Controller
 
     public static function response(Request $request): Response
     {
-        Inertia::setRootView('public');
-
         $locale = (string) $request->segment(1);
 
         if (LocaleEnum::isSupported($locale)) {
@@ -37,7 +34,7 @@ class PublicNotFoundController extends Controller
         $locale = app()->getLocale();
         $title = __('pages.public.not_found_title');
 
-        return Inertia::render(app(PageComponentResolver::class)->notFound(), [
+        return app(PublicThemeView::class)->respond($request, PageComponentResolver::NOT_FOUND_TEMPLATE, [
             'page' => [
                 'locale' => $locale,
                 'title' => $title,
@@ -51,9 +48,6 @@ class PublicNotFoundController extends Controller
             ],
             'body' => null,
             'children' => [],
-            'theme' => ['tokens' => app(ThemeServiceContract::class)->activeTokens()],
-        ])
-            ->toResponse($request)
-            ->setStatusCode(404);
+        ], PageComponentResolver::NOT_FOUND_VIEW, Response::HTTP_NOT_FOUND);
     }
 }

@@ -93,6 +93,19 @@ class PageRepository extends EloquentRepository implements PageRepositoryContrac
     /**
      * @return Collection<int, Page>
      */
+    public function liveInLocale(string $locale, CarbonInterface $now): Collection
+    {
+        return $this->model->newQuery()
+            ->whereIn('status', [PageStatusEnum::Published, PageStatusEnum::Scheduled])
+            ->whereHas('translations', fn (Builder $translations) => $translations->where('locale', $locale)->where('field', 'slug'))
+            ->tap(fn (Builder $query) => $this->whereLiveAt($query, $now))
+            ->with('translations')
+            ->get();
+    }
+
+    /**
+     * @return Collection<int, Page>
+     */
     public function dueScheduledPages(CarbonInterface $now): Collection
     {
         return $this->model->newQuery()

@@ -1,2 +1,34 @@
-{# A layout with no chrome, for pages that show only their body. #}
-{% block body %}{% endblock %}
+{#
+    A layout with no theme chrome and no theme styles: plain title, body and child pages. Use it for a page that
+    must not look like the rest of the site.
+#}
+<!DOCTYPE html>
+<html lang="{{ locale }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {{ cms_head() }}
+</head>
+<body>
+    <main lang="{{ locale }}">
+        {% block body %}
+            <header>
+                <h1>{{ page.title }}</h1>
+                {% if page.subtitle %}<p>{{ page.subtitle }}</p>{% endif %}
+            </header>
+            {% if page.body %}
+                <div>{{ page.body|raw }}</div>
+            {% endif %}
+            {% if page.children %}
+                <section>
+                    <ul>
+                        {% for item in page.children %}
+                            <li><a href="{{ item.url }}">{{ item.title }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            {% endif %}
+        {% endblock %}
+    </main>
+</body>
+</html>

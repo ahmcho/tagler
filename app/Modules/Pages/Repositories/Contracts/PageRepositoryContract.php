@@ -44,6 +44,13 @@ interface PageRepositoryContract extends EloquentRepositoryContract
     public function liveChildrenOf(Page $page, string $locale, CarbonInterface $now): Collection;
 
     /**
+     * Every live page that has a translation in this locale, with its translations loaded.
+     *
+     * @return Collection<int, Page>
+     */
+    public function liveInLocale(string $locale, CarbonInterface $now): Collection;
+
+    /**
      * Scheduled pages whose publish time has passed, or that have no publish time.
      *
      * @return Collection<int, Page>

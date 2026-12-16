@@ -2,6 +2,8 @@
 
 namespace App\Modules\Theme\Support;
 
+use App\Modules\Blog\Support\PublicPostCache;
+use App\Modules\Pages\Support\PublicPageCache;
 use App\Modules\Theme\Contracts\ThemeRegistryContract;
 use App\Modules\Theme\Models\Theme;
 use App\Modules\Theme\Models\ThemeSource;
@@ -18,7 +20,11 @@ final class ThemeRegistry implements ThemeRegistryContract
     /** Versioned, so a cache written by an older class shape is never read. */
     private const string CACHE_KEY = 'theme.registry.v4';
 
-    public function __construct(private readonly ThemeRepositoryContract $themes) {}
+    public function __construct(
+        private readonly ThemeRepositoryContract $themes,
+        private readonly PublicPageCache $pageCache,
+        private readonly PublicPostCache $postCache,
+    ) {}
 
     /**
      * The cache holds plain arrays, not objects, so it survives class changes and deploys.
@@ -48,9 +54,14 @@ final class ThemeRegistry implements ThemeRegistryContract
         return null;
     }
 
+    /**
+     * Also flushes the public page and post caches, so no cached public data outlives a theme change.
+     */
     public function forget(): void
     {
         Cache::forget(self::CACHE_KEY);
+        $this->pageCache->flushAll();
+        $this->postCache->flushAll();
     }
 
     private function manifest(Theme $theme): ThemeManifest

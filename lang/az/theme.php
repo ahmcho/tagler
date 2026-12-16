@@ -36,4 +36,21 @@ return [
         'installed' => 'Quraşdırıldı',
         'updated' => 'Yeniləndi',
     ],
+    'warnings' => [
+        'missing_cms_head' => 'Bu maket {{ cms_head() }} çağırmır. Onun səhifələrində axtarış və paylaşma teqləri olmayacaq.',
+    ],
+    'default' => [
+        'about_author' => 'Müəllif haqqında',
+        'series' => 'Seriya',
+        'previous' => 'Daha yeni yazılar',
+        'next' => 'Daha köhnə yazılar',
+        'empty' => 'Hələ yazı yoxdur.',
+        'read_more' => 'Ətraflı oxu',
+        'by' => 'Müəllif',
+        'categories' => 'Kateqoriyalar',
+        'tags' => 'Teqlər',
+        'related' => 'Oxşar yazılar',
+        'previous_post' => 'Əvvəlki yazı',
+        'next_post' => 'Növbəti yazı',
+    ],
 ];

@@ -8,16 +8,15 @@ use App\Modules\Blog\Repositories\Contracts\PostRepositoryContract;
 use App\Modules\Blog\Services\PublicBlogProps;
 use App\Modules\Pages\Controllers\PublicNotFoundController;
 use App\Modules\Settings\Support\LocalDateFormatter;
-use App\Modules\Theme\Contracts\ThemeServiceContract;
+use App\Modules\Theme\Support\PublicThemeView;
 use Closure;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
  * The public blog: the post list of a locale, the list of one category or tag, and one post. Routes are in routes/public.php. A post must be live and
  * must exist in the requested locale, and so must a category or tag. Nothing falls back to another locale. The
- * category and tag lists use the `blog.index` template.
+ * category and tag lists use the `blog-index` template.
  */
 class PublicBlogController extends Controller
 {
@@ -27,7 +26,7 @@ class PublicBlogController extends Controller
 
     public function __construct(
         private readonly PublicBlogProps $props,
-        private readonly ThemeServiceContract $themes,
+        private readonly PublicThemeView $view,
     ) {}
 
     public function index(Request $request, string $locale): Response
@@ -66,7 +65,7 @@ class PublicBlogController extends Controller
 
         $request->attributes->set(CountPostView::POST_ATTRIBUTE, $post->id);
 
-        return $this->render($request, $this->themes->componentFor('blog.post', self::POST_VIEW), $this->props->forPost($post, $locale));
+        return $this->view->respond($request, 'blog-post', $this->props->forPost($post, $locale), self::POST_VIEW);
     }
 
     /**
@@ -84,19 +83,6 @@ class PublicBlogController extends Controller
             return PublicNotFoundController::response($request);
         }
 
-        return $this->render($request, $this->themes->componentFor('blog.index', self::INDEX_VIEW), $listProps);
-    }
-
-    /**
-     * @param  array<string, mixed>  $props
-     */
-    private function render(Request $request, string $component, array $props): Response
-    {
-        Inertia::setRootView('public');
-
-        return Inertia::render($component, [
-            ...$props,
-            'theme' => ['tokens' => $this->themes->activeTokens()],
-        ])->toResponse($request);
+        return $this->view->respond($request, 'blog-index', $listProps, self::INDEX_VIEW);
     }
 }

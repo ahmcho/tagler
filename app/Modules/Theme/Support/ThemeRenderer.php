@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Modules\Theme\Support;
+
+use App\Modules\Theme\Contracts\ThemeServiceContract;
+use App\Modules\Theme\Enums\ThemeSourceTypeEnum;
+use App\Modules\Theme\Models\ThemeSource;
+use App\Modules\Theme\Repositories\Contracts\ThemeSourceRepositoryContract;
+use App\Modules\Theme\Support\Twig\ThemeTwigExtension;
+use Twig\Environment;
+use Twig\Extension\SandboxExtension;
+use Twig\Loader\ArrayLoader;
+use Twig\Sandbox\SecurityPolicy;
+
+/**
+ * Renders a theme's Twig sources in sandbox mode. Each render builds its own Environment from the theme's sources,
+ * so no request data survives in an Octane worker. The loader's cache key includes the body, so an edited source
+ * compiles to a new class and shows on the next request. Compiled classes stay in memory; nothing is written to disk.
+ */
+final class ThemeRenderer
+{
+    /** The tags a theme may use. */
+    private const array TAGS = ['extends', 'block', 'if', 'for', 'set', 'apply', 'partial'];
+
+    /** The filters a theme may use. */
+    private const array FILTERS = [
+        'escape', 'e', 'raw', 'trans', 'date', 'upper', 'lower', 'capitalize', 'title', 'trim', 'length', 'default',
+        'join', 'split', 'first', 'last', 'slice', 'keys', 'merge', 'sort', 'reverse', 'replace', 'striptags', 'nl2br',
+        'json_encode', 'url_encode', 'format', 'number_format', 'abs', 'round',
+    ];
+
+    /** The tests a theme may use, as in `is empty`. */
+    private const array TESTS = ['defined', 'empty', 'null', 'none', 'even', 'odd', 'iterable', 'same as', 'divisible by'];
+
+    /** The functions a theme may use. Templates get arrays only, so no method or property is allowed. */
+    private const array FUNCTIONS = ['cms_head', 'content', 'asset', 'media', 'url', 'pages', 'parent', 'block', 'range'];
+
+    public function __construct(
+        private readonly ThemeSourceRepositoryContract $sources,
+        private readonly ThemeServiceContract $themes,
+    ) {}
+
+    /**
+     * The Twig name of a source, such as `layouts/default`.
+     */
+    public static function templateName(ThemeSourceTypeEnum $type, string $name): string
+    {
+        return $type->folder().'/'.$name;
+    }
+
+    /**
+     * Renders a layout or template of the theme, for example `templates/home`.
+     *
+     * @param  array<string, mixed>  $context  Plain values only: the sandbox allows no object methods or properties
+     */
+    public function render(ThemeManifest $theme, string $template, string $locale, array $context): string
+    {
+        $sources = $this->sources->forThemeSlug($theme->slug);
+
+        $templates = $sources
+            ->filter(fn (ThemeSource $source): bool => in_array($source->type, [ThemeSourceTypeEnum::Layout, ThemeSourceTypeEnum::Partial, ThemeSourceTypeEnum::Template], true))
+            ->mapWithKeys(fn (ThemeSource $source): array => [self::templateName($source->type, $source->name) => $source->body])
+            ->all();
+
+        $environment = new Environment(new ArrayLoader($templates), ['autoescape' => 'html', 'cache' => false]);
+        $environment->addExtension(new SandboxExtension(new SecurityPolicy(self::TAGS, self::FILTERS, [], [], self::FUNCTIONS, self::TESTS), true));
+        $environment->addExtension(app()->make(ThemeTwigExtension::class, [
+            'themeSlug' => $theme->slug,
+            'locale' => $locale,
+            'sources' => $sources,
+            'tokens' => $this->themes->tokensFor($theme),
+        ]));
+
+        return $environment->render($template, $context);
+    }
+}

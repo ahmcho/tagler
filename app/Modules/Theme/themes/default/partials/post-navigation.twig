@@ -1,0 +1,7 @@
+{# Links to the older and newer post. Nothing renders when there is neither. #}
+{% if previous or next %}
+    <nav class="theme-default__pagination" aria-label="{{ 'previous_post'|trans }} / {{ 'next_post'|trans }}">
+        {% if previous %}<a href="{{ previous.url }}" rel="prev">{{ 'previous_post'|trans }}: {{ previous.title }}</a>{% endif %}
+        {% if next %}<a href="{{ next.url }}" rel="next">{{ 'next_post'|trans }}: {{ next.title }}</a>{% endif %}
+    </nav>
+{% endif %}

@@ -31,6 +31,19 @@ interface ThemeSourceServiceContract
     public function restore(ThemeSource $source, int $revisionId, ?int $userId = null): ThemeSource;
 
     /**
+     * The CSS or JS asset at this path in the theme with this slug, or null.
+     */
+    public function findAsset(string $themeSlug, string $path): ?ThemeSource;
+
+    /**
+     * Problems in a source body that do not block the save, as translated messages. A layout without
+     * `{{ cms_head() }}` gets one, because its pages lose their search and sharing tags.
+     *
+     * @return list<string>
+     */
+    public function warnings(ThemeSourceTypeEnum $type, string $body): array;
+
+    /**
      * The labels of the other sources of the theme that use this layout, partial or content block, such as
      * `template/home`. Other types are never used by name, so they give an empty list.
      *

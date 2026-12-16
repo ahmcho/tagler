@@ -25,6 +25,16 @@ class ThemeSourceRepository extends EloquentRepository implements ThemeSourceRep
             ->first();
     }
 
+    public function findSourceForThemeSlug(string $slug, ThemeSourceTypeEnum $type, string $name, ?string $locale): ?ThemeSource
+    {
+        return $this->model->newQuery()
+            ->whereRelation('theme', 'slug', $slug)
+            ->where('type', $type)
+            ->where('name', $name)
+            ->where('locale', $locale)
+            ->first();
+    }
+
     /**
      * @return Collection<int, ThemeSource>
      */
@@ -48,5 +58,15 @@ class ThemeSourceRepository extends EloquentRepository implements ThemeSourceRep
             ->where('name', $source->name)
             ->whereKeyNot($source->id)
             ->exists();
+    }
+
+    /**
+     * @return Collection<int, ThemeSource>
+     */
+    public function forThemeSlug(string $slug): Collection
+    {
+        return $this->model->newQuery()
+            ->whereRelation('theme', 'slug', $slug)
+            ->get(['id', 'type', 'name', 'locale', 'body']);
     }
 }

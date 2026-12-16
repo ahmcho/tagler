@@ -1,10 +1,24 @@
-{# Placeholder. The React theme renders the public site until this theme is converted to Twig. #}
+{#
+    The page frame of the default theme. An ordinary page renders this layout as it is: title, body and child
+    pages. Templates extend it and replace the body block.
+#}
 <!DOCTYPE html>
 <html lang="{{ locale }}">
 <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     {{ cms_head() }}
+    <link rel="stylesheet" href="{{ asset('css/theme.css') }}">
 </head>
 <body>
-    {% block body %}{% endblock %}
+    <main class="theme-default" lang="{{ locale }}">
+        {% block body %}
+            {% partial 'page-header' %}
+            {% if page.body %}
+                <div class="theme-default__body">{{ page.body|raw }}</div>
+            {% endif %}
+            {% partial 'child-pages' with {items: page.children} only %}
+        {% endblock %}
+    </main>
 </body>
 </html>

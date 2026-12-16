@@ -1,0 +1,21 @@
+{# The posts of one list page, or the empty text. #}
+{% if posts is empty %}
+    <p class="theme-default__posts">{{ 'empty'|trans }}</p>
+{% else %}
+    <ul class="theme-default__posts">
+        {% for post in posts %}
+            <li>
+                <article>
+                    {% if post.cover %}
+                        {% partial 'image' with {image: post.cover} only %}
+                    {% endif %}
+                    <h2><a href="{{ post.url }}">{{ post.title }}</a></h2>
+                    {% if post.subtitle %}<p>{{ post.subtitle }}</p>{% endif %}
+                    <p><time>{{ post.published_at }}</time>{% if post.author_name %} · {{ 'by'|trans }}: {{ post.author_name }}{% endif %}</p>
+                    {% if post.excerpt %}<p>{{ post.excerpt }}</p>{% endif %}
+                    <a href="{{ post.url }}" aria-hidden="true" tabindex="-1">{{ 'read_more'|trans }}</a>
+                </article>
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}

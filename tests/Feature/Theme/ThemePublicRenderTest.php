@@ -3,18 +3,18 @@
 use App\Modules\Pages\Support\PagePath;
 use App\Modules\Theme\Contracts\ThemeRegistryContract;
 use App\Modules\Theme\Contracts\ThemeServiceContract;
+use App\Modules\Theme\Contracts\ThemeSourceServiceContract;
+use App\Modules\Theme\Enums\ThemeSourceTypeEnum;
 use App\Modules\Theme\Models\Theme;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\URL;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\PageFixtures;
 use Tests\Support\ThemeFixtures;
 
 beforeEach(function (): void {
-    // Theme components live in app/Modules/Theme/themes and load in the browser, not from the Inertia pages folder.
-    config(['inertia.testing.ensure_pages_exist' => false]);
-
     $this->locale = config('app.locale');
-    ThemeFixtures::installDefault();
+    $this->defaultTheme = ThemeFixtures::installDefault();
     app(ThemeServiceContract::class)->activate('default');
 });
 
@@ -24,9 +24,12 @@ afterEach(function (): void {
     }
 });
 
-function homepage(string $locale): void
+/**
+ * @param  array<string, mixed>  $attributes
+ */
+function homepage(string $locale, array $attributes = []): void
 {
-    PageFixtures::create(['is_homepage' => true, 'status' => 'published'], [
+    PageFixtures::create(['is_homepage' => true, 'status' => 'published', ...$attributes], [
         'locale' => $locale,
         'title' => 'Welcome',
         'slug' => 'home',
@@ -34,52 +37,65 @@ function homepage(string $locale): void
     ]);
 }
 
-test('the homepage at the root uses the theme home template', function (): void {
+test('the homepage at the root and at the locale renders the theme home template with Twig', function (string $url): void {
     homepage($this->locale);
 
-    $this->get('/')
+    $this->get(str_replace('{locale}', $this->locale, $url))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('theme/default/home')
-            ->where('page.title', 'Welcome'));
-});
+        ->assertHeader('Content-Type', 'text/html; charset=UTF-8')
+        ->assertSee('<main class="theme-default"', false)
+        ->assertSee('<h1>Welcome</h1>', false)
+        ->assertSee('<title data-inertia="">Welcome', false);
+})->with(['root' => '/', 'locale' => '/{locale}']);
 
-test('the locale homepage uses the theme home template too', function (): void {
-    homepage($this->locale);
-
-    $this->get("/{$this->locale}")
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('theme/default/home'));
-});
-
-test('a page that is not the homepage uses the theme page template', function (): void {
-    PageFixtures::create(['status' => 'published'], ['locale' => $this->locale, 'title' => 'About', 'slug' => 'about', 'path' => 'about']);
+test('a page renders its layout with its body, its child pages and the theme stylesheet', function (): void {
+    $parent = PageFixtures::create(['status' => 'published'], ['locale' => $this->locale, 'title' => 'About', 'slug' => 'about', 'path' => 'about', 'body' => '<p>About us</p>']);
+    PageFixtures::create(['status' => 'published', 'parent_id' => $parent->id], ['locale' => $this->locale, 'title' => 'Team', 'slug' => 'team', 'path' => 'about/team']);
 
     $this->get("/{$this->locale}/about")
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('theme/default/page'));
+        ->assertSee('<div class="theme-default__body"><p>About us</p></div>', false)
+        ->assertSee('<a href="/'.$this->locale.'/about/team">Team</a>', false)
+        ->assertSee('/theme-assets/default/', false)
+        ->assertSee('<link rel="canonical" href="'.url("/{$this->locale}/about").'"', false);
 });
 
-test('a page with the theme layout turned off uses the plain view', function (): void {
-    PageFixtures::create(['status' => 'published', 'theme_layout' => false], ['locale' => $this->locale, 'title' => 'Plain', 'slug' => 'plain', 'path' => 'plain']);
+test('a page title is escaped in the HTML', function (): void {
+    PageFixtures::create(['status' => 'published'], ['locale' => $this->locale, 'title' => '<script>alert(1)</script>', 'slug' => 'xss', 'path' => 'xss']);
+
+    $this->get("/{$this->locale}/xss")
+        ->assertOk()
+        ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false)
+        ->assertDontSee('<script>alert(1)</script>', false);
+});
+
+test('a page with the blank layout renders without the theme chrome', function (): void {
+    PageFixtures::create(['status' => 'published', 'layout' => 'blank'], ['locale' => $this->locale, 'title' => 'Plain', 'slug' => 'plain', 'path' => 'plain']);
 
     $this->get("/{$this->locale}/plain")
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('pages/public/show'));
+        ->assertSee('<h1>Plain</h1>', false)
+        ->assertDontSee('theme-default', false);
 });
 
-test('a homepage with the theme layout turned off uses the plain view', function (): void {
-    PageFixtures::create(['is_homepage' => true, 'status' => 'published', 'theme_layout' => false], [
-        'locale' => $this->locale,
-        'title' => 'Plain home',
-        'slug' => 'home',
-        'path' => PagePath::HOMEPAGE,
-    ]);
+test('a homepage with the blank layout uses it through the home template', function (): void {
+    homepage($this->locale, ['layout' => 'blank']);
 
-    $this->get('/')->assertInertia(fn (Assert $page) => $page->component('pages/public/show'));
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('<h1>Welcome</h1>', false)
+        ->assertDontSee('theme-default', false);
 });
 
-test('a preview of the homepage is themed too', function (): void {
+test('a page whose layout the theme lacks uses the default layout', function (): void {
+    PageFixtures::create(['status' => 'published', 'layout' => 'missing'], ['locale' => $this->locale, 'title' => 'Fallback', 'slug' => 'fallback', 'path' => 'fallback']);
+
+    $this->get("/{$this->locale}/fallback")
+        ->assertOk()
+        ->assertSee('<main class="theme-default"', false);
+});
+
+test('a preview of a draft homepage is themed and never indexed', function (): void {
     $page = PageFixtures::create(['is_homepage' => true, 'status' => 'draft', 'publish_date' => null, 'publish_time' => null], [
         'locale' => $this->locale,
         'title' => 'Draft home',
@@ -89,20 +105,20 @@ test('a preview of the homepage is themed too', function (): void {
 
     $this->get(URL::temporarySignedRoute('pages.preview.show', now()->addMinutes(30), ['page' => $page, 'locale' => $this->locale]))
         ->assertOk()
-        ->assertInertia(fn (Assert $inertia) => $inertia->component('theme/default/home'));
+        ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
+        ->assertSee('<h1>Draft home</h1>', false);
 });
 
-test('the not-found page uses the theme not-found template', function (): void {
+test('the not-found page renders the theme 404 template with a 404 status', function (): void {
     $this->get("/{$this->locale}/no-such-page")
         ->assertNotFound()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('theme/default/not-found')
-            ->where('page.title', 'Page not found'));
+        ->assertSee('<h1>Page not found</h1>', false)
+        ->assertSee('<main class="theme-default"', false);
 });
 
 test('the not-found page falls back to the plain view when the active theme has no 404 template', function (): void {
+    config(['inertia.testing.ensure_pages_exist' => false]);
     $root = $this->themeRoot = ThemeFixtures::root();
-
     ThemeFixtures::install($root, 'other');
     app(ThemeServiceContract::class)->activate('other');
 
@@ -113,20 +129,18 @@ test('the not-found page falls back to the plain view when the active theme has 
 
 test('switching the theme changes the homepage on the next request', function (): void {
     $root = $this->themeRoot = ThemeFixtures::root();
-
-    ThemeFixtures::install($root, 'other');
+    ThemeFixtures::install($root, 'other', ['templates/home.twig' => '<p>Other {{ page.title }}</p>']);
     homepage($this->locale);
-
-    $this->get('/')->assertInertia(fn (Assert $page) => $page->component('theme/default/home'));
+    $this->get('/')->assertSee('<h1>Welcome</h1>', false);
 
     app(ThemeServiceContract::class)->activate('other');
 
-    $this->get('/')->assertInertia(fn (Assert $page) => $page->component('theme/other/home'));
+    $this->get('/')->assertOk()->assertSee('<p>Other Welcome</p>', false);
 });
 
 test('a homepage falls back to the plain view when the active theme has no home template', function (): void {
+    config(['inertia.testing.ensure_pages_exist' => false]);
     $root = $this->themeRoot = ThemeFixtures::root();
-
     ThemeFixtures::install($root, 'other', ['templates/404.twig' => '<h1>Missing</h1>']);
     app(ThemeServiceContract::class)->activate('other');
     homepage($this->locale);
@@ -137,10 +151,21 @@ test('a homepage falls back to the plain view when the active theme has no home 
 });
 
 test('with no active theme the homepage uses the plain view', function (): void {
+    config(['inertia.testing.ensure_pages_exist' => false]);
     Theme::query()->update(['is_active' => false]);
     app(ThemeRegistryContract::class)->forget();
-
     homepage($this->locale);
 
     $this->get('/')->assertInertia(fn (Assert $page) => $page->component('pages/public/show'));
+});
+
+test('a saved theme source shows on the next request and flushes the public page cache', function (): void {
+    homepage($this->locale);
+    $this->get('/')->assertOk();
+    $version = Cache::get('pages.public.version');
+
+    app(ThemeSourceServiceContract::class)->save($this->defaultTheme, ThemeSourceTypeEnum::Template, 'home', null, '<p>Edited {{ page.title }}</p>');
+
+    $this->get('/')->assertOk()->assertSee('<p>Edited Welcome</p>', false);
+    expect(Cache::get('pages.public.version'))->toBe($version + 1);
 });

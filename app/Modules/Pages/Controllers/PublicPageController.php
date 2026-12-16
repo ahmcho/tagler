@@ -8,15 +8,14 @@ use App\Modules\Pages\Services\Contracts\PublicPagePropsContract;
 use App\Modules\Pages\Services\PageChildrenResolver;
 use App\Modules\Pages\Services\PageComponentResolver;
 use App\Modules\Pages\Services\PageResolver;
-use App\Modules\Theme\Contracts\ThemeServiceContract;
+use App\Modules\Theme\Support\PublicThemeView;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Serves public pages. `/` is the default-locale homepage. `/{locale}` and
  * `/{locale}/{path}` serve one locale. Routes are in routes/public.php.
- * Public responses use the plain `public` root view, which loads no admin styles.
+ * The active theme renders the page with Twig; see PublicThemeView.
  */
 class PublicPageController extends Controller
 {
@@ -26,10 +25,8 @@ class PublicPageController extends Controller
         PageChildrenResolver $children,
         PageComponentResolver $components,
         PublicPagePropsContract $props,
-        ThemeServiceContract $themes,
+        PublicThemeView $view,
     ): Response {
-        Inertia::setRootView('public');
-
         $locale = (string) ($request->route('locale') ?? LocaleEnum::default());
         $path = (string) ($request->route('path') ?? '');
 
@@ -47,10 +44,9 @@ class PublicPageController extends Controller
             return PublicNotFoundController::response($request);
         }
 
-        return Inertia::render($components->forPage($page), [
+        return $view->respond($request, $components->templateFor($page), [
             ...$props->forTranslation($translation),
             'children' => $children->forTranslation($translation),
-            'theme' => ['tokens' => $themes->activeTokens()],
-        ])->toResponse($request);
+        ], PageComponentResolver::PAGE_VIEW);
     }
 }

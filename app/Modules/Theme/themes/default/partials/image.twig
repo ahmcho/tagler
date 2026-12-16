@@ -1,0 +1,2 @@
+{# A public image. Width and height reserve its space while it loads. #}
+<img{% if class is defined %} class="{{ class }}"{% endif %} src="{{ image.url }}" alt="{{ image.alt }}"{% if image.width %} width="{{ image.width }}"{% endif %}{% if image.height %} height="{{ image.height }}"{% endif %} loading="{{ loading|default('lazy') }}">

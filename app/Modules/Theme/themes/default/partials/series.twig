@@ -1,0 +1,9 @@
+{# The "Part N of M" box with a link to each readable part. #}
+<nav class="theme-default__box" aria-label="{{ series.title }}">
+    <p><strong>{{ series.title }}</strong> · {{ series.label }}</p>
+    <ol>
+        {% for part in series.parts %}
+            <li>{% if part.current %}<span aria-current="page">{{ part.title }}</span>{% else %}<a href="{{ part.url }}">{{ part.title }}</a>{% endif %}</li>
+        {% endfor %}
+    </ol>
+</nav>

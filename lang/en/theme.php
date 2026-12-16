@@ -36,4 +36,21 @@ return [
         'installed' => 'Installed',
         'updated' => 'Updated',
     ],
+    'warnings' => [
+        'missing_cms_head' => 'This layout does not call {{ cms_head() }}. Its pages will have no search and sharing tags.',
+    ],
+    'default' => [
+        'about_author' => 'About the author',
+        'series' => 'Series',
+        'previous' => 'Newer posts',
+        'next' => 'Older posts',
+        'empty' => 'No posts yet.',
+        'read_more' => 'Read more',
+        'by' => 'Author',
+        'categories' => 'Categories',
+        'tags' => 'Tags',
+        'related' => 'Related posts',
+        'previous_post' => 'Previous post',
+        'next_post' => 'Next post',
+    ],
 ];

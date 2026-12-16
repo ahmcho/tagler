@@ -1,0 +1,8 @@
+{# Links to the newer and older list pages. Nothing renders on a single page. #}
+{% if pagination.last_page > 1 %}
+    <nav class="theme-default__pagination" aria-label="{{ pagination.label }}">
+        {% if pagination.previous_url %}<a href="{{ pagination.previous_url }}" rel="prev">{{ 'previous'|trans }}</a>{% endif %}
+        <span>{{ pagination.label }}</span>
+        {% if pagination.next_url %}<a href="{{ pagination.next_url }}" rel="next">{{ 'next'|trans }}</a>{% endif %}
+    </nav>
+{% endif %}

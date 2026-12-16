@@ -1,0 +1,10 @@
+{# The live child pages of the page. Nothing renders when there are none. #}
+{% if items %}
+    <section class="theme-default__children">
+        <ul>
+            {% for item in items %}
+                <li><a href="{{ item.url }}">{{ item.title }}</a></li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endif %}

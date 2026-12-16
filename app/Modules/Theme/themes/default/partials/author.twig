@@ -1,0 +1,8 @@
+<aside class="theme-default__box theme-default__author">
+    <h2>{{ 'about_author'|trans }}</h2>
+    {% if author.avatar %}
+        {% partial 'image' with {image: author.avatar} only %}
+    {% endif %}
+    <p><strong>{{ author.name }}</strong></p>
+    {% if author.bio %}<p>{{ author.bio }}</p>{% endif %}
+</aside>
