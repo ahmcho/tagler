@@ -134,16 +134,27 @@ export enum SettingKeyEnum {
     YandexVerification = 'yandex_verification',
     BlogPostsPerPage = 'blog_posts_per_page',
 }
+export enum ThemeAuditEventEnum {
+    Imported = 'imported',
+    Activated = 'activated',
+    SettingsUpdated = 'settings_updated',
+    Saved = 'saved',
+    Deleted = 'deleted',
+    Restored = 'restored',
+    Installed = 'installed',
+    Updated = 'updated',
+}
 export enum ThemeFontEnum {
     System = 'system',
     Serif = 'serif',
     Mono = 'mono',
 }
-export enum ThemeHistoryActionEnum {
-    Installed = 'installed',
-    Updated = 'updated',
-    Activated = 'activated',
-    SettingsUpdated = 'settings_updated',
+export enum ThemeSourceTypeEnum {
+    Layout = 'layout',
+    Partial = 'partial',
+    Template = 'template',
+    Content = 'content',
+    Asset = 'asset',
 }
 export enum TimeFormatVariantEnum {
     TwelveHour = 'h:i A',

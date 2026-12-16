@@ -5,9 +5,11 @@ use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
 use App\Modules\Auth\Models\Role;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Support\ThemeFixtures;
 
 beforeEach(function (): void {
     (new RolesAndPermissionsSeeder)->run();
+    ThemeFixtures::installDefault();
 });
 
 /**

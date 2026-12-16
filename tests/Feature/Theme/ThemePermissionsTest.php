@@ -3,6 +3,8 @@
 use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
 use App\Modules\Auth\Models\Permission;
 use App\Modules\Auth\Models\Role;
+use App\Modules\Theme\Database\Seeders\ThemeSeeder;
+use App\Modules\Theme\Models\Theme;
 
 test('the seeder creates the theme permissions and gives them to the Admin role', function (): void {
     $this->seed(RolesAndPermissionsSeeder::class);
@@ -13,4 +15,18 @@ test('the seeder creates the theme permissions and gives them to the Admin role'
     expect(Permission::query()->whereIn('name', $names)->count())->toBe(count($names))
         ->and(Permission::query()->where('name', 'themes.partials')->value('description'))->toBe('Edit and delete theme partials')
         ->and($admin->getAllPermissions()->pluck('name')->intersect($names)->count())->toBe(count($names));
+});
+
+test('the theme seeder installs and activates the default theme', function (): void {
+    $this->seed(ThemeSeeder::class);
+
+    expect(Theme::query()->where('is_active', true)->value('slug'))->toBe('default');
+});
+
+test('the theme seeder keeps another active theme active', function (): void {
+    Theme::factory()->create(['slug' => 'custom', 'is_active' => true]);
+
+    $this->seed(ThemeSeeder::class);
+
+    expect(Theme::query()->where('is_active', true)->value('slug'))->toBe('custom');
 });

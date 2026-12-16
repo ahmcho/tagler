@@ -20,11 +20,11 @@ class ThemeListCommand extends Command
             $theme->slug,
             $theme->name,
             $theme->version,
-            implode(', ', array_keys($theme->templates)),
+            count($theme->sources),
             $theme->slug === $active ? 'yes' : 'no',
         ], array_values($registry->all()));
 
-        $this->table(['Slug', 'Name', 'Version', 'Templates', 'Active'], $rows);
+        $this->table(['Slug', 'Name', 'Version', 'Sources', 'Active'], $rows);
 
         return Command::SUCCESS;
     }

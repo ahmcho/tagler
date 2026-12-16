@@ -6,18 +6,26 @@ use App\Modules\Auth\Support\AbilityRegistry;
 use App\Modules\Auth\Support\PermissionRegistry;
 use App\Modules\Theme\Console\Commands\ThemeActivateCommand;
 use App\Modules\Theme\Console\Commands\ThemeClearCacheCommand;
+use App\Modules\Theme\Console\Commands\ThemeInstallCommand;
 use App\Modules\Theme\Console\Commands\ThemeListCommand;
 use App\Modules\Theme\Contracts\ThemeRegistryContract;
 use App\Modules\Theme\Contracts\ThemeServiceContract;
-use App\Modules\Theme\Repositories\Contracts\ThemeHistoryRepositoryContract;
+use App\Modules\Theme\Contracts\ThemeSourceServiceContract;
+use App\Modules\Theme\Models\Theme;
 use App\Modules\Theme\Repositories\Contracts\ThemeRepositoryContract;
-use App\Modules\Theme\Repositories\ThemeHistoryRepository;
+use App\Modules\Theme\Repositories\Contracts\ThemeSourceRepositoryContract;
+use App\Modules\Theme\Repositories\Contracts\ThemeSourceRevisionRepositoryContract;
 use App\Modules\Theme\Repositories\ThemeRepository;
+use App\Modules\Theme\Repositories\ThemeSourceRepository;
+use App\Modules\Theme\Repositories\ThemeSourceRevisionRepository;
 use App\Modules\Theme\Services\ThemeService;
-use App\Modules\Theme\Support\ThemeManifestParser;
+use App\Modules\Theme\Services\ThemeSourceService;
+use App\Modules\Theme\Support\ThemeAudit;
+use App\Modules\Theme\Support\ThemePackageReader;
 use App\Modules\Theme\Support\ThemeRegistry;
 use App\Modules\Theme\Support\ThemeSettings;
 use Crud\Providers\ModuleServiceProvider;
+use Illuminate\Database\Eloquent\Relations\Relation;
 
 class ThemeServiceProvider extends ModuleServiceProvider
 {
@@ -26,7 +34,8 @@ class ThemeServiceProvider extends ModuleServiceProvider
      */
     protected array $repositories = [
         ThemeRepositoryContract::class => ThemeRepository::class,
-        ThemeHistoryRepositoryContract::class => ThemeHistoryRepository::class,
+        ThemeSourceRepositoryContract::class => ThemeSourceRepository::class,
+        ThemeSourceRevisionRepositoryContract::class => ThemeSourceRevisionRepository::class,
     ];
 
     /**
@@ -34,13 +43,15 @@ class ThemeServiceProvider extends ModuleServiceProvider
      */
     protected array $services = [
         ThemeServiceContract::class => ThemeService::class,
+        ThemeSourceServiceContract::class => ThemeSourceService::class,
     ];
 
     public function register(): void
     {
         parent::register();
 
-        $this->app->singleton(ThemeManifestParser::class);
+        $this->app->singleton(ThemePackageReader::class);
+        $this->app->singleton(ThemeAudit::class);
         $this->app->singleton(ThemeSettings::class);
         $this->app->singleton(ThemeRegistryContract::class, ThemeRegistry::class);
     }
@@ -50,6 +61,8 @@ class ThemeServiceProvider extends ModuleServiceProvider
         $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
         $this->mergeConfigFrom(__DIR__.'/../config/theme.php', 'modules.theme');
 
+        Relation::morphMap(['theme' => Theme::class]);
+
         $this->registerPermissions();
         $this->registerAbilities();
         $this->registerConsole();
@@ -58,6 +71,7 @@ class ThemeServiceProvider extends ModuleServiceProvider
     private function registerConsole(): void
     {
         $this->commands([
+            ThemeInstallCommand::class,
             ThemeListCommand::class,
             ThemeActivateCommand::class,
             ThemeClearCacheCommand::class,

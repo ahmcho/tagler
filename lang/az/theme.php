@@ -4,6 +4,7 @@ return [
     'errors' => [
         'unknown_theme' => '":slug" mövzusu quraşdırılmayıb və ya etibarlı deyil.',
         'setting_invalid' => '":label" üçün düzgün dəyər daxil edin.',
+        'source_in_use' => '":source" silinə bilməz. Onu bu mənbələr istifadə edir: :sources.',
     ],
     'messages' => [
         'activated' => '":name" mövzusu indi aktivdir.',
@@ -24,5 +25,15 @@ return [
         'system' => 'Sistem',
         'serif' => 'Serif',
         'mono' => 'Monospace',
+    ],
+    'history' => [
+        'imported' => 'İdxal edildi',
+        'activated' => 'Aktivləşdirildi',
+        'settings_updated' => 'Parametrlər saxlanıldı',
+        'saved' => 'Saxlanıldı',
+        'deleted' => 'Silindi',
+        'restored' => 'Bərpa edildi',
+        'installed' => 'Quraşdırıldı',
+        'updated' => 'Yeniləndi',
     ],
 ];

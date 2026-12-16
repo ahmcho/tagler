@@ -3,10 +3,11 @@
 namespace App\Modules\Theme\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Auth\Models\ActivityLog;
 use App\Modules\Theme\Contracts\ThemeRegistryContract;
 use App\Modules\Theme\Contracts\ThemeServiceContract;
+use App\Modules\Theme\Enums\ThemeAuditEventEnum;
 use App\Modules\Theme\Enums\ThemeFontEnum;
-use App\Modules\Theme\Models\ThemeHistory;
 use App\Modules\Theme\Requests\ThemeSettingsRequest;
 use App\Modules\Theme\Support\ThemeManifest;
 use Illuminate\Http\RedirectResponse;
@@ -33,7 +34,7 @@ class ThemeController extends Controller
                     'version' => $theme->version,
                     'description' => $theme->description,
                     'author' => $theme->author,
-                    'templates' => array_keys($theme->templates),
+                    'templates' => $theme->reactTemplates(),
                     'active' => $active?->slug === $theme->slug,
                     'has_settings' => $theme->settings !== [],
                 ])
@@ -74,10 +75,11 @@ class ThemeController extends Controller
                 ->mapWithKeys(fn (ThemeFontEnum $font): array => [$font->value => $font->label()])
                 ->all(),
             'history' => $this->themes->history($slug)
-                ->map(fn (ThemeHistory $entry): array => [
-                    'action' => $entry->action->value,
-                    'version' => $entry->version,
-                    'user' => $entry->user?->name,
+                ->map(fn (ActivityLog $entry): array => [
+                    'action' => ThemeAuditEventEnum::tryFrom((string) $entry->event)?->label() ?? (string) $entry->event,
+                    'source' => $entry->properties->get('source'),
+                    'version' => (string) $entry->properties->get('version'),
+                    'user' => $entry->causer?->name,
                     'created_at' => $entry->created_at->format('Y-m-d H:i'),
                 ])
                 ->values()

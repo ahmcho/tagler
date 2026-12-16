@@ -2,21 +2,29 @@
 
 namespace App\Modules\Theme\Contracts;
 
-use App\Modules\Theme\Models\ThemeHistory;
+use App\Modules\Auth\Models\ActivityLog;
+use App\Modules\Theme\Models\Theme;
 use App\Modules\Theme\Support\ThemeManifest;
-use Illuminate\Database\Eloquent\Collection;
+use App\Modules\Theme\Support\ThemePackage;
+use Illuminate\Support\Collection;
 
 interface ThemeServiceContract
 {
     /**
-     * The active theme, or null when none is set or the stored theme is missing or invalid.
+     * The active theme, or null when no theme is active.
      */
     public function activeTheme(): ?ThemeManifest;
 
     /**
-     * The installed theme with this slug. Throws a 404 when it is missing or invalid.
+     * The installed theme with this slug. Throws a 404 when it is missing.
      */
     public function findOrFail(string $slug): ThemeManifest;
+
+    /**
+     * Creates or updates the theme from a package and writes each source. A changed source keeps a revision, so a
+     * re-install can be undone. Saved settings, the active flag and sources the package lacks are kept.
+     */
+    public function install(ThemePackage $package, ?int $userId = null): Theme;
 
     /**
      * Makes a theme the active one and records who did it. Throws a validation error for an unknown slug.
@@ -53,9 +61,9 @@ interface ThemeServiceContract
     public function tokensFor(ThemeManifest $theme): array;
 
     /**
-     * The newest history entries of a theme, newest first.
+     * The newest activity log entries of a theme, newest first, with their causers.
      *
-     * @return Collection<int, ThemeHistory>
+     * @return Collection<int, ActivityLog>
      */
     public function history(string $slug): Collection;
 

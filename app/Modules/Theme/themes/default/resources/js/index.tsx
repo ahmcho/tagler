@@ -1,4 +1,4 @@
-import '../css/theme.css';
+import '../../assets/css/theme.css';
 
 import type { ThemeModule } from '@/theme/contract';
 

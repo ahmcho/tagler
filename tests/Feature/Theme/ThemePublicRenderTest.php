@@ -1,10 +1,9 @@
 <?php
 
 use App\Modules\Pages\Support\PagePath;
-use App\Modules\Settings\Services\Contracts\SettingServiceContract;
 use App\Modules\Theme\Contracts\ThemeRegistryContract;
 use App\Modules\Theme\Contracts\ThemeServiceContract;
-use Illuminate\Support\Facades\Log;
+use App\Modules\Theme\Models\Theme;
 use Illuminate\Support\Facades\URL;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\PageFixtures;
@@ -15,6 +14,7 @@ beforeEach(function (): void {
     config(['inertia.testing.ensure_pages_exist' => false]);
 
     $this->locale = config('app.locale');
+    ThemeFixtures::installDefault();
     app(ThemeServiceContract::class)->activate('default');
 });
 
@@ -100,8 +100,11 @@ test('the not-found page uses the theme not-found template', function (): void {
             ->where('page.title', 'Page not found'));
 });
 
-test('the not-found page falls back to the plain view when the theme is missing', function (): void {
-    app(SettingServiceContract::class)->setString('active_theme', 'ghost');
+test('the not-found page falls back to the plain view when the active theme has no 404 template', function (): void {
+    $root = $this->themeRoot = ThemeFixtures::root();
+
+    ThemeFixtures::install($root, 'other');
+    app(ThemeServiceContract::class)->activate('other');
 
     $this->get("/{$this->locale}/no-such-page")
         ->assertNotFound()
@@ -111,11 +114,7 @@ test('the not-found page falls back to the plain view when the theme is missing'
 test('switching the theme changes the homepage on the next request', function (): void {
     $root = $this->themeRoot = ThemeFixtures::root();
 
-    ThemeFixtures::copyDefault($root);
-    ThemeFixtures::write($root, 'other', ThemeFixtures::manifest('other'));
-
-    config(['modules.theme.path' => $root]);
-    app(ThemeRegistryContract::class)->forget();
+    ThemeFixtures::install($root, 'other');
     homepage($this->locale);
 
     $this->get('/')->assertInertia(fn (Assert $page) => $page->component('theme/default/home'));
@@ -125,22 +124,21 @@ test('switching the theme changes the homepage on the next request', function ()
     $this->get('/')->assertInertia(fn (Assert $page) => $page->component('theme/other/home'));
 });
 
-test('a missing active theme falls back to the plain view and logs a warning', function (): void {
+test('a homepage falls back to the plain view when the active theme has no home template', function (): void {
+    $root = $this->themeRoot = ThemeFixtures::root();
+
+    ThemeFixtures::install($root, 'other', ['templates/404.twig' => '<h1>Missing</h1>']);
+    app(ThemeServiceContract::class)->activate('other');
     homepage($this->locale);
-
-    app(SettingServiceContract::class)->setString('active_theme', 'ghost');
-
-    Log::spy();
 
     $this->get('/')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('pages/public/show'));
-
-    Log::shouldHaveReceived('warning')->with('The active theme is missing or invalid. The plain views are used.', ['slug' => 'ghost']);
 });
 
 test('with no active theme the homepage uses the plain view', function (): void {
-    app(SettingServiceContract::class)->setString('active_theme', '');
+    Theme::query()->update(['is_active' => false]);
+    app(ThemeRegistryContract::class)->forget();
 
     homepage($this->locale);
 

@@ -10,6 +10,7 @@ use App\Modules\Settings\Enums\SettingKeyEnum;
 use App\Modules\Settings\Services\Contracts\SettingServiceContract;
 use App\Modules\Theme\Contracts\ThemeServiceContract;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Support\ThemeFixtures;
 
 beforeEach(function (): void {
     $this->locale = config('app.locale');
@@ -64,6 +65,7 @@ test('the series box counts only live parts', function (): void {
 });
 
 test('the active theme renders the blog with its blog templates', function (): void {
+    ThemeFixtures::installDefault();
     app(ThemeServiceContract::class)->activate('default');
     Post::factory()->withTranslation($this->locale, ['slug' => 'hello'])->create();
 

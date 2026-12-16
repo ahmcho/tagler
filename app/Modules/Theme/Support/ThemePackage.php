@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Modules\Theme\Support;
+
+use App\Modules\Theme\Enums\ThemeSourceTypeEnum;
+
+/**
+ * A theme package read from a folder in the package layout, ready to install. Nothing in it has been executed.
+ */
+final readonly class ThemePackage
+{
+    /**
+     * @param  array<string, array{type: string, label: string, default: string, options: array<string, string>}>  $settings  Setting key => definition
+     * @param  list<array{type: ThemeSourceTypeEnum, name: string, locale: string|null, body: string}>  $sources
+     */
+    public function __construct(
+        public string $slug,
+        public string $name,
+        public string $version,
+        public ?string $description,
+        public ?string $author,
+        public array $settings,
+        public array $sources,
+    ) {}
+}

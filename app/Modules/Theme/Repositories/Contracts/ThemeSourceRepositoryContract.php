@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Modules\Theme\Repositories\Contracts;
+
+use App\Modules\Theme\Enums\ThemeSourceTypeEnum;
+use App\Modules\Theme\Models\ThemeSource;
+use Crud\Repositories\Contracts\EloquentRepositoryContract;
+use Illuminate\Database\Eloquent\Collection;
+
+interface ThemeSourceRepositoryContract extends EloquentRepositoryContract
+{
+    /**
+     * The source with this key. Pass a null locale for every type but content.
+     */
+    public function findSource(int $themeId, ThemeSourceTypeEnum $type, string $name, ?string $locale): ?ThemeSource;
+
+    /**
+     * The other sources of a theme whose body contains the text. A cheap pre-filter for the delete guard.
+     *
+     * @return Collection<int, ThemeSource>
+     */
+    public function containing(int $themeId, string $text, int $exceptId): Collection;
+
+    /**
+     * Whether another row with the same type and name exists, which for content means another locale.
+     */
+    public function hasOtherLocale(ThemeSource $source): bool;
+}

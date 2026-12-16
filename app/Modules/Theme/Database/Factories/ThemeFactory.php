@@ -21,7 +21,9 @@ class ThemeFactory extends Factory
             'version' => '1.0.0',
             'description' => fake()->sentence(),
             'author' => fake()->company(),
-            'settings' => null,
+            'settings_schema' => null,
+            'settings_values' => null,
+            'is_active' => false,
         ];
     }
 }

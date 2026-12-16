@@ -4,6 +4,7 @@ return [
     'errors' => [
         'unknown_theme' => 'Тема ":slug" не установлена или некорректна.',
         'setting_invalid' => 'Введите корректное значение для поля ":label".',
+        'source_in_use' => 'Нельзя удалить ":source". Его используют: :sources.',
     ],
     'messages' => [
         'activated' => 'Тема ":name" теперь активна.',
@@ -24,5 +25,15 @@ return [
         'system' => 'Системный',
         'serif' => 'С засечками',
         'mono' => 'Моноширинный',
+    ],
+    'history' => [
+        'imported' => 'Импортирована',
+        'activated' => 'Активирована',
+        'settings_updated' => 'Настройки сохранены',
+        'saved' => 'Сохранено',
+        'deleted' => 'Удалено',
+        'restored' => 'Восстановлено',
+        'installed' => 'Установлена',
+        'updated' => 'Обновлена',
     ],
 ];

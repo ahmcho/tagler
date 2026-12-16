@@ -8,10 +8,13 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * One theme that the CMS has seen on disk. The package code stays in its folder. This row keeps the name, the
- * version and the saved settings. `settings` maps each setting key to its stored value. Missing keys use the default.
+ * One installed theme. Its layouts, partials, templates, content blocks and assets are ThemeSource rows.
+ * `settings_schema` lists the setting definitions from theme.json, each with its `key`. It is a list, because jsonb
+ * does not keep the key order of an object. `settings_values` maps each setting key to its
+ * stored value; missing keys use the default. At most one theme is active (a partial unique index).
  *
  * @property int $id
  * @property string $slug
@@ -19,15 +22,25 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $version
  * @property string|null $description
  * @property string|null $author
- * @property array<string, string>|null $settings
+ * @property list<array{key: string, type: string, label: string, default: string, options: array<string, string>}>|null $settings_schema
+ * @property array<string, string>|null $settings_values
+ * @property bool $is_active
  */
 #[Table(name: 'themes')]
 #[UseFactory(ThemeFactory::class)]
-#[Fillable(['slug', 'name', 'version', 'description', 'author', 'settings'])]
+#[Fillable(['slug', 'name', 'version', 'description', 'author', 'settings_schema', 'settings_values', 'is_active'])]
 class Theme extends Model
 {
     /** @use HasFactory<ThemeFactory> */
     use HasFactory;
+
+    /**
+     * @return HasMany<ThemeSource, $this>
+     */
+    public function sources(): HasMany
+    {
+        return $this->hasMany(ThemeSource::class);
+    }
 
     /**
      * @return array<string, string>
@@ -35,7 +48,9 @@ class Theme extends Model
     protected function casts(): array
     {
         return [
-            'settings' => 'array',
+            'settings_schema' => 'array',
+            'settings_values' => 'array',
+            'is_active' => 'boolean',
         ];
     }
 }

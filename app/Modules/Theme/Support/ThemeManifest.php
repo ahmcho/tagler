@@ -2,18 +2,31 @@
 
 namespace App\Modules\Theme\Support;
 
+use App\Modules\Theme\Enums\ThemeSourceTypeEnum;
+
 /**
- * A validated theme manifest. Built only from `theme.json`. Nothing in a theme folder is executed.
- *
- * @phpstan-type TemplateMap array<string, string>
- * @phpstan-type SettingDefinition array{type: string, label: string, default: string, options: array<string, string>}
- * @phpstan-type SettingMap array<string, SettingDefinition>
+ * One installed theme as the registry caches it: the row data and the names of its sources, without bodies.
  */
 final readonly class ThemeManifest
 {
     /**
-     * @param  array<string, string>  $templates  Template key => template file under resources/js/templates, without extension
+     * The React template keys that still render the public site, and the source each one needs.
+     * ponytail: bridge until the React public path is removed; then delete it with provides() and reactTemplates().
+     *
+     * @var array<string, array{0: ThemeSourceTypeEnum, 1: string}>
+     */
+    private const array REACT_TEMPLATES = [
+        'home' => [ThemeSourceTypeEnum::Template, 'home'],
+        'page' => [ThemeSourceTypeEnum::Layout, 'default'],
+        'not-found' => [ThemeSourceTypeEnum::Template, '404'],
+        'blog.index' => [ThemeSourceTypeEnum::Template, 'blog-index'],
+        'blog.post' => [ThemeSourceTypeEnum::Template, 'blog-post'],
+    ];
+
+    /**
      * @param  array<string, array{type: string, label: string, default: string, options: array<string, string>}>  $settings  Setting key => definition
+     * @param  array<string, string>  $settingsValues  Stored setting values, not yet checked
+     * @param  list<string>  $sources  Source keys such as `layout/default`, without locale
      */
     public function __construct(
         public string $slug,
@@ -21,35 +34,45 @@ final readonly class ThemeManifest
         public string $version,
         public ?string $description,
         public ?string $author,
-        public string $folder,
-        public array $templates,
+        public bool $isActive,
         public array $settings = [],
+        public array $settingsValues = [],
+        public array $sources = [],
     ) {}
 
-    public function provides(string $templateKey): bool
+    public function has(ThemeSourceTypeEnum $type, string $name): bool
     {
-        return array_key_exists($templateKey, $this->templates);
+        return in_array($type->value.'/'.$name, $this->sources, true);
     }
 
     /**
-     * @return array{slug: string, name: string, version: string, description: string|null, author: string|null, folder: string, templates: array<string, string>, settings: array<string, array{type: string, label: string, default: string, options: array<string, string>}>}
+     * Whether the theme has the source behind a React template key.
+     */
+    public function provides(string $templateKey): bool
+    {
+        $source = self::REACT_TEMPLATES[$templateKey] ?? null;
+
+        return $source !== null && $this->has(...$source);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function reactTemplates(): array
+    {
+        return array_values(array_filter(array_keys(self::REACT_TEMPLATES), $this->provides(...)));
+    }
+
+    /**
+     * @return array{slug: string, name: string, version: string, description: string|null, author: string|null, isActive: bool, settings: array<string, array{type: string, label: string, default: string, options: array<string, string>}>, settingsValues: array<string, string>, sources: list<string>}
      */
     public function toArray(): array
     {
-        return [
-            'slug' => $this->slug,
-            'name' => $this->name,
-            'version' => $this->version,
-            'description' => $this->description,
-            'author' => $this->author,
-            'folder' => $this->folder,
-            'templates' => $this->templates,
-            'settings' => $this->settings,
-        ];
+        return get_object_vars($this);
     }
 
     /**
-     * @param  array{slug: string, name: string, version: string, description: string|null, author: string|null, folder: string, templates: array<string, string>, settings: array<string, array{type: string, label: string, default: string, options: array<string, string>}>}  $data
+     * @param  array{slug: string, name: string, version: string, description: string|null, author: string|null, isActive: bool, settings: array<string, array{type: string, label: string, default: string, options: array<string, string>}>, settingsValues: array<string, string>, sources: list<string>}  $data
      */
     public static function fromArray(array $data): self
     {

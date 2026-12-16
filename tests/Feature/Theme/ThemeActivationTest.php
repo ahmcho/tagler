@@ -3,15 +3,15 @@
 use App\Models\User;
 use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
 use App\Modules\Auth\Models\Role;
-use App\Modules\Settings\Services\Contracts\SettingServiceContract;
-use App\Modules\Theme\Contracts\ThemeRegistryContract;
 use App\Modules\Theme\Contracts\ThemeServiceContract;
+use App\Modules\Theme\Models\Theme;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\ThemeFixtures;
 
 beforeEach(function (): void {
     (new RolesAndPermissionsSeeder)->run();
+    ThemeFixtures::installDefault();
 });
 
 afterEach(function (): void {
@@ -40,7 +40,7 @@ test('the theme list needs the themes.index permission', function (): void {
         ->assertForbidden();
 });
 
-test('the theme list shows every valid theme and marks the active one', function (): void {
+test('the theme list shows every installed theme and marks the active one', function (): void {
     $this->actingAs(themeUser(['themes.index']))
         ->get(route('themes.index'))
         ->assertOk()
@@ -81,23 +81,20 @@ test('activating a valid theme stores it', function (): void {
         ->assertRedirect(route('themes.index'))
         ->assertSessionHas('status');
 
-    expect(app(SettingServiceContract::class)->string('active_theme'))->toBe('default')
+    expect(Theme::query()->where('slug', 'default')->value('is_active'))->toBeTrue()
         ->and(app(ThemeServiceContract::class)->activeTheme()?->slug)->toBe('default');
 });
 
 test('the active theme can be changed to another installed theme', function (): void {
     $root = $this->themeRoot = ThemeFixtures::root();
 
-    ThemeFixtures::copyDefault($root);
-    ThemeFixtures::write($root, 'other', ThemeFixtures::manifest('other'));
-
-    config(['modules.theme.path' => $root]);
-    app(ThemeRegistryContract::class)->forget();
+    ThemeFixtures::install($root, 'other');
 
     $editor = themeUser(['themes.activate']);
 
     $this->actingAs($editor)->post(route('themes.activate', 'default'));
     $this->actingAs($editor)->post(route('themes.activate', 'other'));
 
-    expect(app(ThemeServiceContract::class)->activeTheme()?->slug)->toBe('other');
+    expect(app(ThemeServiceContract::class)->activeTheme()?->slug)->toBe('other')
+        ->and(Theme::query()->where('is_active', true)->pluck('slug')->all())->toBe(['other']);
 });

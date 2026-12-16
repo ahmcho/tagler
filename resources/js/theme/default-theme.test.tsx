@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -15,20 +14,6 @@ vi.mock('@inertiajs/react', () => ({
         <a href={href}>{children}</a>
     ),
 }));
-
-type Manifest = {
-    templates: Record<string, string>;
-};
-
-const manifest = JSON.parse(
-    readFileSync(
-        new URL(
-            '../../../app/Modules/Theme/themes/default/theme.json',
-            import.meta.url,
-        ),
-        'utf8',
-    ),
-) as Manifest;
 
 const page = {
     locale: 'en',
@@ -59,10 +44,15 @@ const page = {
 };
 
 describe('default theme', () => {
-    it('exports exactly the template keys its manifest declares', () => {
-        expect(Object.keys(templates).sort()).toEqual(
-            Object.keys(manifest.templates).sort(),
-        );
+    // The CMS maps these keys to the theme's sources in ThemeManifest::REACT_TEMPLATES.
+    it('exports exactly the template keys the CMS asks for', () => {
+        expect(Object.keys(templates).sort()).toEqual([
+            'blog.index',
+            'blog.post',
+            'home',
+            'not-found',
+            'page',
+        ]);
     });
 
     it('renders the home template with the title and subtitle', () => {

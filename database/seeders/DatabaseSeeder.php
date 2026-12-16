@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use App\Modules\Auth\Database\Seeders\AdminUserSeeder;
 use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use App\Modules\Theme\Database\Seeders\ThemeSeeder;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -25,6 +26,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RolesAndPermissionsSeeder::class,
             AdminUserSeeder::class,
+            ThemeSeeder::class,
         ]);
     }
 }

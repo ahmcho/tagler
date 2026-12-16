@@ -2,71 +2,59 @@
 
 use App\Models\User;
 use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Theme\Contracts\ThemeRegistryContract;
+use App\Modules\Auth\Models\ActivityLog;
 use App\Modules\Theme\Contracts\ThemeServiceContract;
+use App\Modules\Theme\Contracts\ThemeSourceServiceContract;
+use App\Modules\Theme\Enums\ThemeSourceTypeEnum;
 use App\Modules\Theme\Models\Theme;
-use App\Modules\Theme\Models\ThemeHistory;
+use Illuminate\Database\QueryException;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\ThemeFixtures;
 
 beforeEach(function (): void {
     (new RolesAndPermissionsSeeder)->run();
 });
 
-afterEach(function (): void {
-    if (isset($this->themeRoot)) {
-        ThemeFixtures::remove($this->themeRoot);
-        config(['modules.theme.path' => app_path('Modules/Theme/themes')]);
-        app(ThemeRegistryContract::class)->forget();
-    }
+test('installing a theme logs one import with the theme as subject and no user', function (): void {
+    $theme = ThemeFixtures::installDefault();
+
+    expect(ActivityLog::query()->where('log_name', 'themes')->sole())
+        ->event->toBe('imported')
+        ->subject_type->toBe('theme')
+        ->subject_id->toBe($theme->id)
+        ->causer_id->toBeNull();
 });
 
-test('a scan records each new theme as installed, with no user', function (): void {
-    app(ThemeRegistryContract::class)->forget();
-    app(ThemeRegistryContract::class)->all();
-
-    expect(Theme::query()->where('slug', 'default')->first())
-        ->name->toBe('Default Theme')
-        ->version->toBe('1.0.0');
-
-    expect(ThemeHistory::query()->where('theme_slug', 'default')->first())
-        ->action->value->toBe('installed')
-        ->user_id->toBeNull();
-});
-
-test('a version change on disk records an update and keeps the saved settings', function (): void {
-    $root = $this->themeRoot = ThemeFixtures::root();
-
-    ThemeFixtures::write($root, 'versioned', ThemeFixtures::manifest('versioned', ['version' => '1.0.0']));
-    config(['modules.theme.path' => $root]);
-    app(ThemeRegistryContract::class)->forget();
-    app(ThemeRegistryContract::class)->all();
-
-    Theme::query()->where('slug', 'versioned')->update(['settings' => ['kept' => 'yes']]);
-
-    file_put_contents($root.'/versioned/theme.json', json_encode(ThemeFixtures::manifest('versioned', ['version' => '1.1.0'])));
-    app(ThemeRegistryContract::class)->forget();
-    app(ThemeRegistryContract::class)->all();
-
-    expect(ThemeHistory::query()->where('theme_slug', 'versioned')->orderBy('id')->pluck('action')->map->value->all())
-        ->toBe(['installed', 'updated'])
-        ->and(Theme::query()->where('slug', 'versioned')->first()->settings)->toBe(['kept' => 'yes']);
-});
-
-test('activating a theme records who activated it', function (): void {
+test('activating a theme logs who activated it', function (): void {
+    ThemeFixtures::installDefault();
     $user = User::factory()->create();
 
     app(ThemeServiceContract::class)->activate('default', $user->id);
 
-    expect(ThemeHistory::query()->where('theme_slug', 'default')->latest('id')->first())
-        ->action->value->toBe('activated')
-        ->user_id->toBe($user->id);
+    expect(ActivityLog::query()->where('event', 'activated')->sole()->causer_id)->toBe($user->id);
 });
 
-test('the theme history lists the newest entries first', function (): void {
-    app(ThemeServiceContract::class)->activate('default');
-    app(ThemeServiceContract::class)->activate('default');
+test('the settings page lists the history newest first with translated actions and the changed source', function (): void {
+    $theme = ThemeFixtures::installDefault();
+    $user = User::factory()->create(['name' => 'Editor']);
+    $user->assignRole(config('modules.auth.admin_role_name'));
 
-    $actions = app(ThemeServiceContract::class)->history('default')->map(fn (ThemeHistory $entry): string => $entry->action->value)->all();
+    $this->travel(1)->minutes();
+    app(ThemeSourceServiceContract::class)->save($theme, ThemeSourceTypeEnum::Partial, 'header', null, '<header></header>', $user->id);
 
-    expect($actions)->toBe(['activated', 'activated', 'installed']);
+    $this->actingAs($user)
+        ->get(route('themes.settings', 'default'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('history', 2)
+            ->where('history.0.action', 'Saved')
+            ->where('history.0.source', 'partial/header')
+            ->where('history.0.user', 'Editor')
+            ->where('history.1.action', 'Imported')
+            ->where('history.1.user', null));
 });
+
+test('the database allows only one active theme', function (): void {
+    Theme::factory()->create(['is_active' => true]);
+
+    Theme::factory()->create(['is_active' => true]);
+})->throws(QueryException::class);

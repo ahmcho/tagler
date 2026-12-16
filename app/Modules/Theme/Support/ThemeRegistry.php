@@ -3,38 +3,31 @@
 namespace App\Modules\Theme\Support;
 
 use App\Modules\Theme\Contracts\ThemeRegistryContract;
-use App\Modules\Theme\Exceptions\InvalidThemeException;
+use App\Modules\Theme\Models\Theme;
+use App\Modules\Theme\Models\ThemeSource;
+use App\Modules\Theme\Repositories\Contracts\ThemeRepositoryContract;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Log;
 
 /**
- * Finds the theme packages on disk. The scan result is cached, so a request never walks the theme folder.
- * Each scan also updates the theme rows and their history through ThemeRecorder.
+ * The installed themes, read from the database and cached, so a public request does not query the theme tables.
+ * Every write to a theme or its sources calls forget().
  */
 final class ThemeRegistry implements ThemeRegistryContract
 {
     /** Versioned, so a cache written by an older class shape is never read. */
-    private const string CACHE_KEY = 'theme.registry.v3';
+    private const string CACHE_KEY = 'theme.registry.v4';
 
-    private const string LEGACY_CACHE_KEY = 'theme.registry.v2';
-
-    public function __construct(
-        private readonly ThemeManifestParser $parser,
-        private readonly ThemeRecorder $recorder,
-    ) {}
+    public function __construct(private readonly ThemeRepositoryContract $themes) {}
 
     /**
      * The cache holds plain arrays, not objects, so it survives class changes and deploys.
      */
     public function all(): array
     {
-        $cached = Cache::rememberForever(self::CACHE_KEY, function (): array {
-            $themes = $this->scan();
-
-            $this->recorder->record($themes);
-
-            return array_map(fn (ThemeManifest $theme): array => $theme->toArray(), $themes);
-        });
+        $cached = Cache::rememberForever(self::CACHE_KEY, fn (): array => $this->themes->allWithSourceNames()
+            ->mapWithKeys(fn (Theme $theme): array => [$theme->slug => $this->manifest($theme)->toArray()])
+            ->all());
 
         return array_map(fn (array $theme): ThemeManifest => ThemeManifest::fromArray($theme), $cached);
     }
@@ -44,45 +37,40 @@ final class ThemeRegistry implements ThemeRegistryContract
         return $this->all()[$slug] ?? null;
     }
 
+    public function active(): ?ThemeManifest
+    {
+        foreach ($this->all() as $theme) {
+            if ($theme->isActive) {
+                return $theme;
+            }
+        }
+
+        return null;
+    }
+
     public function forget(): void
     {
         Cache::forget(self::CACHE_KEY);
-        Cache::forget(self::LEGACY_CACHE_KEY);
     }
 
-    /**
-     * @return array<string, ThemeManifest>
-     */
-    private function scan(): array
+    private function manifest(Theme $theme): ThemeManifest
     {
-        $root = (string) config('modules.theme.path');
-
-        if (! is_dir($root)) {
-            return [];
-        }
-
-        $themes = [];
-
-        foreach (glob($root.'/*', GLOB_ONLYDIR) ?: [] as $folder) {
-            try {
-                $manifest = $this->parser->parse($folder);
-            } catch (InvalidThemeException $exception) {
-                Log::warning('Theme skipped: invalid package.', ['folder' => basename($folder), 'reason' => $exception->getMessage()]);
-
-                continue;
-            }
-
-            if (isset($themes[$manifest->slug])) {
-                Log::warning('Theme skipped: duplicate slug.', ['slug' => $manifest->slug]);
-
-                continue;
-            }
-
-            $themes[$manifest->slug] = $manifest;
-        }
-
-        ksort($themes);
-
-        return $themes;
+        return new ThemeManifest(
+            slug: $theme->slug,
+            name: $theme->name,
+            version: $theme->version,
+            description: $theme->description,
+            author: $theme->author,
+            isActive: $theme->is_active,
+            settings: collect($theme->settings_schema ?? [])
+                ->mapWithKeys(fn (array $definition): array => [$definition['key'] => Arr::except($definition, 'key')])
+                ->all(),
+            settingsValues: $theme->settings_values ?? [],
+            sources: $theme->sources
+                ->map(fn (ThemeSource $source): string => $source->type->value.'/'.$source->name)
+                ->unique()
+                ->values()
+                ->all(),
+        );
     }
 }

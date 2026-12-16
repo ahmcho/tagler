@@ -4,6 +4,7 @@ return [
     'errors' => [
         'unknown_theme' => 'The theme ":slug" is not installed or is not valid.',
         'setting_invalid' => 'Enter a valid value for ":label".',
+        'source_in_use' => 'You cannot delete ":source". These sources use it: :sources.',
     ],
     'messages' => [
         'activated' => 'The theme ":name" is now active.',
@@ -24,5 +25,15 @@ return [
         'system' => 'System',
         'serif' => 'Serif',
         'mono' => 'Monospace',
+    ],
+    'history' => [
+        'imported' => 'Imported',
+        'activated' => 'Activated',
+        'settings_updated' => 'Settings saved',
+        'saved' => 'Saved',
+        'deleted' => 'Deleted',
+        'restored' => 'Restored',
+        'installed' => 'Installed',
+        'updated' => 'Updated',
     ],
 ];

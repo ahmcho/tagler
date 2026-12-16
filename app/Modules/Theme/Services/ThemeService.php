@@ -2,24 +2,26 @@
 
 namespace App\Modules\Theme\Services;
 
-use App\Modules\Settings\Services\Contracts\SettingServiceContract;
+use App\Modules\Auth\Models\ActivityLog;
+use App\Modules\Auth\Repositories\Contracts\ActivityLogRepositoryContract;
 use App\Modules\Theme\Contracts\ThemeRegistryContract;
 use App\Modules\Theme\Contracts\ThemeServiceContract;
-use App\Modules\Theme\Enums\ThemeHistoryActionEnum;
-use App\Modules\Theme\Models\ThemeHistory;
-use App\Modules\Theme\Repositories\Contracts\ThemeHistoryRepositoryContract;
+use App\Modules\Theme\Contracts\ThemeSourceServiceContract;
+use App\Modules\Theme\Enums\ThemeAuditEventEnum;
+use App\Modules\Theme\Models\Theme;
 use App\Modules\Theme\Repositories\Contracts\ThemeRepositoryContract;
+use App\Modules\Theme\Support\ThemeAudit;
 use App\Modules\Theme\Support\ThemeManifest;
+use App\Modules\Theme\Support\ThemePackage;
 use App\Modules\Theme\Support\ThemeSettings;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * The active theme is one value in the Settings table, under the key in config `modules.theme.active_setting`.
- * It is the only source of truth for which theme serves the site. Each change of activation or settings adds a history entry.
+ * The installed themes live in the database. The row marked `is_active` serves the site. Each install, activation
+ * and settings change writes an activity log entry with the theme as subject.
  */
 class ThemeService implements ThemeServiceContract
 {
@@ -27,27 +29,16 @@ class ThemeService implements ThemeServiceContract
 
     public function __construct(
         private readonly ThemeRegistryContract $registry,
-        private readonly SettingServiceContract $settings,
         private readonly ThemeRepositoryContract $themes,
-        private readonly ThemeHistoryRepositoryContract $histories,
+        private readonly ThemeSourceServiceContract $sources,
+        private readonly ActivityLogRepositoryContract $activityLogs,
         private readonly ThemeSettings $themeSettings,
+        private readonly ThemeAudit $audit,
     ) {}
 
     public function activeTheme(): ?ThemeManifest
     {
-        $slug = $this->settings->string((string) config('modules.theme.active_setting'));
-
-        if ($slug === '') {
-            return null;
-        }
-
-        $theme = $this->registry->find($slug);
-
-        if ($theme === null) {
-            Log::warning('The active theme is missing or invalid. The plain views are used.', ['slug' => $slug]);
-        }
-
-        return $theme;
+        return $this->registry->active();
     }
 
     public function findOrFail(string $slug): ThemeManifest
@@ -61,9 +52,45 @@ class ThemeService implements ThemeServiceContract
         return $theme;
     }
 
+    public function install(ThemePackage $package, ?int $userId = null): Theme
+    {
+        $theme = DB::transaction(function () use ($package, $userId): Theme {
+            $attributes = [
+                'name' => $package->name,
+                'version' => $package->version,
+                'description' => $package->description,
+                'author' => $package->author,
+                'settings_schema' => array_map(
+                    fn (string $key, array $definition): array => ['key' => $key, ...$definition],
+                    array_keys($package->settings),
+                    $package->settings,
+                ),
+            ];
+
+            $theme = $this->themes->findBySlug($package->slug);
+
+            /** @var Theme $theme */
+            $theme = $theme === null
+                ? $this->themes->create(['slug' => $package->slug, ...$attributes])
+                : $this->themes->update($theme, $attributes);
+
+            foreach ($package->sources as $source) {
+                $this->sources->save($theme, $source['type'], $source['name'], $source['locale'], $source['body'], $userId, log: false);
+            }
+
+            $this->audit->log($theme, ThemeAuditEventEnum::Imported, $userId);
+
+            return $theme;
+        });
+
+        $this->registry->forget();
+
+        return $theme;
+    }
+
     public function activate(string $slug, ?int $userId = null): ThemeManifest
     {
-        $theme = $this->registry->find($slug);
+        $theme = $this->themes->findBySlug($slug);
 
         if ($theme === null) {
             throw ValidationException::withMessages([
@@ -72,11 +99,13 @@ class ThemeService implements ThemeServiceContract
         }
 
         DB::transaction(function () use ($theme, $userId): void {
-            $this->settings->setString((string) config('modules.theme.active_setting'), $theme->slug);
-            $this->logHistory($theme, ThemeHistoryActionEnum::Activated, $userId);
+            $this->themes->activate($theme);
+            $this->audit->log($theme, ThemeAuditEventEnum::Activated, $userId);
         });
 
-        return $theme;
+        $this->registry->forget();
+
+        return $this->findOrFail($slug);
     }
 
     /**
@@ -86,7 +115,7 @@ class ThemeService implements ThemeServiceContract
      */
     public function settingsFor(ThemeManifest $theme): array
     {
-        return $this->themeSettings->resolve($theme, $this->themes->findBySlug($theme->slug)?->settings);
+        return $this->themeSettings->resolve($theme, $theme->settingsValues);
     }
 
     /**
@@ -99,27 +128,17 @@ class ThemeService implements ThemeServiceContract
      */
     public function updateSettings(string $slug, array $values, ?int $userId = null): array
     {
-        $theme = $this->findOrFail($slug);
-        $clean = $this->themeSettings->validate($theme, $values);
+        $clean = $this->themeSettings->validate($this->findOrFail($slug), $values);
 
-        DB::transaction(function () use ($theme, $clean, $userId): void {
-            $row = $this->themes->findBySlug($theme->slug);
+        DB::transaction(function () use ($slug, $clean, $userId): void {
+            /** @var Theme $theme */
+            $theme = $this->themes->findBySlug($slug);
 
-            if ($row === null) {
-                $this->themes->create([
-                    'slug' => $theme->slug,
-                    'name' => $theme->name,
-                    'version' => $theme->version,
-                    'description' => $theme->description,
-                    'author' => $theme->author,
-                    'settings' => $clean,
-                ]);
-            } else {
-                $this->themes->update($row, ['settings' => $clean]);
-            }
-
-            $this->logHistory($theme, ThemeHistoryActionEnum::SettingsUpdated, $userId);
+            $this->themes->update($theme, ['settings_values' => $clean]);
+            $this->audit->log($theme, ThemeAuditEventEnum::SettingsUpdated, $userId);
         });
+
+        $this->registry->forget();
 
         return $clean;
     }
@@ -133,7 +152,7 @@ class ThemeService implements ThemeServiceContract
     {
         $theme = $this->activeTheme();
 
-        return $theme === null ? [] : $this->themeSettings->tokens($theme, $this->settingsFor($theme));
+        return $theme === null ? [] : $this->tokensFor($theme);
     }
 
     /**
@@ -147,11 +166,19 @@ class ThemeService implements ThemeServiceContract
     }
 
     /**
-     * @return Collection<int, ThemeHistory>
+     * @return Collection<int, ActivityLog>
      */
     public function history(string $slug): Collection
     {
-        return $this->histories->latestForTheme($slug, self::HISTORY_LIMIT);
+        $theme = $this->themes->findBySlug($slug);
+
+        if ($theme === null) {
+            return new Collection;
+        }
+
+        return $this->activityLogs
+            ->getAllPaginated(['subject_type' => $theme->getMorphClass(), 'subject_id' => $theme->id], self::HISTORY_LIMIT)
+            ->getCollection();
     }
 
     public function componentFor(string $templateKey, string $fallback): string
@@ -163,15 +190,5 @@ class ThemeService implements ThemeServiceContract
         }
 
         return "theme/{$theme->slug}/{$templateKey}";
-    }
-
-    private function logHistory(ThemeManifest $theme, ThemeHistoryActionEnum $action, ?int $userId): void
-    {
-        $this->histories->create([
-            'theme_slug' => $theme->slug,
-            'version' => $theme->version,
-            'action' => $action,
-            'user_id' => $userId,
-        ]);
     }
 }

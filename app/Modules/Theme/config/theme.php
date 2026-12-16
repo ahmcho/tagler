@@ -2,7 +2,7 @@
 
 return [
     /*
-     * Folder that holds one directory per theme package. A theme folder name must equal its slug.
+     * Folder that holds the bundled theme packages. `tagler:theme:install {slug}` reads `{path}/{slug}`.
      */
     'path' => app_path('Modules/Theme/themes'),
 
@@ -12,7 +12,9 @@ return [
     'tagler_version' => '1.0.0',
 
     /*
-     * Settings key that stores the slug of the active theme. Read and written through the Settings module.
+     * How many revisions each theme source keeps. Older ones are deleted on save.
      */
-    'active_setting' => 'active_theme',
+    'revisions' => [
+        'keep' => 20,
+    ],
 ];

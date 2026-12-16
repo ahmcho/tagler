@@ -1,12 +1,12 @@
 {
     "$schema": "http://json-schema.org/draft-07/schema#",
-    "title": "Tagler theme manifest, schema version 1",
+    "title": "Tagler theme manifest, schema version 2",
     "type": "object",
     "additionalProperties": false,
-    "required": ["schema_version", "name", "slug", "version", "requires", "frontend", "templates"],
+    "required": ["schema_version", "name", "slug", "version", "requires"],
     "properties": {
         "$schema": { "type": "string", "maxLength": 300 },
-        "schema_version": { "const": 1 },
+        "schema_version": { "const": 2 },
         "name": { "type": "string", "minLength": 1, "maxLength": 100 },
         "slug": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,39}$" },
         "version": {
@@ -23,23 +23,6 @@
             "properties": {
                 "tagler": { "type": "string", "pattern": "^\\^[0-9]+\\.[0-9]+$" },
                 "php": { "type": "string", "pattern": "^\\^[0-9]+\\.[0-9]+$" }
-            }
-        },
-        "frontend": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["framework", "entry"],
-            "properties": {
-                "framework": { "const": "react" },
-                "entry": { "const": "resources/js/index.tsx" }
-            }
-        },
-        "templates": {
-            "type": "object",
-            "minProperties": 1,
-            "additionalProperties": false,
-            "patternProperties": {
-                "^[a-z][a-z0-9.-]*$": { "type": "string", "pattern": "^[a-z0-9][a-z0-9/-]{0,99}$" }
             }
         },
         "settings": {

@@ -2,11 +2,13 @@
 
 use App\Models\User;
 use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use App\Modules\Auth\Models\ActivityLog;
 use App\Modules\Auth\Models\Role;
 use App\Modules\Theme\Contracts\ThemeRegistryContract;
 use App\Modules\Theme\Contracts\ThemeServiceContract;
+use App\Modules\Theme\Exceptions\InvalidThemeException;
 use App\Modules\Theme\Models\Theme;
-use App\Modules\Theme\Models\ThemeHistory;
+use App\Modules\Theme\Support\ThemePackageReader;
 use App\Modules\Theme\Support\ThemeSettings;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -14,13 +16,12 @@ use Tests\Support\ThemeFixtures;
 
 beforeEach(function (): void {
     (new RolesAndPermissionsSeeder)->run();
+    ThemeFixtures::installDefault();
 });
 
 afterEach(function (): void {
     if (isset($this->themeRoot)) {
         ThemeFixtures::remove($this->themeRoot);
-        config(['modules.theme.path' => app_path('Modules/Theme/themes')]);
-        app(ThemeRegistryContract::class)->forget();
     }
 });
 
@@ -67,12 +68,12 @@ test('saving valid values stores them, applies them to the public page and recor
         ->assertRedirect(route('themes.settings', 'default'))
         ->assertSessionHas('status', __('theme.messages.settings_saved'));
 
-    expect(Theme::query()->where('slug', 'default')->first()->settings)
+    expect(Theme::query()->where('slug', 'default')->first()->settings_values)
         ->toMatchArray(['primary_color' => '#112233', 'font' => 'serif']);
 
-    expect(ThemeHistory::query()->where('theme_slug', 'default')->latest('id')->first())
-        ->action->value->toBe('settings_updated')
-        ->user_id->toBe($user->id);
+    expect(ActivityLog::query()->where('log_name', 'themes')->where('event', 'settings_updated')->sole())
+        ->causer_id->toBe($user->id)
+        ->subject_type->toBe('theme');
 
     $this->get('/'.config('app.locale'))
         ->assertInertia(fn (Assert $page) => $page
@@ -87,7 +88,7 @@ test('an invalid colour is rejected and nothing is stored', function (): void {
         ])
         ->assertSessionHasErrors(['values.primary_color']);
 
-    expect(Theme::query()->where('slug', 'default')->first()->settings)->toBeNull();
+    expect(Theme::query()->where('slug', 'default')->first()->settings_values)->toBeNull();
 });
 
 test('a select value that is not an option is rejected', function (): void {
@@ -100,14 +101,15 @@ test('a select value that is not an option is rejected', function (): void {
 
 test('a stored value that is no longer valid falls back to the default', function (): void {
     app(ThemeServiceContract::class)->activate('default');
-    Theme::query()->where('slug', 'default')->update(['settings' => ['font' => 'removed-option']]);
+    Theme::query()->where('slug', 'default')->update(['settings_values' => ['font' => 'removed-option']]);
+    app(ThemeRegistryContract::class)->forget();
 
     $this->get('/'.config('app.locale'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('theme.tokens.--theme-font', 'system-ui, sans-serif'));
 });
 
-test('a font default that the CMS does not provide is skipped', function (): void {
+test('a font default that the CMS does not provide is rejected', function (): void {
     $root = $this->themeRoot = ThemeFixtures::root();
 
     ThemeFixtures::write($root, 'bad-font', ThemeFixtures::manifest('bad-font', [
@@ -116,13 +118,10 @@ test('a font default that the CMS does not provide is skipped', function (): voi
         ],
     ]));
 
-    config(['modules.theme.path' => $root]);
-    app(ThemeRegistryContract::class)->forget();
+    app(ThemePackageReader::class)->read("{$root}/bad-font");
+})->throws(InvalidThemeException::class);
 
-    expect(app(ThemeRegistryContract::class)->all())->toBe([]);
-});
-
-test('a theme with a select default that is not an option is skipped', function (): void {
+test('a theme with a select default that is not an option is rejected', function (): void {
     $root = $this->themeRoot = ThemeFixtures::root();
 
     ThemeFixtures::write($root, 'bad-default', ThemeFixtures::manifest('bad-default', [
@@ -131,13 +130,10 @@ test('a theme with a select default that is not an option is skipped', function 
         ],
     ]));
 
-    config(['modules.theme.path' => $root]);
-    app(ThemeRegistryContract::class)->forget();
+    app(ThemePackageReader::class)->read("{$root}/bad-default");
+})->throws(InvalidThemeException::class);
 
-    expect(app(ThemeRegistryContract::class)->all())->toBe([]);
-});
-
-test('a setting value with CSS characters outside the allowed set is not accepted by the schema', function (): void {
+test('a setting value with CSS characters outside the allowed set is rejected by the schema', function (): void {
     $root = $this->themeRoot = ThemeFixtures::root();
 
     ThemeFixtures::write($root, 'css-injection', ThemeFixtures::manifest('css-injection', [
@@ -146,11 +142,8 @@ test('a setting value with CSS characters outside the allowed set is not accepte
         ],
     ]));
 
-    config(['modules.theme.path' => $root]);
-    app(ThemeRegistryContract::class)->forget();
-
-    expect(app(ThemeRegistryContract::class)->all())->toBe([]);
-});
+    app(ThemePackageReader::class)->read("{$root}/css-injection");
+})->throws(InvalidThemeException::class);
 
 test('the token mapper turns a setting key into a CSS custom property', function (): void {
     $theme = app(ThemeRegistryContract::class)->find('default');

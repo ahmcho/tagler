@@ -22,6 +22,7 @@ import { update } from '@/routes/themes/settings';
 
 type HistoryEntry = {
     action: string;
+    source: string | null;
     version: string;
     user: string | null;
     created_at: string;
@@ -40,13 +41,6 @@ type Props = {
     values: Record<string, string>;
     font_labels: Record<string, string>;
     history: HistoryEntry[];
-};
-
-const ACTION_LABELS: Record<string, string> = {
-    installed: 'Installed',
-    updated: 'Updated',
-    activated: 'Activated',
-    settings_updated: 'Settings saved',
 };
 
 export default function Settings({
@@ -142,8 +136,9 @@ export default function Settings({
                                     className="flex flex-wrap justify-between gap-2 py-2"
                                 >
                                     <span>
-                                        {ACTION_LABELS[entry.action] ??
-                                            entry.action}{' '}
+                                        {entry.action}
+                                        {entry.source !== null &&
+                                            ` ${entry.source}`}{' '}
                                         (v{entry.version})
                                     </span>
                                     <span className="text-title-50">

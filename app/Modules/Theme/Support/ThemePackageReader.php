@@ -2,27 +2,37 @@
 
 namespace App\Modules\Theme\Support;
 
+use App\Modules\Pages\Enums\LocaleEnum;
 use App\Modules\Theme\Enums\ThemeFontEnum;
+use App\Modules\Theme\Enums\ThemeSourceTypeEnum;
 use App\Modules\Theme\Exceptions\InvalidThemeException;
 use JsonException;
 use Opis\JsonSchema\Validator;
+use SplFileInfo;
+use Symfony\Component\Finder\Finder;
 
 /**
- * Reads and checks one theme folder. It parses `theme.json` only. It never includes or runs any file from the
- * folder, so an untrusted theme cannot execute code while it is read.
+ * Reads and checks one theme folder in the package layout:
+ * `theme.json`, `layouts/*.twig`, `partials/*.twig`, `templates/*.twig`, `content/{name}.{locale}.html` and
+ * `assets/**\/*.{css,js}`. It only reads text. It never includes or runs a file, so an untrusted theme cannot
+ * execute code while it is read. Links are rejected. Other folders are ignored.
  */
-final class ThemeManifestParser
+final class ThemePackageReader
 {
     private const string SCHEMA_PATH = __DIR__.'/../config/theme-manifest.schema.json';
 
     private const int MAX_MANIFEST_BYTES = 65536;
 
+    private const int MAX_SOURCE_BYTES = 524288;
+
+    private const string NAME_PATTERN = '[a-z0-9][a-z0-9_-]{0,99}';
+
     /**
      * @throws InvalidThemeException
      */
-    public function parse(string $folder): ThemeManifest
+    public function read(string $folder): ThemePackage
     {
-        $json = $this->readManifest($folder);
+        $json = $this->readFile($folder.'/theme.json', self::MAX_MANIFEST_BYTES);
 
         $result = (new Validator)->validate($this->decode($json, false), $this->schema());
 
@@ -41,34 +51,64 @@ final class ThemeManifestParser
 
         /** @var array{tagler: string, php: string} $requires */
         $requires = $data['requires'];
-        /** @var array<string, string> $templates */
-        $templates = $data['templates'];
-
-        if (! is_file($folder.'/resources/js/index.tsx')) {
-            throw new InvalidThemeException('The entry module "resources/js/index.tsx" is missing.');
-        }
-
-        foreach ($templates as $templateKey => $templateFile) {
-            if (! is_file("{$folder}/resources/js/templates/{$templateFile}.tsx")) {
-                throw new InvalidThemeException("The template \"{$templateKey}\" needs resources/js/templates/{$templateFile}.tsx.");
-            }
-        }
 
         $this->assertTaglerCompatible($requires['tagler']);
         $this->assertPhpCompatible($requires['php']);
 
-        $settings = $this->settings($data['settings'] ?? []);
-
-        return new ThemeManifest(
+        return new ThemePackage(
             slug: $slug,
             name: (string) $data['name'],
             version: (string) $data['version'],
             description: isset($data['description']) ? (string) $data['description'] : null,
             author: isset($data['author']) ? (string) $data['author'] : null,
-            folder: $folder,
-            templates: $templates,
-            settings: $settings,
+            settings: $this->settings($data['settings'] ?? []),
+            sources: $this->sources($folder),
         );
+    }
+
+    /**
+     * @return list<array{type: ThemeSourceTypeEnum, name: string, locale: string|null, body: string}>
+     *
+     * @throws InvalidThemeException
+     */
+    private function sources(string $folder): array
+    {
+        $locales = implode('|', array_map(fn (LocaleEnum $locale): string => $locale->value, LocaleEnum::cases()));
+        $patterns = [
+            ThemeSourceTypeEnum::Layout->value => '#^('.self::NAME_PATTERN.')\.twig$#',
+            ThemeSourceTypeEnum::Partial->value => '#^('.self::NAME_PATTERN.')\.twig$#',
+            ThemeSourceTypeEnum::Template->value => '#^('.self::NAME_PATTERN.')\.twig$#',
+            ThemeSourceTypeEnum::Content->value => '#^('.self::NAME_PATTERN.')\.('.$locales.')\.html$#',
+            ThemeSourceTypeEnum::Asset->value => '#^((?:'.self::NAME_PATTERN.'/){0,3}'.self::NAME_PATTERN.'\.(?:css|js))$#',
+        ];
+
+        $sources = [];
+
+        foreach (ThemeSourceTypeEnum::cases() as $type) {
+            $root = $folder.'/'.$type->folder();
+
+            if (! is_dir($root)) {
+                continue;
+            }
+
+            /** @var SplFileInfo $file */
+            foreach ((new Finder)->in($root)->files()->ignoreDotFiles(false)->sortByName() as $file) {
+                $relative = str_replace('\\', '/', $file->getRelativePathname());
+
+                if (preg_match($patterns[$type->value], $relative, $match) !== 1) {
+                    throw new InvalidThemeException("The file \"{$type->folder()}/{$relative}\" is not allowed in a theme package.");
+                }
+
+                $sources[] = [
+                    'type' => $type,
+                    'name' => $match[1],
+                    'locale' => $match[2] ?? null,
+                    'body' => $this->readFile($file->getPathname(), self::MAX_SOURCE_BYTES),
+                ];
+            }
+        }
+
+        return $sources;
     }
 
     /**
@@ -109,16 +149,14 @@ final class ThemeManifestParser
     /**
      * @throws InvalidThemeException
      */
-    private function readManifest(string $folder): string
+    private function readFile(string $file, int $maxBytes): string
     {
-        $file = $folder.'/theme.json';
-
         if (! is_file($file) || is_link($file)) {
-            throw new InvalidThemeException('theme.json is missing or is a link.');
+            throw new InvalidThemeException('"'.basename($file).'" is missing or is a link.');
         }
 
-        if (filesize($file) > self::MAX_MANIFEST_BYTES) {
-            throw new InvalidThemeException('theme.json is larger than '.self::MAX_MANIFEST_BYTES.' bytes.');
+        if (filesize($file) > $maxBytes) {
+            throw new InvalidThemeException('"'.basename($file)."\" is larger than {$maxBytes} bytes.");
         }
 
         return (string) file_get_contents($file);

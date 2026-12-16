@@ -1,5 +1,5 @@
 {
-    "schema_version": 1,
+    "schema_version": 2,
     "name": "Default Theme",
     "slug": "default",
     "version": "1.0.0",
@@ -9,17 +9,6 @@
     "requires": {
         "tagler": "^1.0",
         "php": "^8.4"
-    },
-    "frontend": {
-        "framework": "react",
-        "entry": "resources/js/index.tsx"
-    },
-    "templates": {
-        "home": "home",
-        "page": "page",
-        "not-found": "not-found",
-        "blog.index": "blog/index",
-        "blog.post": "blog/post"
     },
     "settings": {
         "primary_color": {

@@ -3,8 +3,7 @@
 namespace App\Modules\Theme\Models;
 
 use App\Models\User;
-use App\Modules\Theme\Database\Factories\ThemeHistoryFactory;
-use App\Modules\Theme\Enums\ThemeHistoryActionEnum;
+use App\Modules\Theme\Database\Factories\ThemeSourceRevisionFactory;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -14,25 +13,31 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * One entry of a theme's history: installed, updated, activated, or its settings changed.
+ * A saved copy of a theme source, taken on each save that changes it. `snapshot` holds `body`.
  *
  * @property int $id
- * @property string $theme_slug
- * @property string $version
- * @property ThemeHistoryActionEnum $action
+ * @property int $theme_source_id
  * @property int|null $user_id
+ * @property array{body: string} $snapshot
  * @property CarbonInterface $created_at
- * @property-read User|null $user
  */
-#[Table(name: 'theme_histories')]
-#[UseFactory(ThemeHistoryFactory::class)]
-#[Fillable(['theme_slug', 'version', 'action', 'user_id'])]
-class ThemeHistory extends Model
+#[Table(name: 'theme_source_revisions')]
+#[UseFactory(ThemeSourceRevisionFactory::class)]
+#[Fillable(['theme_source_id', 'user_id', 'snapshot'])]
+class ThemeSourceRevision extends Model
 {
-    /** @use HasFactory<ThemeHistoryFactory> */
+    /** @use HasFactory<ThemeSourceRevisionFactory> */
     use HasFactory;
 
     public const UPDATED_AT = null;
+
+    /**
+     * @return BelongsTo<ThemeSource, $this>
+     */
+    public function source(): BelongsTo
+    {
+        return $this->belongsTo(ThemeSource::class, 'theme_source_id');
+    }
 
     /**
      * @return BelongsTo<User, $this>
@@ -48,7 +53,7 @@ class ThemeHistory extends Model
     protected function casts(): array
     {
         return [
-            'action' => ThemeHistoryActionEnum::class,
+            'snapshot' => 'array',
             'created_at' => 'datetime',
         ];
     }
