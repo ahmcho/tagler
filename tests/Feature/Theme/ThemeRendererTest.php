@@ -8,6 +8,8 @@ use App\Modules\Theme\Enums\ThemeSourceTypeEnum;
 use App\Modules\Theme\Models\Theme;
 use App\Modules\Theme\Support\ThemeRenderer;
 use Tests\Support\PageFixtures;
+use Twig\Error\Error;
+use Twig\Error\SyntaxError;
 use Twig\Sandbox\SecurityError;
 
 beforeEach(function (): void {
@@ -136,3 +138,26 @@ test('a layout without cms_head() gets a save warning', function (): void {
         ->and($sources->warnings(ThemeSourceTypeEnum::Layout, '<head>{{ cms_head() }}</head>'))->toBe([])
         ->and($sources->warnings(ThemeSourceTypeEnum::Template, '<h1></h1>'))->toBe([]);
 });
+
+test('compile accepts a valid template that extends a layout of the theme', function (): void {
+    app(ThemeSourceServiceContract::class)->save($this->theme, ThemeSourceTypeEnum::Layout, 'default', null, '{% block body %}{% endblock %}');
+    $manifest = app(ThemeRegistryContract::class)->find($this->theme->slug);
+
+    app(ThemeRenderer::class)->compile($manifest, ThemeSourceTypeEnum::Template, 'home', "{% extends 'layouts/default' %}{% block body %}{{ content('intro') }}{% endblock %}");
+})->throwsNoExceptions();
+
+test('compile throws with the line of a syntax error or a refused tag', function (string $body, string $error, int $line): void {
+    $manifest = app(ThemeRegistryContract::class)->find($this->theme->slug);
+
+    try {
+        app(ThemeRenderer::class)->compile($manifest, ThemeSourceTypeEnum::Template, 'home', $body);
+        $this->fail('No error was thrown.');
+    } catch (Error $exception) {
+        expect($exception)->toBeInstanceOf($error)
+            ->and($exception->getTemplateLine())->toBe($line);
+    }
+})->with([
+    'unclosed block' => ["<p>\n{% if true %}\n", SyntaxError::class, 3],
+    'unknown function' => ["<p>\n\n{{ dump() }}", SyntaxError::class, 3],
+    'include tag' => ["\n{% include 'partials/x' %}", SecurityError::class, 2],
+]);

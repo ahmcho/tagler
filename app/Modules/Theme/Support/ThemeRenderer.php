@@ -7,7 +7,9 @@ use App\Modules\Theme\Enums\ThemeSourceTypeEnum;
 use App\Modules\Theme\Models\ThemeSource;
 use App\Modules\Theme\Repositories\Contracts\ThemeSourceRepositoryContract;
 use App\Modules\Theme\Support\Twig\ThemeTwigExtension;
+use Illuminate\Support\Collection;
 use Twig\Environment;
+use Twig\Error\Error;
 use Twig\Extension\SandboxExtension;
 use Twig\Loader\ArrayLoader;
 use Twig\Sandbox\SecurityPolicy;
@@ -58,6 +60,34 @@ final class ThemeRenderer
         // ponytail: one query for all source bodies on each render; cache them with the registry if it shows in profiles.
         $sources = $this->sources->forThemeSlug($theme->slug);
 
+        return $this->environment($theme, $sources, $locale)->render($template, $context);
+    }
+
+    /**
+     * Parses and loads a layout, partial or template body as the theme would, without rendering it. A syntax error,
+     * an unknown function or a tag, filter or function the sandbox refuses throws. A missing layout or partial is
+     * found only when the page renders.
+     *
+     * @throws Error
+     */
+    public function compile(ThemeManifest $theme, ThemeSourceTypeEnum $type, string $name, string $body): void
+    {
+        $candidate = new ThemeSource(['type' => $type, 'name' => $name, 'locale' => null, 'body' => $body]);
+
+        $sources = $this->sources->forThemeSlug($theme->slug)
+            ->reject(fn (ThemeSource $source): bool => $source->type === $type && $source->name === $name)
+            ->push($candidate);
+
+        $this->environment($theme, $sources, (string) config('app.fallback_locale'))->load(self::templateName($type, $name))
+            ->unwrap()
+            ->ensureSecurityChecked();
+    }
+
+    /**
+     * @param  Collection<int, ThemeSource>  $sources  Every source of the theme, with its body
+     */
+    private function environment(ThemeManifest $theme, Collection $sources, string $locale): Environment
+    {
         $templates = $sources
             ->filter(fn (ThemeSource $source): bool => in_array($source->type, [ThemeSourceTypeEnum::Layout, ThemeSourceTypeEnum::Partial, ThemeSourceTypeEnum::Template], true))
             ->mapWithKeys(fn (ThemeSource $source): array => [self::templateName($source->type, $source->name) => $source->body])
@@ -72,6 +102,6 @@ final class ThemeRenderer
             'tokens' => $this->themes->tokensFor($theme),
         ]));
 
-        return $environment->render($template, $context);
+        return $environment;
     }
 }
