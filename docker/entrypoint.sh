@@ -4,6 +4,9 @@ set -e
 echo "Running database migrations..."
 php artisan migrate --force
 
+echo "Installing the default theme when it is missing..."
+php artisan db:seed --class="App\\Modules\\Theme\\Database\\Seeders\\ThemeSeeder" --force
+
 if grep -q '^APP_KEY=$' /var/www/app/.env 2>/dev/null; then
     echo "Generating Laravel application key..."
     php artisan key:generate --force

@@ -3,8 +3,10 @@
 use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
 use App\Modules\Auth\Models\Permission;
 use App\Modules\Auth\Models\Role;
+use App\Modules\Theme\Contracts\ThemeRegistryContract;
 use App\Modules\Theme\Database\Seeders\ThemeSeeder;
 use App\Modules\Theme\Models\Theme;
+use Tests\Support\ThemeFixtures;
 
 test('the seeder creates the theme permissions and gives them to the Admin role', function (): void {
     $this->seed(RolesAndPermissionsSeeder::class);
@@ -29,4 +31,14 @@ test('the theme seeder keeps another active theme active', function (): void {
     $this->seed(ThemeSeeder::class);
 
     expect(Theme::query()->where('is_active', true)->value('slug'))->toBe('custom');
+});
+
+test('the theme seeder keeps edits to an installed default theme', function (): void {
+    $theme = ThemeFixtures::installDefault();
+    $theme->sources()->where('name', 'home')->update(['body' => 'edited']);
+    app(ThemeRegistryContract::class)->forget();
+
+    $this->seed(ThemeSeeder::class);
+
+    expect($theme->sources()->where('name', 'home')->value('body'))->toBe('edited');
 });
