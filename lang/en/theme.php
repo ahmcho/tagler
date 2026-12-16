@@ -10,6 +10,7 @@ return [
     'messages' => [
         'activated' => 'The theme ":name" is now active.',
         'settings_saved' => 'Theme settings saved.',
+        'details_saved' => 'Theme details saved.',
         'source_saved' => 'Saved :source.',
         'source_deleted' => 'Deleted :source.',
         'source_restored' => 'Restored :source.',
@@ -34,6 +35,7 @@ return [
         'imported' => 'Imported',
         'activated' => 'Activated',
         'settings_updated' => 'Settings saved',
+        'details_updated' => 'Name and description saved',
         'saved' => 'Saved',
         'deleted' => 'Deleted',
         'restored' => 'Restored',

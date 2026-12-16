@@ -8,6 +8,7 @@ use App\Modules\Theme\Contracts\ThemeRegistryContract;
 use App\Modules\Theme\Contracts\ThemeServiceContract;
 use App\Modules\Theme\Enums\ThemeAuditEventEnum;
 use App\Modules\Theme\Enums\ThemeFontEnum;
+use App\Modules\Theme\Requests\ThemeDetailsRequest;
 use App\Modules\Theme\Requests\ThemeSettingsRequest;
 use App\Modules\Theme\Support\ThemeManifest;
 use Illuminate\Http\RedirectResponse;
@@ -36,7 +37,6 @@ class ThemeController extends Controller
                     'author' => $theme->author,
                     'templates' => $theme->reactTemplates(),
                     'active' => $active?->slug === $theme->slug,
-                    'has_settings' => $theme->settings !== [],
                 ])
                 ->values()
                 ->all(),
@@ -93,6 +93,15 @@ class ThemeController extends Controller
         $this->themes->updateSettings($slug, $request->validated('values'), $request->user()?->id);
 
         return redirect()->route('themes.settings', $slug)->with('status', __('theme.messages.settings_saved'));
+    }
+
+    public function update(ThemeDetailsRequest $request, string $slug): RedirectResponse
+    {
+        $payload = $request->validated();
+
+        $this->themes->updateDetails($slug, $payload['name'], $payload['description'] ?? null, $request->user()?->id);
+
+        return redirect()->route('themes.settings', $slug)->with('status', __('theme.messages.details_saved'));
     }
 
     public function activate(string $slug, Request $request): RedirectResponse

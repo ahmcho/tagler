@@ -138,6 +138,7 @@ export enum ThemeAuditEventEnum {
     Imported = 'imported',
     Activated = 'activated',
     SettingsUpdated = 'settings_updated',
+    DetailsUpdated = 'details_updated',
     Saved = 'saved',
     Deleted = 'deleted',
     Restored = 'restored',

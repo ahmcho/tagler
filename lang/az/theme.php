@@ -10,6 +10,7 @@ return [
     'messages' => [
         'activated' => '":name" mövzusu indi aktivdir.',
         'settings_saved' => 'Mövzu parametrləri saxlanıldı.',
+        'details_saved' => 'Mövzu məlumatları saxlanıldı.',
         'source_saved' => ':source saxlanıldı.',
         'source_deleted' => ':source silindi.',
         'source_restored' => ':source bərpa edildi.',
@@ -34,6 +35,7 @@ return [
         'imported' => 'İdxal edildi',
         'activated' => 'Aktivləşdirildi',
         'settings_updated' => 'Parametrlər saxlanıldı',
+        'details_updated' => 'Ad və təsvir saxlanıldı',
         'saved' => 'Saxlanıldı',
         'deleted' => 'Silindi',
         'restored' => 'Bərpa edildi',

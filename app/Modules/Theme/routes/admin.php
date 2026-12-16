@@ -15,6 +15,11 @@ Route::prefix('admin')->middleware(['auth', 'verified'])->group(function (): voi
         ->middleware('can:themes.activate')
         ->name('themes.activate');
 
+    Route::put('themes/{slug}', [ThemeController::class, 'update'])
+        ->where('slug', '[a-z][a-z0-9-]{1,39}')
+        ->middleware('can:themes.update')
+        ->name('themes.update');
+
     Route::get('themes/{slug}/settings', [ThemeController::class, 'settings'])
         ->where('slug', '[a-z][a-z0-9-]{1,39}')
         ->middleware('can:themes.update')

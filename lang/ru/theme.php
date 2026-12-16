@@ -10,6 +10,7 @@ return [
     'messages' => [
         'activated' => 'Тема ":name" теперь активна.',
         'settings_saved' => 'Настройки темы сохранены.',
+        'details_saved' => 'Данные темы сохранены.',
         'source_saved' => ':source сохранён.',
         'source_deleted' => ':source удалён.',
         'source_restored' => ':source восстановлен.',
@@ -34,6 +35,7 @@ return [
         'imported' => 'Импортирована',
         'activated' => 'Активирована',
         'settings_updated' => 'Настройки сохранены',
+        'details_updated' => 'Название и описание сохранены',
         'saved' => 'Сохранено',
         'deleted' => 'Удалено',
         'restored' => 'Восстановлено',

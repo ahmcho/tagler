@@ -148,6 +148,18 @@ class ThemeService implements ThemeServiceContract
         return $clean;
     }
 
+    public function updateDetails(string $slug, string $name, ?string $description, ?int $userId = null): void
+    {
+        $theme = $this->modelOrFail($slug);
+
+        DB::transaction(function () use ($theme, $name, $description, $userId): void {
+            $this->themes->update($theme, ['name' => $name, 'description' => $description]);
+            $this->audit->log($theme, ThemeAuditEventEnum::DetailsUpdated, $userId);
+        });
+
+        $this->registry->forget();
+    }
+
     /**
      * The CSS custom properties of the active theme, or none when no theme is active.
      *

@@ -153,3 +153,31 @@ test('the token mapper turns a setting key into a CSS custom property', function
             '--theme-font' => 'ui-monospace, monospace',
         ]);
 });
+
+test('saving the name and description needs the themes.update permission', function (): void {
+    $this->actingAs(settingsUser(['themes.index']))
+        ->put(route('themes.update', 'default'), ['name' => 'Renamed', 'description' => 'New text'])
+        ->assertForbidden();
+});
+
+test('saving the name and description stores them and records who saved them', function (): void {
+    $user = settingsUser(['themes.update']);
+
+    $this->actingAs($user)
+        ->put(route('themes.update', 'default'), ['name' => 'Renamed', 'description' => ''])
+        ->assertRedirect(route('themes.settings', 'default'))
+        ->assertSessionHasNoErrors();
+
+    $theme = Theme::query()->where('slug', 'default')->first();
+
+    expect($theme->name)->toBe('Renamed')
+        ->and($theme->description)->toBeNull()
+        ->and(app(ThemeRegistryContract::class)->find('default')->name)->toBe('Renamed')
+        ->and(ActivityLog::query()->where('event', 'details_updated')->where('causer_id', $user->id)->exists())->toBeTrue();
+});
+
+test('the theme name is required', function (): void {
+    $this->actingAs(settingsUser(['themes.update']))
+        ->put(route('themes.update', 'default'), ['name' => '', 'description' => 'x'])
+        ->assertSessionHasErrors(['name']);
+});

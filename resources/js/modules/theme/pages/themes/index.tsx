@@ -17,7 +17,6 @@ type ThemeRecord = {
     author: string | null;
     templates: string[];
     active: boolean;
-    has_settings: boolean;
 };
 
 type Props = {
@@ -145,9 +144,7 @@ export default function Index({ themes }: Props) {
                         ? [previewAction()]
                         : []),
                     ...(sourceType ? [sourcesAction(sourceType)] : []),
-                    ...(ability('themes.update') && theme.has_settings
-                        ? [settingsAction()]
-                        : []),
+                    ...(ability('themes.update') ? [settingsAction()] : []),
                     ...(ability('themes.activate') && !theme.active
                         ? [activateAction()]
                         : []),

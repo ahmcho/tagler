@@ -52,6 +52,11 @@ interface ThemeServiceContract
     public function updateSettings(string $slug, array $values, ?int $userId = null): array;
 
     /**
+     * Saves the name and description of a theme and records who did it.
+     */
+    public function updateDetails(string $slug, string $name, ?string $description, ?int $userId = null): void;
+
+    /**
      * The CSS custom properties of the active theme, or none when no theme is active.
      *
      * @return array<string, string>

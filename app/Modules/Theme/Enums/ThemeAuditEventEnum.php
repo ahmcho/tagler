@@ -10,6 +10,7 @@ enum ThemeAuditEventEnum: string
     case Imported = 'imported';
     case Activated = 'activated';
     case SettingsUpdated = 'settings_updated';
+    case DetailsUpdated = 'details_updated';
     case Saved = 'saved';
     case Deleted = 'deleted';
     case Restored = 'restored';
