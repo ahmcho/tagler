@@ -14,6 +14,28 @@ enum ThemeSourceTypeEnum: string
     case Asset = 'asset';
 
     /**
+     * The permission that edits and deletes sources of this type.
+     */
+    public function permission(): string
+    {
+        return match ($this) {
+            self::Layout => 'themes.layouts',
+            self::Partial => 'themes.partials',
+            self::Template => 'themes.templates',
+            self::Content => 'themes.content',
+            self::Asset => 'themes.assets',
+        };
+    }
+
+    /**
+     * Layouts, partials and templates are Twig. Content blocks are HTML; assets are CSS or JS.
+     */
+    public function isTwig(): bool
+    {
+        return in_array($this, [self::Layout, self::Partial, self::Template], true);
+    }
+
+    /**
      * The package folder that holds sources of this type.
      */
     public function folder(): string

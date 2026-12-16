@@ -1,0 +1,153 @@
+<?php
+
+use App\Models\User;
+use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use App\Modules\Auth\Models\Role;
+use App\Modules\Theme\Contracts\ThemeSourceServiceContract;
+use App\Modules\Theme\Enums\ThemeSourceTypeEnum;
+use App\Modules\Theme\Models\ThemeSource;
+use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Support\ThemeFixtures;
+
+beforeEach(function (): void {
+    (new RolesAndPermissionsSeeder)->run();
+    $this->theme = ThemeFixtures::installDefault();
+});
+
+/**
+ * @param  list<string>  $permissions
+ */
+function sourceEditor(array $permissions): User
+{
+    $role = Role::create(['name' => 'Editor '.Str::random(8), 'guard_name' => 'web']);
+    $role->givePermissionTo($permissions);
+
+    $user = User::factory()->create();
+    $user->assignRole($role);
+
+    return $user;
+}
+
+function storedSource(string $type, string $name, ?string $locale = null): ?ThemeSource
+{
+    return app(ThemeSourceServiceContract::class)->find('default', ThemeSourceTypeEnum::from($type), $name, $locale);
+}
+
+test('each source type needs its own permission', function (string $type, string $permission): void {
+    $this->actingAs(sourceEditor(['themes.index']))
+        ->get(route('themes.sources.index', ['slug' => 'default', 'type' => $type]))
+        ->assertForbidden();
+
+    $this->actingAs(sourceEditor([$permission]))
+        ->get(route('themes.sources.index', ['slug' => 'default', 'type' => $type]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('themes/sources')->where('types', [$type]));
+})->with([
+    ['layout', 'themes.layouts'],
+    ['partial', 'themes.partials'],
+    ['template', 'themes.templates'],
+    ['content', 'themes.content'],
+]);
+
+test('the editor shows the picked source with its body', function (): void {
+    $this->actingAs(sourceEditor(['themes.partials']))
+        ->get(route('themes.sources.index', ['slug' => 'default', 'type' => 'partial', 'name' => 'page-header']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('source_name', 'page-header')
+            ->where('files.0.body', storedSource('partial', 'page-header')->body)
+            ->where('files.0.exists', true));
+});
+
+test('saving a partial stores a revision and shows on the next request', function (): void {
+    $this->actingAs(sourceEditor(['themes.partials']))
+        ->put(route('themes.sources.update', ['slug' => 'default', 'type' => 'partial', 'name' => 'page-header']), ['body' => '<h1>{{ page.title }}!</h1>'])
+        ->assertRedirect(route('themes.sources.index', ['slug' => 'default', 'type' => 'partial', 'name' => 'page-header']))
+        ->assertSessionHasNoErrors();
+
+    $source = storedSource('partial', 'page-header');
+
+    expect($source->body)->toBe('<h1>{{ page.title }}!</h1>')
+        ->and($source->revisions()->latest('id')->first()->snapshot['body'])->toBe('<h1>{{ page.title }}!</h1>');
+});
+
+test('a Twig error blocks the save and names the line', function (string $body, string $message): void {
+    $before = storedSource('partial', 'page-header')->body;
+
+    $this->actingAs(sourceEditor(['themes.partials']))
+        ->put(route('themes.sources.update', ['slug' => 'default', 'type' => 'partial', 'name' => 'page-header']), ['body' => $body])
+        ->assertSessionHasErrors(['body' => $message]);
+
+    expect(storedSource('partial', 'page-header')->body)->toBe($before);
+})->with([
+    'syntax error' => ["<p>\n{% if true %}", 'Twig error on line 2: Unexpected end of template.'],
+    'refused tag' => ["<p>\n{% include 'partials/x' %}", 'Twig error on line 2: Tag "include" is not allowed.'],
+]);
+
+test('a new partial is created on its first save', function (): void {
+    $this->actingAs(sourceEditor(['themes.partials']))
+        ->put(route('themes.sources.update', ['slug' => 'default', 'type' => 'partial', 'name' => 'banner']), ['body' => '<p>Hi</p>'])
+        ->assertSessionHasNoErrors();
+
+    expect(storedSource('partial', 'banner')->body)->toBe('<p>Hi</p>');
+});
+
+test('templates are a fixed set', function (): void {
+    $user = sourceEditor(['themes.templates']);
+
+    $this->actingAs($user)
+        ->put(route('themes.sources.update', ['slug' => 'default', 'type' => 'template', 'name' => 'extra']), ['body' => 'x'])
+        ->assertNotFound();
+
+    $this->actingAs($user)
+        ->delete(route('themes.sources.destroy', ['slug' => 'default', 'type' => 'template', 'name' => 'home']))
+        ->assertNotFound();
+});
+
+test('a content block saves each locale and skips an empty new one', function (): void {
+    $this->actingAs(sourceEditor(['themes.content']))
+        ->put(route('themes.sources.update', ['slug' => 'default', 'type' => 'content', 'name' => 'intro']), [
+            'bodies' => ['az' => '<p>Salam</p>', 'en' => '<p>Hello</p>', 'ru' => ''],
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect(storedSource('content', 'intro', 'az')->body)->toBe('<p>Salam</p>')
+        ->and(storedSource('content', 'intro', 'en')->body)->toBe('<p>Hello</p>')
+        ->and(storedSource('content', 'intro', 'ru'))->toBeNull();
+});
+
+test('a partial that another source uses cannot be deleted', function (): void {
+    $this->actingAs(sourceEditor(['themes.partials']))
+        ->from(route('themes.sources.index', ['slug' => 'default', 'type' => 'partial']))
+        ->delete(route('themes.sources.destroy', ['slug' => 'default', 'type' => 'partial', 'name' => 'page-header']))
+        ->assertRedirect(route('themes.sources.index', ['slug' => 'default', 'type' => 'partial']));
+
+    expect(storedSource('partial', 'page-header'))->not->toBeNull();
+});
+
+test('an unused content locale can be deleted', function (): void {
+    $service = app(ThemeSourceServiceContract::class);
+    $service->save($this->theme, ThemeSourceTypeEnum::Content, 'intro', 'en', '<p>Hello</p>');
+
+    $this->actingAs(sourceEditor(['themes.content']))
+        ->delete(route('themes.sources.destroy', ['slug' => 'default', 'type' => 'content', 'name' => 'intro', 'locale' => 'en']))
+        ->assertRedirect(route('themes.sources.index', ['slug' => 'default', 'type' => 'content']));
+
+    expect(storedSource('content', 'intro', 'en'))->toBeNull();
+});
+
+test('restore puts an older revision back', function (): void {
+    $user = sourceEditor(['themes.partials']);
+    $original = storedSource('partial', 'page-header');
+    $first = $original->revisions()->latest('id')->first();
+
+    $this->actingAs($user)
+        ->put(route('themes.sources.update', ['slug' => 'default', 'type' => 'partial', 'name' => 'page-header']), ['body' => '<p>changed</p>']);
+
+    $this->actingAs($user)
+        ->post(route('themes.sources.restore', ['slug' => 'default', 'type' => 'partial', 'name' => 'page-header', 'revision' => $first->id]))
+        ->assertRedirect();
+
+    expect(storedSource('partial', 'page-header')->body)->toBe($original->body);
+});

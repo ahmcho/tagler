@@ -5,10 +5,14 @@ return [
         'unknown_theme' => '":slug" mövzusu quraşdırılmayıb və ya etibarlı deyil.',
         'setting_invalid' => '":label" üçün düzgün dəyər daxil edin.',
         'source_in_use' => '":source" silinə bilməz. Onu bu mənbələr istifadə edir: :sources.',
+        'twig' => 'Twig xətası, sətir :line: :message',
     ],
     'messages' => [
         'activated' => '":name" mövzusu indi aktivdir.',
         'settings_saved' => 'Mövzu parametrləri saxlanıldı.',
+        'source_saved' => ':source saxlanıldı.',
+        'source_deleted' => ':source silindi.',
+        'source_restored' => ':source bərpa edildi.',
     ],
     'preview' => [
         'title' => 'Nümunə səhifə başlığı',

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Theme\Providers;
 
+use App\Models\User;
 use App\Modules\Auth\Support\AbilityRegistry;
 use App\Modules\Auth\Support\PermissionRegistry;
 use App\Modules\Theme\Console\Commands\ThemeActivateCommand;
@@ -11,6 +12,7 @@ use App\Modules\Theme\Console\Commands\ThemeListCommand;
 use App\Modules\Theme\Contracts\ThemeRegistryContract;
 use App\Modules\Theme\Contracts\ThemeServiceContract;
 use App\Modules\Theme\Contracts\ThemeSourceServiceContract;
+use App\Modules\Theme\Enums\ThemeSourceTypeEnum;
 use App\Modules\Theme\Models\Theme;
 use App\Modules\Theme\Repositories\Contracts\ThemeRepositoryContract;
 use App\Modules\Theme\Repositories\Contracts\ThemeSourceRepositoryContract;
@@ -26,6 +28,7 @@ use App\Modules\Theme\Support\ThemeRegistry;
 use App\Modules\Theme\Support\ThemeSettings;
 use Crud\Providers\ModuleServiceProvider;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Facades\Gate;
 
 class ThemeServiceProvider extends ModuleServiceProvider
 {
@@ -65,6 +68,7 @@ class ThemeServiceProvider extends ModuleServiceProvider
 
         $this->registerPermissions();
         $this->registerAbilities();
+        $this->registerGates();
         $this->registerConsole();
     }
 
@@ -87,7 +91,20 @@ class ThemeServiceProvider extends ModuleServiceProvider
             'themes.index' => 'themes.index',
             'themes.activate' => 'themes.activate',
             'themes.update' => 'themes.update',
+            'themes.layouts' => 'themes.layouts',
+            'themes.partials' => 'themes.partials',
+            'themes.templates' => 'themes.templates',
+            'themes.content' => 'themes.content',
         ]);
+    }
+
+    /**
+     * `themes.sources` gets the route's source type and checks that type's own permission, so one set of editor
+     * routes serves every type.
+     */
+    private function registerGates(): void
+    {
+        Gate::define('themes.sources', fn (User $user, string $type): bool => $user->can(ThemeSourceTypeEnum::from($type)->permission()));
     }
 
     private function registerPermissions(): void

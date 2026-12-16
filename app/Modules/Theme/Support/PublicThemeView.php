@@ -22,6 +22,9 @@ final class PublicThemeView
 {
     public const string DEFAULT_LAYOUT = 'default';
 
+    /** The templates the public site renders. A theme edits them but cannot add or delete one. */
+    public const array TEMPLATES = ['home', 'blog-index', 'blog-post', '404'];
+
     public function __construct(
         private readonly ThemeServiceContract $themes,
         private readonly ThemeRenderer $renderer,

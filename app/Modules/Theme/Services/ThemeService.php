@@ -52,6 +52,11 @@ class ThemeService implements ThemeServiceContract
         return $theme;
     }
 
+    public function modelOrFail(string $slug): Theme
+    {
+        return $this->themes->findBySlug($slug) ?? throw new NotFoundHttpException;
+    }
+
     public function install(ThemePackage $package, ?int $userId = null): Theme
     {
         $theme = DB::transaction(function () use ($package, $userId): Theme {

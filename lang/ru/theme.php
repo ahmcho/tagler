@@ -5,10 +5,14 @@ return [
         'unknown_theme' => 'Тема ":slug" не установлена или некорректна.',
         'setting_invalid' => 'Введите корректное значение для поля ":label".',
         'source_in_use' => 'Нельзя удалить ":source". Его используют: :sources.',
+        'twig' => 'Ошибка Twig в строке :line: :message',
     ],
     'messages' => [
         'activated' => 'Тема ":name" теперь активна.',
         'settings_saved' => 'Настройки темы сохранены.',
+        'source_saved' => ':source сохранён.',
+        'source_deleted' => ':source удалён.',
+        'source_restored' => ':source восстановлен.',
     ],
     'preview' => [
         'title' => 'Пример заголовка страницы',

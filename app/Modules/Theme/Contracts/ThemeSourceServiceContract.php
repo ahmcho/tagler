@@ -5,7 +5,9 @@ namespace App\Modules\Theme\Contracts;
 use App\Modules\Theme\Enums\ThemeSourceTypeEnum;
 use App\Modules\Theme\Models\Theme;
 use App\Modules\Theme\Models\ThemeSource;
+use App\Modules\Theme\Models\ThemeSourceRevision;
 use Crud\Exceptions\ModelHasRelationsException;
+use Illuminate\Database\Eloquent\Collection;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 interface ThemeSourceServiceContract
@@ -29,6 +31,18 @@ interface ThemeSourceServiceContract
      * @throws NotFoundHttpException when the revision does not belong to the source
      */
     public function restore(ThemeSource $source, int $revisionId, ?int $userId = null): ThemeSource;
+
+    /**
+     * The source of the theme with this slug, or null. Pass a null locale for every type but content.
+     */
+    public function find(string $themeSlug, ThemeSourceTypeEnum $type, string $name, ?string $locale): ?ThemeSource;
+
+    /**
+     * The revisions of a source, newest first, with their users.
+     *
+     * @return Collection<int, ThemeSourceRevision>
+     */
+    public function revisions(ThemeSource $source): Collection;
 
     /**
      * The CSS or JS asset at this path in the theme with this slug, or null.

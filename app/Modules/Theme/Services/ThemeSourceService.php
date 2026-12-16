@@ -12,6 +12,7 @@ use App\Modules\Theme\Repositories\Contracts\ThemeSourceRepositoryContract;
 use App\Modules\Theme\Repositories\Contracts\ThemeSourceRevisionRepositoryContract;
 use App\Modules\Theme\Support\ThemeAudit;
 use Crud\Exceptions\ModelHasRelationsException;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -98,6 +99,16 @@ class ThemeSourceService implements ThemeSourceServiceContract
         $this->registry->forget();
 
         return $source;
+    }
+
+    public function find(string $themeSlug, ThemeSourceTypeEnum $type, string $name, ?string $locale): ?ThemeSource
+    {
+        return $this->sources->findSourceForThemeSlug($themeSlug, $type, $name, $type === ThemeSourceTypeEnum::Content ? $locale : null);
+    }
+
+    public function revisions(ThemeSource $source): Collection
+    {
+        return $this->revisions->forSource($source);
     }
 
     public function findAsset(string $themeSlug, string $path): ?ThemeSource

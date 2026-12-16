@@ -21,6 +21,11 @@ interface ThemeServiceContract
     public function findOrFail(string $slug): ThemeManifest;
 
     /**
+     * The theme row with this slug. Throws a 404 when it is missing.
+     */
+    public function modelOrFail(string $slug): Theme;
+
+    /**
      * Creates or updates the theme from a package and writes each source. A changed source keeps a revision, so a
      * re-install can be undone. Saved settings, the active flag and sources the package lacks are kept.
      */

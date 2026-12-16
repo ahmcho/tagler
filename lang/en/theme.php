@@ -5,10 +5,14 @@ return [
         'unknown_theme' => 'The theme ":slug" is not installed or is not valid.',
         'setting_invalid' => 'Enter a valid value for ":label".',
         'source_in_use' => 'You cannot delete ":source". These sources use it: :sources.',
+        'twig' => 'Twig error on line :line: :message',
     ],
     'messages' => [
         'activated' => 'The theme ":name" is now active.',
         'settings_saved' => 'Theme settings saved.',
+        'source_saved' => 'Saved :source.',
+        'source_deleted' => 'Deleted :source.',
+        'source_restored' => 'Restored :source.',
     ],
     'preview' => [
         'title' => 'Sample page title',

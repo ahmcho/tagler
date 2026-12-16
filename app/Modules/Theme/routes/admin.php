@@ -2,6 +2,7 @@
 
 use App\Modules\Theme\Controllers\ThemeController;
 use App\Modules\Theme\Controllers\ThemePreviewController;
+use App\Modules\Theme\Controllers\ThemeSourceController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->middleware(['auth', 'verified'])->group(function (): void {
@@ -23,6 +24,19 @@ Route::prefix('admin')->middleware(['auth', 'verified'])->group(function (): voi
         ->where('slug', '[a-z][a-z0-9-]{1,39}')
         ->middleware('can:themes.update')
         ->name('themes.settings.update');
+
+    Route::prefix('themes/{slug}/sources/{type}')
+        ->where(['slug' => '[a-z][a-z0-9-]{1,39}', 'type' => 'layout|partial|template|content', 'name' => '[a-z0-9][a-z0-9-]{0,63}'])
+        ->middleware('can:themes.sources,type')
+        ->name('themes.sources.')
+        ->group(function (): void {
+            Route::get('/', [ThemeSourceController::class, 'index'])->name('index');
+            Route::put('{name}', [ThemeSourceController::class, 'update'])->name('update');
+            Route::delete('{name}', [ThemeSourceController::class, 'destroy'])->name('destroy');
+            Route::post('{name}/revisions/{revision}/restore', [ThemeSourceController::class, 'restore'])
+                ->whereNumber('revision')
+                ->name('restore');
+        });
 
     Route::get('themes/{slug}/preview/{template}', ThemePreviewController::class)
         ->where('slug', '[a-z][a-z0-9-]{1,39}')

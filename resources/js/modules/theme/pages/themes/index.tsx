@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { Check, Eye, Palette, Settings2 } from 'lucide-react';
+import { Check, Eye, FileCode, Palette, Settings2 } from 'lucide-react';
 import type { DataTableColumn } from '@/components/data-table';
 import { ResourceIndexContent } from '@/components/resource/resource-index-content';
 import { ResourcePage } from '@/components/resource/resource-page';
@@ -7,6 +7,7 @@ import type { ResourceRowAction } from '@/components/resource/types';
 import { Badge } from '@/components/tailgrids/core/badge';
 import { useAbility } from '@/hooks/use-ability';
 import { activate, index, preview, settings } from '@/routes/themes';
+import { index as sources } from '@/routes/themes/sources';
 
 type ThemeRecord = {
     slug: string;
@@ -92,6 +93,16 @@ function settingsAction(): ResourceRowAction<ThemeRecord> {
     };
 }
 
+function sourcesAction(type: string): ResourceRowAction<ThemeRecord> {
+    return {
+        key: 'sources',
+        label: 'Edit sources',
+        icon: <FileCode className="size-4" />,
+        onAction: (target) =>
+            router.visit(sources.url({ slug: target.slug, type })),
+    };
+}
+
 function previewAction(): ResourceRowAction<ThemeRecord> {
     return {
         key: 'preview',
@@ -108,6 +119,10 @@ function previewAction(): ResourceRowAction<ThemeRecord> {
 
 export default function Index({ themes }: Props) {
     const ability = useAbility();
+    const sourceType = ['layout', 'partial', 'template', 'content'].find(
+        (type) =>
+            ability(type === 'content' ? 'themes.content' : `themes.${type}s`),
+    );
 
     return (
         <ResourcePage title="Themes">
@@ -129,6 +144,7 @@ export default function Index({ themes }: Props) {
                     ...(ability('themes.index') && theme.templates.length > 0
                         ? [previewAction()]
                         : []),
+                    ...(sourceType ? [sourcesAction(sourceType)] : []),
                     ...(ability('themes.update') && theme.has_settings
                         ? [settingsAction()]
                         : []),
