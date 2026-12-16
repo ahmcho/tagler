@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Media\Models\Media;
 use App\Modules\Pages\Support\PagePath;
 use App\Modules\Theme\Contracts\ThemeRegistryContract;
 use App\Modules\Theme\Contracts\ThemeSourceServiceContract;
@@ -114,6 +115,18 @@ test('asset() gives a hashed address that changes with the body', function (): v
 
     expect($first)->toMatch('#^/theme-assets/demo/[a-f0-9]{12}/css/site\.css\|$#')
         ->and($second)->not->toBe(rtrim($first, '|'));
+});
+
+test('media() gives the public address of a public file and nothing for a private or missing one', function (): void {
+    $public = Media::factory()->public()->create();
+    $private = Media::factory()->create();
+
+    $html = renderTheme($this->theme, ['template/test' => '{{ media(public) }}|{{ media(private) }}|{{ media(0) }}'], [
+        'public' => $public->id,
+        'private' => $private->id,
+    ]);
+
+    expect($html)->toBe(rtrim(config('app.url'), '/').'/media/'.$public->uuid.'||');
 });
 
 test('a layout without cms_head() gets a save warning', function (): void {

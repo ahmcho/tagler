@@ -55,6 +55,7 @@ final class ThemeRenderer
      */
     public function render(ThemeManifest $theme, string $template, string $locale, array $context): string
     {
+        // ponytail: one query for all source bodies on each render; cache them with the registry if it shows in profiles.
         $sources = $this->sources->forThemeSlug($theme->slug);
 
         $templates = $sources
