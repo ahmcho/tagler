@@ -154,6 +154,18 @@ describe('store and update', function (): void {
         expect($post->load('translations')->translationFor($this->locale)->title)->toBe('Renamed');
     });
 
+    test('a body-only edit moves the modified time of the post', function (): void {
+        $post = Post::factory()->withTranslation($this->locale, ['title' => 'Hello', 'slug' => 'hello'])
+            ->create(['status' => 'published', 'publish_date' => '2026-01-10', 'publish_time' => '09:00', 'updated_at' => now()->subDay()]);
+        $before = $post->updated_at;
+
+        $this->actingAs(blogAdmin())
+            ->put(route('posts.update', $post), postPayload([], [$this->locale => ['body' => '<p>New body</p>']]))
+            ->assertSessionHasNoErrors();
+
+        expect($post->refresh()->updated_at->greaterThan($before))->toBeTrue();
+    });
+
     test('the cover must be a shareable image', function (): void {
         $private = Media::factory()->create(['mime_type' => 'image/png', 'size' => 1000]);
 
