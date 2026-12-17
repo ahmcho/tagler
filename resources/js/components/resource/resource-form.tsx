@@ -37,8 +37,8 @@ export type ResourceFormProps<TData extends Record<string, unknown>> = {
     storeUrl: string | null;
     /** PUT target for a saved model. `null` on create pages. */
     updateUrl: string | null;
-    /** Card title is "New {resourceName}" or "Edit {resourceName}". */
-    resourceName: string;
+    /** Card titles, already translated. The model id picks one, for example "New role" or "Edit role". */
+    titles: { create: string; edit: string };
     description?: ReactNode;
     backHref: string;
     submitOptions?: ResourceSubmitOptions;
@@ -62,7 +62,7 @@ export function ResourceForm<TData extends Record<string, unknown>>({
     form,
     storeUrl,
     updateUrl,
-    resourceName,
+    titles,
     description,
     backHref,
     submitOptions,
@@ -86,7 +86,7 @@ export function ResourceForm<TData extends Record<string, unknown>>({
         <Card>
             <CardHeader>
                 <CardTitle>
-                    {isCreating ? 'New' : 'Edit'} {resourceName}
+                    {isCreating ? titles.create : titles.edit}
                 </CardTitle>
                 {description && (
                     <CardDescription>{description}</CardDescription>
@@ -117,7 +117,7 @@ export function ResourceForm<TData extends Record<string, unknown>>({
                         pending={form.processing}
                     >
                         <Save className="size-4" />
-                        {isCreating ? 'Create' : 'Save'}
+                        {isCreating ? t('common.create') : t('common.save')}
                     </Button>
                 </CardFooter>
             </form>

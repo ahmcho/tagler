@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { FileText } from 'lucide-react';
 import { ResourceCreateContent } from '@/components/resource/resource-create-content';
+import { useTranslations } from '@/hooks/use-translations';
 import type {
     PageFormData,
     PageLayoutField,
@@ -25,6 +26,7 @@ export default function Create({
     locales,
     defaultLocale,
 }: Props) {
+    const t = useTranslations();
     const form = useForm<PageFormData>({
         parent_id: model.parent_id,
         status: model.status,
@@ -41,7 +43,7 @@ export default function Create({
             form={form}
             storeUrl={store.url()}
             updateUrl={null}
-            resourceName="page"
+            titles={{ create: t('pages.new'), edit: t('pages.edit') }}
             backHref={index.url()}
         >
             <PageFields

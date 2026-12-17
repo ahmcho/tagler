@@ -4,6 +4,7 @@ import { ResourceEditContent } from '@/components/resource/resource-edit-content
 import { FieldError, FieldLabel } from '@/components/tailgrids/core/field';
 import { Input } from '@/components/tailgrids/core/input';
 import { TextField } from '@/components/tailgrids/core/text-field';
+import { useTranslations } from '@/hooks/use-translations';
 import { edit, index, update } from '@/routes/translations';
 
 type Locale = {
@@ -31,6 +32,7 @@ export default function Edit({
     locales,
     values,
 }: Props) {
+    const t = useTranslations();
     const form = useForm<TranslationFormData>({
         translations: Object.fromEntries(
             locales.map((locale) => [locale.code, values[locale.code] ?? '']),
@@ -51,7 +53,10 @@ export default function Edit({
             form={form}
             storeUrl={null}
             updateUrl={update.url([group, translationKey])}
-            resourceName="translation"
+            titles={{
+                create: t('translations.edit_title'),
+                edit: t('translations.edit_title'),
+            }}
             description={
                 <span className="font-mono">
                     {group}.{translationKey}

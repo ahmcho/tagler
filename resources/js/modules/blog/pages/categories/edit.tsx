@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { Folder } from 'lucide-react';
 import { ResourceEditContent } from '@/components/resource/resource-edit-content';
+import { useTranslations } from '@/hooks/use-translations';
 import { CategoryFields } from '@/modules/blog/components/category-fields';
 import type {
     CategoryFormData,
@@ -15,6 +16,7 @@ function nameOf({ model, defaultLocale }: Props): string {
 }
 
 export default function Edit(props: Props) {
+    const t = useTranslations();
     const { model, locales, defaultLocale } = props;
     const form = useForm<CategoryFormData>({
         translations: model.translations,
@@ -27,7 +29,7 @@ export default function Edit(props: Props) {
             form={form}
             storeUrl={null}
             updateUrl={update.url(model.id)}
-            resourceName="category"
+            titles={{ create: t('categories.new'), edit: t('categories.edit') }}
             backHref={index.url()}
         >
             <CategoryFields

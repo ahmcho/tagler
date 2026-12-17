@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { FileText } from 'lucide-react';
 import { ResourceEditContent } from '@/components/resource/resource-edit-content';
+import { useTranslations } from '@/hooks/use-translations';
 import { PreviewLinks } from '@/modules/pages/components/content-form-fields';
 import type {
     PageFormData,
@@ -46,6 +47,7 @@ function EditForm({
     revisions,
     loadedRevision,
 }: Props) {
+    const t = useTranslations();
     const form = useForm<PageFormData>({
         parent_id: model.parent_id,
         status: model.status,
@@ -64,7 +66,7 @@ function EditForm({
             form={form}
             storeUrl={null}
             updateUrl={update.url(model.id)}
-            resourceName="page"
+            titles={{ create: t('pages.new'), edit: t('pages.edit') }}
             backHref={index.url()}
         >
             {loadedRevision && (

@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { ShieldCheck } from 'lucide-react';
 import { ResourceCreateContent } from '@/components/resource/resource-create-content';
+import { useTranslations } from '@/hooks/use-translations';
 import type {
     RoleFormData,
     SelectedPermission,
@@ -18,6 +19,7 @@ type Props = {
 };
 
 export default function Create({ model, permissions }: Props) {
+    const t = useTranslations();
     const form = useForm<RoleFormData>({
         name: model.name ?? '',
         permissions: model.permissions.map((permission) => permission.id),
@@ -30,7 +32,7 @@ export default function Create({ model, permissions }: Props) {
             form={form}
             storeUrl={store.url()}
             updateUrl={null}
-            resourceName="role"
+            titles={{ create: t('roles.new'), edit: t('roles.edit') }}
             backHref={index.url()}
         >
             <RoleFields form={form} permissions={permissions} />

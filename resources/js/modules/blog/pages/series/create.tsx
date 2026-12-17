@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { Library } from 'lucide-react';
 import { ResourceCreateContent } from '@/components/resource/resource-create-content';
+import { useTranslations } from '@/hooks/use-translations';
 import { SeriesFields } from '@/modules/blog/components/series-fields';
 import type {
     SeriesFormData,
@@ -13,6 +14,7 @@ export default function Create({
     locales,
     defaultLocale,
 }: SeriesFormProps) {
+    const t = useTranslations();
     const form = useForm<SeriesFormData>({ translations: model.translations });
 
     return (
@@ -22,7 +24,7 @@ export default function Create({
             form={form}
             storeUrl={store.url()}
             updateUrl={null}
-            resourceName="series"
+            titles={{ create: t('series.new'), edit: t('series.edit') }}
             backHref={index.url()}
         >
             <SeriesFields

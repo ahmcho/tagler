@@ -151,6 +151,7 @@ return [
         'toggle_dark_mode' => 'Toggle dark mode',
         'account_menu' => 'Account menu',
         'language' => 'Language',
+        'create' => 'Create',
     ],
 
     'translations' => [
@@ -240,6 +241,7 @@ return [
             'permissions_required' => 'Please select at least one permission',
         ],
         'model_name' => 'Role',
+        'edit' => 'Edit role',
     ],
 
     'users' => [
@@ -281,6 +283,7 @@ return [
         ],
         'model_name' => 'User',
         'admin_can_not_be_deleted' => 'This admin user can not be deleted',
+        'edit' => 'Edit user',
     ],
 
     'settings' => [
@@ -517,23 +520,33 @@ return [
 
     'pages' => [
         'title' => 'Pages',
+        'new' => 'New page',
+        'edit' => 'Edit page',
     ],
 
     'posts' => [
         'title' => 'Posts',
         'all' => 'All posts',
+        'new' => 'New post',
+        'edit' => 'Edit post',
     ],
 
     'series' => [
         'title' => 'Series',
+        'new' => 'New series',
+        'edit' => 'Edit series',
     ],
 
     'categories' => [
         'title' => 'Categories',
+        'new' => 'New category',
+        'edit' => 'Edit category',
     ],
 
     'tags' => [
         'title' => 'Tags',
+        'new' => 'New tag',
+        'edit' => 'Edit tag',
     ],
 
     'media' => [

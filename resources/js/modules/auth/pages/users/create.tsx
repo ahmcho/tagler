@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { Users } from 'lucide-react';
 import { ResourceCreateContent } from '@/components/resource/resource-create-content';
+import { useTranslations } from '@/hooks/use-translations';
 import type {
     RoleOption,
     UserFormData,
@@ -21,6 +22,7 @@ type Props = {
 };
 
 export default function Create({ model, roles }: Props) {
+    const t = useTranslations();
     const form = useForm<UserFormData>({
         name: model.name ?? '',
         email: model.email ?? '',
@@ -37,7 +39,7 @@ export default function Create({ model, roles }: Props) {
             form={form}
             storeUrl={store.url()}
             updateUrl={null}
-            resourceName="user"
+            titles={{ create: t('users.new'), edit: t('users.edit') }}
             backHref={index.url()}
             submitOptions={{
                 onFinish: () => form.reset('password', 'password_confirmation'),

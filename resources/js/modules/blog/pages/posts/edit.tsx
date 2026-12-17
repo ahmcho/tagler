@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { Newspaper } from 'lucide-react';
 import { ResourceEditContent } from '@/components/resource/resource-edit-content';
+import { useTranslations } from '@/hooks/use-translations';
 import { PostFields, postFormData } from '@/modules/blog/components/post-form';
 import type {
     PostFormData,
@@ -30,6 +31,7 @@ export default function Edit(props: Props) {
 }
 
 function EditForm({ revisions, loadedRevision, ...props }: Props) {
+    const t = useTranslations();
     const form = useForm<PostFormData>(postFormData(props.model));
     const editUrl = edit.url(props.model.id);
 
@@ -40,7 +42,7 @@ function EditForm({ revisions, loadedRevision, ...props }: Props) {
             form={form}
             storeUrl={null}
             updateUrl={update.url(props.model.id)}
-            resourceName="post"
+            titles={{ create: t('posts.new'), edit: t('posts.edit') }}
             backHref={index.url()}
         >
             {loadedRevision && (

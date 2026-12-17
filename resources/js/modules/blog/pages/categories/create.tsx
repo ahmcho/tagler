@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { Folder } from 'lucide-react';
 import { ResourceCreateContent } from '@/components/resource/resource-create-content';
+import { useTranslations } from '@/hooks/use-translations';
 import { CategoryFields } from '@/modules/blog/components/category-fields';
 import type {
     CategoryFormData,
@@ -13,6 +14,7 @@ export default function Create({
     locales,
     defaultLocale,
 }: CategoryFormProps) {
+    const t = useTranslations();
     const form = useForm<CategoryFormData>({
         translations: model.translations,
     });
@@ -24,7 +26,7 @@ export default function Create({
             form={form}
             storeUrl={store.url()}
             updateUrl={null}
-            resourceName="category"
+            titles={{ create: t('categories.new'), edit: t('categories.edit') }}
             backHref={index.url()}
         >
             <CategoryFields

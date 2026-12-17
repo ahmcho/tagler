@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { Tags } from 'lucide-react';
 import { ResourceCreateContent } from '@/components/resource/resource-create-content';
+import { useTranslations } from '@/hooks/use-translations';
 import { TagFields } from '@/modules/blog/components/tag-fields';
 import type {
     TagFormData,
@@ -13,6 +14,7 @@ export default function Create({
     locales,
     defaultLocale,
 }: TagFormProps) {
+    const t = useTranslations();
     const form = useForm<TagFormData>({
         translations: model.translations,
     });
@@ -24,7 +26,7 @@ export default function Create({
             form={form}
             storeUrl={store.url()}
             updateUrl={null}
-            resourceName="tag"
+            titles={{ create: t('tags.new'), edit: t('tags.edit') }}
             backHref={index.url()}
         >
             <TagFields

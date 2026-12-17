@@ -151,6 +151,7 @@ return [
         'toggle_dark_mode' => 'Qaranlıq rejimi dəyiş',
         'account_menu' => 'Hesab menyusu',
         'language' => 'Dil',
+        'create' => 'Yarat',
     ],
 
     'translations' => [
@@ -240,6 +241,7 @@ return [
             'permissions_required' => 'Lütfən ən azı bir icazə seçin',
         ],
         'model_name' => 'Rol',
+        'edit' => 'Rolu redaktə et',
     ],
 
     'users' => [
@@ -281,6 +283,7 @@ return [
         ],
         'model_name' => 'İstifadəçi',
         'admin_can_not_be_deleted' => 'Bu admin istifadəçi silinə bilməz',
+        'edit' => 'İstifadəçini redaktə et',
     ],
 
     'settings' => [
@@ -517,23 +520,33 @@ return [
 
     'pages' => [
         'title' => 'Səhifələr',
+        'new' => 'Yeni səhifə',
+        'edit' => 'Səhifəni redaktə et',
     ],
 
     'posts' => [
         'title' => 'Yazılar',
         'all' => 'Bütün yazılar',
+        'new' => 'Yeni yazı',
+        'edit' => 'Yazını redaktə et',
     ],
 
     'series' => [
         'title' => 'Seriyalar',
+        'new' => 'Yeni seriya',
+        'edit' => 'Seriyanı redaktə et',
     ],
 
     'categories' => [
         'title' => 'Kateqoriyalar',
+        'new' => 'Yeni kateqoriya',
+        'edit' => 'Kateqoriyanı redaktə et',
     ],
 
     'tags' => [
         'title' => 'Teqlər',
+        'new' => 'Yeni teq',
+        'edit' => 'Teqi redaktə et',
     ],
 
     'media' => [
