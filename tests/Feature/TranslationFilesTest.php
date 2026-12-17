@@ -84,3 +84,25 @@ test('every translation key used in the code exists in every locale', function (
 
     expect($missing)->toBe([]);
 });
+
+test('every translation key the React UI reads exists in every locale', function (): void {
+    $files = translationFiles();
+    $missing = [];
+
+    foreach (File::allFiles(resource_path('js')) as $file) {
+        // t('group.key') and translate(translations, 'group.key')
+        preg_match_all('/\b(?:t\(|translate\([^,()]+,\s*)\'([a-z_]+(?:\.[\w-]+)+)\'/', $file->getContents(), $matches);
+
+        foreach (array_unique($matches[1]) as $key) {
+            [$group, $textKey] = explode('.', $key, 2);
+
+            foreach (translationLocales() as $locale) {
+                if (! array_key_exists($textKey, $files[$locale][$group] ?? [])) {
+                    $missing[] = "{$locale}: {$key} ({$file->getRelativePathname()})";
+                }
+            }
+        }
+    }
+
+    expect($missing)->toBe([]);
+});
