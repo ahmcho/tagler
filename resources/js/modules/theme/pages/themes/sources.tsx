@@ -3,6 +3,7 @@ import { FileCode, History, Palette, Plus, Save, Trash2 } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import type { FormEvent } from 'react';
 import { CodeEditor } from '@/components/code-editor';
+import type { CodeEditorMode } from '@/components/code-editor';
 import { ResourceConfirmDialog } from '@/components/resource/resource-confirm-dialog';
 import type { PendingConfirm } from '@/components/resource/resource-confirm-dialog';
 import { ResourcePage } from '@/components/resource/resource-page';
@@ -44,7 +45,7 @@ import {
     update,
 } from '@/routes/themes/sources';
 
-type SourceType = 'layout' | 'partial' | 'template' | 'content';
+type SourceType = 'layout' | 'partial' | 'template' | 'content' | 'asset';
 
 type Revision = { id: number; user: string | null; created_at: string };
 
@@ -72,6 +73,22 @@ const typeLabel = (t: TranslateFn, type: SourceType) =>
     t(`themes.types.${type}`);
 
 const NAME_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/;
+
+/** As ThemePackageReader::ASSET_NAME_PATTERN: up to three folders, then a `.css` or `.js` file. */
+const ASSET_NAME_PATTERN =
+    /^(?:[a-z0-9][a-z0-9_-]{0,99}\/){0,3}[a-z0-9][a-z0-9_-]{0,99}\.(?:css|js)$/;
+
+const editorMode = (type: SourceType, name: string): CodeEditorMode => {
+    if (type === 'content') {
+        return 'html';
+    }
+
+    if (type === 'asset') {
+        return name.endsWith('.js') ? 'js' : 'css';
+    }
+
+    return 'twig';
+};
 
 export default function Sources({
     theme,
@@ -119,7 +136,9 @@ export default function Sources({
                 nextName ? { query: { name: nextName } } : undefined,
             ),
         );
-    const newNameIsValid = NAME_PATTERN.test(newName);
+    const newNameIsValid = (
+        type === 'asset' ? ASSET_NAME_PATTERN : NAME_PATTERN
+    ).test(newName);
     // A name opened with New is not stored until its first save. It shows in the list so the admin sees it.
     const listedNames =
         name === null || names.includes(name) ? names : [...names, name].sort();
@@ -208,7 +227,9 @@ export default function Sources({
                                     </FieldLabel>
                                     <Input className="w-full" />
                                     <FieldDescription>
-                                        {t('common.slug_hint')}
+                                        {type === 'asset'
+                                            ? t('themes.asset_name_hint')
+                                            : t('common.slug_hint')}
                                     </FieldDescription>
                                 </TextField>
                                 <Button
@@ -368,7 +389,7 @@ function SourceEditor({
 
     const editor = (file: SourceFile) => (
         <CodeEditor
-            mode={isContent ? 'html' : 'twig'}
+            mode={editorMode(type, name)}
             label={isContent ? `${name} (${file.locale})` : name}
             value={
                 isContent

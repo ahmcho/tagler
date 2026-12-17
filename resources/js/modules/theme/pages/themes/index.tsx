@@ -125,9 +125,14 @@ function previewAction(t: TranslateFn): ResourceRowAction<ThemeRecord> {
 export default function Index({ themes }: Props) {
     const ability = useAbility();
     const t = useTranslations();
-    const sourceType = ['layout', 'partial', 'template', 'content'].find(
-        (type) =>
-            ability(type === 'content' ? 'themes.content' : `themes.${type}s`),
+    const sourceType = [
+        'layout',
+        'partial',
+        'template',
+        'content',
+        'asset',
+    ].find((type) =>
+        ability(type === 'content' ? 'themes.content' : `themes.${type}s`),
     );
 
     return (

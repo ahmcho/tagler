@@ -204,6 +204,7 @@ class ThemeSourceService implements ThemeSourceServiceContract
             ThemeSourceTypeEnum::Layout => ['layouts/'.$source->name, "/\{%-?\s*extends\s+(['\"])layouts\/{$name}\\1/"],
             ThemeSourceTypeEnum::Partial => [$source->name, "/\{%-?\s*partial\s+(['\"]){$name}\\1/"],
             ThemeSourceTypeEnum::Content => [$source->name, "/\bcontent\(\s*(['\"]){$name}\\1\s*\)/"],
+            ThemeSourceTypeEnum::Asset => [$source->name, "/\basset\(\s*(['\"]){$name}\\1\s*\)/"],
             default => [null, null],
         };
 

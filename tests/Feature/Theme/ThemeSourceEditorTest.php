@@ -48,6 +48,7 @@ test('each source type needs its own permission', function (string $type, string
     ['partial', 'themes.partials'],
     ['template', 'themes.templates'],
     ['content', 'themes.content'],
+    ['asset', 'themes.assets'],
 ]);
 
 test('the editor shows the picked source with its body', function (): void {
@@ -266,4 +267,57 @@ test('the editor sends its UI text in the app locale', function (): void {
         ->assertInertia(fn (Assert $page) => $page
             ->where('translations.themes.revisions', 'Versiyalar')
             ->where('translations.common.save', 'Yadda saxla'));
+});
+
+test('an asset path is saved and restored through the editor routes', function (): void {
+    $user = sourceEditor(['themes.assets']);
+    $route = ['slug' => 'default', 'type' => 'asset', 'name' => 'css/theme.css'];
+    $original = storedSource('asset', 'css/theme.css');
+    $first = $original->revisions()->latest('id')->first();
+
+    $this->actingAs($user)
+        ->put(route('themes.sources.update', $route), ['body' => 'body{color:red}'])
+        ->assertRedirect(route('themes.sources.index', $route));
+
+    expect(storedSource('asset', 'css/theme.css')->body)->toBe('body{color:red}');
+
+    $this->actingAs($user)
+        ->post(route('themes.sources.restore', [...$route, 'revision' => $first->id]))
+        ->assertRedirect();
+
+    expect(storedSource('asset', 'css/theme.css')->body)->toBe($original->body);
+});
+
+test('a new JS asset is created on its first save', function (): void {
+    $this->actingAs(sourceEditor(['themes.assets']))
+        ->put(route('themes.sources.update', ['slug' => 'default', 'type' => 'asset', 'name' => 'js/menu.js']), ['body' => 'console.log(1);'])
+        ->assertRedirect();
+
+    expect(storedSource('asset', 'js/menu.js')->body)->toBe('console.log(1);');
+});
+
+test('an asset name must be a path that ends in .css or .js', function (string $name): void {
+    $this->actingAs(sourceEditor(['themes.assets']))
+        ->put('/admin/themes/default/sources/asset/'.$name, ['body' => 'x'])
+        ->assertClientError();
+
+    expect(storedSource('asset', $name))->toBeNull();
+})->with(['notes.txt', 'css/theme', 'a/b/c/d/e.css', 'Css/theme.css']);
+
+test('an asset that a source calls cannot be deleted, an unused one can', function (): void {
+    app(ThemeSourceServiceContract::class)->save($this->theme, ThemeSourceTypeEnum::Asset, 'js/menu.js', null, 'console.log(1);');
+    $user = sourceEditor(['themes.assets']);
+
+    $this->actingAs($user)
+        ->from(route('themes.sources.index', ['slug' => 'default', 'type' => 'asset']))
+        ->delete(route('themes.sources.destroy', ['slug' => 'default', 'type' => 'asset', 'name' => 'css/theme.css']))
+        ->assertRedirect(route('themes.sources.index', ['slug' => 'default', 'type' => 'asset']));
+
+    $this->actingAs($user)
+        ->delete(route('themes.sources.destroy', ['slug' => 'default', 'type' => 'asset', 'name' => 'js/menu.js']))
+        ->assertRedirect(route('themes.sources.index', ['slug' => 'default', 'type' => 'asset']));
+
+    expect(storedSource('asset', 'css/theme.css'))->not->toBeNull()
+        ->and(app(ThemeSourceServiceContract::class)->usedBy(storedSource('asset', 'css/theme.css')))->toBe(['layout/default'])
+        ->and(storedSource('asset', 'js/menu.js'))->toBeNull();
 });

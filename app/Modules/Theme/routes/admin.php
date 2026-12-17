@@ -3,6 +3,7 @@
 use App\Modules\Theme\Controllers\ThemeController;
 use App\Modules\Theme\Controllers\ThemePreviewController;
 use App\Modules\Theme\Controllers\ThemeSourceController;
+use App\Modules\Theme\Support\ThemePackageReader;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->middleware(['auth', 'verified'])->group(function (): void {
@@ -30,8 +31,16 @@ Route::prefix('admin')->middleware(['auth', 'verified'])->group(function (): voi
         ->middleware('can:themes.update')
         ->name('themes.settings.update');
 
+    /*
+     * An asset name is a path such as `css/theme.css`. Its `.css` or `.js` end keeps `{name}/rename` and
+     * `{name}/revisions/...` from matching as a name.
+     */
     Route::prefix('themes/{slug}/sources/{type}')
-        ->where(['slug' => '[a-z][a-z0-9-]{1,39}', 'type' => 'layout|partial|template|content', 'name' => '[a-z0-9][a-z0-9-]{0,63}'])
+        ->where([
+            'slug' => '[a-z][a-z0-9-]{1,39}',
+            'type' => 'layout|partial|template|content|asset',
+            'name' => '[a-z0-9][a-z0-9-]{0,63}|'.ThemePackageReader::ASSET_NAME_PATTERN,
+        ])
         ->middleware('can:themes.sources,type')
         ->name('themes.sources.')
         ->group(function (): void {

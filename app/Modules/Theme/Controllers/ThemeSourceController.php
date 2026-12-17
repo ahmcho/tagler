@@ -10,6 +10,7 @@ use App\Modules\Theme\Models\ThemeSourceRevision;
 use App\Modules\Theme\Requests\ThemeSourceNameRequest;
 use App\Modules\Theme\Requests\ThemeSourceRequest;
 use App\Modules\Theme\Support\PublicThemeView;
+use App\Modules\Theme\Support\ThemePackageReader;
 use Crud\Exceptions\ModelHasRelationsException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,7 +18,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The editor for layouts, partials, templates and content blocks. The `themes.sources` gate on the routes checks
+ * The editor for layouts, partials, templates, content blocks and assets. The `themes.sources` gate on the routes checks
  * the permission of the route's type.
  */
 class ThemeSourceController extends Controller
@@ -45,7 +46,7 @@ class ThemeSourceController extends Controller
             'theme' => ['slug' => $theme->slug, 'name' => $theme->name],
             'type' => $sourceType->value,
             'types' => collect(ThemeSourceTypeEnum::cases())
-                ->filter(fn (ThemeSourceTypeEnum $case): bool => $case !== ThemeSourceTypeEnum::Asset && (bool) $request->user()?->can($case->permission()))
+                ->filter(fn (ThemeSourceTypeEnum $case): bool => (bool) $request->user()?->can($case->permission()))
                 ->map(fn (ThemeSourceTypeEnum $case): string => $case->value)
                 ->values()
                 ->all(),
@@ -157,6 +158,10 @@ class ThemeSourceController extends Controller
     {
         if ($type === ThemeSourceTypeEnum::Template) {
             return in_array($name, PublicThemeView::TEMPLATES, true);
+        }
+
+        if ($type === ThemeSourceTypeEnum::Asset) {
+            return preg_match('#^'.ThemePackageReader::ASSET_NAME_PATTERN.'$#', $name) === 1;
         }
 
         return preg_match('/^[a-z0-9][a-z0-9-]{0,63}$/', $name) === 1;

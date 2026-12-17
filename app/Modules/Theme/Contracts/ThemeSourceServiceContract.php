@@ -83,8 +83,8 @@ interface ThemeSourceServiceContract
     public function warnings(ThemeSourceTypeEnum $type, string $body): array;
 
     /**
-     * The labels of the other sources of the theme that use this layout, partial or content block, such as
-     * `template/home`. Other types are never used by name, so they give an empty list.
+     * The labels of the other sources of the theme that use this layout, partial, content block or asset, such as
+     * `template/home`. Templates are never used by name, so they give an empty list.
      *
      * @return list<string>
      */
