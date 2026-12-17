@@ -160,7 +160,9 @@ export function DataTableHeader<Row>({
                 {hasActions && (
                     <TableHead className="text-right">
                         {actionsHeader ?? (
-                            <span className="sr-only">Actions</span>
+                            <span className="sr-only">
+                                {t('common.actions')}
+                            </span>
                         )}
                     </TableHead>
                 )}

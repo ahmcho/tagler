@@ -11,6 +11,7 @@ import type {
 import { DataTable } from '@/components/data-table';
 import { Card, CardContent } from '@/components/tailgrids/core/card';
 import { useCan } from '@/hooks/use-can';
+import { useTranslations } from '@/hooks/use-translations';
 import {
     ResourceConfirmDialog,
     createPendingConfirm,
@@ -154,6 +155,7 @@ export function ResourceIndexContent<Row>({
     bulkActions,
 }: ResourceIndexContentProps<Row>) {
     const can = useCan();
+    const t = useTranslations();
     const [pending, setPending] = useState<PendingConfirm | null>(null);
     const index = useResourceIndex({
         indexUrl,
@@ -242,14 +244,18 @@ export function ResourceIndexContent<Row>({
                         isLoading={index.isLoading}
                         sort={index.sort}
                         onSortChange={index.changeSort}
-                        actionsHeader={rowActions ? 'Actions' : undefined}
+                        actionsHeader={
+                            rowActions ? t('common.actions') : undefined
+                        }
                         can={can}
                         rowActions={dataTableRowActions}
                         pagination={{
                             currentPage: pagination.currentPage,
                             lastPage: pagination.lastPage,
                             onPageChange: index.changePage,
-                            summary: `Showing ${pagination.total} entries`,
+                            summary: t('common.total_entries', {
+                                count: pagination.total,
+                            }),
                         }}
                     />
                 </CardContent>

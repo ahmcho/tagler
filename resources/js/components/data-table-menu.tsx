@@ -10,6 +10,7 @@ import {
     DropdownMenuContent,
     DropdownMenuItem,
 } from '@/components/tailgrids/core/dropdown';
+import { useTranslations } from '@/hooks/use-translations';
 import { cn } from '@/utils/cn';
 
 const menuItemToneClasses = {
@@ -65,6 +66,7 @@ export function RowActionsMenu<Row>({
     rowActions: (row: Row) => DataTableRowAction[];
     can?: (permission: string) => boolean;
 }) {
+    const t = useTranslations();
     const actions = rowActions(row).filter((action) =>
         isPermitted(action, can),
     );
@@ -76,7 +78,7 @@ export function RowActionsMenu<Row>({
     return (
         <DropdownMenu>
             <Button
-                aria-label={`Actions for row ${String(rowId)}`}
+                aria-label={t('common.row_actions', { id: String(rowId) })}
                 variant="ghost"
                 iconOnly
             >

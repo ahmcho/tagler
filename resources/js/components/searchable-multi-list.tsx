@@ -4,6 +4,7 @@ import { Button as AriaButton } from 'react-aria-components';
 import { SearchableList } from '@/components/searchable-list';
 import type { SelectOption } from '@/components/searchable-list';
 import type { SearchPage } from '@/hooks/use-search';
+import { useTranslations } from '@/hooks/use-translations';
 
 type SearchableMultiListProps = {
     inputId: string;
@@ -28,6 +29,7 @@ export function SearchableMultiList({
     isDisabled,
     ...listProps
 }: SearchableMultiListProps) {
+    const t = useTranslations();
     const [pickCount, setPickCount] = useState(0);
 
     async function loadUnpicked(
@@ -69,7 +71,9 @@ export function SearchableMultiList({
                         >
                             {option.label}
                             <AriaButton
-                                aria-label={`Remove ${option.label}`}
+                                aria-label={t('common.remove_named', {
+                                    name: option.label,
+                                })}
                                 isDisabled={isDisabled}
                                 onPress={() =>
                                     onChange(

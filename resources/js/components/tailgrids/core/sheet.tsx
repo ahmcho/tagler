@@ -19,6 +19,7 @@ import type {
     HeadingProps,
     ModalOverlayProps,
 } from 'react-aria-components';
+import { useTranslations } from '@/hooks/use-translations';
 import { cn } from '@/utils/cn';
 
 // Sheet (root)
@@ -115,6 +116,7 @@ export function SheetContent({
     showCloseButton = true,
     ...props
 }: SheetContentProps) {
+    const t = useTranslations();
     const { className: modalClassName, ...restModalProps } = modalProps || {};
 
     return (
@@ -134,14 +136,16 @@ export function SheetContent({
                         {showCloseButton && (
                             <AriaButton
                                 onPress={close}
-                                aria-label="Close"
+                                aria-label={t('common.close')}
                                 className={cn(
                                     'absolute top-4 right-4 flex size-7 items-center justify-center rounded-md text-text-100 opacity-70 transition-opacity outline-none hover:opacity-100 focus-visible:ring-2 focus-visible:ring-primary-500 disabled:pointer-events-none [&>svg]:size-5',
                                     side === 'right' && 'sm:right-0',
                                 )}
                             >
                                 <Close />
-                                <span className="sr-only">Close</span>
+                                <span className="sr-only">
+                                    {t('common.close')}
+                                </span>
                             </AriaButton>
                         )}
                     </>

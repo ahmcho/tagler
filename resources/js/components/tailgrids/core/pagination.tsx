@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight } from '@tailgrids/icons';
 import { cva } from 'class-variance-authority';
 import type { FormEvent, ReactNode } from 'react';
 import { useId, useState } from 'react';
+import { useTranslations } from '@/hooks/use-translations';
 import { cn } from '@/utils/cn';
 import { Button } from './button';
 
@@ -109,10 +110,12 @@ export function Pagination({
     sideLayout = 'full',
     summary,
 }: PropsType) {
+    const t = useTranslations();
+
     return (
         <nav
             role="navigation"
-            aria-label="Pagination"
+            aria-label={t('common.pagination')}
             className="w-full text-sm font-medium text-text-50"
         >
             {summary && (
@@ -126,7 +129,7 @@ export function Pagination({
                         appearance="outline"
                         size="sm"
                         disabled={currentPage === 1}
-                        aria-label="Previous page"
+                        aria-label={t('common.previous_page')}
                         onClick={() => onPageChange?.(currentPage - 1)}
                         className={cn(
                             sideButtonStyles({ sideLayout, variant }),
@@ -144,7 +147,9 @@ export function Pagination({
                         />
 
                         {sideLayout !== 'icon' && (
-                            <span className="max-sm:hidden">Previous</span>
+                            <span className="max-sm:hidden">
+                                {t('common.previous')}
+                            </span>
                         )}
                     </Button>
                 </li>
@@ -195,7 +200,7 @@ export function Pagination({
                         size="sm"
                         appearance="outline"
                         disabled={currentPage === totalPages}
-                        aria-label="Next page"
+                        aria-label={t('common.next_page')}
                         onClick={() => onPageChange?.(currentPage + 1)}
                         className={cn(
                             sideButtonStyles({ sideLayout, variant }),
@@ -206,7 +211,9 @@ export function Pagination({
                         )}
                     >
                         {sideLayout !== 'icon' && (
-                            <span className="max-sm:hidden">Next</span>
+                            <span className="max-sm:hidden">
+                                {t('common.next')}
+                            </span>
                         )}
 
                         <ArrowRight
@@ -231,6 +238,7 @@ function GoToPage({
     totalPages: number;
     onPageChange?: (page: number) => void;
 }) {
+    const t = useTranslations();
     const [draftPage, setDraftPage] = useState('');
     const inputId = useId();
 
@@ -254,7 +262,7 @@ function GoToPage({
     return (
         <form onSubmit={handleSubmit} className="flex items-center gap-2">
             <label htmlFor={inputId} className="whitespace-nowrap">
-                Go to page
+                {t('common.go_to_page')}
             </label>
             <input
                 id={inputId}
@@ -266,7 +274,7 @@ function GoToPage({
                 className="h-10 w-20 rounded-lg border border-button-outline-border bg-button-outline-background px-2 text-center text-text-100 outline-none focus:ring-3 focus:ring-button-outline-focus-ring"
             />
             <Button type="submit" size="sm" appearance="outline">
-                Go
+                {t('common.go')}
             </Button>
         </form>
     );
@@ -283,9 +291,11 @@ function PaginationButton({
     onPageChange?: (page: number) => void;
     paginationVariant: PropsType['variant'];
 }) {
+    const t = useTranslations();
+
     return (
         <button
-            aria-label={`Go to page ${page}`}
+            aria-label={t('common.go_to_page_number', { page })}
             aria-current={isActive ? 'page' : undefined}
             className={cn(
                 'size-10 shrink-0 rounded-lg hover:bg-background-soft-100 aria-[current=page]:bg-background-soft-100',

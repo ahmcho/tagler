@@ -28,6 +28,7 @@ import type {
     DateValue,
 } from 'react-aria-components';
 import { buttonStyles } from '@/components/tailgrids/core/button';
+import { useTranslations } from '@/hooks/use-translations';
 import { cn } from '@/utils/cn';
 
 const calendarStyles = cva(
@@ -80,6 +81,7 @@ export interface NavButtonProps extends ComponentProps<typeof AriaButton> {
 
 export function NavButton({ slot, className, ...props }: NavButtonProps) {
     const { direction } = useLocale();
+    const t = useTranslations();
 
     return (
         <AriaButton
@@ -94,7 +96,11 @@ export function NavButton({ slot, className, ...props }: NavButtonProps) {
                 'size-9 shrink-0 rounded-full text-text-50',
                 className,
             )}
-            aria-label={slot === 'previous' ? 'Previous month' : 'Next month'}
+            aria-label={
+                slot === 'previous'
+                    ? t('common.previous_month')
+                    : t('common.next_month')
+            }
             {...props}
         >
             {slot === 'previous' ? (
@@ -119,6 +125,7 @@ export interface YearPickerProps {
 export function CalendarYearPicker({ className }: YearPickerProps) {
     const state = useContext(CalendarStateContext);
     const { locale } = useLocale();
+    const t = useTranslations();
     const [isOpen, setIsOpen] = useState(false);
     const triggerRef = useRef<HTMLButtonElement>(null);
     const listboxRef = useRef<HTMLDivElement>(null);
@@ -187,7 +194,7 @@ export function CalendarYearPicker({ className }: YearPickerProps) {
             <button
                 ref={triggerRef}
                 type="button"
-                aria-label="Select year"
+                aria-label={t('common.select_year')}
                 aria-haspopup="listbox"
                 aria-expanded={isOpen}
                 onClick={() => {
@@ -222,7 +229,7 @@ export function CalendarYearPicker({ className }: YearPickerProps) {
             >
                 <ListBox
                     ref={listboxRef}
-                    aria-label="Select year"
+                    aria-label={t('common.select_year')}
                     autoFocus
                     selectionMode="single"
                     selectedKeys={[String(currentYear)]}
@@ -317,7 +324,7 @@ export function CalendarGridHeader({ className }: { className?: string }) {
 }
 
 const calendarCellButtonStyles = cva(
-    'hover:bg-datepicker-selected-hover-background data-[selected=true]:bg-datepicker-selected-background flex size-10 items-center justify-center rounded-full text-sm font-medium text-title-50 transition forced-color-adjust-none outline-none [-webkit-tap-highlight-color:transparent] group-data-[disabled=true]:cursor-not-allowed group-data-[focus-visible=true]:ring-button-primary-focus-ring group-data-[focus-visible=true]:ring-offset-2 group-data-[focus-visible=true]:ring-offset-background-50 group-data-[outside-month=true]:pointer-events-none group-data-[outside-month=true]:text-text-200 group-data-[pressed=true]:scale-95 group-data-[today=true]:text-error-500 group-[[data-unavailable=true]:not([data-today=true])]:text-text-100 group-[&[data-disabled=true]:not([data-outside-month]):not([data-today])]:text-text-100 data-[focus-visible=true]:ring-2 data-[selected=true]:text-white-100 sm:size-11 [&[data-disabled=true]:not([data-outside-month])]:line-through',
+    'flex size-10 items-center justify-center rounded-full text-sm font-medium text-title-50 transition forced-color-adjust-none outline-none [-webkit-tap-highlight-color:transparent] group-data-[disabled=true]:cursor-not-allowed group-data-[focus-visible=true]:ring-button-primary-focus-ring group-data-[focus-visible=true]:ring-offset-2 group-data-[focus-visible=true]:ring-offset-background-50 group-data-[outside-month=true]:pointer-events-none group-data-[outside-month=true]:text-text-200 group-data-[pressed=true]:scale-95 group-data-[today=true]:text-error-500 group-[[data-unavailable=true]:not([data-today=true])]:text-text-100 group-[&[data-disabled=true]:not([data-outside-month]):not([data-today])]:text-text-100 hover:bg-datepicker-selected-hover-background data-[focus-visible=true]:ring-2 data-[selected=true]:bg-datepicker-selected-background data-[selected=true]:text-white-100 sm:size-11 [&[data-disabled=true]:not([data-outside-month])]:line-through',
 );
 
 interface CalendarCellProps extends Omit<

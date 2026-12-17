@@ -11,6 +11,7 @@ import type {
     DialogProps as AriaDialogProps,
     HeadingProps,
 } from 'react-aria-components';
+import { useTranslations } from '@/hooks/use-translations';
 import { cn } from '@/utils/cn';
 import type { ButtonProps } from './button';
 import { Button } from './button';
@@ -35,6 +36,8 @@ export function Dialog({
     children,
     ...props
 }: DialogProps) {
+    const t = useTranslations();
+
     return (
         <AriaModalOverlay
             isOpen={isOpen}
@@ -59,11 +62,13 @@ export function Dialog({
                             {showCloseButton && (
                                 <AriaButton
                                     onPress={close}
-                                    aria-label="Close"
+                                    aria-label={t('common.close')}
                                     className="absolute top-4 right-4 flex size-11 items-center justify-center rounded-lg text-text-100 opacity-70 transition-opacity outline-none hover:opacity-100 focus-visible:ring-2 focus-visible:ring-primary-500 disabled:pointer-events-none [&>svg]:size-6"
                                 >
                                     <Close />
-                                    <span className="sr-only">Close</span>
+                                    <span className="sr-only">
+                                        {t('common.close')}
+                                    </span>
                                 </AriaButton>
                             )}
                         </>

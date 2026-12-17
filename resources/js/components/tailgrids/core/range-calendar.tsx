@@ -27,6 +27,7 @@ import type {
     RangeValue,
 } from 'react-aria-components';
 import { buttonStyles } from '@/components/tailgrids/core/button';
+import { useTranslations } from '@/hooks/use-translations';
 import { cn } from '@/utils/cn';
 
 const rangeCalendarStyles = cva(
@@ -91,6 +92,7 @@ export function RangeNavButton({
     ...props
 }: RangeNavButtonProps) {
     const { direction } = useLocale();
+    const t = useTranslations();
 
     return (
         <AriaButton
@@ -105,7 +107,11 @@ export function RangeNavButton({
                 'size-8 shrink-0 rounded-full text-text-50 sm:size-9',
                 className,
             )}
-            aria-label={slot === 'previous' ? 'Previous month' : 'Next month'}
+            aria-label={
+                slot === 'previous'
+                    ? t('common.previous_month')
+                    : t('common.next_month')
+            }
             {...props}
         >
             {slot === 'previous' ? (
@@ -317,6 +323,7 @@ type YearPickerProps = {
 export function RangeCalendarYearPicker({ className }: YearPickerProps) {
     const state = useContext(RangeCalendarStateContext);
     const { locale } = useLocale();
+    const t = useTranslations();
     const [isOpen, setIsOpen] = useState(false);
     const triggerRef = useRef<HTMLButtonElement>(null);
     const listboxRef = useRef<HTMLDivElement>(null);
@@ -390,7 +397,7 @@ export function RangeCalendarYearPicker({ className }: YearPickerProps) {
             <button
                 ref={triggerRef}
                 type="button"
-                aria-label="Select year"
+                aria-label={t('common.select_year')}
                 aria-haspopup="listbox"
                 aria-expanded={isOpen}
                 onClick={() => {
@@ -425,7 +432,7 @@ export function RangeCalendarYearPicker({ className }: YearPickerProps) {
             >
                 <ListBox
                     ref={listboxRef}
-                    aria-label="Select year"
+                    aria-label={t('common.select_year')}
                     autoFocus
                     selectionMode="single"
                     selectedKeys={[String(currentYear)]}
