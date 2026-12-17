@@ -13,16 +13,14 @@ use Symfony\Component\HttpFoundation\Response;
 use Twig\Error\Error;
 
 /**
- * Sends a public page. The active theme renders it with Twig when it has the source. Otherwise the plain React view
- * renders it.
+ * Sends a public page, rendered by the active theme with Twig. With no active theme the site is unavailable (503). A
+ * source the theme lacks is a render error.
  *
  * A logged-in admin who started a theme preview sees the previewed theme and its unsaved sources instead, with a bar
  * to leave the preview. A render error then shows its source and line; outside a preview it is a plain server error.
  *
  * Template keys: `page` renders the page's layout (`default` when the theme lacks it); `home`, `blog-index`,
  * `blog-post` and `404` render the template of that name, which extends the `layout` variable.
- *
- * ponytail: the React fallback goes with the React public path in #17; then a missing source is a render error.
  */
 final class PublicThemeView
 {
@@ -43,22 +41,21 @@ final class PublicThemeView
     /**
      * @param  array<string, mixed>  $props  The public props: `page` and, by page type, `body`, `children`, `posts`, `post` and `pagination`
      */
-    public function respond(Request $request, string $templateKey, array $props, string $fallbackComponent, int $status = Response::HTTP_OK): Response
+    public function respond(Request $request, string $templateKey, array $props, int $status = Response::HTTP_OK): Response
     {
         $preview = $this->preview($request);
         $theme = $preview === null ? $this->themes->activeTheme() : $preview['theme'];
-        $layout = $theme !== null && $theme->has(ThemeSourceTypeEnum::Layout, (string) ($props['page']['layout'] ?? ''))
+
+        if ($theme === null) {
+            abort(Response::HTTP_SERVICE_UNAVAILABLE);
+        }
+
+        $layout = $theme->has(ThemeSourceTypeEnum::Layout, (string) ($props['page']['layout'] ?? ''))
             ? (string) $props['page']['layout']
             : self::DEFAULT_LAYOUT;
         [$type, $name] = $templateKey === 'page'
             ? [ThemeSourceTypeEnum::Layout, $layout]
             : [ThemeSourceTypeEnum::Template, $templateKey];
-
-        if ($theme === null || ! $theme->has($type, $name)) {
-            $response = $this->react($request, $fallbackComponent, $props, $status);
-
-            return $preview === null ? $response : $this->asPreview($response);
-        }
 
         // A visit from a React page (a link or a prefetch) cannot show Twig HTML, so it becomes a full page load.
         if ($request->header('X-Inertia') !== null) {
@@ -135,17 +132,5 @@ final class PublicThemeView
         $response->headers->set('Cache-Control', 'no-store, private');
 
         return $response;
-    }
-
-    /**
-     * @param  array<string, mixed>  $props
-     */
-    private function react(Request $request, string $component, array $props, int $status): Response
-    {
-        Inertia::setRootView('public');
-
-        return Inertia::render($component, [...$props, 'theme' => ['tokens' => $this->themes->activeTokens()]])
-            ->toResponse($request)
-            ->setStatusCode($status);
     }
 }

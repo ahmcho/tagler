@@ -20,10 +20,6 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class PublicBlogController extends Controller
 {
-    public const string INDEX_VIEW = 'blog/public/index';
-
-    public const string POST_VIEW = 'blog/public/show';
-
     public function __construct(
         private readonly PublicBlogProps $props,
         private readonly PublicThemeView $view,
@@ -65,7 +61,7 @@ class PublicBlogController extends Controller
 
         $request->attributes->set(CountPostView::POST_ATTRIBUTE, $post->id);
 
-        return $this->view->respond($request, 'blog-post', $this->props->forPost($post, $locale), self::POST_VIEW);
+        return $this->view->respond($request, 'blog-post', $this->props->forPost($post, $locale));
     }
 
     /**
@@ -83,6 +79,6 @@ class PublicBlogController extends Controller
             return PublicNotFoundController::response($request);
         }
 
-        return $this->view->respond($request, 'blog-index', $listProps, self::INDEX_VIEW);
+        return $this->view->respond($request, 'blog-index', $listProps);
     }
 }

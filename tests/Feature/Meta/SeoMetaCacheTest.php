@@ -3,10 +3,11 @@
 use App\Modules\Media\Models\Media;
 use App\Modules\Meta\Models\SeoMeta;
 use App\Modules\Settings\Services\Contracts\SettingServiceContract;
-use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\PageFixtures;
+use Tests\Support\ThemeFixtures;
 
 beforeEach(function (): void {
+    ThemeFixtures::activateProbe();
     $this->page = PageFixtures::create([], ['locale' => 'en', 'title' => 'News', 'slug' => 'news', 'path' => 'news']);
     $this->image = Media::factory()->public()->create(['mime_type' => 'image/png', 'size' => 1000, 'alt_text' => 'Old alt']);
 });
@@ -18,13 +19,7 @@ beforeEach(function (): void {
  */
 function cachedSeo(): array
 {
-    $seo = [];
-
-    test()->get('/en/news')->assertInertia(function (Assert $page) use (&$seo): void {
-        $seo = $page->toArray()['props']['page']['seo'];
-    });
-
-    return $seo;
+    return ThemeFixtures::context(test()->get('/en/news')->assertOk())['page']['seo'];
 }
 
 test('saving and deleting meta clears the cached page', function (): void {

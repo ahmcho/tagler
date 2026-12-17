@@ -1,20 +1,21 @@
 <?php
 
 use App\Modules\Pages\Enums\PageStatusEnum;
-use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\PageFixtures;
+use Tests\Support\ThemeFixtures;
 
 beforeEach(function (): void {
     $this->locale = config('app.locale');
+    ThemeFixtures::activateProbe();
 });
 
 test('the public page passes the sanitised body to the view', function (): void {
     PageFixtures::create([], ['locale' => $this->locale, 'slug' => 'about', 'path' => 'about', 'body' => '<p>Hello</p>']);
 
-    $this->get("/{$this->locale}/about")
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('body', '<p>Hello</p>')
-            ->where('children', []));
+    $context = ThemeFixtures::context($this->get("/{$this->locale}/about"));
+
+    expect($context['body'])->toBe('<p>Hello</p>')
+        ->and($context['children'])->toBe([]);
 });
 
 test('the children list holds only live children in the current locale, sorted by title', function (): void {
@@ -26,26 +27,25 @@ test('the children list holds only live children in the current locale, sorted b
         ['locale' => $this->locale, 'slug' => 'hidden', 'path' => 'services/hidden', 'title' => 'Hidden'],
     );
 
-    $this->get("/{$this->locale}/services")
-        ->assertInertia(fn (Assert $page) => $page
-            ->has('children', 2)
-            ->where('children.0.title', 'Design')
-            ->where('children.0.url', "/{$this->locale}/services/design")
-            ->where('children.1.title', 'Web'));
+    $children = ThemeFixtures::context($this->get("/{$this->locale}/services"))['children'];
+
+    expect($children)->toHaveCount(2)
+        ->and($children[0]['title'])->toBe('Design')
+        ->and($children[0]['url'])->toBe("/{$this->locale}/services/design")
+        ->and($children[1]['title'])->toBe('Web');
 });
 
 test('the not-found page has no body and no children', function (): void {
-    $this->get('/missing-page')
-        ->assertNotFound()
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('body', null)
-            ->where('children', []));
+    $context = ThemeFixtures::context($this->get('/missing-page')->assertNotFound());
+
+    expect($context['body'])->toBeNull()
+        ->and($context['children'])->toBe([]);
 });
 
 test('a markdown body is rendered to html for the visitor', function (): void {
     PageFixtures::create([], ['locale' => $this->locale, 'slug' => 'notes', 'path' => 'notes', 'body' => "## Notes\n\n- [x] first\n", 'body_format' => 'markdown']);
 
-    $this->get("/{$this->locale}/notes")
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('body', fn (string $body): bool => str_contains($body, '<h2 id="notes">Notes</h2>') && str_contains($body, 'type="checkbox"')));
+    expect(ThemeFixtures::context($this->get("/{$this->locale}/notes"))['body'])
+        ->toContain('<h2 id="notes">Notes</h2>')
+        ->toContain('type="checkbox"');
 });

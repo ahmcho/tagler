@@ -47,6 +47,6 @@ class PublicPageController extends Controller
         return $view->respond($request, $components->templateFor($page), [
             ...$props->forTranslation($translation),
             'children' => $children->forTranslation($translation),
-        ], PageComponentResolver::PAGE_VIEW);
+        ]);
     }
 }

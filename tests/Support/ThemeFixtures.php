@@ -4,9 +4,11 @@ namespace Tests\Support;
 
 use App\Modules\Theme\Contracts\ThemeServiceContract;
 use App\Modules\Theme\Models\Theme;
+use App\Modules\Theme\Support\PublicThemeView;
 use App\Modules\Theme\Support\ThemePackageReader;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 
 /**
  * Writes theme packages into a temporary folder and installs them for tests. The manifest is written as given, so
@@ -81,6 +83,45 @@ final class ThemeFixtures
     public static function installDefault(): Theme
     {
         return self::installFolder(app_path('Modules/Theme/themes/default'));
+    }
+
+    /**
+     * Installs and activates the bundled default theme. Public pages need an active theme.
+     */
+    public static function activateDefault(): Theme
+    {
+        $theme = self::installDefault();
+        app(ThemeServiceContract::class)->activate($theme->slug);
+
+        return $theme;
+    }
+
+    /**
+     * Installs and activates a theme whose layout and templates print their Twig context as JSON. Read it with
+     * `context()`.
+     */
+    public static function activateProbe(): Theme
+    {
+        $root = self::root();
+        $probe = '{{ _context|json_encode|raw }}';
+        $theme = self::install($root, 'probe', [
+            'layouts/default.twig' => $probe,
+            ...array_fill_keys(array_map(fn (string $key): string => "templates/{$key}.twig", PublicThemeView::TEMPLATES), $probe),
+        ]);
+        self::remove($root);
+        app(ThemeServiceContract::class)->activate($theme->slug);
+
+        return $theme;
+    }
+
+    /**
+     * The Twig context of a response from the probe theme.
+     *
+     * @return array<string, mixed>
+     */
+    public static function context(TestResponse $response): array
+    {
+        return json_decode((string) $response->getContent(), true, flags: JSON_THROW_ON_ERROR);
     }
 
     public static function remove(string $root): void

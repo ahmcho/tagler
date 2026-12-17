@@ -294,18 +294,6 @@ class ThemeService implements ThemeServiceContract
     }
 
     /**
-     * The CSS custom properties of the active theme, or none when no theme is active.
-     *
-     * @return array<string, string>
-     */
-    public function activeTokens(): array
-    {
-        $theme = $this->activeTheme();
-
-        return $theme === null ? [] : $this->tokensFor($theme);
-    }
-
-    /**
      * The CSS custom properties of any installed theme, with its saved values. Used by the preview.
      *
      * @return array<string, string>

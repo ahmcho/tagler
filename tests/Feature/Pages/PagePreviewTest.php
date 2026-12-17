@@ -7,12 +7,13 @@ use App\Modules\Pages\Models\Page;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
-use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\PageFixtures;
+use Tests\Support\ThemeFixtures;
 
 beforeEach(function (): void {
     (new RolesAndPermissionsSeeder)->run();
     $this->locale = config('app.locale');
+    ThemeFixtures::activateDefault();
 });
 
 /**
@@ -43,9 +44,7 @@ test('a draft page shows in preview with a valid signed link', function (): void
 
     $this->get(signedPreviewUrl($page, config('app.locale')))
         ->assertOk()
-        ->assertInertia(fn (Assert $inertia) => $inertia
-            ->component('pages/public/show')
-            ->where('page.title', 'Draft preview'));
+        ->assertSee('<h1>Draft preview</h1>', false);
 });
 
 test('a preview response is never indexed and never cached', function (): void {

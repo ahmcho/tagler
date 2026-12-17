@@ -5,6 +5,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\ThemeFixtures;
 
 test('a signed-in user switches the admin language for the account and the session', function (): void {
     $user = User::factory()->create();
@@ -65,9 +66,10 @@ test('the public site keeps its own locale', function (): void {
 });
 
 test('the public site gets no admin strings or languages', function (): void {
+    ThemeFixtures::activateDefault();
+
     $this->get('/en/missing')
         ->assertNotFound()
-        ->assertInertia(fn (AssertableInertia $page) => $page
-            ->missing('translations')
-            ->missing('supportedLocales'));
+        ->assertDontSee('data-page', false)
+        ->assertDontSee('supportedLocales', false);
 });

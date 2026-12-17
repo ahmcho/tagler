@@ -3,6 +3,11 @@
 use App\Modules\Meta\Models\SeoMeta;
 use App\Modules\Pages\Support\PagePath;
 use Tests\Support\PageFixtures;
+use Tests\Support\ThemeFixtures;
+
+beforeEach(function (): void {
+    ThemeFixtures::activateDefault();
+});
 
 /**
  * The canonical address is built from the configured site address, not from the request host.
@@ -21,7 +26,7 @@ test('each locale is its own canonical URL', function (): void {
     expect($html)
         ->toContain('<link rel="canonical" href="'.siteUrlFor('/az/haqqimizda').'"')
         ->toContain('<meta property="og:url" content="'.siteUrlFor('/az/haqqimizda').'"')
-        ->toContain('<title data-inertia="">Haqqımızda</title>')
+        ->toContain('<title>Haqqımızda</title>')
         ->toContain('<meta property="og:title" content="Haqqımızda"');
 });
 
@@ -76,7 +81,7 @@ test('a page without a default-locale translation is still its own canonical URL
         ->toContain('<link rel="canonical" href="'.siteUrlFor('/az/yalniz').'"')
         ->toContain('hreflang="ru"')
         ->not->toContain('x-default')
-        ->toContain('<title data-inertia="">Yalnız</title>');
+        ->toContain('<title>Yalnız</title>');
 });
 
 test('the description and Open Graph description come from the SEO description', function (): void {
@@ -86,14 +91,14 @@ test('the description and Open Graph description come from the SEO description',
     $html = $this->get('/en/services')->assertOk()->getContent();
 
     expect($html)
-        ->toContain('<meta name="description" content="What we build" data-inertia="description">')
-        ->toContain('<meta property="og:description" content="What we build" data-inertia="og:description">');
+        ->toContain('<meta name="description" content="What we build">')
+        ->toContain('<meta property="og:description" content="What we build">');
 });
 
-test('the page props carry the canonical URL for the client', function (): void {
+test('the head has the canonical URL of the page', function (): void {
     PageFixtures::create(['status' => 'published'], ['locale' => 'en', 'title' => 'Contact', 'slug' => 'contact', 'path' => 'contact']);
 
-    $this->get('/en/contact')->assertInertia(fn ($page) => $page->where('page.canonical_url', siteUrlFor('/en/contact')));
+    $this->get('/en/contact')->assertSee('<link rel="canonical" href="'.siteUrlFor('/en/contact').'">', false);
 });
 
 test('the Open Graph locale combines the language with the locale country', function (): void {
@@ -101,17 +106,17 @@ test('the Open Graph locale combines the language with the locale country', func
 
     $html = $this->get('/en/locale-page')->assertOk()->getContent();
 
-    expect($html)->toContain('<meta property="og:locale" content="en_GB" data-inertia="og:locale">');
+    expect($html)->toContain('<meta property="og:locale" content="en_GB">');
 });
 
 test('a not-found page has a server-rendered title in the request language', function (): void {
     $html = $this->get('/en/no-such-page')->assertNotFound()->getContent();
 
-    expect($html)->toContain('<title data-inertia="">Page not found</title>');
+    expect($html)->toContain('<title>Page not found</title>');
 });
 
 test('a not-found page under a locale prefix uses that locale for its title', function (): void {
     $html = $this->get('/az/no-such-page')->assertNotFound()->getContent();
 
-    expect($html)->toContain('<title data-inertia="">Səhifə tapılmadı</title>');
+    expect($html)->toContain('<title>Səhifə tapılmadı</title>');
 });

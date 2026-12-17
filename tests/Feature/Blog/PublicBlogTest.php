@@ -8,24 +8,31 @@ use App\Modules\Blog\Models\Tag;
 use App\Modules\Media\Models\Media;
 use App\Modules\Settings\Enums\SettingKeyEnum;
 use App\Modules\Settings\Services\Contracts\SettingServiceContract;
-use App\Modules\Theme\Contracts\ThemeServiceContract;
-use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\ThemeFixtures;
 
 beforeEach(function (): void {
     $this->locale = config('app.locale');
+    ThemeFixtures::activateProbe();
 });
+
+/**
+ * The Twig context of a public blog URL, rendered by the probe theme.
+ *
+ * @return array<string, mixed>
+ */
+function blogContext(string $url): array
+{
+    return ThemeFixtures::context(test()->get($url)->assertOk());
+}
 
 test('a live post is served at /{locale}/blog/{slug} with its head values', function (): void {
     Post::factory()->withTranslation($this->locale, ['title' => 'Hello', 'slug' => 'hello'])->create(['view_count' => 3]);
 
-    $this->get("/{$this->locale}/blog/hello")
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('blog/public/show')
-            ->where('page.title', 'Hello')
-            ->where('page.seo.og_type', 'article')
-            ->where('post.view_count', 3));
+    $context = blogContext("/{$this->locale}/blog/hello");
+
+    expect(data_get($context, 'page.title'))->toBe('Hello')
+        ->and(data_get($context, 'page.seo.og_type'))->toBe('article')
+        ->and(data_get($context, 'post.view_count'))->toBe(3);
 });
 
 test('a draft or a missing post is a 404', function (): void {
@@ -40,13 +47,11 @@ test('the list shows live posts newest first and 404s past the last page', funct
     Post::factory()->withTranslation($this->locale, ['title' => 'New', 'slug' => 'new'])->create(['publish_date' => now()->subDay()]);
     Post::factory()->draft()->withTranslation($this->locale, ['slug' => 'hidden'])->create();
 
-    $this->get("/{$this->locale}/blog")
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('blog/public/index')
-            ->where('page.path', 'blog')
-            ->has('posts', 2)
-            ->where('posts.0.title', 'New'));
+    $context = blogContext("/{$this->locale}/blog");
+
+    expect(data_get($context, 'page.path'))->toBe('blog')
+        ->and($context['posts'])->toHaveCount(2)
+        ->and(data_get($context, 'posts.0.title'))->toBe('New');
 
     $this->get("/{$this->locale}/blog?page=5")->assertNotFound();
 });
@@ -57,16 +62,15 @@ test('the series box counts only live parts', function (): void {
     Post::factory()->draft()->withTranslation($this->locale, ['slug' => 'hidden'])->create(['series_id' => $series->id, 'series_position' => 2]);
     Post::factory()->withTranslation($this->locale, ['slug' => 'three'])->create(['series_id' => $series->id, 'series_position' => 3]);
 
-    $this->get("/{$this->locale}/blog/three")
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('post.series.title', 'Basics')
-            ->has('post.series.parts', 2)
-            ->where('post.series.parts.1.current', true));
+    $series = blogContext("/{$this->locale}/blog/three")['post']['series'];
+
+    expect($series['title'])->toBe('Basics')
+        ->and($series['parts'])->toHaveCount(2)
+        ->and($series['parts'][1]['current'])->toBeTrue();
 });
 
 test('the active theme renders the blog with its blog templates', function (): void {
-    ThemeFixtures::installDefault();
-    app(ThemeServiceContract::class)->activate('default');
+    ThemeFixtures::activateDefault();
     Post::factory()->withTranslation($this->locale, ['slug' => 'hello', 'title' => 'Hello post'])->create();
 
     $this->get("/{$this->locale}/blog")
@@ -108,11 +112,11 @@ test('the list and a post use the words of the requested locale', function (): v
     $other = collect(config('app.supported_locales'))->pluck('code')->first(fn (string $code): bool => $code !== config('app.locale'));
     Post::factory()->withTranslation($other, ['slug' => 'salam'])->create();
 
-    $this->get("/{$other}/blog")->assertInertia(fn (Assert $page) => $page
-        ->where('page.title', trans('blog.public.index_title', [], $other))
-        ->where('labels.read_more', trans('blog.public.read_more', [], $other)));
-    $this->get("/{$other}/blog/salam")->assertInertia(fn (Assert $page) => $page
-        ->where('labels.about_author', trans('blog.public.about_author', [], $other)));
+    $list = blogContext("/{$other}/blog");
+
+    expect(data_get($list, 'page.title'))->toBe(trans('blog.public.index_title', [], $other))
+        ->and(data_get($list, 'labels.read_more'))->toBe(trans('blog.public.read_more', [], $other))
+        ->and(data_get(blogContext("/{$other}/blog/salam"), 'labels.about_author'))->toBe(trans('blog.public.about_author', [], $other));
 });
 
 test('the Russian view label uses the right plural form', function (int $count, string $label): void {
@@ -131,14 +135,13 @@ test('a post shows its cover and its author box with the avatar and the bio of t
     $post = Post::factory()->withTranslation($this->locale, ['title' => 'Hello', 'slug' => 'hello'])->create(['author_id' => $author->id]);
     $post->attachSingle(Post::COVER_COLLECTION, Media::factory()->public()->create(['mime_type' => 'image/png', 'alt_text' => 'A green field']));
 
-    $this->get("/{$this->locale}/blog/hello")
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('post.cover.alt', 'A green field')
-            ->where('post.author.name', 'Aysel')
-            ->where('post.author.bio', 'Writes code.')
-            ->where('post.author.avatar.alt', 'Aysel')
-            ->whereType('post.author.avatar.url', 'string'));
+    $post = blogContext("/{$this->locale}/blog/hello")['post'];
+
+    expect(data_get($post, 'cover.alt'))->toBe('A green field')
+        ->and(data_get($post, 'author.name'))->toBe('Aysel')
+        ->and(data_get($post, 'author.bio'))->toBe('Writes code.')
+        ->and(data_get($post, 'author.avatar.alt'))->toBe('Aysel')
+        ->and(data_get($post, 'author.avatar.url'))->toBeString();
 });
 
 describe('categories and tags', function (): void {
@@ -155,16 +158,14 @@ describe('categories and tags', function (): void {
         Post::factory()->withTranslation($this->locale, ['slug' => 'out'])->create();
         $base = rtrim(config('app.url'), '/');
 
-        $this->get("/{$this->locale}/blog/category/news")
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('blog/public/index')
-                ->where('page.title', 'News')
-                ->where('page.path', 'blog/category/news')
-                ->where('page.canonical_url', "{$base}/{$this->locale}/blog/category/news")
-                ->where('page.alternates', fn ($alternates) => collect($alternates)->pluck('url')->contains("{$base}/{$this->other}/blog/category/xeber"))
-                ->has('posts', 1)
-                ->where('posts.0.title', 'In'));
+        $context = blogContext("/{$this->locale}/blog/category/news");
+
+        expect(data_get($context, 'page.title'))->toBe('News')
+            ->and(data_get($context, 'page.path'))->toBe('blog/category/news')
+            ->and(data_get($context, 'page.canonical_url'))->toBe("{$base}/{$this->locale}/blog/category/news")
+            ->and(collect(data_get($context, 'page.alternates'))->pluck('url'))->toContain("{$base}/{$this->other}/blog/category/xeber")
+            ->and($context['posts'])->toHaveCount(1)
+            ->and(data_get($context, 'posts.0.title'))->toBe('In');
     });
 
     test('a category or tag page is a 404 for an unknown slug, a slug of another locale or a page past the end', function (): void {
@@ -186,11 +187,11 @@ describe('categories and tags', function (): void {
         ]);
         Post::factory()->withTranslation($this->locale, ['slug' => 'untagged'])->create();
 
-        $this->get("/{$this->locale}/blog/tag/php")
-            ->assertInertia(fn (Assert $page) => $page
-                ->has('posts', 1)
-                ->where('pagination.last_page', 2)
-                ->where('pagination.next_url', "/{$this->locale}/blog/tag/php?page=2"));
+        $context = blogContext("/{$this->locale}/blog/tag/php");
+
+        expect($context['posts'])->toHaveCount(1)
+            ->and(data_get($context, 'pagination.last_page'))->toBe(2)
+            ->and(data_get($context, 'pagination.next_url'))->toBe("/{$this->locale}/blog/tag/php?page=2");
     });
 
     test('a post links the categories and tags that exist in its locale', function (): void {
@@ -201,10 +202,10 @@ describe('categories and tags', function (): void {
         ]);
         $post->tags()->attach(Tag::factory()->withName($this->locale, 'PHP', 'php')->create());
 
-        $this->get("/{$this->locale}/blog/hello")
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('post.categories', [['name' => 'News', 'url' => "/{$this->locale}/blog/category/news"]])
-                ->where('post.tags', [['name' => 'PHP', 'url' => "/{$this->locale}/blog/tag/php"]]));
+        $post = blogContext("/{$this->locale}/blog/hello")['post'];
+
+        expect($post['categories'])->toBe([['name' => 'News', 'url' => "/{$this->locale}/blog/category/news"]])
+            ->and($post['tags'])->toBe([['name' => 'PHP', 'url' => "/{$this->locale}/blog/tag/php"]]);
     });
 });
 
@@ -227,14 +228,14 @@ describe('related posts', function (): void {
         $make('newest-unrelated', 2);
         $make('draft-two-tags', 3, [$php, $laravel], [], Post::factory()->draft()->withTranslation($this->locale, ['slug' => 'draft-two-tags'])->create());
 
-        $this->get("/{$this->locale}/blog/current")
-            ->assertInertia(fn (Assert $page) => $page->where('post.related', fn ($related) => collect($related)->pluck('title')->all() === ['two-tags', 'one-tag-and-category', 'one-tag-old']));
+        expect(collect(blogContext("/{$this->locale}/blog/current")['post']['related'])->pluck('title')->all())
+            ->toBe(['two-tags', 'one-tag-and-category', 'one-tag-old']);
 
         $current->tags()->detach();
         $current->categories()->detach();
 
-        $this->get("/{$this->locale}/blog/current")
-            ->assertInertia(fn (Assert $page) => $page->where('post.related', fn ($related) => collect($related)->pluck('title')->all() === ['newest-unrelated', 'one-tag-old', 'one-tag-and-category']));
+        expect(collect(blogContext("/{$this->locale}/blog/current")['post']['related'])->pluck('title')->all())
+            ->toBe(['newest-unrelated', 'one-tag-old', 'one-tag-and-category']);
     });
 
     test('previous and next follow the list order and keep a fixed order for posts with the same publish moment', function (): void {
@@ -245,18 +246,16 @@ describe('related posts', function (): void {
         Post::factory()->draft()->withTranslation($this->locale, ['slug' => 'draft'])->create();
         Post::factory()->withTranslation($this->locale, ['title' => 'Newer', 'slug' => 'newer'])->create();
 
-        $this->get("/{$this->locale}/blog/same-a")
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('post.previous.title', 'Older')
-                ->where('post.next.title', 'Same B'));
+        $sameA = blogContext("/{$this->locale}/blog/same-a")['post'];
+        $sameB = blogContext("/{$this->locale}/blog/same-b")['post'];
+        $oldest = blogContext("/{$this->locale}/blog/older")['post'];
 
-        $this->get("/{$this->locale}/blog/same-b")
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('post.previous.title', 'Same A')
-                ->where('post.next.title', 'Newer'));
-
-        $this->get("/{$this->locale}/blog/older")
-            ->assertInertia(fn (Assert $page) => $page->where('post.previous', null)->where('post.next.title', 'Same A'));
+        expect(data_get($sameA, 'previous.title'))->toBe('Older')
+            ->and(data_get($sameA, 'next.title'))->toBe('Same B')
+            ->and(data_get($sameB, 'previous.title'))->toBe('Same A')
+            ->and(data_get($sameB, 'next.title'))->toBe('Newer')
+            ->and($oldest['previous'])->toBeNull()
+            ->and(data_get($oldest, 'next.title'))->toBe('Same A');
 
         expect($first->id)->toBeLessThan($second->id)->and($older->id)->toBeLessThan($first->id);
     });
@@ -296,16 +295,18 @@ describe('feed and article head', function (): void {
         ]);
         $post->tags()->attach(Tag::factory()->withName($this->locale, 'PHP', 'php')->create());
 
-        $response = $this->get("/{$this->locale}/blog/hello")
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('page.article.author', 'Aysel')
-                ->where('page.article.section', 'Apple')
-                ->where('page.article.tags', ['PHP'])
-                ->where('page.json_ld.@type', 'BlogPosting')
-                ->where('page.json_ld.headline', 'Hi </script><b>x')
-                ->where('page.json_ld.author.name', 'Aysel')
-                ->where('page.feed.url', rtrim(config('app.url'), '/')."/{$this->locale}/blog/feed.xml"));
-        $html = $response->getContent();
+        $page = blogContext("/{$this->locale}/blog/hello")['page'];
+
+        expect(data_get($page, 'article.author'))->toBe('Aysel')
+            ->and(data_get($page, 'article.section'))->toBe('Apple')
+            ->and(data_get($page, 'article.tags'))->toBe(['PHP'])
+            ->and(data_get($page, 'json_ld.@type'))->toBe('BlogPosting')
+            ->and(data_get($page, 'json_ld.headline'))->toBe('Hi </script><b>x')
+            ->and(data_get($page, 'json_ld.author.name'))->toBe('Aysel')
+            ->and(data_get($page, 'feed.url'))->toBe(rtrim(config('app.url'), '/')."/{$this->locale}/blog/feed.xml");
+
+        ThemeFixtures::activateDefault();
+        $html = $this->get("/{$this->locale}/blog/hello")->assertOk()->getContent();
 
         expect(substr_count($html, 'application/rss+xml'))->toBe(1)
             ->and(substr_count($html, 'application/ld+json'))->toBe(1)
@@ -314,10 +315,9 @@ describe('feed and article head', function (): void {
     });
 
     test('a list page links the feed and has no article tags', function (): void {
-        $this->get("/{$this->locale}/blog")
-            ->assertInertia(fn (Assert $page) => $page
-                ->has('page.feed.url')
-                ->missing('page.article')
-                ->missing('page.json_ld'));
+        $page = blogContext("/{$this->locale}/blog")['page'];
+
+        expect(data_get($page, 'feed.url'))->not->toBeNull()
+            ->and($page)->not->toHaveKeys(['article', 'json_ld']);
     });
 });

@@ -23,7 +23,7 @@ class PostPreviewController extends Controller
 
         app()->setLocale($locale);
 
-        $response = $view->respond($request, 'blog-post', $props->forPost($post, $locale, cached: false), PublicBlogController::POST_VIEW);
+        $response = $view->respond($request, 'blog-post', $props->forPost($post, $locale, cached: false));
 
         $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
         $response->headers->set('Cache-Control', 'no-store, private');

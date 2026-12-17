@@ -5,13 +5,14 @@ use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
 use App\Modules\Auth\Models\Role;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
-use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\PageFixtures;
+use Tests\Support\ThemeFixtures;
 
 beforeEach(function (): void {
     (new RolesAndPermissionsSeeder)->run();
 
     $this->locale = config('app.locale');
+    ThemeFixtures::activateDefault();
 });
 
 /**
@@ -38,31 +39,31 @@ test('a cached page keeps its props until the clear cache button is pressed', fu
     PageFixtures::create([], ['locale' => $this->locale, 'slug' => 'about', 'path' => 'about', 'body' => '<p>Old</p>']);
 
     $this->get("/{$this->locale}/about")
-        ->assertInertia(fn (Assert $page) => $page->where('body', '<p>Old</p>'));
+        ->assertSee('<p>Old</p>', false);
 
     PageFixtures::rows()->where('field', 'body')->where('value', '<p>Old</p>')->update(['value' => '<p>New</p>']);
 
     $this->get("/{$this->locale}/about")
-        ->assertInertia(fn (Assert $page) => $page->where('body', '<p>Old</p>'));
+        ->assertSee('<p>Old</p>', false);
 
     $this->actingAs(cacheUser(['pages.clear-cache']))
         ->post(route('pages.clear-cache'))
         ->assertSessionHas('status', __('pages.messages.cache_cleared'));
 
     $this->get("/{$this->locale}/about")
-        ->assertInertia(fn (Assert $page) => $page->where('body', '<p>New</p>'));
+        ->assertSee('<p>New</p>', false);
 });
 
 test('saving a translation clears its cached props without the button', function (): void {
     $page = PageFixtures::create([], ['locale' => $this->locale, 'slug' => 'news', 'path' => 'news', 'body' => '<p>Old</p>']);
 
     $this->get("/{$this->locale}/news")
-        ->assertInertia(fn (Assert $page) => $page->where('body', '<p>Old</p>'));
+        ->assertSee('<p>Old</p>', false);
 
     $page->syncTranslations([$this->locale => ['body' => '<p>Saved</p>']]);
 
     $this->get("/{$this->locale}/news")
-        ->assertInertia(fn (Assert $page) => $page->where('body', '<p>Saved</p>'));
+        ->assertSee('<p>Saved</p>', false);
 });
 
 test('the preview always shows the saved body, not the cached one', function (): void {
@@ -75,5 +76,5 @@ test('the preview always shows the saved body, not the cached one', function ():
     $previewUrl = URL::temporarySignedRoute('pages.preview.show', now()->addMinutes(30), ['page' => $page, 'locale' => $this->locale]);
 
     $this->get($previewUrl)
-        ->assertInertia(fn (Assert $inertia) => $inertia->where('body', '<p>New</p>'));
+        ->assertSee('<p>New</p>', false);
 });

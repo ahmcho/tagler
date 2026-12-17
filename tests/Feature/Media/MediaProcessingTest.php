@@ -10,6 +10,7 @@ use App\Modules\Media\Services\MediaProcessingService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Tests\Support\ThemeFixtures;
 
 beforeEach(function (): void {
     (new RolesAndPermissionsSeeder)->run();
@@ -82,6 +83,7 @@ test('a private thumbnail is served only to users who can view the file', functi
 });
 
 test('an unknown conversion name is not found', function (): void {
+    ThemeFixtures::activateDefault();
     $media = Media::factory()->create(['metadata' => []]);
 
     $this->actingAs($this->admin)->get('/admin/media/files/'.$media->uuid.'/conversions/huge')->assertNotFound();

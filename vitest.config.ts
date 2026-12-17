@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
 /**
- * Unit tests for the frontend theme runtime. Only the React plugin and the `@` alias are loaded, so the Laravel
+ * Unit tests for the frontend. Only the React plugin and the `@` alias are loaded, so the Laravel
  * and Wayfinder plugins from vite.config.ts do not run during tests.
  */
 export default defineConfig({

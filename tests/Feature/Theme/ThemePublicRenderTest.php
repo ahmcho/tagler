@@ -9,7 +9,6 @@ use App\Modules\Theme\Enums\ThemeSourceTypeEnum;
 use App\Modules\Theme\Models\Theme;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\URL;
-use Inertia\Testing\AssertableInertia as Assert;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Support\PageFixtures;
 use Tests\Support\ThemeFixtures;
@@ -47,7 +46,7 @@ test('the homepage at the root and at the locale renders the theme home template
         ->assertHeader('Content-Type', 'text/html; charset=UTF-8')
         ->assertSee('<main class="theme-default"', false)
         ->assertSee('<h1>Welcome</h1>', false)
-        ->assertSee('<title data-inertia="">Welcome', false);
+        ->assertSee('<title>Welcome', false);
 })->with(['root' => '/', 'locale' => '/{locale}']);
 
 test('a page renders its layout with its body, its child pages and the theme stylesheet', function (): void {
@@ -118,15 +117,12 @@ test('the not-found page renders the theme 404 template with a 404 status', func
         ->assertSee('<main class="theme-default"', false);
 });
 
-test('the not-found page falls back to the plain view when the active theme has no 404 template', function (): void {
-    config(['inertia.testing.ensure_pages_exist' => false]);
+test('the not-found page is a server error when the active theme has no 404 template', function (): void {
     $root = $this->themeRoot = ThemeFixtures::root();
     ThemeFixtures::install($root, 'other');
     app(ThemeServiceContract::class)->activate('other');
 
-    $this->get("/{$this->locale}/no-such-page")
-        ->assertNotFound()
-        ->assertInertia(fn (Assert $page) => $page->component('pages/public/not-found'));
+    $this->get("/{$this->locale}/no-such-page")->assertStatus(Response::HTTP_INTERNAL_SERVER_ERROR);
 });
 
 test('switching the theme changes the homepage on the next request', function (): void {
@@ -140,25 +136,21 @@ test('switching the theme changes the homepage on the next request', function ()
     $this->get('/')->assertOk()->assertSee('<p>Other Welcome</p>', false);
 });
 
-test('a homepage falls back to the plain view when the active theme has no home template', function (): void {
-    config(['inertia.testing.ensure_pages_exist' => false]);
+test('a homepage is a server error when the active theme has no home template', function (): void {
     $root = $this->themeRoot = ThemeFixtures::root();
     ThemeFixtures::install($root, 'other', ['templates/404.twig' => '<h1>Missing</h1>']);
     app(ThemeServiceContract::class)->activate('other');
     homepage($this->locale);
 
-    $this->get('/')
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('pages/public/show'));
+    $this->get('/')->assertStatus(Response::HTTP_INTERNAL_SERVER_ERROR);
 });
 
-test('with no active theme the homepage uses the plain view', function (): void {
-    config(['inertia.testing.ensure_pages_exist' => false]);
+test('with no active theme the site is unavailable', function (): void {
     Theme::query()->update(['is_active' => false]);
     app(ThemeRegistryContract::class)->forget();
     homepage($this->locale);
 
-    $this->get('/')->assertInertia(fn (Assert $page) => $page->component('pages/public/show'));
+    $this->get('/')->assertStatus(Response::HTTP_SERVICE_UNAVAILABLE);
 });
 
 test('a saved theme source shows on the next request and flushes the public page cache', function (): void {

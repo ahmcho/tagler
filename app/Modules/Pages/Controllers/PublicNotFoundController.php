@@ -13,8 +13,8 @@ use Illuminate\Support\Arr;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * The 404 page for visitors. Its props have the same shape as a public page, so the theme's `404` template and the
- * plain fallback both receive a `page`, no body and no children.
+ * The 404 page for visitors. Its props have the same shape as a public page, so the theme's `404` template receives
+ * a `page`, no body and no children.
  */
 class PublicNotFoundController extends Controller
 {
@@ -48,6 +48,6 @@ class PublicNotFoundController extends Controller
             ],
             'body' => null,
             'children' => [],
-        ], PageComponentResolver::NOT_FOUND_VIEW, Response::HTTP_NOT_FOUND);
+        ], Response::HTTP_NOT_FOUND);
     }
 }

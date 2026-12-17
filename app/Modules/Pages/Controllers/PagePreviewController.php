@@ -37,7 +37,7 @@ class PagePreviewController extends Controller
         $response = $view->respond($request, $components->templateFor($page), [
             ...(new PublicPagePropsBuilder)->forTranslation($translation),
             'children' => $children->forTranslation($translation),
-        ], PageComponentResolver::PAGE_VIEW);
+        ]);
 
         $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
         $response->headers->set('Cache-Control', 'no-store, private');

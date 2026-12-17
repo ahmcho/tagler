@@ -2,22 +2,21 @@
 
 use App\Modules\Pages\Enums\PageStatusEnum;
 use App\Modules\Pages\Models\Page;
-use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\PageFixtures;
+use Tests\Support\ThemeFixtures;
 
 beforeEach(function (): void {
     $this->locale = config('app.locale');
+    ThemeFixtures::activateProbe();
 });
 
 test('the root path serves the default-locale homepage when it is live', function (): void {
     PageFixtures::create(['is_homepage' => true], ['locale' => $this->locale, 'slug' => 'home', 'path' => '/', 'title' => 'Welcome']);
 
-    $this->get('/')
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('pages/public/show')
-            ->where('page.title', 'Welcome')
-            ->where('page.locale', $this->locale));
+    $page = ThemeFixtures::context($this->get('/')->assertOk())['page'];
+
+    expect($page['title'])->toBe('Welcome')
+        ->and($page['locale'])->toBe($this->locale);
 });
 
 test('the locale homepage is served at /{locale}', function (): void {
@@ -46,9 +45,7 @@ test('a nested page is served at its full path in its locale', function (): void
     $parent = PageFixtures::create([], ['slug' => 'services', 'path' => 'services']);
     PageFixtures::create(['parent_id' => $parent->id], ['slug' => 'web', 'path' => 'services/web', 'title' => 'Web']);
 
-    $this->get("/{$this->locale}/services/web")
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->where('page.title', 'Web'));
+    expect(ThemeFixtures::context($this->get("/{$this->locale}/services/web")->assertOk())['page']['title'])->toBe('Web');
 });
 
 test('a nested page is a 404 while its parent is not live', function (): void {
@@ -69,8 +66,8 @@ test('each locale has its own slug and path for the same page', function (): voi
     $page = PageFixtures::create([], ['locale' => $this->locale, 'slug' => 'about', 'path' => 'about', 'title' => 'About']);
     PageFixtures::addTranslation($page, 'az', ['slug' => 'haqqimizda', 'path' => 'haqqimizda', 'title' => 'Haqqımızda']);
 
-    $this->get("/{$this->locale}/about")->assertInertia(fn (Assert $inertia) => $inertia->where('page.title', 'About'));
-    $this->get('/az/haqqimizda')->assertInertia(fn (Assert $inertia) => $inertia->where('page.title', 'Haqqımızda'));
+    expect(ThemeFixtures::context($this->get("/{$this->locale}/about"))['page']['title'])->toBe('About')
+        ->and(ThemeFixtures::context($this->get('/az/haqqimizda'))['page']['title'])->toBe('Haqqımızda');
     $this->get("/{$this->locale}/haqqimizda")->assertNotFound();
 });
 
@@ -139,12 +136,11 @@ test('the public page exposes only the visible fields of its translation', funct
         'subtitle' => 'Hello',
     ]);
 
-    $this->get('/')->assertInertia(fn (Assert $page) => $page
-        ->where('page.subtitle', 'Hello')
-        ->where('page.seo.title', 'Welcome')
-        ->missing('page.status')
-        ->missing('page.is_homepage')
-        ->missing('page.slug'));
+    $page = ThemeFixtures::context($this->get('/'))['page'];
+
+    expect($page['subtitle'])->toBe('Hello')
+        ->and($page['seo']['title'])->toBe('Welcome')
+        ->and($page)->not->toHaveKeys(['status', 'is_homepage', 'slug']);
 });
 
 test('an unpublished page is not visible through its locale URL even when the translation exists', function (): void {
@@ -154,12 +150,12 @@ test('an unpublished page is not visible through its locale URL even when the tr
     $this->get("/{$this->locale}/about")->assertNotFound();
 });
 
-test('public pages use the plain public root view, not the admin one', function (): void {
+test('public pages are theme HTML, not the admin app', function (): void {
     PageFixtures::create(['is_homepage' => true], ['locale' => $this->locale, 'slug' => 'home', 'path' => '/']);
 
-    $this->get('/')->assertOk()->assertViewIs('public');
+    $this->get('/')->assertOk()->assertHeader('Content-Type', 'text/html; charset=UTF-8')->assertDontSee('data-page', false);
 });
 
-test('a missing public page is a plain 404 with the public root view', function (): void {
-    $this->get('/does-not-exist')->assertNotFound()->assertViewIs('public');
+test('a missing public page is a 404 in theme HTML, not the admin app', function (): void {
+    $this->get('/does-not-exist')->assertNotFound()->assertHeader('Content-Type', 'text/html; charset=UTF-8')->assertDontSee('data-page', false);
 });

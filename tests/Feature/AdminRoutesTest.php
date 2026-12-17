@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Tests\Support\ThemeFixtures;
 
 test('the dashboard lives under the admin prefix', function (): void {
     expect(route('dashboard', absolute: false))->toBe('/admin/dashboard');
@@ -15,6 +16,7 @@ test('guests are redirected to the admin login page', function (): void {
 });
 
 test('the old root paths are no longer served', function (): void {
+    ThemeFixtures::activateDefault();
     $this->actingAs(User::factory()->create());
 
     $this->get('/dashboard')->assertNotFound();

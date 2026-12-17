@@ -4,6 +4,11 @@ use App\Modules\Media\Models\Media;
 use App\Modules\Meta\Models\SeoMeta;
 use App\Modules\Settings\Services\Contracts\SettingServiceContract;
 use Tests\Support\PageFixtures;
+use Tests\Support\ThemeFixtures;
+
+beforeEach(function (): void {
+    ThemeFixtures::activateDefault();
+});
 
 test('the server head has the robots, image and X tags of the page', function (): void {
     $page = PageFixtures::create([], ['locale' => 'en', 'title' => 'Gallery', 'slug' => 'gallery', 'path' => 'gallery']);
@@ -15,15 +20,15 @@ test('the server head has the robots, image and X tags of the page', function ()
     $html = $this->get('/en/gallery')->assertOk()->getContent();
 
     expect($html)
-        ->toContain('<meta name="robots" content="noindex, nofollow" data-inertia="robots">')
-        ->toContain('<meta property="og:site_name" content="Tagler" data-inertia="og:site_name">')
-        ->toContain('<meta property="og:image" content="'.$imageUrl.'" data-inertia="og:image">')
-        ->toContain('<meta property="og:image:alt" content="Our work" data-inertia="og:image:alt">')
-        ->toContain('<meta property="og:image:width" content="1200" data-inertia="og:image:width">')
-        ->toContain('<meta property="og:image:height" content="630" data-inertia="og:image:height">')
-        ->toContain('<meta name="twitter:card" content="summary_large_image" data-inertia="twitter:card">')
-        ->toContain('<meta name="twitter:image" content="'.$imageUrl.'" data-inertia="twitter:image">')
-        ->toContain('<meta name="twitter:site" content="@tagler" data-inertia="twitter:site">');
+        ->toContain('<meta name="robots" content="noindex, nofollow">')
+        ->toContain('<meta property="og:site_name" content="Tagler">')
+        ->toContain('<meta property="og:image" content="'.$imageUrl.'">')
+        ->toContain('<meta property="og:image:alt" content="Our work">')
+        ->toContain('<meta property="og:image:width" content="1200">')
+        ->toContain('<meta property="og:image:height" content="630">')
+        ->toContain('<meta name="twitter:card" content="summary_large_image">')
+        ->toContain('<meta name="twitter:image" content="'.$imageUrl.'">')
+        ->toContain('<meta name="twitter:site" content="@tagler">');
 });
 
 test('a page with only automatic values has only the image preview robots tag and no image or X site tags', function (): void {
@@ -32,27 +37,30 @@ test('a page with only automatic values has only the image preview robots tag an
     $html = $this->get('/en/plain')->assertOk()->getContent();
 
     expect($html)
-        ->toContain('<meta name="twitter:card" content="summary" data-inertia="twitter:card">')
-        ->toContain('<meta name="robots" content="max-image-preview:large" data-inertia="robots">')
+        ->toContain('<meta name="twitter:card" content="summary">')
+        ->toContain('<meta name="robots" content="max-image-preview:large">')
         ->not->toContain('og:image')
         ->not->toContain('twitter:site');
 });
 
 test('the not-found page has the same props shape with an empty meta', function (): void {
-    $this->get('/en/missing')->assertNotFound()->assertInertia(fn ($page) => $page
-        ->where('page.seo.title', __('pages.public.not_found_title'))
-        ->where('page.seo.og_image', null)
-        ->where('page.canonical_url', null));
+    ThemeFixtures::activateProbe();
+
+    $context = ThemeFixtures::context($this->get('/en/missing')->assertNotFound());
+
+    expect(data_get($context, 'page.seo.title'))->toBe(__('pages.public.not_found_title'))
+        ->and(data_get($context, 'page.seo.og_image'))->toBeNull()
+        ->and(data_get($context, 'page.canonical_url'))->toBeNull();
 });
 
-test('verification tags are in the server head without an Inertia key', function (): void {
+test('verification tags are in the server head', function (): void {
     app(SettingServiceContract::class)->setMany(['bing_site_verification' => 'ABC123', 'title_separator' => '|', 'app_name' => 'Tagler']);
     PageFixtures::create([], ['locale' => 'en', 'title' => 'Plain', 'slug' => 'plain', 'path' => 'plain']);
 
     expect($this->get('/en/plain')->assertOk()->getContent())
         ->toContain('<meta name="msvalidate.01" content="ABC123">')
         ->not->toContain('google-site-verification')
-        ->toContain('<title data-inertia="">Plain | Tagler</title>');
+        ->toContain('<title>Plain | Tagler</title>');
 });
 
 test('the server head has each keywords and X text tag once', function (): void {
@@ -61,16 +69,16 @@ test('the server head has each keywords and X text tag once', function (): void 
 
     $html = $this->get('/en/maps')->assertOk()->getContent();
 
-    expect(substr_count($html, '<meta name="keywords" content="lakes, maps" data-inertia="keywords">'))->toBe(1)
-        ->and(substr_count($html, '<meta name="twitter:title" content="X title" data-inertia="twitter:title">'))->toBe(1)
-        ->and(substr_count($html, '<meta name="twitter:description" content="X text" data-inertia="twitter:description">'))->toBe(1);
+    expect(substr_count($html, '<meta name="keywords" content="lakes, maps">'))->toBe(1)
+        ->and(substr_count($html, '<meta name="twitter:title" content="X title">'))->toBe(1)
+        ->and(substr_count($html, '<meta name="twitter:description" content="X text">'))->toBe(1);
 });
 
 test('a page with no keywords and no description has no keywords or X description tag', function (): void {
     PageFixtures::create([], ['locale' => 'en', 'title' => 'Plain', 'slug' => 'plain', 'path' => 'plain', 'body' => null]);
 
     expect($this->get('/en/plain')->assertOk()->getContent())
-        ->toContain('<meta name="twitter:title" content="Plain" data-inertia="twitter:title">')
+        ->toContain('<meta name="twitter:title" content="Plain">')
         ->not->toContain('name="keywords"')
         ->not->toContain('twitter:description');
 });

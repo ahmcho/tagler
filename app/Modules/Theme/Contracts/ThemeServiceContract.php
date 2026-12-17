@@ -92,13 +92,6 @@ interface ThemeServiceContract
     public function updateDetails(string $slug, string $name, ?string $description, ?int $userId = null): void;
 
     /**
-     * The CSS custom properties of the active theme, or none when no theme is active.
-     *
-     * @return array<string, string>
-     */
-    public function activeTokens(): array;
-
-    /**
      * The CSS custom properties of any installed theme, with its saved values.
      *
      * @return array<string, string>
