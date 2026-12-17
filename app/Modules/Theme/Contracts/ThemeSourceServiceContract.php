@@ -26,21 +26,22 @@ interface ThemeSourceServiceContract
     public function delete(ThemeSource $source, ?int $userId = null): void;
 
     /**
-     * Gives every locale of a content block a new name, and changes `content('old')` to `content('new')` in the
-     * Twig sources that call it. The revisions stay with the block.
+     * Gives a source a new name: every locale of a content block, or the one row of another type. The calls to it
+     * in the theme's Twig sources change too, such as `content('old')` to `content('new')`. The revisions stay
+     * with the source.
      *
      * @return list<string> the labels of the sources whose calls changed
      *
-     * @throws NotFoundHttpException when the block does not exist
+     * @throws NotFoundHttpException when the source does not exist
      */
-    public function renameContent(Theme $theme, string $name, string $newName, ?int $userId = null): array;
+    public function rename(Theme $theme, ThemeSourceTypeEnum $type, string $name, string $newName, ?int $userId = null): array;
 
     /**
-     * Copies every locale of a content block to a new name.
+     * Copies a source to a new name: every locale of a content block, or the one row of another type.
      *
-     * @throws NotFoundHttpException when the block does not exist
+     * @throws NotFoundHttpException when the source does not exist
      */
-    public function duplicateContent(Theme $theme, string $name, string $newName, ?int $userId = null): void;
+    public function duplicate(Theme $theme, ThemeSourceTypeEnum $type, string $name, string $newName, ?int $userId = null): void;
 
     /**
      * Deletes every locale of a content block.

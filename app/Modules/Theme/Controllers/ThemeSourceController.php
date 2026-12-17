@@ -119,7 +119,7 @@ class ThemeSourceController extends Controller
         abort_unless($type === ThemeSourceTypeEnum::Content->value, 404);
 
         $newName = (string) $request->validated('new_name');
-        $changed = $this->sources->renameContent($this->themes->modelOrFail($slug), $name, $newName, $request->user()?->id);
+        $changed = $this->sources->rename($this->themes->modelOrFail($slug), ThemeSourceTypeEnum::Content, $name, $newName, $request->user()?->id);
 
         $message = $changed === []
             ? __('theme.messages.source_renamed', ['source' => 'content/'.$name, 'name' => $newName])
@@ -134,7 +134,7 @@ class ThemeSourceController extends Controller
         abort_unless($type === ThemeSourceTypeEnum::Content->value, 404);
 
         $newName = (string) $request->validated('new_name');
-        $this->sources->duplicateContent($this->themes->modelOrFail($slug), $name, $newName, $request->user()?->id);
+        $this->sources->duplicate($this->themes->modelOrFail($slug), ThemeSourceTypeEnum::Content, $name, $newName, $request->user()?->id);
 
         return redirect()->route('themes.sources.index', ['slug' => $slug, 'type' => $type, 'name' => $newName])
             ->with('status', __('theme.messages.source_duplicated', ['source' => 'content/'.$name, 'name' => $newName]));

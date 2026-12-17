@@ -107,24 +107,23 @@ class ThemeSourceService implements ThemeSourceServiceContract
         return $source;
     }
 
-    public function renameContent(Theme $theme, string $name, string $newName, ?int $userId = null): array
+    public function rename(Theme $theme, ThemeSourceTypeEnum $type, string $name, string $newName, ?int $userId = null): array
     {
-        $blocks = $this->contentBlock($theme, $name);
+        $sources = $this->named($theme, $type, $name);
 
-        $changed = DB::transaction(function () use ($theme, $name, $newName, $blocks, $userId): array {
-            foreach ($blocks as $block) {
-                $this->sources->update($block, ['name' => $newName]);
+        $changed = DB::transaction(function () use ($theme, $type, $name, $newName, $sources, $userId): array {
+            foreach ($sources as $source) {
+                $this->sources->update($source, ['name' => $newName]);
             }
 
             $changed = [];
 
-            foreach ($this->contentCallers($theme, $name) as $caller) {
-                $body = (string) preg_replace(self::contentCallPattern($name), "content(\${1}{$newName}\${1})", $caller->body);
-                $this->save($theme, $caller->type, $caller->name, $caller->locale, $body, $userId);
+            foreach ($this->callers($theme->id, $type, $name) as $caller) {
+                $this->save($theme, $caller->type, $caller->name, $caller->locale, $this->rewriteCalls($type, $name, $newName, $caller->body), $userId);
                 $changed[] = $caller->label();
             }
 
-            $this->audit->log($theme, ThemeAuditEventEnum::Renamed, $userId, ['source' => 'content/'.$name, 'to' => 'content/'.$newName]);
+            $this->audit->log($theme, ThemeAuditEventEnum::Renamed, $userId, ['source' => $type->value.'/'.$name, 'to' => $type->value.'/'.$newName]);
 
             return $changed;
         });
@@ -134,16 +133,16 @@ class ThemeSourceService implements ThemeSourceServiceContract
         return $changed;
     }
 
-    public function duplicateContent(Theme $theme, string $name, string $newName, ?int $userId = null): void
+    public function duplicate(Theme $theme, ThemeSourceTypeEnum $type, string $name, string $newName, ?int $userId = null): void
     {
-        $blocks = $this->contentBlock($theme, $name);
+        $sources = $this->named($theme, $type, $name);
 
-        DB::transaction(function () use ($theme, $name, $newName, $blocks, $userId): void {
-            foreach ($blocks as $block) {
-                $this->save($theme, ThemeSourceTypeEnum::Content, $newName, $block->locale, $block->body, $userId, log: false);
+        DB::transaction(function () use ($theme, $type, $name, $newName, $sources, $userId): void {
+            foreach ($sources as $source) {
+                $this->save($theme, $type, $newName, $source->locale, $source->body, $userId, log: false);
             }
 
-            $this->audit->log($theme, ThemeAuditEventEnum::Duplicated, $userId, ['source' => 'content/'.$name, 'to' => 'content/'.$newName]);
+            $this->audit->log($theme, ThemeAuditEventEnum::Duplicated, $userId, ['source' => $type->value.'/'.$name, 'to' => $type->value.'/'.$newName]);
         });
 
         $this->registry->forget();
@@ -151,8 +150,8 @@ class ThemeSourceService implements ThemeSourceServiceContract
 
     public function deleteContent(Theme $theme, string $name, ?int $userId = null): void
     {
-        $blocks = $this->contentBlock($theme, $name);
-        $callers = $this->contentCallers($theme, $name);
+        $blocks = $this->named($theme, ThemeSourceTypeEnum::Content, $name);
+        $callers = $this->callers($theme->id, ThemeSourceTypeEnum::Content, $name);
 
         if ($callers->isNotEmpty()) {
             throw new ModelHasRelationsException(__('theme.errors.source_in_use', [
@@ -198,23 +197,12 @@ class ThemeSourceService implements ThemeSourceServiceContract
 
     public function usedBy(ThemeSource $source): array
     {
-        $name = preg_quote($source->name, '/');
-
-        [$needle, $pattern] = match ($source->type) {
-            ThemeSourceTypeEnum::Layout => ['layouts/'.$source->name, "/\{%-?\s*extends\s+(['\"])layouts\/{$name}\\1/"],
-            ThemeSourceTypeEnum::Partial => [$source->name, "/\{%-?\s*partial\s+(['\"]){$name}\\1/"],
-            ThemeSourceTypeEnum::Content => [$source->name, "/\bcontent\(\s*(['\"]){$name}\\1\s*\)/"],
-            ThemeSourceTypeEnum::Asset => [$source->name, "/\basset\(\s*(['\"]){$name}\\1\s*\)/"],
-            default => [null, null],
-        };
-
-        if ($needle === null || $this->hasOtherLocale($source)) {
+        if ($this->hasOtherLocale($source)) {
             return [];
         }
 
-        return $this->sources->containing($source->theme_id, $needle, $source->id)
-            ->filter(fn (ThemeSource $other): bool => preg_match($pattern, $other->body) === 1)
-            ->map(fn (ThemeSource $other): string => $other->label())
+        return $this->callers($source->theme_id, $source->type, $source->name, $source->id)
+            ->map(fn (ThemeSource $caller): string => $caller->label())
             ->values()
             ->all();
     }
@@ -230,34 +218,77 @@ class ThemeSourceService implements ThemeSourceServiceContract
     }
 
     /**
-     * @return Collection<int, ThemeSource>
-     */
-    private function contentBlock(Theme $theme, string $name): Collection
-    {
-        $blocks = $this->sources->forName($theme->id, ThemeSourceTypeEnum::Content, $name);
-
-        if ($blocks->isEmpty()) {
-            throw new NotFoundHttpException;
-        }
-
-        return $blocks;
-    }
-
-    /**
-     * The Twig sources of the theme that call `content('name')`. A content block is HTML, so its text is not a call.
+     * Every row of a source name: each locale of a content block, or the one row of another type.
      *
      * @return Collection<int, ThemeSource>
      */
-    private function contentCallers(Theme $theme, string $name): Collection
+    private function named(Theme $theme, ThemeSourceTypeEnum $type, string $name): Collection
     {
-        return $this->sources->containing($theme->id, $name, 0)
-            ->filter(fn (ThemeSource $source): bool => $source->type->isTwig() && preg_match(self::contentCallPattern($name), $source->body) === 1)
+        $sources = $this->sources->forName($theme->id, $type, $name);
+
+        if ($sources->isEmpty()) {
+            throw new NotFoundHttpException;
+        }
+
+        return $sources;
+    }
+
+    /**
+     * The Twig sources of the theme that use a source by name. A content block is HTML, so its text is not a call.
+     *
+     * @return Collection<int, ThemeSource>
+     */
+    private function callers(int $themeId, ThemeSourceTypeEnum $type, string $name, int $exceptId = 0): Collection
+    {
+        $pattern = self::callPattern($type, $name);
+
+        if ($pattern === null) {
+            return new Collection;
+        }
+
+        return $this->sources->containing($themeId, self::reference($type, $name), $exceptId)
+            ->filter(fn (ThemeSource $source): bool => $source->type->isTwig() && preg_match($pattern, $source->body) === 1)
             ->values();
     }
 
-    private static function contentCallPattern(string $name): string
+    /**
+     * Changes each call to the old name in a body into a call to the new name.
+     */
+    private function rewriteCalls(ThemeSourceTypeEnum $type, string $name, string $newName, string $body): string
     {
-        return "/\\bcontent\\(\\s*(['\"])".preg_quote($name, '/').'\\1\\s*\\)/';
+        return (string) preg_replace_callback(
+            (string) self::callPattern($type, $name),
+            fn (array $match): string => str_replace(
+                $match[1].self::reference($type, $name).$match[1],
+                $match[1].self::reference($type, $newName).$match[1],
+                $match[0],
+            ),
+            $body,
+        );
+    }
+
+    /**
+     * How a Twig source calls a source by name, with the quote as group 1. Templates are never called by name.
+     */
+    private static function callPattern(ThemeSourceTypeEnum $type, string $name): ?string
+    {
+        $reference = preg_quote(self::reference($type, $name), '/');
+
+        return match ($type) {
+            ThemeSourceTypeEnum::Layout => "/\{%-?\s*extends\s+(['\"]){$reference}\\1/",
+            ThemeSourceTypeEnum::Partial => "/\{%-?\s*partial\s+(['\"]){$reference}\\1/",
+            ThemeSourceTypeEnum::Content => "/\bcontent\(\s*(['\"]){$reference}\\1\s*\)/",
+            ThemeSourceTypeEnum::Asset => "/\basset\(\s*(['\"]){$reference}\\1\s*\)/",
+            ThemeSourceTypeEnum::Template => null,
+        };
+    }
+
+    /**
+     * The text inside the quotes of a call: `layouts/default` for a layout, the name for the other types.
+     */
+    private static function reference(ThemeSourceTypeEnum $type, string $name): string
+    {
+        return $type === ThemeSourceTypeEnum::Layout ? 'layouts/'.$name : $name;
     }
 
     private function recordRevision(ThemeSource $source, ?int $userId): void
