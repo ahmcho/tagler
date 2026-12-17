@@ -12,6 +12,8 @@ return [
         'default_layout_rename' => 'Нельзя переименовать ":source". Его используют страницы без своего макета.',
         'layout_in_use_by_pages' => 'Нельзя удалить ":source". Его используют страницы: :pages.',
         'extension_changed' => 'Сохраните расширение ".:extension".',
+        'import_exists' => 'Тема с идентификатором ":slug" уже есть.',
+        'import_invalid' => 'Не удалось импортировать тему: :reason',
     ],
     'messages' => [
         'activated' => 'Тема ":name" теперь активна.',
@@ -24,6 +26,8 @@ return [
         'source_renamed_with_calls' => ':source переименован в :name. Обновлены вызовы в: :sources.',
         'source_duplicated' => ':source скопирован как :name.',
         'pages_moved' => 'Эти страницы переведены на новое имя макета: :pages.',
+        'imported' => 'Тема ":name" импортирована.',
+        'duplicated' => 'Тема ":name" создана.',
     ],
     'preview' => [
         'title' => 'Пример заголовка страницы',

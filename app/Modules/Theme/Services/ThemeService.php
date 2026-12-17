@@ -8,12 +8,19 @@ use App\Modules\Theme\Contracts\ThemeRegistryContract;
 use App\Modules\Theme\Contracts\ThemeServiceContract;
 use App\Modules\Theme\Contracts\ThemeSourceServiceContract;
 use App\Modules\Theme\Enums\ThemeAuditEventEnum;
+use App\Modules\Theme\Exceptions\InvalidThemeException;
 use App\Modules\Theme\Models\Theme;
+use App\Modules\Theme\Models\ThemeSource;
 use App\Modules\Theme\Repositories\Contracts\ThemeRepositoryContract;
+use App\Modules\Theme\Repositories\Contracts\ThemeSourceRepositoryContract;
 use App\Modules\Theme\Support\ThemeAudit;
 use App\Modules\Theme\Support\ThemeManifest;
 use App\Modules\Theme\Support\ThemePackage;
+use App\Modules\Theme\Support\ThemeRenderer;
 use App\Modules\Theme\Support\ThemeSettings;
+use App\Modules\Theme\Support\ThemeZip;
+use App\Modules\Translation\Repositories\Contracts\TranslationRepositoryContract;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -34,6 +41,9 @@ class ThemeService implements ThemeServiceContract
         private readonly ActivityLogRepositoryContract $activityLogs,
         private readonly ThemeSettings $themeSettings,
         private readonly ThemeAudit $audit,
+        private readonly ThemeSourceRepositoryContract $sourceRows,
+        private readonly TranslationRepositoryContract $translations,
+        private readonly ThemeZip $zip,
     ) {}
 
     public function activeTheme(): ?ThemeManifest
@@ -57,9 +67,9 @@ class ThemeService implements ThemeServiceContract
         return $this->themes->findBySlug($slug) ?? throw new NotFoundHttpException;
     }
 
-    public function install(ThemePackage $package, ?int $userId = null): Theme
+    public function install(ThemePackage $package, ?int $userId = null, ThemeAuditEventEnum $event = ThemeAuditEventEnum::Imported): Theme
     {
-        $theme = DB::transaction(function () use ($package, $userId): Theme {
+        $theme = DB::transaction(function () use ($package, $userId, $event): Theme {
             $attributes = [
                 'name' => $package->name,
                 'version' => $package->version,
@@ -83,9 +93,63 @@ class ThemeService implements ThemeServiceContract
                 $this->sources->save($theme, $source['type'], $source['name'], $source['locale'], $source['body'], $userId, log: false);
             }
 
-            $this->audit->log($theme, ThemeAuditEventEnum::Imported, $userId);
+            foreach ($package->translations as $locale => $strings) {
+                foreach ($strings as $key => $value) {
+                    $this->translations->updateOrCreate(
+                        ['lang' => $locale, 'group' => 'theme', 'key' => "{$package->slug}.{$key}"],
+                        ['value' => $value],
+                    );
+                }
+            }
+
+            $this->audit->log($theme, $event, $userId);
 
             return $theme;
+        });
+
+        $this->registry->forget();
+
+        return $theme;
+    }
+
+    public function import(string $zipPath, bool $replace, ?int $userId = null): Theme
+    {
+        try {
+            $package = $this->zip->read($zipPath);
+
+            if (! $replace && $this->themes->findBySlug($package->slug) !== null) {
+                throw ValidationException::withMessages([
+                    'replace' => __('theme.errors.import_exists', ['slug' => $package->slug]),
+                ]);
+            }
+
+            // Resolved here, not injected: ThemeRenderer depends on this service for theme tokens.
+            app(ThemeRenderer::class)->compilePackage($package);
+        } catch (InvalidThemeException $exception) {
+            throw ValidationException::withMessages([
+                'file' => __('theme.errors.import_invalid', ['reason' => $exception->getMessage()]),
+            ]);
+        }
+
+        return $this->install($package, $userId);
+    }
+
+    public function export(string $slug): string
+    {
+        return $this->zip->write($this->packageOf($slug));
+    }
+
+    public function duplicate(string $slug, string $newSlug, string $newName, ?int $userId = null): Theme
+    {
+        $original = $this->modelOrFail($slug);
+        $package = $this->packageOf($slug);
+
+        $theme = DB::transaction(function () use ($original, $package, $newSlug, $newName, $userId): Theme {
+            $copy = new ThemePackage($newSlug, $newName, $package->version, $package->description, $package->author, $package->settings, $package->sources, $package->translations);
+            $theme = $this->install($copy, $userId, ThemeAuditEventEnum::Duplicated);
+
+            /** @var Theme */
+            return $this->themes->update($theme, ['settings_values' => $original->settings_values]);
         });
 
         $this->registry->forget();
@@ -207,5 +271,37 @@ class ThemeService implements ThemeServiceContract
         }
 
         return "theme/{$theme->slug}/{$templateKey}";
+    }
+
+    /**
+     * The installed theme as a package: its row, every source and its strings in each locale. A string comes from
+     * the database where an editor changed it, otherwise from the lang file. No locale falls back to another.
+     */
+    private function packageOf(string $slug): ThemePackage
+    {
+        $theme = $this->findOrFail($slug);
+        $translations = [];
+
+        foreach (config('app.supported_locales') as $locale) {
+            $strings = app('translator')->get("theme.{$slug}", [], $locale['code'], false);
+
+            if (is_array($strings) && $strings !== []) {
+                $translations[$locale['code']] = array_map(strval(...), Arr::dot($strings));
+            }
+        }
+
+        return new ThemePackage(
+            slug: $theme->slug,
+            name: $theme->name,
+            version: $theme->version,
+            description: $theme->description,
+            author: $theme->author,
+            settings: $theme->settings,
+            sources: $this->sourceRows->forThemeSlug($slug)
+                ->map(fn (ThemeSource $source): array => ['type' => $source->type, 'name' => $source->name, 'locale' => $source->locale, 'body' => $source->body])
+                ->values()
+                ->all(),
+            translations: $translations,
+        );
     }
 }

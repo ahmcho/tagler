@@ -4,6 +4,7 @@ namespace App\Modules\Theme\Support;
 
 use App\Modules\Theme\Contracts\ThemeServiceContract;
 use App\Modules\Theme\Enums\ThemeSourceTypeEnum;
+use App\Modules\Theme\Exceptions\InvalidThemeException;
 use App\Modules\Theme\Models\ThemeSource;
 use App\Modules\Theme\Repositories\Contracts\ThemeSourceRepositoryContract;
 use App\Modules\Theme\Support\Twig\ThemeTwigExtension;
@@ -60,7 +61,7 @@ final class ThemeRenderer
         // ponytail: one query for all source bodies on each render; cache them with the registry if it shows in profiles.
         $sources = $this->sources->forThemeSlug($theme->slug);
 
-        return $this->environment($theme, $sources, $locale)->render($template, $context);
+        return $this->environment($theme, $sources, $locale, $this->themes->tokensFor($theme))->render($template, $context);
     }
 
     /**
@@ -78,15 +79,37 @@ final class ThemeRenderer
             ->reject(fn (ThemeSource $source): bool => $source->type === $type && $source->name === $name)
             ->push($candidate);
 
-        $this->environment($theme, $sources, (string) config('app.fallback_locale'))->load(self::templateName($type, $name))
+        $this->environment($theme, $sources, (string) config('app.fallback_locale'), $this->themes->tokensFor($theme))->load(self::templateName($type, $name))
             ->unwrap()
             ->ensureSecurityChecked();
     }
 
     /**
-     * @param  Collection<int, ThemeSource>  $sources  Every source of the theme, with its body
+     * Compiles every layout, partial and template of a package that is not saved yet, against the package's own
+     * sources. The first file that fails throws, with its package path and line.
+     *
+     * @throws InvalidThemeException
      */
-    private function environment(ThemeManifest $theme, Collection $sources, string $locale): Environment
+    public function compilePackage(ThemePackage $package): void
+    {
+        $sources = collect($package->sources)->map(fn (array $source): ThemeSource => new ThemeSource($source));
+        $theme = new ThemeManifest($package->slug, $package->name, $package->version, $package->description, $package->author, false, $package->settings);
+        $environment = $this->environment($theme, $sources, (string) config('app.fallback_locale'), []);
+
+        foreach ($sources->filter(fn (ThemeSource $source): bool => $source->type->isTwig()) as $source) {
+            try {
+                $environment->load(self::templateName($source->type, $source->name))->unwrap()->ensureSecurityChecked();
+            } catch (Error $error) {
+                throw new InvalidThemeException(ThemeZip::entryName($source->type, $source->name, null).', line '.$error->getTemplateLine().': '.$error->getRawMessage(), previous: $error);
+            }
+        }
+    }
+
+    /**
+     * @param  Collection<int, ThemeSource>  $sources  Every source of the theme, with its body
+     * @param  array<string, string>  $tokens  The theme's CSS custom properties
+     */
+    private function environment(ThemeManifest $theme, Collection $sources, string $locale, array $tokens): Environment
     {
         $templates = $sources
             ->filter(fn (ThemeSource $source): bool => in_array($source->type, [ThemeSourceTypeEnum::Layout, ThemeSourceTypeEnum::Partial, ThemeSourceTypeEnum::Template], true))
@@ -99,7 +122,7 @@ final class ThemeRenderer
             'themeSlug' => $theme->slug,
             'locale' => $locale,
             'sources' => $sources,
-            'tokens' => $this->themes->tokensFor($theme),
+            'tokens' => $tokens,
         ]));
 
         return $environment;

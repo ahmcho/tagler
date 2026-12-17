@@ -96,6 +96,9 @@ class ThemeServiceProvider extends ModuleServiceProvider
             'themes.templates' => 'themes.templates',
             'themes.content' => 'themes.content',
             'themes.assets' => 'themes.assets',
+            'themes.import' => 'themes.import',
+            'themes.export' => 'themes.export',
+            'themes.duplicate' => 'themes.duplicate',
         ]);
     }
 

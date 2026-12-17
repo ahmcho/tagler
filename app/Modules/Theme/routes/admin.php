@@ -11,6 +11,20 @@ Route::prefix('admin')->middleware(['auth', 'verified'])->group(function (): voi
         ->middleware('can:themes.index')
         ->name('themes.index');
 
+    Route::post('themes/import', [ThemeController::class, 'import'])
+        ->middleware('can:themes.import')
+        ->name('themes.import');
+
+    Route::get('themes/{slug}/export', [ThemeController::class, 'export'])
+        ->where('slug', '[a-z][a-z0-9-]{1,39}')
+        ->middleware('can:themes.export')
+        ->name('themes.export');
+
+    Route::post('themes/{slug}/duplicate', [ThemeController::class, 'duplicate'])
+        ->where('slug', '[a-z][a-z0-9-]{1,39}')
+        ->middleware('can:themes.duplicate')
+        ->name('themes.duplicate');
+
     Route::post('themes/{slug}/activate', [ThemeController::class, 'activate'])
         ->where('slug', '[a-z][a-z0-9-]{1,39}')
         ->middleware('can:themes.activate')

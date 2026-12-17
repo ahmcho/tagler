@@ -12,6 +12,8 @@ return [
         'default_layout_rename' => '":source" adını dəyişmək olmaz. Öz şablonu olmayan səhifələr onu istifadə edir.',
         'layout_in_use_by_pages' => '":source" silinə bilməz. Onu bu səhifələr istifadə edir: :pages.',
         'extension_changed' => '".:extension" uzantısını saxlayın.',
+        'import_exists' => '":slug" identifikatorlu mövzu artıq var.',
+        'import_invalid' => 'Mövzunu idxal etmək olmur: :reason',
     ],
     'messages' => [
         'activated' => '":name" mövzusu indi aktivdir.',
@@ -24,6 +26,8 @@ return [
         'source_renamed_with_calls' => ':source adı :name olaraq dəyişdirildi. Çağırışlar yeniləndi: :sources.',
         'source_duplicated' => ':source :name adı ilə kopyalandı.',
         'pages_moved' => 'Bu səhifələr yeni şablon adına keçirildi: :pages.',
+        'imported' => '":name" mövzusu idxal edildi.',
+        'duplicated' => '":name" mövzusu yaradıldı.',
     ],
     'preview' => [
         'title' => 'Nümunə səhifə başlığı',

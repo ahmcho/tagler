@@ -12,6 +12,7 @@ final readonly class ThemePackage
     /**
      * @param  array<string, array{type: string, label: string, default: string, options: array<string, string>}>  $settings  Setting key => definition
      * @param  list<array{type: ThemeSourceTypeEnum, name: string, locale: string|null, body: string}>  $sources
+     * @param  array<string, array<string, string>>  $translations  Locale => flat key => string, read as `theme.{slug}.{key}`
      */
     public function __construct(
         public string $slug,
@@ -21,5 +22,6 @@ final readonly class ThemePackage
         public ?string $author,
         public array $settings,
         public array $sources,
+        public array $translations = [],
     ) {}
 }

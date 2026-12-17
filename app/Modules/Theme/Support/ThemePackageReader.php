@@ -14,7 +14,7 @@ use Symfony\Component\Finder\Finder;
 /**
  * Reads and checks one theme folder in the package layout:
  * `theme.json`, `layouts/*.twig`, `partials/*.twig`, `templates/*.twig`, `content/{name}.{locale}.html` and
- * `assets/**\/*.{css,js}`. It only reads text. It never includes or runs a file, so an untrusted theme cannot
+ * `assets/**\/*.{css,js}`, plus `lang/{locale}.json` with the theme's strings. It only reads text. It never includes or runs a file, so an untrusted theme cannot
  * execute code while it is read. Links are rejected. Other folders are ignored.
  */
 final class ThemePackageReader
@@ -26,6 +26,17 @@ final class ThemePackageReader
     private const int MAX_SOURCE_BYTES = 524288;
 
     private const string NAME_PATTERN = '[a-z0-9][a-z0-9_-]{0,99}';
+
+    /** A key in `lang/{locale}.json`. `__()` reads it as `theme.{slug}.{key}`. */
+    private const string TRANSLATION_KEY_PATTERN = '/^[a-z0-9_][a-z0-9_.-]{0,99}$/';
+
+    private const int MAX_TRANSLATION_LENGTH = 2000;
+
+    /**
+     * The keys of `lang/{locale}/theme.php` that hold CMS strings. A theme's strings live under `theme.{slug}`, so a
+     * theme with one of these slugs could read and overwrite them.
+     */
+    public const array RESERVED_SLUGS = ['errors', 'messages', 'preview', 'fonts', 'history', 'warnings'];
 
     /**
      * An asset name: a path of up to three folders that ends in `.css` or `.js`, such as `css/theme.css`.
@@ -50,6 +61,10 @@ final class ThemePackageReader
 
         $slug = (string) $data['slug'];
 
+        if (in_array($slug, self::RESERVED_SLUGS, true)) {
+            throw new InvalidThemeException("The slug \"{$slug}\" is reserved.");
+        }
+
         if ($slug !== basename($folder)) {
             throw new InvalidThemeException("The slug \"{$slug}\" must equal the folder name \"".basename($folder).'".');
         }
@@ -68,7 +83,51 @@ final class ThemePackageReader
             author: isset($data['author']) ? (string) $data['author'] : null,
             settings: $this->settings($data['settings'] ?? []),
             sources: $this->sources($folder),
+            translations: $this->translations($folder),
         );
+    }
+
+    /**
+     * Reads `lang/{locale}.json`: one flat JSON object of key => string per locale.
+     *
+     * @return array<string, array<string, string>>
+     *
+     * @throws InvalidThemeException
+     */
+    private function translations(string $folder): array
+    {
+        if (! is_dir($folder.'/lang')) {
+            return [];
+        }
+
+        $locales = array_map(fn (LocaleEnum $locale): string => $locale->value, LocaleEnum::cases());
+        $translations = [];
+
+        /** @var SplFileInfo $file */
+        foreach ((new Finder)->in($folder.'/lang')->files()->ignoreDotFiles(false)->sortByName() as $file) {
+            $locale = $file->getBasename('.json');
+
+            if ($file->getRelativePathname() !== $locale.'.json' || ! in_array($locale, $locales, true)) {
+                throw new InvalidThemeException("The file \"lang/{$file->getRelativePathname()}\" is not allowed in a theme package.");
+            }
+
+            $strings = $this->decode($this->readFile($file->getPathname(), self::MAX_MANIFEST_BYTES), true);
+
+            if (! is_array($strings)) {
+                throw new InvalidThemeException("lang/{$locale}.json must hold a JSON object.");
+            }
+
+            foreach ($strings as $key => $value) {
+                if (preg_match(self::TRANSLATION_KEY_PATTERN, (string) $key) !== 1 || ! is_string($value) || mb_strlen($value) > self::MAX_TRANSLATION_LENGTH) {
+                    throw new InvalidThemeException("The string \"{$key}\" in lang/{$locale}.json is invalid.");
+                }
+            }
+
+            /** @var array<string, string> $strings */
+            $translations[$locale] = $strings;
+        }
+
+        return $translations;
     }
 
     /**
@@ -168,16 +227,14 @@ final class ThemePackageReader
     }
 
     /**
-     * @return ($associative is true ? array<string, mixed> : object)
-     *
      * @throws InvalidThemeException
      */
-    private function decode(string $json, bool $associative): array|object
+    private function decode(string $json, bool $associative): mixed
     {
         try {
             return json_decode($json, $associative, 32, JSON_THROW_ON_ERROR);
         } catch (JsonException $exception) {
-            throw new InvalidThemeException('theme.json is not valid JSON: '.$exception->getMessage(), previous: $exception);
+            throw new InvalidThemeException('A JSON file is not valid: '.$exception->getMessage(), previous: $exception);
         }
     }
 

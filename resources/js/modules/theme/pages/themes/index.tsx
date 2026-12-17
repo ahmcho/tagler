@@ -1,5 +1,14 @@
 import { router } from '@inertiajs/react';
-import { Check, Eye, FileCode, Palette, Settings2 } from 'lucide-react';
+import {
+    Check,
+    Copy,
+    Download,
+    Eye,
+    FileCode,
+    Palette,
+    Settings2,
+} from 'lucide-react';
+import { useState } from 'react';
 import type { DataTableColumn } from '@/components/data-table';
 import { ResourceIndexContent } from '@/components/resource/resource-index-content';
 import { ResourcePage } from '@/components/resource/resource-page';
@@ -8,8 +17,16 @@ import { Badge } from '@/components/tailgrids/core/badge';
 import { useAbility } from '@/hooks/use-ability';
 import { translate, useTranslations } from '@/hooks/use-translations';
 import type { TranslateFn, Translations } from '@/hooks/use-translations';
-import { activate, index, preview, settings } from '@/routes/themes';
+import {
+    activate,
+    exportMethod,
+    index,
+    preview,
+    settings,
+} from '@/routes/themes';
 import { index as sources } from '@/routes/themes/sources';
+import { ThemeDuplicateDialog } from '../../components/theme-duplicate-dialog';
+import { ThemeImportButton } from '../../components/theme-import-button';
 
 type ThemeRecord = {
     slug: string;
@@ -122,9 +139,33 @@ function previewAction(t: TranslateFn): ResourceRowAction<ThemeRecord> {
     };
 }
 
+function exportAction(t: TranslateFn): ResourceRowAction<ThemeRecord> {
+    return {
+        key: 'export',
+        label: t('themes.export'),
+        icon: <Download className="size-4" />,
+        onAction: (target) => {
+            window.location.href = exportMethod.url(target.slug);
+        },
+    };
+}
+
+function duplicateAction(
+    t: TranslateFn,
+    open: (theme: ThemeRecord) => void,
+): ResourceRowAction<ThemeRecord> {
+    return {
+        key: 'duplicate',
+        label: t('common.duplicate'),
+        icon: <Copy className="size-4" />,
+        onAction: open,
+    };
+}
+
 export default function Index({ themes }: Props) {
     const ability = useAbility();
     const t = useTranslations();
+    const [duplicating, setDuplicating] = useState<ThemeRecord | null>(null);
     const sourceType = [
         'layout',
         'partial',
@@ -136,7 +177,10 @@ export default function Index({ themes }: Props) {
     );
 
     return (
-        <ResourcePage title={t('themes.title')}>
+        <ResourcePage
+            title={t('themes.title')}
+            actions={ability('themes.import') ? <ThemeImportButton /> : null}
+        >
             <ResourceIndexContent<ThemeRecord>
                 caption={t('themes.title')}
                 indexUrl={index.url()}
@@ -160,8 +204,18 @@ export default function Index({ themes }: Props) {
                     ...(ability('themes.activate') && !theme.active
                         ? [activateAction(t)]
                         : []),
+                    ...(ability('themes.export') ? [exportAction(t)] : []),
+                    ...(ability('themes.duplicate')
+                        ? [duplicateAction(t, setDuplicating)]
+                        : []),
                 ]}
             />
+            {duplicating && (
+                <ThemeDuplicateDialog
+                    theme={duplicating}
+                    onClose={() => setDuplicating(null)}
+                />
+            )}
         </ResourcePage>
     );
 }

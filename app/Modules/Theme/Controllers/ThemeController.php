@@ -9,12 +9,15 @@ use App\Modules\Theme\Contracts\ThemeServiceContract;
 use App\Modules\Theme\Enums\ThemeAuditEventEnum;
 use App\Modules\Theme\Enums\ThemeFontEnum;
 use App\Modules\Theme\Requests\ThemeDetailsRequest;
+use App\Modules\Theme\Requests\ThemeDuplicateRequest;
+use App\Modules\Theme\Requests\ThemeImportRequest;
 use App\Modules\Theme\Requests\ThemeSettingsRequest;
 use App\Modules\Theme\Support\ThemeManifest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ThemeController extends Controller
 {
@@ -109,5 +112,26 @@ class ThemeController extends Controller
         $theme = $this->themes->activate($slug, $request->user()?->id);
 
         return redirect()->route('themes.index')->with('status', __('theme.messages.activated', ['name' => $theme->name]));
+    }
+
+    public function import(ThemeImportRequest $request): RedirectResponse
+    {
+        $theme = $this->themes->import($request->file('file')->getRealPath(), $request->boolean('replace'), $request->user()?->id);
+
+        return redirect()->route('themes.index')->with('status', __('theme.messages.imported', ['name' => $theme->name]));
+    }
+
+    public function export(string $slug): BinaryFileResponse
+    {
+        return response()->download($this->themes->export($slug), "theme-{$slug}.zip")->deleteFileAfterSend();
+    }
+
+    public function duplicate(ThemeDuplicateRequest $request, string $slug): RedirectResponse
+    {
+        $payload = $request->validated();
+
+        $theme = $this->themes->duplicate($slug, $payload['slug'], $payload['name'], $request->user()?->id);
+
+        return redirect()->route('themes.index')->with('status', __('theme.messages.duplicated', ['name' => $theme->name]));
     }
 }

@@ -12,6 +12,8 @@ return [
         'default_layout_rename' => 'You cannot rename ":source". Pages without their own layout use it.',
         'layout_in_use_by_pages' => 'You cannot delete ":source". These pages use it: :pages.',
         'extension_changed' => 'Keep the extension ".:extension".',
+        'import_exists' => 'A theme with the slug ":slug" exists already.',
+        'import_invalid' => 'The theme cannot be imported: :reason',
     ],
     'messages' => [
         'activated' => 'The theme ":name" is now active.',
@@ -24,6 +26,8 @@ return [
         'source_renamed_with_calls' => 'Renamed :source to :name. Updated the calls in: :sources.',
         'source_duplicated' => 'Duplicated :source as :name.',
         'pages_moved' => 'Moved these pages to the new layout name: :pages.',
+        'imported' => 'Imported the theme ":name".',
+        'duplicated' => 'Created the theme ":name".',
     ],
     'preview' => [
         'title' => 'Sample page title',
