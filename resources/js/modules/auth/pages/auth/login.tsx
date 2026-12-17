@@ -5,6 +5,8 @@ import { Checkbox } from '@/components/tailgrids/core/checkbox';
 import { FieldError, FieldLabel } from '@/components/tailgrids/core/field';
 import { Input } from '@/components/tailgrids/core/input';
 import { TextField } from '@/components/tailgrids/core/text-field';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 
@@ -13,9 +15,11 @@ type Props = {
 };
 
 export default function Login({ canResetPassword }: Props) {
+    const t = useTranslations();
+
     return (
         <>
-            <Head title="Log in" />
+            <Head title={t('auth.login')} />
 
             <Form
                 noValidate
@@ -34,7 +38,7 @@ export default function Login({ canResetPassword }: Props) {
                             invalid={Boolean(errors.email)}
                             className="flex w-full flex-col gap-1.5"
                         >
-                            <FieldLabel>Email address</FieldLabel>
+                            <FieldLabel>{t('auth.email_address')}</FieldLabel>
                             <Input
                                 placeholder="email@example.com"
                                 tabIndex={1}
@@ -45,18 +49,18 @@ export default function Login({ canResetPassword }: Props) {
 
                         <PasswordField
                             name="password"
-                            label="Password"
+                            label={t('auth.password')}
                             required
                             tabIndex={2}
                             autoComplete="current-password"
-                            placeholder="Password"
+                            placeholder={t('auth.password')}
                             error={errors.password}
                         />
 
                         <div className="flex items-center justify-between">
                             <label className="flex items-center gap-3 text-sm text-gray-700 dark:text-gray-400">
                                 <Checkbox name="remember" tabIndex={3} />
-                                Remember me
+                                {t('auth.remember_me')}
                             </label>
                             {canResetPassword && (
                                 <Link
@@ -64,7 +68,7 @@ export default function Login({ canResetPassword }: Props) {
                                     tabIndex={4}
                                     className="text-sm font-medium text-primary-500 hover:text-primary-600"
                                 >
-                                    Forgot password?
+                                    {t('auth.forgot_password_link')}
                                 </Link>
                             )}
                         </div>
@@ -76,7 +80,7 @@ export default function Login({ canResetPassword }: Props) {
                             pending={processing}
                             data-test="login-button"
                         >
-                            Log in
+                            {t('auth.login')}
                         </Button>
                     </>
                 )}
@@ -85,7 +89,7 @@ export default function Login({ canResetPassword }: Props) {
     );
 }
 
-Login.layout = {
-    title: 'Log in to your account',
-    description: 'Enter your email and password below to log in',
-};
+Login.layout = (page: { translations: Translations }) => ({
+    title: translate(page.translations, 'auth.login_title'),
+    description: translate(page.translations, 'auth.login_description'),
+});

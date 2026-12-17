@@ -152,6 +152,7 @@ return [
         'account_menu' => 'Account menu',
         'language' => 'Language',
         'create' => 'Create',
+        'view' => 'View',
         'pagination' => 'Pagination',
         'previous' => 'Previous',
         'next' => 'Next',
@@ -204,6 +205,12 @@ return [
         'id_aria' => 'Permission number',
         'show_prefix' => 'Permission:',
         'model_name' => 'Permission',
+        'empty' => 'No permissions found.',
+        'filter_title' => 'Filter permissions',
+        'filter_description' => 'Show permissions whose name or description contains the text.',
+        'roles_with_permission' => 'Roles with this permission',
+        'no_roles' => 'No role holds this permission.',
+        'filter_roles' => 'Filter roles by this permission',
     ],
 
     'activity_logs' => [
@@ -232,6 +239,14 @@ return [
         'view_logs' => 'View logs',
         'model_title' => ':model #:id — logs',
         'model_name' => 'Log entry',
+        'row_action' => 'Activity',
+        'date' => 'Date',
+        'empty' => 'No activity found.',
+        'filter_title' => 'Filter activity',
+        'filter_description' => 'Show only entries for one event or one model.',
+        'model_class' => 'Model class',
+        'empty_value' => '(empty)',
+        'no_changes' => 'No attribute changes recorded.',
     ],
 
     'roles' => [
@@ -257,6 +272,13 @@ return [
         ],
         'model_name' => 'Role',
         'edit' => 'Edit role',
+        'edit_named' => 'Edit role :name',
+        'empty' => 'No roles found.',
+        'filter_title' => 'Filter roles',
+        'filter_description' => 'Show only roles that hold a permission.',
+        'no_permissions_found' => 'No permissions found',
+        'no_permissions' => 'This role has no permissions.',
+        'delete_description' => 'Delete the role ":name"? Users who hold it lose its permissions.',
     ],
 
     'users' => [
@@ -299,6 +321,13 @@ return [
         'model_name' => 'User',
         'admin_can_not_be_deleted' => 'This admin user can not be deleted',
         'edit' => 'Edit user',
+        'edit_named' => 'Edit user :name',
+        'empty' => 'No users found.',
+        'filter_title' => 'Filter users',
+        'filter_description' => 'Show only users who hold a role.',
+        'no_roles_found' => 'No roles found',
+        'new_password_hint' => 'New password (leave empty to keep)',
+        'delete_description' => 'Delete the user ":name"? This cannot be undone.',
     ],
 
     'settings' => [
@@ -391,6 +420,13 @@ return [
         'appearance_settings' => 'Appearance settings',
         'appearance_settings_description' => 'Update your account\'s appearance settings',
         'delete_account_description' => 'Delete your account and all of its resources',
+        'profile_settings' => 'Profile settings',
+        'profile_information' => 'Profile information',
+        'profile_information_description' => 'Update your name, email address, avatar and bio',
+        'email_unverified' => 'Your email address is unverified.',
+        'resend_verification' => 'Resend the verification email.',
+        'security_settings' => 'Security settings',
+        'password_update_description' => 'Ensure your account is using a long, random password to stay secure',
     ],
 
     'auth' => [
@@ -453,6 +489,17 @@ return [
             'two_factor_enabled' => 'Two-factor authentication enabled.',
             'verification_link_sent' => 'A new verification link has been sent to your email address.',
         ],
+        'login_title' => 'Log in to your account',
+        'login_description' => 'Enter your email and password below to log in',
+        'email_address' => 'Email address',
+        'forgot_password_description' => 'Enter your email to receive a password reset link',
+        'reset_password_description' => 'Please enter your new password below',
+        'confirm_password_heading' => 'Confirm your password',
+        'confirm_password_description' => 'This is a secure area of the application. Please confirm your password before continuing.',
+        'verify_email_title' => 'Verify email',
+        'verify_email_description' => 'Please verify your email address by clicking on the link we just emailed to you.',
+        'resend_verification' => 'Resend verification email',
+        'or_you_can' => 'or you can',
     ],
 
     'dashboard' => [

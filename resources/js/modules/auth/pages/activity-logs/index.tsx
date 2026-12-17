@@ -3,6 +3,10 @@ import { Eye, History } from 'lucide-react';
 import type { DataTableColumn } from '@/components/data-table';
 import { ResourceIndexContent } from '@/components/resource/resource-index-content';
 import { ResourcePage } from '@/components/resource/resource-page';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
+import type { TranslateFn } from '@/hooks/use-translations';
+import { activityEventLabel } from '@/modules/auth/components/activity-log-action';
 import { index, show } from '@/routes/activity-logs';
 
 type ActivityLogRecord = {
@@ -42,51 +46,72 @@ type Props = {
 
 const EVENTS = ['created', 'updated', 'deleted'];
 
-const columns: DataTableColumn<ActivityLogRecord>[] = [
-    {
-        key: 'created_at',
-        header: 'Date',
-        cell: (log) => log.created_at,
-        sortable: true,
-    },
-    { key: 'event', header: 'Event', accessor: 'event', sortable: true },
-    {
-        key: 'subject_type',
-        header: 'Model',
-        accessor: 'subject_type',
-        sortable: true,
-    },
-    { key: 'subject_id', header: 'Model ID', accessor: 'subject_id' },
-    { key: 'causer', header: 'User', accessor: 'causer' },
-    { key: 'ip_address', header: 'IP address', accessor: 'ip_address' },
-    {
-        key: 'changes',
-        header: 'Changes',
-        cell: (log) => {
-            const attributes = Object.entries(log.changes.attributes ?? {});
-
-            if (attributes.length === 0) {
-                return '—';
-            }
-
-            return attributes
-                .map(([name, value]) => {
-                    const previous = log.changes.old?.[name];
-
-                    return previous === undefined
-                        ? `${name}: ${String(value)}`
-                        : `${name}: ${String(previous)} → ${String(value)}`;
-                })
-                .join('; ');
+function getColumns(t: TranslateFn): DataTableColumn<ActivityLogRecord>[] {
+    return [
+        {
+            key: 'created_at',
+            header: t('activity_logs.date'),
+            cell: (log) => log.created_at,
+            sortable: true,
         },
-    },
-];
+        {
+            key: 'event',
+            header: t('activity_logs.event'),
+            cell: (log) => activityEventLabel(t, log.event),
+            sortable: true,
+        },
+        {
+            key: 'subject_type',
+            header: t('activity_logs.subject_type'),
+            accessor: 'subject_type',
+            sortable: true,
+        },
+        {
+            key: 'subject_id',
+            header: t('activity_logs.subject_id'),
+            accessor: 'subject_id',
+        },
+        {
+            key: 'causer',
+            header: t('activity_logs.causer'),
+            accessor: 'causer',
+        },
+        {
+            key: 'ip_address',
+            header: t('activity_logs.ip_address'),
+            accessor: 'ip_address',
+        },
+        {
+            key: 'changes',
+            header: t('activity_logs.changes'),
+            cell: (log) => {
+                const attributes = Object.entries(log.changes.attributes ?? {});
+
+                if (attributes.length === 0) {
+                    return '—';
+                }
+
+                return attributes
+                    .map(([name, value]) => {
+                        const previous = log.changes.old?.[name];
+
+                        return previous === undefined
+                            ? `${name}: ${String(value)}`
+                            : `${name}: ${String(previous)} → ${String(value)}`;
+                    })
+                    .join('; ');
+            },
+        },
+    ];
+}
 
 export default function Index({ records, filters }: Props) {
+    const t = useTranslations();
+
     return (
-        <ResourcePage title="Activity log">
+        <ResourcePage title={t('activity_logs.title')}>
             <ResourceIndexContent<ActivityLogRecord>
-                caption="Activity log"
+                caption={t('activity_logs.title')}
                 indexUrl={index.url()}
                 dataKey="records"
                 query={filters}
@@ -97,39 +122,41 @@ export default function Index({ records, filters }: Props) {
                     total: records.total,
                 }}
                 rows={records.data}
-                columns={columns}
+                columns={getColumns(t)}
                 getRowId={(log) => log.id}
                 rowActions={(log) => [
                     {
                         key: 'view',
-                        label: 'View',
+                        label: t('common.view'),
                         icon: <Eye className="size-4" />,
                         tone: 'primary' as const,
                         onAction: () => router.visit(show.url(log.id)),
                     },
                 ]}
-                emptyState="No activity found."
+                emptyState={t('activity_logs.empty')}
                 filters={{
-                    title: 'Filter activity',
-                    description:
-                        'Show only entries for one event or one model.',
+                    title: t('activity_logs.filter_title'),
+                    description: t('activity_logs.filter_description'),
                     fields: [
                         {
                             type: 'select',
                             name: 'event',
-                            label: 'Event',
-                            options: EVENTS,
-                            allLabel: 'All events',
+                            label: t('activity_logs.event'),
+                            options: EVENTS.map((event) => ({
+                                value: event,
+                                label: activityEventLabel(t, event),
+                            })),
+                            allLabel: t('activity_logs.all_events'),
                         },
                         {
                             type: 'text',
                             name: 'subject_type',
-                            label: 'Model class',
+                            label: t('activity_logs.model_class'),
                         },
                         {
                             type: 'text',
                             name: 'subject_id',
-                            label: 'Model ID',
+                            label: t('activity_logs.subject_id'),
                             inputMode: 'numeric',
                         },
                     ],
@@ -139,12 +166,12 @@ export default function Index({ records, filters }: Props) {
     );
 }
 
-Index.layout = {
+Index.layout = (page: { translations: Translations }) => ({
     breadcrumbs: [
         {
-            title: 'Activity log',
+            title: translate(page.translations, 'activity_logs.title'),
             href: index.url(),
             icon: <History />,
         },
     ],
-};
+});

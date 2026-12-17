@@ -9,6 +9,7 @@ import {
 import { Input } from '@/components/tailgrids/core/input';
 import { TextField } from '@/components/tailgrids/core/text-field';
 import { Toggle } from '@/components/tailgrids/core/toggle';
+import { useTranslations } from '@/hooks/use-translations';
 import { ModelStatusEnum } from '@/types/generated';
 
 export type RoleOption = {
@@ -34,6 +35,7 @@ type Props = {
 
 /** User fields only. The shared `ResourceForm` provides the form and buttons. */
 export function UserFields({ form, roles, isCreating }: Props) {
+    const t = useTranslations();
     const roleOptions = roles.map((role) => ({
         value: role.id,
         label: role.name,
@@ -47,7 +49,7 @@ export function UserFields({ form, roles, isCreating }: Props) {
                 invalid={Boolean(form.errors.name)}
                 className="flex w-full flex-col gap-1.5"
             >
-                <FieldLabel>Full name</FieldLabel>
+                <FieldLabel>{t('users.name')}</FieldLabel>
                 <Input className="w-full" />
                 <FieldError>{form.errors.name}</FieldError>
             </TextField>
@@ -58,16 +60,16 @@ export function UserFields({ form, roles, isCreating }: Props) {
                 invalid={Boolean(form.errors.email)}
                 className="flex w-full flex-col gap-1.5"
             >
-                <FieldLabel>Email</FieldLabel>
+                <FieldLabel>{t('users.email')}</FieldLabel>
                 <Input type="email" className="w-full" />
                 <FieldError>{form.errors.email}</FieldError>
             </TextField>
 
             <fieldset className="flex flex-col gap-3">
-                <FieldLegend variant="label">Status</FieldLegend>
+                <FieldLegend variant="label">{t('users.status')}</FieldLegend>
 
                 <Toggle
-                    label="Active"
+                    label={t('common.status_active')}
                     checked={form.data.status === ModelStatusEnum.Active}
                     onChange={(event) =>
                         form.setData(
@@ -85,8 +87,8 @@ export function UserFields({ form, roles, isCreating }: Props) {
             <PasswordField
                 label={
                     isCreating
-                        ? 'Password'
-                        : 'New password (leave empty to keep)'
+                        ? t('users.password')
+                        : t('users.new_password_hint')
                 }
                 value={form.data.password}
                 onChange={(value) => form.setData('password', value)}
@@ -95,7 +97,7 @@ export function UserFields({ form, roles, isCreating }: Props) {
             />
 
             <PasswordField
-                label="Confirm password"
+                label={t('users.password_confirmation')}
                 value={form.data.password_confirmation}
                 onChange={(value) =>
                     form.setData('password_confirmation', value)
@@ -105,7 +107,7 @@ export function UserFields({ form, roles, isCreating }: Props) {
             />
 
             <fieldset className="flex flex-col gap-3">
-                <FieldLegend variant="label">Roles</FieldLegend>
+                <FieldLegend variant="label">{t('roles.title')}</FieldLegend>
 
                 <DualListBox
                     id="user-roles"

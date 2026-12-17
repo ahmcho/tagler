@@ -1,7 +1,8 @@
 import { useForm } from '@inertiajs/react';
 import { Users } from 'lucide-react';
 import { ResourceCreateContent } from '@/components/resource/resource-create-content';
-import { useTranslations } from '@/hooks/use-translations';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import type {
     RoleOption,
     UserFormData,
@@ -34,7 +35,7 @@ export default function Create({ model, roles }: Props) {
 
     return (
         <ResourceCreateContent
-            pageTitle="New user"
+            pageTitle={t('users.new')}
             model={model}
             form={form}
             storeUrl={store.url()}
@@ -52,16 +53,16 @@ export default function Create({ model, roles }: Props) {
     );
 }
 
-Create.layout = {
+Create.layout = (page: { translations: Translations }) => ({
     breadcrumbs: [
         {
-            title: 'Users',
+            title: translate(page.translations, 'users.title'),
             href: index.url(),
             icon: <Users />,
         },
         {
-            title: 'New user',
+            title: translate(page.translations, 'users.new'),
             href: create.url(),
         },
     ],
-};
+});

@@ -21,7 +21,8 @@ import {
 } from '@/components/tailgrids/core/field';
 import { Input } from '@/components/tailgrids/core/input';
 import { TextField } from '@/components/tailgrids/core/text-field';
-import { useTranslations } from '@/hooks/use-translations';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import { MediaPickerField } from '@/modules/media/picker';
 import { LocaleFlag } from '@/modules/pages/components/locale-flag';
 import { edit } from '@/routes/profile';
@@ -97,14 +98,16 @@ export default function Profile({
 
     return (
         <>
-            <Head title="Profile settings" />
+            <Head title={t('settings.profile_settings')} />
 
             <div className="space-y-6">
                 <Card>
                     <CardHeader>
-                        <CardTitle>Profile information</CardTitle>
+                        <CardTitle>
+                            {t('settings.profile_information')}
+                        </CardTitle>
                         <CardDescription>
-                            Update your name, email address, avatar and bio
+                            {t('settings.profile_information_description')}
                         </CardDescription>
                     </CardHeader>
 
@@ -127,7 +130,9 @@ export default function Profile({
                                             invalid={Boolean(errors.name)}
                                             className="flex w-full flex-col gap-1.5"
                                         >
-                                            <FieldLabel>Name</FieldLabel>
+                                            <FieldLabel>
+                                                {t('settings.name')}
+                                            </FieldLabel>
                                             <Input className="w-full" />
                                             <FieldError>
                                                 {errors.name}
@@ -144,20 +149,22 @@ export default function Profile({
                                             className="flex w-full flex-col gap-1.5"
                                         >
                                             <FieldLabel>
-                                                Email address
+                                                {t('auth.email_address')}
                                             </FieldLabel>
                                             <Input className="w-full" />
                                             {isEmailUnverified && (
                                                 <FieldDescription>
-                                                    Your email address is
-                                                    unverified.{' '}
+                                                    {t(
+                                                        'settings.email_unverified',
+                                                    )}{' '}
                                                     <Link
                                                         href={send()}
                                                         as="button"
                                                         className="font-medium text-primary-500 hover:text-primary-600"
                                                     >
-                                                        Resend the verification
-                                                        email.
+                                                        {t(
+                                                            'settings.resend_verification',
+                                                        )}
                                                     </Link>
                                                 </FieldDescription>
                                             )}
@@ -209,7 +216,7 @@ export default function Profile({
                                         data-test="update-profile-button"
                                     >
                                         <Save className="size-4" />
-                                        Save
+                                        {t('common.save')}
                                     </Button>
                                 </CardFooter>
                             </>
@@ -223,12 +230,12 @@ export default function Profile({
     );
 }
 
-Profile.layout = {
+Profile.layout = (page: { translations: Translations }) => ({
     breadcrumbs: [
         {
-            title: 'Profile settings',
+            title: translate(page.translations, 'settings.profile_settings'),
             href: edit().url,
             icon: <Settings />,
         },
     ],
-};
+});

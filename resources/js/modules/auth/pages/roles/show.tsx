@@ -2,6 +2,8 @@ import { Head } from '@inertiajs/react';
 import { ShieldCheck } from 'lucide-react';
 import { ResourceActionButtons } from '@/components/resource/resource-action-buttons';
 import { ResourceDetails } from '@/components/resource/resource-details';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import { roleRowActions } from '@/modules/auth/components/role-row-actions';
 import type { RoleRecord } from '@/modules/auth/components/role-row-actions';
 import { index, show } from '@/routes/roles';
@@ -11,21 +13,29 @@ type Props = {
 };
 
 export default function Show({ role }: Props) {
+    const t = useTranslations();
+
     return (
         <>
-            <Head title={`Role ${role.name}`} />
+            <Head title={`${t('roles.show_prefix')} ${role.name}`} />
 
             <div className="space-y-6">
                 <ResourceDetails
                     items={[
-                        { label: 'Name', value: role.name },
-                        { label: 'Guard', value: role.guard_name },
-                        { label: 'Created', value: role.created_at },
+                        { label: t('roles.name'), value: role.name },
                         {
-                            label: 'Permissions',
+                            label: t('roles.guard_name'),
+                            value: role.guard_name,
+                        },
+                        {
+                            label: t('common.created_at'),
+                            value: role.created_at,
+                        },
+                        {
+                            label: t('roles.permissions'),
                             value:
                                 role.permissions.length === 0 ? (
-                                    'This role has no permissions.'
+                                    t('roles.no_permissions')
                                 ) : (
                                     <ul className="flex flex-wrap gap-2">
                                         {role.permissions.map((permission) => (
@@ -42,7 +52,7 @@ export default function Show({ role }: Props) {
                     ]}
                     actions={
                         <ResourceActionButtons
-                            actions={roleRowActions(role)}
+                            actions={roleRowActions(role, t)}
                             target={role}
                         />
                     }
@@ -52,10 +62,10 @@ export default function Show({ role }: Props) {
     );
 }
 
-Show.layout = (page: Props) => ({
+Show.layout = (page: Props & { translations: Translations }) => ({
     breadcrumbs: [
         {
-            title: 'Roles',
+            title: translate(page.translations, 'roles.title'),
             href: index.url(),
             icon: <ShieldCheck />,
         },

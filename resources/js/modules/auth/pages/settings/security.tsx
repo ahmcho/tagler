@@ -16,6 +16,8 @@ import {
 import { FieldGroup } from '@/components/tailgrids/core/field';
 import TwoFactorRecoveryCodes from '@/components/two-factor-recovery-codes';
 import TwoFactorSetupModal from '@/components/two-factor-setup-modal';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import { useTwoFactorAuth } from '@/hooks/use-two-factor-auth';
 import { edit } from '@/routes/security';
 import { disable, enable } from '@/routes/two-factor';
@@ -53,6 +55,7 @@ export default function Security({
     requiresConfirmation = false,
     twoFactorEnabled = false,
 }: Props) {
+    const t = useTranslations();
     const passwordInput = useRef<HTMLInputElement>(null);
     const currentPasswordInput = useRef<HTMLInputElement>(null);
 
@@ -81,7 +84,7 @@ export default function Security({
     const twoFactorAction = hasSetupData ? (
         <Button onPress={() => setShowSetupModal(true)}>
             <ShieldCheck className="size-4" />
-            Continue setup
+            {t('auth.two_factor_continue_setup')}
         </Button>
     ) : (
         <Form
@@ -96,7 +99,7 @@ export default function Security({
                     pending={processing}
                 >
                     <ShieldCheck className="size-4" />
-                    Enable 2FA
+                    {t('auth.two_factor_enable')}
                 </Button>
             )}
         </Form>
@@ -104,13 +107,13 @@ export default function Security({
 
     return (
         <>
-            <Head title="Security settings" />
+            <Head title={t('settings.security_settings')} />
 
             <div className="space-y-6">
                 <Card>
                     <SectionHeader
-                        title="Update password"
-                        description="Ensure your account is using a long, random password to stay secure"
+                        title={t('settings.password_update_heading')}
+                        description={t('settings.password_update_description')}
                     />
                     <Form
                         noValidate
@@ -141,26 +144,36 @@ export default function Security({
                                         <PasswordField
                                             name="current_password"
                                             inputRef={currentPasswordInput}
-                                            label="Current password"
+                                            label={t(
+                                                'settings.current_password',
+                                            )}
                                             autoComplete="current-password"
-                                            placeholder="Current password"
+                                            placeholder={t(
+                                                'settings.current_password',
+                                            )}
                                             error={errors.current_password}
                                         />
 
                                         <PasswordField
                                             name="password"
                                             inputRef={passwordInput}
-                                            label="New password"
+                                            label={t('settings.new_password')}
                                             autoComplete="new-password"
-                                            placeholder="New password"
+                                            placeholder={t(
+                                                'settings.new_password',
+                                            )}
                                             error={errors.password}
                                         />
 
                                         <PasswordField
                                             name="password_confirmation"
-                                            label="Confirm password"
+                                            label={t(
+                                                'settings.password_confirmation',
+                                            )}
                                             autoComplete="new-password"
-                                            placeholder="Confirm password"
+                                            placeholder={t(
+                                                'settings.password_confirmation',
+                                            )}
                                             error={errors.password_confirmation}
                                         />
                                     </FieldGroup>
@@ -174,7 +187,7 @@ export default function Security({
                                         data-test="update-password-button"
                                     >
                                         <Save className="size-4" />
-                                        Save
+                                        {t('common.save')}
                                     </Button>
                                 </CardFooter>
                             </>
@@ -185,8 +198,10 @@ export default function Security({
                 {canManageTwoFactor && (
                     <Card>
                         <SectionHeader
-                            title="Two-factor authentication"
-                            description="Manage your two-factor authentication settings"
+                            title={t('auth.two_factor_manage_title')}
+                            description={t(
+                                'auth.two_factor_manage_description',
+                            )}
                             action={
                                 twoFactorEnabled ? undefined : twoFactorAction
                             }
@@ -195,10 +210,7 @@ export default function Security({
                             {twoFactorEnabled ? (
                                 <>
                                     <p className="text-sm text-text-100">
-                                        You will be prompted for a secure,
-                                        random pin during login, which you can
-                                        retrieve from the TOTP-supported
-                                        application on your phone.
+                                        {t('auth.two_factor_enabled_hint')}
                                     </p>
 
                                     <Form noValidate {...disable.form()}>
@@ -208,7 +220,7 @@ export default function Security({
                                                 type="submit"
                                                 disabled={processing}
                                             >
-                                                Disable 2FA
+                                                {t('auth.two_factor_disable')}
                                             </Button>
                                         )}
                                     </Form>
@@ -222,11 +234,7 @@ export default function Security({
                             ) : (
                                 <>
                                     <p className="text-sm text-text-100">
-                                        When you enable two-factor
-                                        authentication, you will be prompted for
-                                        a secure pin during login. This pin can
-                                        be retrieved from a TOTP-supported
-                                        application on your phone.
+                                        {t('auth.two_factor_disabled_hint')}
                                     </p>
                                 </>
                             )}
@@ -250,12 +258,12 @@ export default function Security({
     );
 }
 
-Security.layout = {
+Security.layout = (page: { translations: Translations }) => ({
     breadcrumbs: [
         {
-            title: 'Security settings',
+            title: translate(page.translations, 'settings.security_settings'),
             href: edit().url,
             icon: <Settings />,
         },
     ],
-};
+});

@@ -1,7 +1,8 @@
 import { useForm } from '@inertiajs/react';
 import { ShieldCheck } from 'lucide-react';
 import { ResourceCreateContent } from '@/components/resource/resource-create-content';
-import { useTranslations } from '@/hooks/use-translations';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import type {
     RoleFormData,
     SelectedPermission,
@@ -27,7 +28,7 @@ export default function Create({ model, permissions }: Props) {
 
     return (
         <ResourceCreateContent
-            pageTitle="New role"
+            pageTitle={t('roles.new')}
             model={model}
             form={form}
             storeUrl={store.url()}
@@ -40,16 +41,16 @@ export default function Create({ model, permissions }: Props) {
     );
 }
 
-Create.layout = {
+Create.layout = (page: { translations: Translations }) => ({
     breadcrumbs: [
         {
-            title: 'Roles',
+            title: translate(page.translations, 'roles.title'),
             href: index.url(),
             icon: <ShieldCheck />,
         },
         {
-            title: 'New role',
+            title: translate(page.translations, 'roles.new'),
             href: create.url(),
         },
     ],
-};
+});

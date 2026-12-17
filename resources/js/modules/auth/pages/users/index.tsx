@@ -7,6 +7,9 @@ import type { SelectOption } from '@/components/searchable-list';
 import { Button } from '@/components/tailgrids/core/button';
 import { useAbility } from '@/hooks/use-ability';
 import { useSearch } from '@/hooks/use-search';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
+import type { TranslateFn } from '@/hooks/use-translations';
 import { userRowActions } from '@/modules/auth/components/user-row-actions';
 import type { UserRecord } from '@/modules/auth/components/user-row-actions';
 import { UserStatusBadge } from '@/modules/auth/components/user-status-badge';
@@ -24,33 +27,46 @@ type Props = {
     selectedRole: { id: number; name: string } | null;
 };
 
-const columns: DataTableColumn<UserRecord>[] = [
-    { key: 'name', header: 'Name', accessor: 'name', sortable: true },
-    { key: 'email', header: 'Email', accessor: 'email', sortable: true },
-    {
-        key: 'status',
-        header: 'Status',
-        cell: (user) => <UserStatusBadge status={user.status} />,
-        sortable: true,
-    },
-];
+function getColumns(t: TranslateFn): DataTableColumn<UserRecord>[] {
+    return [
+        {
+            key: 'name',
+            header: t('users.name'),
+            accessor: 'name',
+            sortable: true,
+        },
+        {
+            key: 'email',
+            header: t('users.email'),
+            accessor: 'email',
+            sortable: true,
+        },
+        {
+            key: 'status',
+            header: t('users.status'),
+            cell: (user) => <UserStatusBadge status={user.status} />,
+            sortable: true,
+        },
+    ];
+}
 
 export default function Index({ users, filters, selectedRole }: Props) {
     const ability = useAbility();
+    const t = useTranslations();
     const { loadOptions: loadRoles } = useSearch<{ id: number; name: string }>({
         route: rolesSearch,
         toOption: (role) => ({ value: role.id, label: role.name }),
     });
 
     return (
-        <ResourcePage title="Users">
+        <ResourcePage title={t('users.title')}>
             <ResourceIndexContent<UserRecord>
-                caption="Users"
+                caption={t('users.title')}
                 subtitle={
                     ability('users.store') ? (
                         <Button onPress={() => router.visit(create.url())}>
                             <Plus className="size-4" />
-                            New user
+                            {t('users.new')}
                         </Button>
                     ) : undefined
                 }
@@ -63,20 +79,20 @@ export default function Index({ users, filters, selectedRole }: Props) {
                     total: users.total,
                 }}
                 rows={users.data}
-                columns={columns}
+                columns={getColumns(t)}
                 getRowId={(user) => user.id}
-                emptyState="No users found."
+                emptyState={t('users.empty')}
                 filters={{
-                    title: 'Filter users',
-                    description: 'Show only users who hold a role.',
+                    title: t('users.filter_title'),
+                    description: t('users.filter_description'),
                     fields: [
                         {
                             type: 'searchable',
                             name: 'role',
-                            label: 'Role',
-                            placeholder: 'Search roles...',
-                            loadingMessage: 'Searching roles...',
-                            noOptionsMessage: 'No roles found',
+                            label: t('users.roles'),
+                            placeholder: t('users.role_search_placeholder'),
+                            loadingMessage: t('common.searching'),
+                            noOptionsMessage: t('users.no_roles_found'),
                             loadOptions: loadRoles,
                             initialOption: selectedRole
                                 ? toOption(selectedRole)
@@ -87,12 +103,12 @@ export default function Index({ users, filters, selectedRole }: Props) {
                 rowActions={(user) => [
                     {
                         key: 'view',
-                        label: 'View',
+                        label: t('common.view'),
                         icon: <Eye className="size-4" />,
                         tone: 'primary' as const,
                         onAction: () => router.visit(show.url(user.id)),
                     },
-                    ...userRowActions(user),
+                    ...userRowActions(user, t),
                 ]}
             />
         </ResourcePage>
@@ -103,12 +119,12 @@ function toOption(role: { id: number; name: string }): SelectOption {
     return { value: role.id, label: role.name };
 }
 
-Index.layout = {
+Index.layout = (page: { translations: Translations }) => ({
     breadcrumbs: [
         {
-            title: 'Users',
+            title: translate(page.translations, 'users.title'),
             href: index.url(),
             icon: <Users />,
         },
     ],
-};
+});

@@ -1,12 +1,16 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { Button } from '@/components/tailgrids/core/button';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import { logout } from '@/routes';
 import { send } from '@/routes/verification';
 
 export default function VerifyEmail() {
+    const t = useTranslations();
+
     return (
         <>
-            <Head title="Email verification" />
+            <Head title={t('auth.verify_email_title')} />
 
             <Form noValidate {...send.form()} className="space-y-6 text-center">
                 {({ processing }) => (
@@ -18,14 +22,14 @@ export default function VerifyEmail() {
                             pending={processing}
                             disabled={processing}
                         >
-                            Resend verification email
+                            {t('auth.resend_verification')}
                         </Button>
 
                         <Link
                             href={logout()}
                             className="mx-auto block text-sm font-medium text-primary-500 hover:text-primary-600"
                         >
-                            Log out
+                            {t('common.nav.logout')}
                         </Link>
                     </>
                 )}
@@ -34,8 +38,7 @@ export default function VerifyEmail() {
     );
 }
 
-VerifyEmail.layout = {
-    title: 'Verify email',
-    description:
-        'Please verify your email address by clicking on the link we just emailed to you.',
-};
+VerifyEmail.layout = (page: { translations: Translations }) => ({
+    title: translate(page.translations, 'auth.verify_email_title'),
+    description: translate(page.translations, 'auth.verify_email_description'),
+});

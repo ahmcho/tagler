@@ -4,6 +4,8 @@ import { Button } from '@/components/tailgrids/core/button';
 import { FieldError, FieldLabel } from '@/components/tailgrids/core/field';
 import { Input } from '@/components/tailgrids/core/input';
 import { TextField } from '@/components/tailgrids/core/text-field';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import { update } from '@/routes/password';
 
 type Props = {
@@ -12,9 +14,11 @@ type Props = {
 };
 
 export default function ResetPassword({ token, email }: Props) {
+    const t = useTranslations();
+
     return (
         <>
-            <Head title="Reset password" />
+            <Head title={t('auth.reset_password_title')} />
 
             <Form
                 noValidate
@@ -34,25 +38,25 @@ export default function ResetPassword({ token, email }: Props) {
                             invalid={Boolean(errors.email)}
                             className="flex w-full flex-col gap-1.5"
                         >
-                            <FieldLabel>Email</FieldLabel>
+                            <FieldLabel>{t('auth.email')}</FieldLabel>
                             <Input className="w-full" />
                             <FieldError>{errors.email}</FieldError>
                         </TextField>
 
                         <PasswordField
                             name="password"
-                            label="Password"
+                            label={t('auth.password')}
                             autoComplete="new-password"
                             autoFocus
-                            placeholder="Password"
+                            placeholder={t('auth.password')}
                             error={errors.password}
                         />
 
                         <PasswordField
                             name="password_confirmation"
-                            label="Confirm password"
+                            label={t('auth.password_confirmation')}
                             autoComplete="new-password"
-                            placeholder="Confirm password"
+                            placeholder={t('auth.password_confirmation')}
                             error={errors.password_confirmation}
                         />
 
@@ -63,7 +67,7 @@ export default function ResetPassword({ token, email }: Props) {
                             disabled={processing}
                             data-test="reset-password-button"
                         >
-                            Reset password
+                            {t('auth.reset_button')}
                         </Button>
                     </>
                 )}
@@ -72,7 +76,10 @@ export default function ResetPassword({ token, email }: Props) {
     );
 }
 
-ResetPassword.layout = {
-    title: 'Reset password',
-    description: 'Please enter your new password below',
-};
+ResetPassword.layout = (page: { translations: Translations }) => ({
+    title: translate(page.translations, 'auth.reset_password_title'),
+    description: translate(
+        page.translations,
+        'auth.reset_password_description',
+    ),
+});

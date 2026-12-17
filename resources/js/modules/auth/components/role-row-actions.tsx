@@ -4,6 +4,7 @@ import type {
     ResourceActionOptions,
     ResourceRowAction,
 } from '@/components/resource/types';
+import type { TranslateFn } from '@/hooks/use-translations';
 import { destroy, edit } from '@/routes/roles';
 import { activityLogAction } from './activity-log-action';
 
@@ -21,13 +22,14 @@ const ROLE_MODEL_CLASS = 'App\\Modules\\Auth\\Models\\Role';
 /** Edit, Delete and Activity for a role. The index adds View, and the show page uses these as buttons. */
 export function roleRowActions(
     role: RoleRecord,
+    t: TranslateFn,
 ): ResourceRowAction<RoleRecord>[] {
     return [
         ...(role.can.update
             ? [
                   {
                       key: 'edit',
-                      label: 'Edit',
+                      label: t('common.edit'),
                       icon: <Pencil className="size-4" />,
                       tone: 'success' as const,
                       onAction: () => router.visit(edit.url(role.id)),
@@ -38,14 +40,16 @@ export function roleRowActions(
             ? [
                   {
                       key: 'delete',
-                      label: 'Delete',
+                      label: t('common.delete'),
                       icon: <Trash2 className="size-4" />,
                       tone: 'danger' as const,
                       confirm: {
-                          title: 'Delete role',
+                          title: t('roles.delete_title'),
                           description: (target: RoleRecord) =>
-                              `Delete the role "${target.name}"? Users who hold it lose its permissions.`,
-                          confirmLabel: 'Delete',
+                              t('roles.delete_description', {
+                                  name: target.name,
+                              }),
+                          confirmLabel: t('common.delete'),
                           icon: <Trash2 />,
                           tone: 'danger' as const,
                       },
@@ -60,6 +64,10 @@ export function roleRowActions(
                   },
               ]
             : []),
-        activityLogAction<RoleRecord>(ROLE_MODEL_CLASS, (target) => target.id),
+        activityLogAction<RoleRecord>(
+            t,
+            ROLE_MODEL_CLASS,
+            (target) => target.id,
+        ),
     ];
 }

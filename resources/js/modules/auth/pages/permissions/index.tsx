@@ -3,6 +3,9 @@ import { Eye, KeyRound } from 'lucide-react';
 import type { DataTableColumn } from '@/components/data-table';
 import { ResourceIndexContent } from '@/components/resource/resource-index-content';
 import { ResourcePage } from '@/components/resource/resource-page';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
+import type { TranslateFn } from '@/hooks/use-translations';
 import { index, show } from '@/routes/permissions';
 
 type PermissionRecord = {
@@ -28,28 +31,36 @@ type Props = {
     };
 };
 
-const columns: DataTableColumn<PermissionRecord>[] = [
-    {
-        key: 'name',
-        header: 'Name',
-        accessor: 'name',
-        sortable: true,
-        className: 'font-mono text-sm',
-    },
-    {
-        key: 'description',
-        header: 'Description',
-        accessor: 'description',
-        sortable: true,
-    },
-    { key: 'guard_name', header: 'Guard', accessor: 'guard_name' },
-];
+function getColumns(t: TranslateFn): DataTableColumn<PermissionRecord>[] {
+    return [
+        {
+            key: 'name',
+            header: t('permissions.name'),
+            accessor: 'name',
+            sortable: true,
+            className: 'font-mono text-sm',
+        },
+        {
+            key: 'description',
+            header: t('permissions.description'),
+            accessor: 'description',
+            sortable: true,
+        },
+        {
+            key: 'guard_name',
+            header: t('permissions.guard_name'),
+            accessor: 'guard_name',
+        },
+    ];
+}
 
 export default function Index({ permissions, filters }: Props) {
+    const t = useTranslations();
+
     return (
-        <ResourcePage title="Permissions">
+        <ResourcePage title={t('permissions.title')}>
             <ResourceIndexContent<PermissionRecord>
-                caption="Permissions"
+                caption={t('permissions.title')}
                 indexUrl={index.url()}
                 dataKey="permissions"
                 query={filters}
@@ -59,26 +70,29 @@ export default function Index({ permissions, filters }: Props) {
                     total: permissions.total,
                 }}
                 rows={permissions.data}
-                columns={columns}
+                columns={getColumns(t)}
                 getRowId={(permission) => permission.id}
-                emptyState="No permissions found."
+                emptyState={t('permissions.empty')}
                 filters={{
-                    title: 'Filter permissions',
-                    description:
-                        'Show permissions whose name or description contains the text.',
+                    title: t('permissions.filter_title'),
+                    description: t('permissions.filter_description'),
                     fields: [
-                        { type: 'text', name: 'name', label: 'Name' },
+                        {
+                            type: 'text',
+                            name: 'name',
+                            label: t('permissions.name'),
+                        },
                         {
                             type: 'text',
                             name: 'description',
-                            label: 'Description',
+                            label: t('permissions.description'),
                         },
                     ],
                 }}
                 rowActions={(permission) => [
                     {
                         key: 'view',
-                        label: 'View',
+                        label: t('common.view'),
                         icon: <Eye className="size-4" />,
                         tone: 'primary' as const,
                         onAction: () => router.visit(show.url(permission.id)),
@@ -89,12 +103,12 @@ export default function Index({ permissions, filters }: Props) {
     );
 }
 
-Index.layout = {
+Index.layout = (page: { translations: Translations }) => ({
     breadcrumbs: [
         {
-            title: 'Permissions',
+            title: translate(page.translations, 'permissions.title'),
             href: index.url(),
             icon: <KeyRound />,
         },
     ],
-};
+});

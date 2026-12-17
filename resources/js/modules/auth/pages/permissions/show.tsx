@@ -2,6 +2,8 @@ import { Head, router } from '@inertiajs/react';
 import { KeyRound } from 'lucide-react';
 import { ResourceDetails } from '@/components/resource/resource-details';
 import { Button } from '@/components/tailgrids/core/button';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import { index, show } from '@/routes/permissions';
 import { index as rolesIndex, show as roleShow } from '@/routes/roles';
 
@@ -17,24 +19,34 @@ type Props = {
 };
 
 export default function Show({ permission }: Props) {
+    const t = useTranslations();
+
     return (
         <>
-            <Head title={`Permission ${permission.name}`} />
+            <Head
+                title={`${t('permissions.show_prefix')} ${permission.name}`}
+            />
 
             <div className="space-y-6">
                 <ResourceDetails
                     items={[
                         {
-                            label: 'Description',
+                            label: t('permissions.description'),
                             value: permission.description ?? '—',
                         },
-                        { label: 'Guard', value: permission.guard_name },
-                        { label: 'Created', value: permission.created_at },
                         {
-                            label: 'Roles with this permission',
+                            label: t('permissions.guard_name'),
+                            value: permission.guard_name,
+                        },
+                        {
+                            label: t('common.created_at'),
+                            value: permission.created_at,
+                        },
+                        {
+                            label: t('permissions.roles_with_permission'),
                             value:
                                 permission.roles.length === 0 ? (
-                                    'No role holds this permission.'
+                                    t('permissions.no_roles')
                                 ) : (
                                     <ul className="flex flex-wrap gap-2">
                                         {permission.roles.map((role) => (
@@ -70,7 +82,7 @@ export default function Show({ permission }: Props) {
                             )
                         }
                     >
-                        Filter roles by this permission
+                        {t('permissions.filter_roles')}
                     </Button>
                 </div>
             </div>
@@ -78,10 +90,10 @@ export default function Show({ permission }: Props) {
     );
 }
 
-Show.layout = (page: Props) => ({
+Show.layout = (page: Props & { translations: Translations }) => ({
     breadcrumbs: [
         {
-            title: 'Permissions',
+            title: translate(page.translations, 'permissions.title'),
             href: index.url(),
             icon: <KeyRound />,
         },

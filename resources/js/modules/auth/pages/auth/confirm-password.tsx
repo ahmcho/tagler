@@ -1,12 +1,16 @@
 import { Form, Head } from '@inertiajs/react';
 import { PasswordField } from '@/components/password-field';
 import { Button } from '@/components/tailgrids/core/button';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import { store } from '@/routes/password/confirm';
 
 export default function ConfirmPassword() {
+    const t = useTranslations();
+
     return (
         <>
-            <Head title="Confirm password" />
+            <Head title={t('auth.confirm_password_title')} />
 
             <Form
                 noValidate
@@ -18,8 +22,8 @@ export default function ConfirmPassword() {
                     <>
                         <PasswordField
                             name="password"
-                            label="Password"
-                            placeholder="Password"
+                            label={t('auth.password')}
+                            placeholder={t('auth.password')}
                             autoComplete="current-password"
                             autoFocus
                             error={errors.password}
@@ -32,7 +36,7 @@ export default function ConfirmPassword() {
                             disabled={processing}
                             data-test="confirm-password-button"
                         >
-                            Confirm password
+                            {t('auth.confirm_password_title')}
                         </Button>
                     </>
                 )}
@@ -41,8 +45,10 @@ export default function ConfirmPassword() {
     );
 }
 
-ConfirmPassword.layout = {
-    title: 'Confirm your password',
-    description:
-        'This is a secure area of the application. Please confirm your password before continuing.',
-};
+ConfirmPassword.layout = (page: { translations: Translations }) => ({
+    title: translate(page.translations, 'auth.confirm_password_heading'),
+    description: translate(
+        page.translations,
+        'auth.confirm_password_description',
+    ),
+});

@@ -1,7 +1,8 @@
 import { useForm } from '@inertiajs/react';
 import { Users } from 'lucide-react';
 import { ResourceEditContent } from '@/components/resource/resource-edit-content';
-import { useTranslations } from '@/hooks/use-translations';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import type {
     RoleOption,
     UserFormData,
@@ -34,7 +35,7 @@ export default function Edit({ model, roles }: Props) {
 
     return (
         <ResourceEditContent
-            pageTitle={`Edit user ${model.name}`}
+            pageTitle={t('users.edit_named', { name: model.name })}
             model={model}
             form={form}
             storeUrl={null}
@@ -52,15 +53,17 @@ export default function Edit({ model, roles }: Props) {
     );
 }
 
-Edit.layout = (page: Props) => ({
+Edit.layout = (page: Props & { translations: Translations }) => ({
     breadcrumbs: [
         {
-            title: 'Users',
+            title: translate(page.translations, 'users.title'),
             href: index.url(),
             icon: <Users />,
         },
         {
-            title: `Edit user ${page.model.name}`,
+            title: translate(page.translations, 'users.edit_named', {
+                name: page.model.name,
+            }),
             href: edit.url(page.model.id),
         },
     ],

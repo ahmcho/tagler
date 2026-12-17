@@ -7,6 +7,9 @@ import type { SelectOption } from '@/components/searchable-list';
 import { Button } from '@/components/tailgrids/core/button';
 import { useAbility } from '@/hooks/use-ability';
 import { useSearch } from '@/hooks/use-search';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
+import type { TranslateFn } from '@/hooks/use-translations';
 import { roleRowActions } from '@/modules/auth/components/role-row-actions';
 import type { RoleRecord } from '@/modules/auth/components/role-row-actions';
 import { search as permissionsSearch } from '@/routes/permissions';
@@ -28,24 +31,32 @@ type Props = {
     selectedPermission: { id: number; name: string } | null;
 };
 
-const columns: DataTableColumn<RoleRecord>[] = [
-    { key: 'id', header: 'ID', accessor: 'id', sortable: true },
-    { key: 'name', header: 'Name', accessor: 'name', sortable: true },
-    {
-        key: 'permissions',
-        header: 'Permissions',
-        cell: (role) => role.permissions.length,
-    },
-    {
-        key: 'created_at',
-        header: 'Created',
-        cell: (role) => role.created_at,
-        sortable: true,
-    },
-];
+function getColumns(t: TranslateFn): DataTableColumn<RoleRecord>[] {
+    return [
+        { key: 'id', header: t('common.id'), accessor: 'id', sortable: true },
+        {
+            key: 'name',
+            header: t('roles.name'),
+            accessor: 'name',
+            sortable: true,
+        },
+        {
+            key: 'permissions',
+            header: t('roles.permissions'),
+            cell: (role) => role.permissions.length,
+        },
+        {
+            key: 'created_at',
+            header: t('common.created_at'),
+            cell: (role) => role.created_at,
+            sortable: true,
+        },
+    ];
+}
 
 export default function Index({ roles, filters, selectedPermission }: Props) {
     const ability = useAbility();
+    const t = useTranslations();
     const { loadOptions: loadPermissions } = useSearch<{
         id: number;
         name: string;
@@ -58,14 +69,14 @@ export default function Index({ roles, filters, selectedPermission }: Props) {
     });
 
     return (
-        <ResourcePage title="Roles">
+        <ResourcePage title={t('roles.title')}>
             <ResourceIndexContent<RoleRecord>
-                caption="Roles"
+                caption={t('roles.title')}
                 subtitle={
                     ability('roles.store') ? (
                         <Button onPress={() => router.visit(create.url())}>
                             <Plus className="size-4" />
-                            New role
+                            {t('roles.new')}
                         </Button>
                     ) : undefined
                 }
@@ -78,20 +89,22 @@ export default function Index({ roles, filters, selectedPermission }: Props) {
                     total: roles.total,
                 }}
                 rows={roles.data}
-                columns={columns}
+                columns={getColumns(t)}
                 getRowId={(role) => role.id}
-                emptyState="No roles found."
+                emptyState={t('roles.empty')}
                 filters={{
-                    title: 'Filter roles',
-                    description: 'Show only roles that hold a permission.',
+                    title: t('roles.filter_title'),
+                    description: t('roles.filter_description'),
                     fields: [
                         {
                             type: 'searchable',
                             name: 'permission',
-                            label: 'Permission',
-                            placeholder: 'Search permissions...',
-                            loadingMessage: 'Searching permissions...',
-                            noOptionsMessage: 'No permissions found',
+                            label: t('roles.permission_filter_label'),
+                            placeholder: t(
+                                'roles.permission_search_placeholder',
+                            ),
+                            loadingMessage: t('common.searching'),
+                            noOptionsMessage: t('roles.no_permissions_found'),
                             loadOptions: loadPermissions,
                             initialOption: selectedPermission
                                 ? toOption(selectedPermission)
@@ -102,12 +115,12 @@ export default function Index({ roles, filters, selectedPermission }: Props) {
                 rowActions={(role) => [
                     {
                         key: 'view',
-                        label: 'View',
+                        label: t('common.view'),
                         icon: <Eye className="size-4" />,
                         tone: 'primary' as const,
                         onAction: () => router.visit(show.url(role.id)),
                     },
-                    ...roleRowActions(role),
+                    ...roleRowActions(role, t),
                 ]}
             />
         </ResourcePage>
@@ -118,12 +131,12 @@ function toOption(permission: { id: number; name: string }): SelectOption {
     return { value: permission.id, label: permission.name };
 }
 
-Index.layout = {
+Index.layout = (page: { translations: Translations }) => ({
     breadcrumbs: [
         {
-            title: 'Roles',
+            title: translate(page.translations, 'roles.title'),
             href: index.url(),
             icon: <ShieldCheck />,
         },
     ],
-};
+});

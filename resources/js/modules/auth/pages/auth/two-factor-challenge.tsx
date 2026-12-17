@@ -4,10 +4,12 @@ import { Button } from '@/components/tailgrids/core/button';
 import { FieldError, FieldLabel } from '@/components/tailgrids/core/field';
 import { Input } from '@/components/tailgrids/core/input';
 import { TextField } from '@/components/tailgrids/core/text-field';
+import { useTranslations } from '@/hooks/use-translations';
 import { OTP_MAX_LENGTH } from '@/hooks/use-two-factor-auth';
 import { store } from '@/routes/two-factor/login';
 
 export default function TwoFactorChallenge() {
+    const t = useTranslations();
     const [showRecoveryInput, setShowRecoveryInput] = useState<boolean>(false);
 
     const authConfigContent = useMemo<{
@@ -17,20 +19,18 @@ export default function TwoFactorChallenge() {
     }>(() => {
         if (showRecoveryInput) {
             return {
-                title: 'Recovery code',
-                description:
-                    'Please confirm access to your account by entering one of your emergency recovery codes.',
-                toggleText: 'login using an authentication code',
+                title: t('auth.recovery_title'),
+                description: t('auth.recovery_description'),
+                toggleText: t('auth.recovery_toggle_text'),
             };
         }
 
         return {
-            title: 'Authentication code',
-            description:
-                'Enter the authentication code provided by your authenticator application.',
-            toggleText: 'login using a recovery code',
+            title: t('auth.auth_code_title'),
+            description: t('auth.auth_code_description'),
+            toggleText: t('auth.auth_code_toggle_text'),
         };
-    }, [showRecoveryInput]);
+    }, [showRecoveryInput, t]);
 
     setLayoutProps({
         title: authConfigContent.title,
@@ -39,7 +39,7 @@ export default function TwoFactorChallenge() {
 
     return (
         <>
-            <Head title="Two-factor authentication" />
+            <Head title={t('auth.two_factor_title')} />
 
             <Form
                 noValidate
@@ -58,9 +58,13 @@ export default function TwoFactorChallenge() {
                                 invalid={Boolean(errors.recovery_code)}
                                 className="flex w-full flex-col gap-1.5"
                             >
-                                <FieldLabel>Recovery code</FieldLabel>
+                                <FieldLabel>
+                                    {t('auth.recovery_title')}
+                                </FieldLabel>
                                 <Input
-                                    placeholder="Enter recovery code"
+                                    placeholder={t(
+                                        'auth.recovery_code_placeholder',
+                                    )}
                                     className="w-full"
                                 />
                                 <FieldError>{errors.recovery_code}</FieldError>
@@ -74,7 +78,9 @@ export default function TwoFactorChallenge() {
                                 invalid={Boolean(errors.code)}
                                 className="flex w-full flex-col gap-1.5"
                             >
-                                <FieldLabel>Authentication code</FieldLabel>
+                                <FieldLabel>
+                                    {t('auth.auth_code_title')}
+                                </FieldLabel>
                                 <Input
                                     inputMode="numeric"
                                     maxLength={OTP_MAX_LENGTH}
@@ -91,11 +97,11 @@ export default function TwoFactorChallenge() {
                             pending={processing}
                             disabled={processing}
                         >
-                            Continue
+                            {t('auth.continue_button')}
                         </Button>
 
                         <p className="text-center text-sm text-gray-500 dark:text-gray-400">
-                            or you can{' '}
+                            {t('auth.or_you_can')}{' '}
                             <button
                                 type="button"
                                 className="font-medium text-primary-500 hover:text-primary-600"

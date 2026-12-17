@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 import { History } from 'lucide-react';
 import type { ResourceRowAction } from '@/components/resource/types';
+import type { TranslateFn } from '@/hooks/use-translations';
 import { index as activityLogIndex } from '@/routes/activity-logs';
 
 /**
@@ -8,12 +9,13 @@ import { index as activityLogIndex } from '@/routes/activity-logs';
  * `subjectType` is the model class as the activity log stores it.
  */
 export function activityLogAction<Row>(
+    t: TranslateFn,
     subjectType: string,
     getSubjectId: (row: Row) => number,
 ): ResourceRowAction<Row> {
     return {
         key: 'logs',
-        label: 'Activity',
+        label: t('activity_logs.row_action'),
         icon: <History className="size-4" />,
         permission: 'activity-logs.index',
         onAction: (row) =>
@@ -26,4 +28,28 @@ export function activityLogAction<Row>(
                 }),
             ),
     };
+}
+
+const EVENT_LABEL_KEYS: Record<string, string> = {
+    created: 'activity_logs.event_created',
+    updated: 'activity_logs.event_updated',
+    deleted: 'activity_logs.event_deleted',
+    exported: 'activity_logs.event_exported',
+    downloaded: 'activity_logs.event_downloaded',
+    impersonated: 'activity_logs.event_impersonated',
+    impersonation_stopped: 'activity_logs.event_impersonation_stopped',
+};
+
+/** The translated name of a logged event. An event with no translation shows as logged. */
+export function activityEventLabel(
+    t: TranslateFn,
+    event: string | null,
+): string {
+    if (event === null) {
+        return '—';
+    }
+
+    return Object.hasOwn(EVENT_LABEL_KEYS, event)
+        ? t(EVENT_LABEL_KEYS[event])
+        : event;
 }

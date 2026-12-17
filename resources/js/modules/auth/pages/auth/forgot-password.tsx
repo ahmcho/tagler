@@ -3,13 +3,17 @@ import { Button } from '@/components/tailgrids/core/button';
 import { FieldError, FieldLabel } from '@/components/tailgrids/core/field';
 import { Input } from '@/components/tailgrids/core/input';
 import { TextField } from '@/components/tailgrids/core/text-field';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import { login } from '@/routes';
 import { email } from '@/routes/password';
 
 export default function ForgotPassword() {
+    const t = useTranslations();
+
     return (
         <>
-            <Head title="Forgot password" />
+            <Head title={t('auth.forgot_password_title')} />
 
             <Form noValidate {...email.form()} className="space-y-5">
                 {({ processing, errors }) => (
@@ -22,7 +26,7 @@ export default function ForgotPassword() {
                             invalid={Boolean(errors.email)}
                             className="flex w-full flex-col gap-1.5"
                         >
-                            <FieldLabel>Email address</FieldLabel>
+                            <FieldLabel>{t('auth.email_address')}</FieldLabel>
                             <Input
                                 placeholder="email@example.com"
                                 className="w-full"
@@ -37,26 +41,29 @@ export default function ForgotPassword() {
                             disabled={processing}
                             data-test="email-password-reset-link-button"
                         >
-                            Email password reset link
+                            {t('auth.send_reset_link')}
                         </Button>
                     </>
                 )}
             </Form>
 
             <p className="mt-5 text-center text-sm text-gray-500 dark:text-gray-400">
-                Or, return to{' '}
+                {t('auth.back_to_label')}{' '}
                 <Link
                     href={login()}
                     className="font-medium text-primary-500 hover:text-primary-600"
                 >
-                    log in
+                    {t('auth.login')}
                 </Link>
             </p>
         </>
     );
 }
 
-ForgotPassword.layout = {
-    title: 'Forgot password',
-    description: 'Enter your email to receive a password reset link',
-};
+ForgotPassword.layout = (page: { translations: Translations }) => ({
+    title: translate(page.translations, 'auth.forgot_password_title'),
+    description: translate(
+        page.translations,
+        'auth.forgot_password_description',
+    ),
+});

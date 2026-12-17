@@ -1,7 +1,8 @@
 import { useForm } from '@inertiajs/react';
 import { ShieldCheck } from 'lucide-react';
 import { ResourceEditContent } from '@/components/resource/resource-edit-content';
-import { useTranslations } from '@/hooks/use-translations';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import type {
     RoleFormData,
     SelectedPermission,
@@ -27,7 +28,7 @@ export default function Edit({ model, permissions }: Props) {
 
     return (
         <ResourceEditContent
-            pageTitle={`Edit role ${model.name}`}
+            pageTitle={t('roles.edit_named', { name: model.name })}
             model={model}
             form={form}
             storeUrl={null}
@@ -40,15 +41,17 @@ export default function Edit({ model, permissions }: Props) {
     );
 }
 
-Edit.layout = (page: Props) => ({
+Edit.layout = (page: Props & { translations: Translations }) => ({
     breadcrumbs: [
         {
-            title: 'Roles',
+            title: translate(page.translations, 'roles.title'),
             href: index.url(),
             icon: <ShieldCheck />,
         },
         {
-            title: `Edit role ${page.model.name}`,
+            title: translate(page.translations, 'roles.edit_named', {
+                name: page.model.name,
+            }),
             href: edit.url(page.model.id),
         },
     ],

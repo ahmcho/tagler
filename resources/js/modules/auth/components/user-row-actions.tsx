@@ -4,6 +4,7 @@ import type {
     ResourceActionOptions,
     ResourceRowAction,
 } from '@/components/resource/types';
+import type { TranslateFn } from '@/hooks/use-translations';
 import { destroy, edit } from '@/routes/users';
 import type { ModelStatusEnum } from '@/types/generated';
 import { activityLogAction } from './activity-log-action';
@@ -23,13 +24,14 @@ const USER_MORPH_TYPE = 'user';
 /** Edit, Delete and Activity for a user. The index adds View, and the show page uses these as buttons. */
 export function userRowActions(
     user: UserRecord,
+    t: TranslateFn,
 ): ResourceRowAction<UserRecord>[] {
     return [
         ...(user.can.update
             ? [
                   {
                       key: 'edit',
-                      label: 'Edit',
+                      label: t('common.edit'),
                       icon: <Pencil className="size-4" />,
                       tone: 'success' as const,
                       onAction: () => router.visit(edit.url(user.id)),
@@ -40,14 +42,16 @@ export function userRowActions(
             ? [
                   {
                       key: 'delete',
-                      label: 'Delete',
+                      label: t('common.delete'),
                       icon: <Trash2 className="size-4" />,
                       tone: 'danger' as const,
                       confirm: {
-                          title: 'Delete user',
+                          title: t('users.delete_title'),
                           description: (target: UserRecord) =>
-                              `Delete the user "${target.name}"? This cannot be undone.`,
-                          confirmLabel: 'Delete',
+                              t('users.delete_description', {
+                                  name: target.name,
+                              }),
+                          confirmLabel: t('common.delete'),
                           icon: <Trash2 />,
                           tone: 'danger' as const,
                       },
@@ -62,6 +66,10 @@ export function userRowActions(
                   },
               ]
             : []),
-        activityLogAction<UserRecord>(USER_MORPH_TYPE, (target) => target.id),
+        activityLogAction<UserRecord>(
+            t,
+            USER_MORPH_TYPE,
+            (target) => target.id,
+        ),
     ];
 }
