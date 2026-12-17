@@ -1,9 +1,9 @@
 <?php
 
-use App\Modules\Pages\Enums\PageStatusEnum;
-use App\Modules\Pages\Models\Page;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Carbon;
+use Tagler\Modules\Pages\Enums\PageStatusEnum;
+use Tagler\Modules\Pages\Models\Page;
 use Tests\Support\PageFixtures;
 
 test('a scheduled page whose publish time has passed becomes published', function (): void {

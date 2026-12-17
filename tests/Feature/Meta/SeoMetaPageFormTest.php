@@ -1,13 +1,13 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Media\Models\Media;
-use App\Modules\Meta\Enums\TwitterCardEnum;
-use App\Modules\Meta\Models\SeoMeta;
-use App\Modules\Pages\Models\Page;
-use App\Modules\Pages\Models\PageRevision;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Media\Models\Media;
+use Tagler\Modules\Meta\Enums\TwitterCardEnum;
+use Tagler\Modules\Meta\Models\SeoMeta;
+use Tagler\Modules\Pages\Models\Page;
+use Tagler\Modules\Pages\Models\PageRevision;
 use Tests\Support\PageFixtures;
 
 beforeEach(function (): void {

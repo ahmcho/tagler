@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Crud\Fixtures;
 
-use Crud\Services\BaseCrudService;
+use Tagler\Crud\Services\BaseCrudService;
 
 class CrudParentService extends BaseCrudService implements CrudParentServiceContract
 {

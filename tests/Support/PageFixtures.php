@@ -2,11 +2,11 @@
 
 namespace Tests\Support;
 
-use App\Modules\Pages\Database\Factories\PageFactory;
-use App\Modules\Pages\Models\Page;
-use App\Modules\Translation\Models\ModelTranslation;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
+use Tagler\Modules\Pages\Database\Factories\PageFactory;
+use Tagler\Modules\Pages\Models\Page;
+use Tagler\Modules\Translation\Models\ModelTranslation;
 
 /**
  * Builds a page with one translation for tests. Pass `path` in the translation for a nested page.

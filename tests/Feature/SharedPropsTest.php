@@ -1,11 +1,11 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Cache\Events\CacheHit;
 use Illuminate\Cache\Events\CacheMissed;
 use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
 
 test('the application name is shared with every page', function (): void {
     config(['app.name' => 'Tagler CMS']);

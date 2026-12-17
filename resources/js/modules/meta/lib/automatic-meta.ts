@@ -2,7 +2,7 @@ import { TwitterCardEnum } from '@/types/generated';
 
 /**
  * The automatic text values of the meta form, computed live while the user edits the title and body.
- * `App\Modules\Meta\Services\SeoMetaResolver::plainText()` is the server copy of these rules. Both run the cases in
+ * `Tagler\Modules\Meta\Services\SeoMetaResolver::plainText()` is the server copy of these rules. Both run the cases in
  * tests/Fixtures/meta-plain-text.json, so the two cannot drift apart.
  */
 

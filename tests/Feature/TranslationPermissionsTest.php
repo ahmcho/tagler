@@ -1,11 +1,11 @@
 <?php
 
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Auth\Models\Permission;
-use App\Modules\Auth\Models\Role;
-use App\Modules\Translation\Models\Translation;
-use App\Modules\Translation\Policies\TranslationPolicy;
 use Illuminate\Support\Facades\Gate;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Auth\Models\Permission;
+use Tagler\Modules\Auth\Models\Role;
+use Tagler\Modules\Translation\Models\Translation;
+use Tagler\Modules\Translation\Policies\TranslationPolicy;
 
 test('the seeder creates the translation permissions from the module permission file', function (): void {
     $this->seed(RolesAndPermissionsSeeder::class);

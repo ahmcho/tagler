@@ -1,14 +1,14 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Auth\Models\Role;
-use App\Modules\Pages\Enums\BodyFormatEnum;
-use App\Modules\Pages\Enums\PageStatusEnum;
-use App\Modules\Pages\Models\Page;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Auth\Models\Role;
+use Tagler\Modules\Pages\Enums\BodyFormatEnum;
+use Tagler\Modules\Pages\Enums\PageStatusEnum;
+use Tagler\Modules\Pages\Models\Page;
 use Tests\Support\PageFixtures;
 
 beforeEach(function (): void {

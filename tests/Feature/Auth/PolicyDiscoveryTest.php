@@ -1,28 +1,28 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Models\ActivityLog;
-use App\Modules\Auth\Models\Permission;
-use App\Modules\Auth\Models\Role;
-use App\Modules\Auth\Policies\ActivityLogPolicy;
-use App\Modules\Auth\Policies\PermissionPolicy;
-use App\Modules\Auth\Policies\RolePolicy;
-use App\Modules\Blog\Models\Post;
-use App\Modules\Blog\Models\Series;
-use App\Modules\Blog\Policies\PostPolicy;
-use App\Modules\Blog\Policies\SeriesPolicy;
-use App\Modules\Media\Models\Media;
-use App\Modules\Media\Models\MediaFolder;
-use App\Modules\Media\Policies\MediaFolderPolicy;
-use App\Modules\Media\Policies\MediaPolicy;
-use App\Modules\Pages\Models\Page;
-use App\Modules\Pages\Policies\PagePolicy;
-use App\Modules\Settings\Models\Setting;
-use App\Modules\Settings\Policies\SettingPolicy;
-use App\Modules\Translation\Models\Translation;
-use App\Modules\Translation\Policies\TranslationPolicy;
 use App\Policies\UserPolicy;
 use Illuminate\Support\Facades\Gate;
+use Tagler\Modules\Auth\Models\ActivityLog;
+use Tagler\Modules\Auth\Models\Permission;
+use Tagler\Modules\Auth\Models\Role;
+use Tagler\Modules\Auth\Policies\ActivityLogPolicy;
+use Tagler\Modules\Auth\Policies\PermissionPolicy;
+use Tagler\Modules\Auth\Policies\RolePolicy;
+use Tagler\Modules\Blog\Models\Post;
+use Tagler\Modules\Blog\Models\Series;
+use Tagler\Modules\Blog\Policies\PostPolicy;
+use Tagler\Modules\Blog\Policies\SeriesPolicy;
+use Tagler\Modules\Media\Models\Media;
+use Tagler\Modules\Media\Models\MediaFolder;
+use Tagler\Modules\Media\Policies\MediaFolderPolicy;
+use Tagler\Modules\Media\Policies\MediaPolicy;
+use Tagler\Modules\Pages\Models\Page;
+use Tagler\Modules\Pages\Policies\PagePolicy;
+use Tagler\Modules\Settings\Models\Setting;
+use Tagler\Modules\Settings\Policies\SettingPolicy;
+use Tagler\Modules\Translation\Models\Translation;
+use Tagler\Modules\Translation\Policies\TranslationPolicy;
 
 test('each model resolves to its policy without a manual registration', function (string $model, string $policy): void {
     expect(Gate::getPolicyFor($model))->toBeInstanceOf($policy);

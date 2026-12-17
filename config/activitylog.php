@@ -1,6 +1,6 @@
 <?php
 
-use App\Modules\Auth\Models\ActivityLog;
+use Tagler\Modules\Auth\Models\ActivityLog;
 
 return [
 

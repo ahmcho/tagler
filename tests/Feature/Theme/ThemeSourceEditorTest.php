@@ -1,14 +1,14 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Auth\Models\Role;
-use App\Modules\Pages\Models\Page;
-use App\Modules\Theme\Contracts\ThemeSourceServiceContract;
-use App\Modules\Theme\Enums\ThemeSourceTypeEnum;
-use App\Modules\Theme\Models\ThemeSource;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Auth\Models\Role;
+use Tagler\Modules\Pages\Models\Page;
+use Tagler\Modules\Theme\Contracts\ThemeSourceServiceContract;
+use Tagler\Modules\Theme\Enums\ThemeSourceTypeEnum;
+use Tagler\Modules\Theme\Models\ThemeSource;
 use Tests\Support\ThemeFixtures;
 
 beforeEach(function (): void {

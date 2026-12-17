@@ -1,15 +1,15 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Models\ActivityLog;
-use App\Modules\Theme\Contracts\ThemeRegistryContract;
-use App\Modules\Theme\Contracts\ThemeSourceServiceContract;
-use App\Modules\Theme\Enums\ThemeSourceTypeEnum;
-use App\Modules\Theme\Models\Theme;
-use App\Modules\Theme\Models\ThemeSource;
-use App\Modules\Theme\Models\ThemeSourceRevision;
-use Crud\Exceptions\ModelHasRelationsException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Tagler\Crud\Exceptions\ModelHasRelationsException;
+use Tagler\Modules\Auth\Models\ActivityLog;
+use Tagler\Modules\Theme\Contracts\ThemeRegistryContract;
+use Tagler\Modules\Theme\Contracts\ThemeSourceServiceContract;
+use Tagler\Modules\Theme\Enums\ThemeSourceTypeEnum;
+use Tagler\Modules\Theme\Models\Theme;
+use Tagler\Modules\Theme\Models\ThemeSource;
+use Tagler\Modules\Theme\Models\ThemeSourceRevision;
 
 function sources(): ThemeSourceServiceContract
 {

@@ -1,9 +1,9 @@
 <?php
 
-use App\Modules\Auth\Models\ActivityLog;
-use App\Modules\Theme\Contracts\ThemeServiceContract;
-use App\Modules\Theme\Models\Theme;
-use App\Modules\Theme\Models\ThemeSourceRevision;
+use Tagler\Modules\Auth\Models\ActivityLog;
+use Tagler\Modules\Theme\Contracts\ThemeServiceContract;
+use Tagler\Modules\Theme\Models\Theme;
+use Tagler\Modules\Theme\Models\ThemeSourceRevision;
 use Tests\Support\ThemeFixtures;
 
 afterEach(function (): void {

@@ -1,9 +1,9 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Database\Seeders\AdminUserSeeder;
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Support\Facades\Hash;
+use Tagler\Modules\Auth\Database\Seeders\AdminUserSeeder;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
 
 beforeEach(function (): void {
     $this->seed(RolesAndPermissionsSeeder::class);

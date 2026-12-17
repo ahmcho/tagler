@@ -1,6 +1,6 @@
 <?php
 
-use App\Modules\Pages\Support\PageUrl;
+use Tagler\Modules\Pages\Support\PageUrl;
 
 test('safe link targets are accepted', function (string $url): void {
     expect(PageUrl::isSafe($url))->toBeTrue();

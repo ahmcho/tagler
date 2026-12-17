@@ -1,14 +1,14 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Auth\Models\Role;
-use App\Modules\Theme\Models\Theme;
-use App\Modules\Theme\Models\ThemeRevision;
-use App\Modules\Theme\Models\ThemeSourceRevision;
-use App\Modules\Translation\Models\Translation;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Auth\Models\Role;
+use Tagler\Modules\Theme\Models\Theme;
+use Tagler\Modules\Theme\Models\ThemeRevision;
+use Tagler\Modules\Theme\Models\ThemeSourceRevision;
+use Tagler\Modules\Translation\Models\Translation;
 use Tests\Support\ThemeFixtures;
 
 beforeEach(function (): void {

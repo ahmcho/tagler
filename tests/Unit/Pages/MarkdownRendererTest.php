@@ -1,6 +1,6 @@
 <?php
 
-use App\Modules\Pages\Support\MarkdownRenderer;
+use Tagler\Modules\Pages\Support\MarkdownRenderer;
 
 test('markdown structure renders as html', function (): void {
     $html = app(MarkdownRenderer::class)->render("# Title\n\nSome *text* and **bold**.\n\n- one\n- two\n\n```php\necho 1;\n```\n");

@@ -3,11 +3,6 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
-use App\Modules\Auth\Concerns\HasActivityLogs;
-use App\Modules\Auth\Enums\ModelStatusEnum;
-use App\Modules\Media\Concerns\HasMedia;
-use App\Modules\Settings\Concerns\HasLocalDates;
-use App\Modules\Translation\Concerns\HasTranslations;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -19,6 +14,11 @@ use Illuminate\Notifications\DatabaseNotificationCollection;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Spatie\Permission\Traits\HasRoles;
+use Tagler\Modules\Auth\Concerns\HasActivityLogs;
+use Tagler\Modules\Auth\Enums\ModelStatusEnum;
+use Tagler\Modules\Media\Concerns\HasMedia;
+use Tagler\Modules\Settings\Concerns\HasLocalDates;
+use Tagler\Modules\Translation\Concerns\HasTranslations;
 
 /**
  * @property int $id

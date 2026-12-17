@@ -1,8 +1,8 @@
 <?php
 
-use App\Modules\Pages\Models\Page;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Tagler\Modules\Pages\Models\Page;
 use Tests\Support\PageFixtures;
 
 /**
@@ -10,7 +10,7 @@ use Tests\Support\PageFixtures;
  * `down()` restores.
  */
 beforeEach(function (): void {
-    $this->migration = require base_path('app/Modules/Pages/Database/Migrations/2026_12_10_174711_move_page_translations_to_model_translations.php');
+    $this->migration = require base_path('src/Modules/Pages/Database/Migrations/2026_12_10_174711_move_page_translations_to_model_translations.php');
     $this->migration->down();
 });
 

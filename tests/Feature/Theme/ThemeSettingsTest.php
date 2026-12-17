@@ -1,17 +1,17 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Auth\Models\ActivityLog;
-use App\Modules\Auth\Models\Role;
-use App\Modules\Theme\Contracts\ThemeRegistryContract;
-use App\Modules\Theme\Contracts\ThemeServiceContract;
-use App\Modules\Theme\Exceptions\InvalidThemeException;
-use App\Modules\Theme\Models\Theme;
-use App\Modules\Theme\Support\ThemePackageReader;
-use App\Modules\Theme\Support\ThemeSettings;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Auth\Models\ActivityLog;
+use Tagler\Modules\Auth\Models\Role;
+use Tagler\Modules\Theme\Contracts\ThemeRegistryContract;
+use Tagler\Modules\Theme\Contracts\ThemeServiceContract;
+use Tagler\Modules\Theme\Exceptions\InvalidThemeException;
+use Tagler\Modules\Theme\Models\Theme;
+use Tagler\Modules\Theme\Support\ThemePackageReader;
+use Tagler\Modules\Theme\Support\ThemeSettings;
 use Tests\Support\ThemeFixtures;
 
 beforeEach(function (): void {

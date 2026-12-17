@@ -9,6 +9,7 @@ parameters:
         - config/
         - database/
         - routes/
+        - src/Modules/
 
     level: 8
 
@@ -16,11 +17,11 @@ parameters:
         -
             identifier: larastan.noEnvCallsOutsideOfConfig
             paths:
-                - app/Modules/*/config/*.php
+                - src/Modules/*/config/*.php
             # Module configs are merged with mergeConfigFrom(), which skips the
             # merge when config is cached. env() therefore runs only when the
             # values are read fresh, where env() returns the real value.
         -
             message: '#is used zero times and is not analysed\.$#'
-            path: app/Modules/Translation/Concerns/HasTranslations.php
+            path: src/Modules/Translation/Concerns/HasTranslations.php
             # Used only by tests/Feature/ModelTranslationTest.php, and tests are not analysed.

@@ -7,9 +7,9 @@ function moduleEnumClasses(): array
 {
     $classes = [];
 
-    foreach (glob(__DIR__.'/../../app/Modules/*/Enums/*.php') ?: [] as $file) {
+    foreach (glob(__DIR__.'/../../src/Modules/*/Enums/*.php') ?: [] as $file) {
         $module = basename(dirname($file, 2));
-        $class = "App\\Modules\\{$module}\\Enums\\".basename($file, '.php');
+        $class = "Tagler\\Modules\\{$module}\\Enums\\".basename($file, '.php');
 
         if (enum_exists($class)) {
             $classes[class_basename($class)] = [$class];

@@ -1,9 +1,9 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Auth\Models\Role;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Auth\Models\Role;
 
 beforeEach(function (): void {
     (new RolesAndPermissionsSeeder)->run();

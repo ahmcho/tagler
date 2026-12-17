@@ -1,6 +1,6 @@
 <?php
 
-use App\Modules\Settings\Enums\AllowedMimeTypesEnum;
+use Tagler\Modules\Settings\Enums\AllowedMimeTypesEnum;
 
 test('each mime type maps to its file extension', function (AllowedMimeTypesEnum $case, string $extension): void {
     expect($case->extension())->toBe($extension);

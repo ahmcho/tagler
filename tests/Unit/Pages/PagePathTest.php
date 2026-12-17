@@ -1,6 +1,6 @@
 <?php
 
-use App\Modules\Pages\Support\PagePath;
+use Tagler\Modules\Pages\Support\PagePath;
 
 test('a request path is normalised to one stored path', function (string $raw): void {
     expect(PagePath::parse($raw, 10)?->value)->toBe('services/web');

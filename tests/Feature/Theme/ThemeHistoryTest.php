@@ -1,14 +1,14 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Auth\Models\ActivityLog;
-use App\Modules\Theme\Contracts\ThemeServiceContract;
-use App\Modules\Theme\Contracts\ThemeSourceServiceContract;
-use App\Modules\Theme\Enums\ThemeSourceTypeEnum;
-use App\Modules\Theme\Models\Theme;
 use Illuminate\Database\QueryException;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Auth\Models\ActivityLog;
+use Tagler\Modules\Theme\Contracts\ThemeServiceContract;
+use Tagler\Modules\Theme\Contracts\ThemeSourceServiceContract;
+use Tagler\Modules\Theme\Enums\ThemeSourceTypeEnum;
+use Tagler\Modules\Theme\Models\Theme;
 use Tests\Support\ThemeFixtures;
 
 beforeEach(function (): void {

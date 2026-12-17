@@ -1,14 +1,14 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Blog\Models\Post;
-use App\Modules\Blog\Models\Tag;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Models\Role;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Blog\Models\Post;
+use Tagler\Modules\Blog\Models\Tag;
 
 beforeEach(function (): void {
     (new RolesAndPermissionsSeeder)->run();

@@ -1,12 +1,12 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Blog\Models\Post;
-use App\Modules\Blog\Models\Series;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Models\Role;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Blog\Models\Post;
+use Tagler\Modules\Blog\Models\Series;
 
 beforeEach(function (): void {
     (new RolesAndPermissionsSeeder)->run();

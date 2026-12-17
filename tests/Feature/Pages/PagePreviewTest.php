@@ -1,12 +1,12 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Auth\Models\Role;
-use App\Modules\Pages\Models\Page;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Auth\Models\Role;
+use Tagler\Modules\Pages\Models\Page;
 use Tests\Support\PageFixtures;
 use Tests\Support\ThemeFixtures;
 

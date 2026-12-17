@@ -1,15 +1,15 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Auth\Models\Role;
-use App\Modules\Pages\Support\PagePath;
-use App\Modules\Theme\Contracts\ThemeServiceContract;
-use App\Modules\Theme\Contracts\ThemeSourceServiceContract;
-use App\Modules\Theme\Enums\ThemeSourceTypeEnum;
-use App\Modules\Theme\Support\PublicThemeView;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Auth\Models\Role;
+use Tagler\Modules\Pages\Support\PagePath;
+use Tagler\Modules\Theme\Contracts\ThemeServiceContract;
+use Tagler\Modules\Theme\Contracts\ThemeSourceServiceContract;
+use Tagler\Modules\Theme\Enums\ThemeSourceTypeEnum;
+use Tagler\Modules\Theme\Support\PublicThemeView;
 use Tests\Support\PageFixtures;
 use Tests\Support\ThemeFixtures;
 

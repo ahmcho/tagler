@@ -2,7 +2,7 @@ import { Form, Head, Link, usePage } from '@inertiajs/react';
 import { Save, Settings } from 'lucide-react';
 import { useState } from 'react';
 import { TextArea } from 'react-aria-components';
-import ProfileController from '@/actions/App/Modules/Auth/Controllers/ProfileController';
+import ProfileController from '@/actions/Tagler/Modules/Auth/Controllers/ProfileController';
 import DeleteUser from '@/components/delete-user';
 import { Button } from '@/components/tailgrids/core/button';
 import {

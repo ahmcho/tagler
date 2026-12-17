@@ -1,10 +1,10 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Media\Enums\MediaProcessingStatusEnum;
-use App\Modules\Media\Models\Media;
 use Illuminate\Support\Facades\Storage;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Media\Enums\MediaProcessingStatusEnum;
+use Tagler\Modules\Media\Models\Media;
 
 beforeEach(function (): void {
     (new RolesAndPermissionsSeeder)->run();

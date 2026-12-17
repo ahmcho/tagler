@@ -1,7 +1,7 @@
 <?php
 
-use App\Modules\Pages\Enums\PageStatusEnum;
-use App\Modules\Pages\Models\Page;
+use Tagler\Modules\Pages\Enums\PageStatusEnum;
+use Tagler\Modules\Pages\Models\Page;
 use Tests\Support\PageFixtures;
 use Tests\Support\ThemeFixtures;
 

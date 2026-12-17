@@ -1,10 +1,10 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Auth\Models\Role;
-use App\Modules\Media\Models\Media;
-use App\Modules\Media\Models\MediaFolder;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Auth\Models\Role;
+use Tagler\Modules\Media\Models\Media;
+use Tagler\Modules\Media\Models\MediaFolder;
 
 beforeEach(function (): void {
     (new RolesAndPermissionsSeeder)->run();

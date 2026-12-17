@@ -1,11 +1,11 @@
 <?php
 
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Auth\Models\Permission;
-use App\Modules\Auth\Models\Role;
-use App\Modules\Theme\Contracts\ThemeRegistryContract;
-use App\Modules\Theme\Database\Seeders\ThemeSeeder;
-use App\Modules\Theme\Models\Theme;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Auth\Models\Permission;
+use Tagler\Modules\Auth\Models\Role;
+use Tagler\Modules\Theme\Contracts\ThemeRegistryContract;
+use Tagler\Modules\Theme\Database\Seeders\ThemeSeeder;
+use Tagler\Modules\Theme\Models\Theme;
 use Tests\Support\ThemeFixtures;
 
 test('the seeder creates the theme permissions and gives them to the Admin role', function (): void {

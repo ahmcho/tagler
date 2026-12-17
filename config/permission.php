@@ -1,8 +1,8 @@
 <?php
 
-use App\Modules\Auth\Models\Permission;
-use App\Modules\Auth\Models\Role;
 use Spatie\Permission\DefaultTeamResolver;
+use Tagler\Modules\Auth\Models\Permission;
+use Tagler\Modules\Auth\Models\Role;
 
 return [
 

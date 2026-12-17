@@ -17,7 +17,7 @@ export type RoleRecord = {
     can: { update: boolean; delete: boolean };
 };
 
-const ROLE_MODEL_CLASS = 'App\\Modules\\Auth\\Models\\Role';
+const ROLE_MODEL_CLASS = 'Tagler\\Modules\\Auth\\Models\\Role';
 
 /** Edit, Delete and Activity for a role. The index adds View, and the show page uses these as buttons. */
 export function roleRowActions(

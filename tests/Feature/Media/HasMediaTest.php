@@ -1,10 +1,10 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Enums\MediaCollectionEnum;
-use App\Modules\Media\Models\Media;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Tagler\Modules\Auth\Enums\MediaCollectionEnum;
+use Tagler\Modules\Media\Models\Media;
 
 test('attachSingle replaces the file of a collection', function (): void {
     $user = User::factory()->create();

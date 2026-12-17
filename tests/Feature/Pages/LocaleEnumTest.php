@@ -1,6 +1,6 @@
 <?php
 
-use App\Modules\Pages\Enums\LocaleEnum;
+use Tagler\Modules\Pages\Enums\LocaleEnum;
 
 test('codes lists every case in declaration order', function (): void {
     expect(LocaleEnum::codes())->toBe(['az', 'en', 'ru']);

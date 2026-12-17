@@ -1,8 +1,8 @@
 <?php
 
-use App\Modules\Theme\Contracts\ThemeSourceServiceContract;
-use App\Modules\Theme\Enums\ThemeSourceTypeEnum;
-use App\Modules\Theme\Models\Theme;
+use Tagler\Modules\Theme\Contracts\ThemeSourceServiceContract;
+use Tagler\Modules\Theme\Enums\ThemeSourceTypeEnum;
+use Tagler\Modules\Theme\Models\Theme;
 
 beforeEach(function (): void {
     $this->theme = Theme::factory()->create(['slug' => 'demo']);

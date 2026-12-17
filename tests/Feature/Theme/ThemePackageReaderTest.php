@@ -1,8 +1,8 @@
 <?php
 
-use App\Modules\Theme\Enums\ThemeSourceTypeEnum;
-use App\Modules\Theme\Exceptions\InvalidThemeException;
-use App\Modules\Theme\Support\ThemePackageReader;
+use Tagler\Modules\Theme\Enums\ThemeSourceTypeEnum;
+use Tagler\Modules\Theme\Exceptions\InvalidThemeException;
+use Tagler\Modules\Theme\Support\ThemePackageReader;
 use Tests\Support\ThemeFixtures;
 
 afterEach(function (): void {
@@ -12,7 +12,7 @@ afterEach(function (): void {
 });
 
 test('the bundled default package has its layouts, templates and stylesheet', function (): void {
-    $package = app(ThemePackageReader::class)->read(app_path('Modules/Theme/themes/default'));
+    $package = app(ThemePackageReader::class)->read(base_path('src/Modules/Theme/themes/default'));
 
     $keys = array_map(fn (array $source): string => $source['type']->value.'/'.$source['name'], $package->sources);
 

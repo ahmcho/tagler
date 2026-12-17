@@ -1,10 +1,10 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Auth\Models\Permission;
-use App\Modules\Auth\Models\Role;
 use Inertia\Testing\AssertableInertia;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Auth\Models\Permission;
+use Tagler\Modules\Auth\Models\Role;
 
 beforeEach(function (): void {
     $this->seed(RolesAndPermissionsSeeder::class);

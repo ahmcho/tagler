@@ -1,16 +1,16 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Auth\Models\Role;
-use App\Modules\Settings\Enums\DateFormatVariantEnum;
-use App\Modules\Settings\Enums\DateTimeFormatVariantEnum;
-use App\Modules\Settings\Enums\SettingKeyEnum;
-use App\Modules\Settings\Enums\TimeFormatVariantEnum;
-use App\Modules\Settings\Services\Contracts\SettingServiceContract;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Auth\Models\Role;
+use Tagler\Modules\Settings\Enums\DateFormatVariantEnum;
+use Tagler\Modules\Settings\Enums\DateTimeFormatVariantEnum;
+use Tagler\Modules\Settings\Enums\SettingKeyEnum;
+use Tagler\Modules\Settings\Enums\TimeFormatVariantEnum;
+use Tagler\Modules\Settings\Services\Contracts\SettingServiceContract;
 
 beforeEach(function (): void {
     $this->seed(RolesAndPermissionsSeeder::class);

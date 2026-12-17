@@ -1,9 +1,9 @@
 <?php
 
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Auth\Models\Permission;
-use App\Modules\Auth\Models\Role;
-use App\Modules\Auth\Support\PermissionFileLoader;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Auth\Models\Permission;
+use Tagler\Modules\Auth\Models\Role;
+use Tagler\Modules\Auth\Support\PermissionFileLoader;
 
 test('the seeder creates permissions from the root and module permission files', function (): void {
     (new RolesAndPermissionsSeeder([base_path('tests/Fixtures/permissions/root'), base_path('tests/Fixtures/permissions/module')]))->run();

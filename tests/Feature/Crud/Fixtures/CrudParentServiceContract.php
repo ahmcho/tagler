@@ -2,6 +2,6 @@
 
 namespace Tests\Feature\Crud\Fixtures;
 
-use Crud\Services\Contracts\BaseCrudServiceContract;
+use Tagler\Crud\Services\Contracts\BaseCrudServiceContract;
 
 interface CrudParentServiceContract extends BaseCrudServiceContract {}

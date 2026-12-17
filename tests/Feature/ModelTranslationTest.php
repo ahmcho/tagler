@@ -1,11 +1,11 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Translation\Concerns\HasTranslations;
-use App\Modules\Translation\Models\ModelTranslation;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Tagler\Modules\Translation\Concerns\HasTranslations;
+use Tagler\Modules\Translation\Models\ModelTranslation;
 
 /**
  * A saved owner with `name` required and `bio` optional, on the users table.

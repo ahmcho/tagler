@@ -1,9 +1,9 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Enums\MediaCollectionEnum;
-use App\Modules\Media\Models\Media;
 use Inertia\Testing\AssertableInertia;
+use Tagler\Modules\Auth\Enums\MediaCollectionEnum;
+use Tagler\Modules\Media\Models\Media;
 
 test('profile page is displayed', function (): void {
     $user = User::factory()->create();

@@ -1,6 +1,6 @@
 <?php
 
-use App\Modules\Pages\Enums\PageStatusEnum;
+use Tagler\Modules\Pages\Enums\PageStatusEnum;
 use Tests\Support\PageFixtures;
 use Tests\Support\ThemeFixtures;
 

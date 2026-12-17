@@ -1,12 +1,12 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Auth\Models\Role;
-use App\Modules\Theme\Contracts\ThemeServiceContract;
-use App\Modules\Theme\Models\Theme;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Auth\Models\Role;
+use Tagler\Modules\Theme\Contracts\ThemeServiceContract;
+use Tagler\Modules\Theme\Models\Theme;
 use Tests\Support\ThemeFixtures;
 
 beforeEach(function (): void {

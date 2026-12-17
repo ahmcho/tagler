@@ -1,11 +1,11 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Auth\Models\Permission;
-use App\Modules\Auth\Models\Role;
-use App\Modules\Auth\Support\PermissionFileLoader;
-use App\Modules\Auth\Support\PermissionRegistry;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Auth\Models\Permission;
+use Tagler\Modules\Auth\Models\Role;
+use Tagler\Modules\Auth\Support\PermissionFileLoader;
+use Tagler\Modules\Auth\Support\PermissionRegistry;
 
 /**
  * Every permission the seeder creates: the file permissions and the registered permissions.

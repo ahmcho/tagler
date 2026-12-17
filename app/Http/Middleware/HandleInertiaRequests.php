@@ -2,13 +2,13 @@
 
 namespace App\Http\Middleware;
 
-use App\Modules\Auth\Support\AbilityRegistry;
-use App\Modules\Settings\Enums\SettingKeyEnum;
-use App\Modules\Settings\Enums\TimeFormatVariantEnum;
-use App\Modules\Settings\Support\LocalDateFormatter;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Middleware;
+use Tagler\Modules\Auth\Support\AbilityRegistry;
+use Tagler\Modules\Settings\Enums\SettingKeyEnum;
+use Tagler\Modules\Settings\Enums\TimeFormatVariantEnum;
+use Tagler\Modules\Settings\Support\LocalDateFormatter;
 
 class HandleInertiaRequests extends Middleware
 {

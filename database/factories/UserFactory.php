@@ -3,10 +3,10 @@
 namespace Database\Factories;
 
 use App\Models\User;
-use App\Modules\Auth\Enums\ModelStatusEnum;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Tagler\Modules\Auth\Enums\ModelStatusEnum;
 
 /**
  * @extends Factory<User>

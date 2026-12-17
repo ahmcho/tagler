@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Crud\Fixtures;
 
-use Crud\Repositories\EloquentRepository;
 use Illuminate\Database\Eloquent\Builder;
+use Tagler\Crud\Repositories\EloquentRepository;
 
 class CrudParentRepository extends EloquentRepository implements CrudParentRepositoryContract
 {

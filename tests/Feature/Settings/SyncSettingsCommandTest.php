@@ -1,8 +1,8 @@
 <?php
 
-use App\Modules\Settings\Enums\SettingKeyEnum;
-use App\Modules\Settings\Models\Setting;
 use Illuminate\Support\Facades\Storage;
+use Tagler\Modules\Settings\Enums\SettingKeyEnum;
+use Tagler\Modules\Settings\Models\Setting;
 
 test('the sync command adds missing settings with defaults and keeps stored values', function (): void {
     Setting::query()->delete();

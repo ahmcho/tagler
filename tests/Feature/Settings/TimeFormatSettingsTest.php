@@ -1,10 +1,10 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Settings\Enums\SettingKeyEnum;
-use App\Modules\Settings\Enums\TimeFormatVariantEnum;
-use App\Modules\Settings\Services\Contracts\SettingServiceContract;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Settings\Enums\SettingKeyEnum;
+use Tagler\Modules\Settings\Enums\TimeFormatVariantEnum;
+use Tagler\Modules\Settings\Services\Contracts\SettingServiceContract;
 
 beforeEach(function (): void {
     $this->seed(RolesAndPermissionsSeeder::class);

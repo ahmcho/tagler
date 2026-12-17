@@ -1,8 +1,8 @@
 <?php
 
-use App\Modules\Translation\Models\Translation;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Tagler\Modules\Translation\Models\Translation;
 
 const CACHE_PROBE_CACHE_KEY = 'translations:loaded:en:translations:*';
 

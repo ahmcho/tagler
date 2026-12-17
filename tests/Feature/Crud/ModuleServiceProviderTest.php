@@ -1,6 +1,6 @@
 <?php
 
-use Crud\Services\BaseCrudService;
+use Tagler\Crud\Services\BaseCrudService;
 use Tests\Feature\Crud\Fixtures\CrudFixtures;
 use Tests\Feature\Crud\Fixtures\CrudParentModuleProvider;
 use Tests\Feature\Crud\Fixtures\CrudParentRepository;

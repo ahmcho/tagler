@@ -3,9 +3,9 @@
 namespace App\Policies;
 
 use App\Models\User;
-use App\Modules\Auth\Concerns\HasTranslatedDenialResponse;
-use App\Modules\Auth\Support\LastAdminGuard;
 use Illuminate\Auth\Access\Response;
+use Tagler\Modules\Auth\Concerns\HasTranslatedDenialResponse;
+use Tagler\Modules\Auth\Support\LastAdminGuard;
 
 class UserPolicy
 {

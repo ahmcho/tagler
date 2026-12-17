@@ -1,14 +1,14 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Enums\MediaCollectionEnum;
-use App\Modules\Blog\Models\Category;
-use App\Modules\Blog\Models\Post;
-use App\Modules\Blog\Models\Series;
-use App\Modules\Blog\Models\Tag;
-use App\Modules\Media\Models\Media;
-use App\Modules\Settings\Enums\SettingKeyEnum;
-use App\Modules\Settings\Services\Contracts\SettingServiceContract;
+use Tagler\Modules\Auth\Enums\MediaCollectionEnum;
+use Tagler\Modules\Blog\Models\Category;
+use Tagler\Modules\Blog\Models\Post;
+use Tagler\Modules\Blog\Models\Series;
+use Tagler\Modules\Blog\Models\Tag;
+use Tagler\Modules\Media\Models\Media;
+use Tagler\Modules\Settings\Enums\SettingKeyEnum;
+use Tagler\Modules\Settings\Services\Contracts\SettingServiceContract;
 use Tests\Support\ThemeFixtures;
 
 beforeEach(function (): void {

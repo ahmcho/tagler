@@ -1,6 +1,6 @@
 <?php
 
-use App\Modules\Translation\Models\Translation;
+use Tagler\Modules\Translation\Models\Translation;
 
 beforeEach(function (): void {
     Translation::query()->delete();

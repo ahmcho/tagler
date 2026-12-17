@@ -1,6 +1,6 @@
 <?php
 
-use App\Modules\Settings\Enums\ForbiddenMimeTypesEnum;
+use Tagler\Modules\Settings\Enums\ForbiddenMimeTypesEnum;
 
 test('each forbidden mime type maps to its main extension', function (ForbiddenMimeTypesEnum $case, string $extension): void {
     expect($case->extension())->toBe($extension);

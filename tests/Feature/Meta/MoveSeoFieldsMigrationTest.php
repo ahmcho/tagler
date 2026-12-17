@@ -1,17 +1,17 @@
 <?php
 
-use App\Modules\Pages\Models\Page;
 use Illuminate\Support\Facades\DB;
+use Tagler\Modules\Pages\Models\Page;
 
 /**
  * Runs the data migration of the page SEO fields, starting from the old shape that `down()` restores. The later move
  * to model_translations is rolled back first, because this migration works on page_translations.
  */
 beforeEach(function (): void {
-    $this->laterMigration = require base_path('app/Modules/Pages/Database/Migrations/2026_12_10_174711_move_page_translations_to_model_translations.php');
+    $this->laterMigration = require base_path('src/Modules/Pages/Database/Migrations/2026_12_10_174711_move_page_translations_to_model_translations.php');
     $this->laterMigration->down();
 
-    $this->migration = require base_path('app/Modules/Pages/Database/Migrations/2026_12_04_200100_move_seo_fields_to_seo_meta.php');
+    $this->migration = require base_path('src/Modules/Pages/Database/Migrations/2026_12_04_200100_move_seo_fields_to_seo_meta.php');
     $this->migration->down();
 });
 

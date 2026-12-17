@@ -2,13 +2,13 @@
 
 namespace Tests\Support;
 
-use App\Modules\Theme\Contracts\ThemeServiceContract;
-use App\Modules\Theme\Models\Theme;
-use App\Modules\Theme\Support\PublicThemeView;
-use App\Modules\Theme\Support\ThemePackageReader;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Tagler\Modules\Theme\Contracts\ThemeServiceContract;
+use Tagler\Modules\Theme\Models\Theme;
+use Tagler\Modules\Theme\Support\PublicThemeView;
+use Tagler\Modules\Theme\Support\ThemePackageReader;
 
 /**
  * Writes theme packages into a temporary folder and installs them for tests. The manifest is written as given, so
@@ -82,7 +82,7 @@ final class ThemeFixtures
      */
     public static function installDefault(): Theme
     {
-        return self::installFolder(app_path('Modules/Theme/themes/default'));
+        return self::installFolder(base_path('src/Modules/Theme/themes/default'));
     }
 
     /**

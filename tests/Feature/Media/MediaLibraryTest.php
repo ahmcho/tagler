@@ -1,12 +1,12 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Media\Enums\MediaCategoryEnum;
-use App\Modules\Media\Models\Media;
-use App\Modules\Media\Models\MediaFolder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Media\Enums\MediaCategoryEnum;
+use Tagler\Modules\Media\Models\Media;
+use Tagler\Modules\Media\Models\MediaFolder;
 
 beforeEach(function (): void {
     (new RolesAndPermissionsSeeder)->run();

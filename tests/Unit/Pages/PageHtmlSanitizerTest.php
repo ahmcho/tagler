@@ -1,6 +1,6 @@
 <?php
 
-use App\Modules\Pages\Support\PageHtmlSanitizer;
+use Tagler\Modules\Pages\Support\PageHtmlSanitizer;
 
 test('scripts, event handlers and unsafe links are removed', function (): void {
     $clean = (new PageHtmlSanitizer)->sanitize('<p onclick="x()">Hi <script>alert(1)</script></p><a href="javascript:alert(2)">bad</a>');

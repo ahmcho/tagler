@@ -1,7 +1,7 @@
 <?php
 
-use App\Modules\Meta\Models\SeoMeta;
-use App\Modules\Pages\Support\PagePath;
+use Tagler\Modules\Meta\Models\SeoMeta;
+use Tagler\Modules\Pages\Support\PagePath;
 use Tests\Support\PageFixtures;
 use Tests\Support\ThemeFixtures;
 

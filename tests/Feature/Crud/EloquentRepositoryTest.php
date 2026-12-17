@@ -1,9 +1,9 @@
 <?php
 
-use Crud\Exceptions\ModelHasRelationsException;
-use Crud\Repositories\EloquentRepository;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
+use Tagler\Crud\Exceptions\ModelHasRelationsException;
+use Tagler\Crud\Repositories\EloquentRepository;
 use Tests\Feature\Crud\Fixtures\CrudChild;
 use Tests\Feature\Crud\Fixtures\CrudFixtures;
 use Tests\Feature\Crud\Fixtures\CrudNote;

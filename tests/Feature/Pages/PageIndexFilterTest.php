@@ -1,10 +1,10 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Pages\Enums\LocaleEnum;
-use App\Modules\Pages\Enums\PageStatusEnum;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Pages\Enums\LocaleEnum;
+use Tagler\Modules\Pages\Enums\PageStatusEnum;
 use Tests\Support\PageFixtures;
 
 beforeEach(function (): void {

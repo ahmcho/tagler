@@ -1,18 +1,18 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Auth\Models\Role;
-use App\Modules\Blog\Enums\PostStatusEnum;
-use App\Modules\Blog\Models\Category;
-use App\Modules\Blog\Models\Post;
-use App\Modules\Blog\Models\PostRevision;
-use App\Modules\Blog\Models\Series;
-use App\Modules\Blog\Models\Tag;
-use App\Modules\Media\Models\Media;
-use App\Modules\Meta\Models\SeoMeta;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Auth\Models\Role;
+use Tagler\Modules\Blog\Enums\PostStatusEnum;
+use Tagler\Modules\Blog\Models\Category;
+use Tagler\Modules\Blog\Models\Post;
+use Tagler\Modules\Blog\Models\PostRevision;
+use Tagler\Modules\Blog\Models\Series;
+use Tagler\Modules\Blog\Models\Tag;
+use Tagler\Modules\Media\Models\Media;
+use Tagler\Modules\Meta\Models\SeoMeta;
 
 beforeEach(function (): void {
     (new RolesAndPermissionsSeeder)->run();

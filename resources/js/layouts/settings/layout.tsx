@@ -7,7 +7,7 @@ import {
     UserRound,
 } from 'lucide-react';
 import type { PropsWithChildren } from 'react';
-import SettingController from '@/actions/App/Modules/Settings/Controllers/SettingController';
+import SettingController from '@/actions/Tagler/Modules/Settings/Controllers/SettingController';
 import {
     TabContent,
     TabList,

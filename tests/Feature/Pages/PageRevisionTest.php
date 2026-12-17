@@ -1,12 +1,12 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Auth\Models\Role;
-use App\Modules\Pages\Models\Page;
-use App\Modules\Pages\Models\PageRevision;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Auth\Models\Role;
+use Tagler\Modules\Pages\Models\Page;
+use Tagler\Modules\Pages\Models\PageRevision;
 use Tests\Support\PageFixtures;
 
 beforeEach(function (): void {

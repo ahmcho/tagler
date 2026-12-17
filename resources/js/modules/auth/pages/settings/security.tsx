@@ -2,7 +2,7 @@ import { Form, Head } from '@inertiajs/react';
 import { Save, Settings, ShieldCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import SecurityController from '@/actions/App/Modules/Auth/Controllers/SecurityController';
+import SecurityController from '@/actions/Tagler/Modules/Auth/Controllers/SecurityController';
 import { PasswordField } from '@/components/password-field';
 import { Button } from '@/components/tailgrids/core/button';
 import {

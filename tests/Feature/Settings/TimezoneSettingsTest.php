@@ -1,15 +1,15 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Pages\Enums\PageStatusEnum;
-use App\Modules\Pages\Models\Page;
-use App\Modules\Pages\Repositories\Contracts\PageRepositoryContract;
-use App\Modules\Settings\Enums\DateTimeFormatVariantEnum;
-use App\Modules\Settings\Enums\SettingKeyEnum;
-use App\Modules\Settings\Services\Contracts\SettingServiceContract;
-use App\Modules\Settings\Support\LocalDateFormatter;
 use Carbon\CarbonImmutable;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Pages\Enums\PageStatusEnum;
+use Tagler\Modules\Pages\Models\Page;
+use Tagler\Modules\Pages\Repositories\Contracts\PageRepositoryContract;
+use Tagler\Modules\Settings\Enums\DateTimeFormatVariantEnum;
+use Tagler\Modules\Settings\Enums\SettingKeyEnum;
+use Tagler\Modules\Settings\Services\Contracts\SettingServiceContract;
+use Tagler\Modules\Settings\Support\LocalDateFormatter;
 
 beforeEach(function (): void {
     $this->seed(RolesAndPermissionsSeeder::class);

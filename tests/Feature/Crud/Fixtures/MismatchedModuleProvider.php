@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Crud\Fixtures;
 
-use Crud\Providers\ModuleServiceProvider;
+use Tagler\Crud\Providers\ModuleServiceProvider;
 
 class MismatchedModuleProvider extends ModuleServiceProvider
 {

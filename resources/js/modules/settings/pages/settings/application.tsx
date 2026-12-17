@@ -2,7 +2,7 @@ import { Head, router, useForm } from '@inertiajs/react';
 import { Save, Settings, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import SettingController from '@/actions/App/Modules/Settings/Controllers/SettingController';
+import SettingController from '@/actions/Tagler/Modules/Settings/Controllers/SettingController';
 import { NamedIcon } from '@/components/named-icon';
 import { ResourceConfirmDialog } from '@/components/resource/resource-confirm-dialog';
 import type { PendingConfirm } from '@/components/resource/resource-confirm-dialog';

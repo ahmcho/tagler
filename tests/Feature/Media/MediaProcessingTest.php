@@ -1,15 +1,15 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Media\Enums\MediaProcessingStatusEnum;
-use App\Modules\Media\Jobs\ProcessMedia;
-use App\Modules\Media\Models\Media;
-use App\Modules\Media\Repositories\Contracts\MediaRepositoryContract;
-use App\Modules\Media\Services\MediaProcessingService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Media\Enums\MediaProcessingStatusEnum;
+use Tagler\Modules\Media\Jobs\ProcessMedia;
+use Tagler\Modules\Media\Models\Media;
+use Tagler\Modules\Media\Repositories\Contracts\MediaRepositoryContract;
+use Tagler\Modules\Media\Services\MediaProcessingService;
 use Tests\Support\ThemeFixtures;
 
 beforeEach(function (): void {

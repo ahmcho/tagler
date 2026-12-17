@@ -1,14 +1,14 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Auth\Models\Role;
-use App\Modules\Pages\Models\Page;
-use App\Modules\Pages\Models\PageRevision;
-use App\Modules\Theme\Contracts\ThemeServiceContract;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Auth\Models\Role;
+use Tagler\Modules\Pages\Models\Page;
+use Tagler\Modules\Pages\Models\PageRevision;
+use Tagler\Modules\Theme\Contracts\ThemeServiceContract;
 use Tests\Support\PageFixtures;
 use Tests\Support\ThemeFixtures;
 
@@ -59,7 +59,7 @@ test('a revision saved with the theme layout turned off opens with the blank lay
 });
 
 test('the migration moves pages with the theme layout turned off to the blank layout', function (): void {
-    $migration = require app_path('Modules/Pages/Database/Migrations/2026_12_16_131203_replace_theme_layout_with_blank_layout_on_pages_table.php');
+    $migration = require base_path('src/Modules/Pages/Database/Migrations/2026_12_16_131203_replace_theme_layout_with_blank_layout_on_pages_table.php');
     $off = PageFixtures::create(['status' => 'published'], ['locale' => $this->locale, 'title' => 'Off', 'slug' => 'off', 'path' => 'off']);
     $on = PageFixtures::create(['status' => 'published', 'layout' => 'wide'], ['locale' => $this->locale, 'title' => 'On', 'slug' => 'on', 'path' => 'on']);
     $migration->down();

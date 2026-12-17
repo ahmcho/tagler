@@ -1,6 +1,6 @@
 <?php
 
-use App\Modules\Pages\Enums\LocaleEnum;
+use Tagler\Modules\Pages\Enums\LocaleEnum;
 
 return [
 

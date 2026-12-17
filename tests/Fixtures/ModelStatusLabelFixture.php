@@ -2,8 +2,8 @@
 
 namespace Tests\Fixtures;
 
-use App\Modules\Auth\Enums\ModelStatusEnum;
-use App\Modules\Auth\Models\Contracts\CustomStatusLabelsContract;
+use Tagler\Modules\Auth\Enums\ModelStatusEnum;
+use Tagler\Modules\Auth\Models\Contracts\CustomStatusLabelsContract;
 
 class ModelStatusLabelFixture implements CustomStatusLabelsContract
 {

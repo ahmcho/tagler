@@ -1,11 +1,11 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Auth\Enums\ModelStatusEnum;
-use App\Modules\Auth\Models\Role;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Auth\Enums\ModelStatusEnum;
+use Tagler\Modules\Auth\Models\Role;
 use Tests\Fixtures\ModelStatusLabelFixture;
 
 test('a new user defaults to the active status before it is saved', function (): void {

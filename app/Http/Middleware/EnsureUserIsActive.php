@@ -2,10 +2,10 @@
 
 namespace App\Http\Middleware;
 
-use App\Modules\Auth\Enums\ModelStatusEnum;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Tagler\Modules\Auth\Enums\ModelStatusEnum;
 
 class EnsureUserIsActive
 {

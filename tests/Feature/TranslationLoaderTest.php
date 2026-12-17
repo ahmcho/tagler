@@ -1,9 +1,9 @@
 <?php
 
-use App\Modules\Translation\Support\DatabaseTranslationLoader;
 use Illuminate\Contracts\Translation\Loader;
 use Illuminate\Database\ConnectionResolverInterface;
 use Illuminate\Support\Facades\Log;
+use Tagler\Modules\Translation\Support\DatabaseTranslationLoader;
 
 test('a failed translations read is logged to the translations channel and falls back to file translations', function (): void {
     $fileLoader = Mockery::mock(Loader::class);

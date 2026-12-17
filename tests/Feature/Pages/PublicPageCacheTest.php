@@ -1,10 +1,10 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Auth\Models\Role;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Auth\Models\Role;
 use Tests\Support\PageFixtures;
 use Tests\Support\ThemeFixtures;
 

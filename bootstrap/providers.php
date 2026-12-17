@@ -1,17 +1,19 @@
 <?php
 
-use App\Modules\Auth\Providers\AuthServiceProvider;
-use App\Modules\Blog\Providers\BlogServiceProvider;
-use App\Modules\Media\Providers\MediaServiceProvider;
-use App\Modules\Meta\Providers\MetaServiceProvider;
-use App\Modules\Pages\Providers\PagesServiceProvider;
-use App\Modules\Settings\Providers\SettingsServiceProvider;
-use App\Modules\Theme\Providers\ThemeServiceProvider;
-use App\Modules\Translation\Providers\TranslationServiceProvider;
 use App\Providers\AppServiceProvider;
 use App\Providers\TypeScriptTransformerServiceProvider;
+use Tagler\Crud\Providers\CrudServiceProvider;
+use Tagler\Modules\Auth\Providers\AuthServiceProvider;
+use Tagler\Modules\Blog\Providers\BlogServiceProvider;
+use Tagler\Modules\Media\Providers\MediaServiceProvider;
+use Tagler\Modules\Meta\Providers\MetaServiceProvider;
+use Tagler\Modules\Pages\Providers\PagesServiceProvider;
+use Tagler\Modules\Settings\Providers\SettingsServiceProvider;
+use Tagler\Modules\Theme\Providers\ThemeServiceProvider;
+use Tagler\Modules\Translation\Providers\TranslationServiceProvider;
 
 return [
+    CrudServiceProvider::class,
     TranslationServiceProvider::class,
     AppServiceProvider::class,
     AuthServiceProvider::class,

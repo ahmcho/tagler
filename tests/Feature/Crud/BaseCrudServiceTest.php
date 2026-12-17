@@ -1,7 +1,7 @@
 <?php
 
-use Crud\Requests\RequestParser;
-use Crud\Services\BaseCrudService;
+use Tagler\Crud\Requests\RequestParser;
+use Tagler\Crud\Services\BaseCrudService;
 use Tests\Feature\Crud\Fixtures\CrudChild;
 use Tests\Feature\Crud\Fixtures\CrudFixtures;
 use Tests\Feature\Crud\Fixtures\CrudParent;

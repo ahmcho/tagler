@@ -1,13 +1,13 @@
 <?php
 
-use App\Modules\Blog\Models\Post;
-use App\Modules\Blog\Models\Series;
-use App\Modules\Media\Models\Media;
-use App\Modules\Media\Services\MediaUrlService;
-use App\Modules\Meta\Models\SeoMeta;
-use App\Modules\Meta\Services\SeoMetaResolver;
-use App\Modules\Settings\Support\LocalDateFormatter;
 use Illuminate\Database\QueryException;
+use Tagler\Modules\Blog\Models\Post;
+use Tagler\Modules\Blog\Models\Series;
+use Tagler\Modules\Media\Models\Media;
+use Tagler\Modules\Media\Services\MediaUrlService;
+use Tagler\Modules\Meta\Models\SeoMeta;
+use Tagler\Modules\Meta\Services\SeoMetaResolver;
+use Tagler\Modules\Settings\Support\LocalDateFormatter;
 
 test('a post is live only when published or scheduled and its publish time has passed', function (string $state, bool $live): void {
     $post = match ($state) {

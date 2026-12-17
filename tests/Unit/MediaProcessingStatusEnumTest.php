@@ -1,6 +1,6 @@
 <?php
 
-use App\Modules\Media\Enums\MediaProcessingStatusEnum;
+use Tagler\Modules\Media\Enums\MediaProcessingStatusEnum;
 
 test('each processing status maps to its badge color', function (MediaProcessingStatusEnum $case, string $color): void {
     expect($case->color())->toBe($color);

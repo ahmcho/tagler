@@ -1,11 +1,11 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Auth\Models\Role;
-use App\Modules\Pages\Enums\LocaleEnum;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
+use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Auth\Models\Role;
+use Tagler\Modules\Pages\Enums\LocaleEnum;
 use Tests\Support\PageFixtures;
 
 beforeEach(function (): void {

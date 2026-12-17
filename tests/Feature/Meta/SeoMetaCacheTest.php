@@ -1,8 +1,8 @@
 <?php
 
-use App\Modules\Media\Models\Media;
-use App\Modules\Meta\Models\SeoMeta;
-use App\Modules\Settings\Services\Contracts\SettingServiceContract;
+use Tagler\Modules\Media\Models\Media;
+use Tagler\Modules\Meta\Models\SeoMeta;
+use Tagler\Modules\Settings\Services\Contracts\SettingServiceContract;
 use Tests\Support\PageFixtures;
 use Tests\Support\ThemeFixtures;
 

@@ -1,9 +1,9 @@
 <?php
 
-use App\Modules\Settings\Enums\AllowedMimeTypesEnum;
-use App\Modules\Settings\Rules\FileUploadRule;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Validator;
+use Tagler\Modules\Settings\Enums\AllowedMimeTypesEnum;
+use Tagler\Modules\Settings\Rules\FileUploadRule;
 
 function faviconRuleFails(UploadedFile $file): bool
 {

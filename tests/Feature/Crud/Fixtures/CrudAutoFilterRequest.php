@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Crud\Fixtures;
 
-use Crud\Requests\AppFormRequest;
+use Tagler\Crud\Requests\AppFormRequest;
 
 class CrudAutoFilterRequest extends AppFormRequest
 {
