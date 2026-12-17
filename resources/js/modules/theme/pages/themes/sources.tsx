@@ -69,7 +69,7 @@ type Props = {
 };
 
 const typeLabel = (t: TranslateFn, type: SourceType) =>
-    t(`theme.ui.types.${type}`);
+    t(`themes.types.${type}`);
 
 const NAME_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
@@ -98,8 +98,8 @@ export default function Sources({
         }
 
         setPending({
-            title: t('theme.ui.delete_block_title'),
-            description: t('theme.ui.delete_block_description', {
+            title: t('themes.delete_block_title'),
+            description: t('themes.delete_block_description', {
                 name: option,
             }),
             confirmLabel: t('common.delete'),
@@ -146,7 +146,7 @@ export default function Sources({
                     <CardContent className="flex flex-col gap-1">
                         {listedNames.length === 0 && (
                             <span className="text-sm text-title-50">
-                                {t('theme.ui.none_yet')}
+                                {t('themes.none_yet')}
                             </span>
                         )}
                         {listedNames.map((option) => {
@@ -165,7 +165,7 @@ export default function Sources({
                                     {option}
                                     {!names.includes(option) && (
                                         <span className="ml-auto text-xs font-normal">
-                                            {t('theme.ui.not_saved')}
+                                            {t('themes.not_saved')}
                                         </span>
                                     )}
                                 </Button>
@@ -204,7 +204,7 @@ export default function Sources({
                                     className="flex flex-col gap-1.5"
                                 >
                                     <FieldLabel>
-                                        {t('theme.ui.new_name')}
+                                        {t('themes.new_name')}
                                     </FieldLabel>
                                     <Input className="w-full" />
                                     <FieldDescription>
@@ -228,7 +228,7 @@ export default function Sources({
                     <Card>
                         <CardContent>
                             <span className="text-sm text-title-50">
-                                {t('theme.ui.pick_file')}
+                                {t('themes.pick_file')}
                             </span>
                         </CardContent>
                     </Card>
@@ -252,10 +252,10 @@ export default function Sources({
                 <SourceNameDialog
                     title={
                         nameDialog.action === 'rename'
-                            ? t('theme.ui.rename_title', {
+                            ? t('themes.rename_title', {
                                   name: nameDialog.name,
                               })
-                            : t('theme.ui.duplicate_title', {
+                            : t('themes.duplicate_title', {
                                   name: nameDialog.name,
                               })
                     }
@@ -334,8 +334,8 @@ function SourceEditor({
 
     const confirmDelete = () =>
         setPending({
-            title: t('theme.ui.delete_file_title'),
-            description: t('theme.ui.delete_file_description', {
+            title: t('themes.delete_file_title'),
+            description: t('themes.delete_file_description', {
                 source: `${type}/${label}`,
             }),
             confirmLabel: t('common.delete'),
@@ -347,8 +347,8 @@ function SourceEditor({
 
     const confirmRestore = (revision: Revision) =>
         setPending({
-            title: t('theme.ui.restore_title'),
-            description: t('theme.ui.restore_description', {
+            title: t('themes.restore_title'),
+            description: t('themes.restore_description', {
                 source: `${type}/${label}`,
                 date: revision.created_at,
             }),
@@ -396,8 +396,8 @@ function SourceEditor({
                     </CardTitle>
                     <CardDescription>
                         {files.some((file) => file.exists)
-                            ? t('theme.ui.saved_file')
-                            : t('theme.ui.new_file')}
+                            ? t('themes.saved_file')
+                            : t('themes.new_file')}
                     </CardDescription>
                 </CardHeader>
 
@@ -464,7 +464,7 @@ function SourceEditor({
                             >
                                 <Trash2 className="size-4" />
                                 {isContent
-                                    ? t('theme.ui.delete_locale', {
+                                    ? t('themes.delete_locale', {
                                           locale: activeLocale,
                                       })
                                     : t('common.delete')}
@@ -484,19 +484,19 @@ function SourceEditor({
 
             <Card>
                 <CardHeader>
-                    <CardTitle>{t('theme.ui.revisions')}</CardTitle>
+                    <CardTitle>{t('themes.revisions')}</CardTitle>
                     <CardDescription>
                         {isContent
-                            ? t('theme.ui.revisions_locale', {
+                            ? t('themes.revisions_locale', {
                                   locale: activeLocale,
                               })
-                            : t('theme.ui.revisions_all')}
+                            : t('themes.revisions_all')}
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
                     {!active || active.revisions.length === 0 ? (
                         <span className="text-sm text-title-50">
-                            {t('theme.ui.no_revisions')}
+                            {t('themes.no_revisions')}
                         </span>
                     ) : (
                         <ul className="divide-stroke divide-y text-sm">
@@ -509,7 +509,7 @@ function SourceEditor({
                                         {revision.created_at},{' '}
                                         {revision.user ?? t('common.system')}
                                         {position === 0 &&
-                                            ` ${t('theme.ui.current')}`}
+                                            ` ${t('themes.current')}`}
                                     </span>
                                     {position > 0 && (
                                         <Button
@@ -543,12 +543,12 @@ function SourceEditor({
 Sources.layout = (page: Props) => ({
     breadcrumbs: [
         {
-            title: translate(page.translations, 'theme.ui.title'),
+            title: translate(page.translations, 'themes.title'),
             href: themesIndex.url(),
             icon: <Palette />,
         },
         {
-            title: translate(page.translations, 'theme.ui.sources'),
+            title: translate(page.translations, 'themes.sources'),
             href: '#',
             icon: <FileCode />,
         },

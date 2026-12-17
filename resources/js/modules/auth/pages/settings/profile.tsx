@@ -21,20 +21,13 @@ import {
 } from '@/components/tailgrids/core/field';
 import { Input } from '@/components/tailgrids/core/input';
 import { TextField } from '@/components/tailgrids/core/text-field';
+import { useTranslations } from '@/hooks/use-translations';
 import { MediaPickerField } from '@/modules/media/picker';
 import { LocaleFlag } from '@/modules/pages/components/locale-flag';
 import { edit } from '@/routes/profile';
 import { send } from '@/routes/verification';
 
 type ProfileLocale = { code: string; name: string; country: string | null };
-
-type ProfileStrings = {
-    avatar: string;
-    avatar_description: string;
-    bio: string;
-    bio_description: string;
-    bio_counter: string;
-};
 
 type Props = {
     mustVerifyEmail: boolean;
@@ -44,7 +37,6 @@ type Props = {
     bio: Record<string, string>;
     bioMaxLength: number;
     locales: ProfileLocale[];
-    strings: ProfileStrings;
 };
 
 /** A plain-text bio for one locale, with a character counter. */
@@ -53,14 +45,13 @@ function BioField({
     defaultValue,
     maxLength,
     error,
-    strings,
 }: {
     locale: ProfileLocale;
     defaultValue: string;
     maxLength: number;
     error?: string;
-    strings: ProfileStrings;
 }) {
+    const t = useTranslations();
     const [value, setValue] = useState(defaultValue);
 
     return (
@@ -73,7 +64,7 @@ function BioField({
         >
             <FieldLabel className="flex items-center gap-2">
                 <LocaleFlag country={locale.country} label={locale.name} />
-                {strings.bio} ({locale.name})
+                {t('settings.bio')} ({locale.name})
             </FieldLabel>
             <TextArea
                 rows={4}
@@ -81,9 +72,10 @@ function BioField({
                 className="w-full max-w-full resize-y rounded-lg border border-base-300 bg-input-background px-4 py-2.5 text-title-50 outline-none placeholder:text-input-placeholder-text focus:border-input-primary-focus-border focus:ring-4 focus:ring-input-primary-focus-border/20 data-invalid:border-input-error-focus-border data-invalid:focus:ring-input-error-focus-border/20"
             />
             <FieldDescription>
-                {strings.bio_counter
-                    .replace(':count', String(Array.from(value).length))
-                    .replace(':max', String(maxLength))}
+                {t('settings.bio_counter', {
+                    count: Array.from(value).length,
+                    max: maxLength,
+                })}
             </FieldDescription>
             <FieldError>{error}</FieldError>
         </TextField>
@@ -96,8 +88,8 @@ export default function Profile({
     bio,
     bioMaxLength,
     locales,
-    strings,
 }: Props) {
+    const t = useTranslations();
     const { auth } = usePage().props;
     const [avatar, setAvatar] = useState(initialAvatar);
     const isEmailUnverified =
@@ -180,18 +172,18 @@ export default function Profile({
                                             value={avatar ?? ''}
                                         />
                                         <MediaPickerField
-                                            label={strings.avatar}
+                                            label={t('settings.avatar')}
                                             value={avatar}
                                             onChange={setAvatar}
                                             accept="image/*"
-                                            description={
-                                                strings.avatar_description
-                                            }
+                                            description={t(
+                                                'settings.avatar_description',
+                                            )}
                                             error={errors.avatar}
                                         />
 
                                         <p className="text-sm text-text-100">
-                                            {strings.bio_description}
+                                            {t('settings.bio_description')}
                                         </p>
                                         {locales.map((locale) => (
                                             <BioField
@@ -204,7 +196,6 @@ export default function Profile({
                                                 error={
                                                     errors[`bio.${locale.code}`]
                                                 }
-                                                strings={strings}
                                             />
                                         ))}
                                     </FieldGroup>

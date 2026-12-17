@@ -25,8 +25,8 @@ type Props = {
 };
 
 const items = [
-    { action: 'rename', label: 'theme.ui.rename_menu', icon: Pencil },
-    { action: 'duplicate', label: 'theme.ui.duplicate_menu', icon: Copy },
+    { action: 'rename', label: 'themes.rename_menu', icon: Pencil },
+    { action: 'duplicate', label: 'themes.duplicate_menu', icon: Copy },
 ] as const;
 
 /**
@@ -68,7 +68,7 @@ export function ContentBlockMenu({ name, onAction, children }: Props) {
                     appearance="outline"
                     iconOnly
                     size="sm"
-                    aria-label={t('theme.ui.actions_for', { name })}
+                    aria-label={t('themes.actions_for', { name })}
                     className="shrink-0"
                 >
                     <MoreHorizontal className="size-4" />

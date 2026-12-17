@@ -93,11 +93,10 @@ test('every translation key the React UI reads exists in every locale', function
         // t('group.key') and translate(translations, 'group.key')
         preg_match_all('/\b(?:t\(|translate\([^,()]+,\s*)\'([a-z_]+(?:\.[\w-]+)+)\'/', $file->getContents(), $matches);
 
+        // The React UI reads the shared `translations` group, so its keys start inside it.
         foreach (array_unique($matches[1]) as $key) {
-            [$group, $textKey] = explode('.', $key, 2);
-
             foreach (translationLocales() as $locale) {
-                if (! array_key_exists($textKey, $files[$locale][$group] ?? [])) {
+                if (! array_key_exists($key, $files[$locale]['translations'])) {
                     $missing[] = "{$locale}: {$key} ({$file->getRelativePathname()})";
                 }
             }

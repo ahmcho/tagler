@@ -55,7 +55,6 @@ class ThemeSourceController extends Controller
             'locales' => $sourceType === ThemeSourceTypeEnum::Content ? $this->localeOptions() : [],
             'files' => $name === null ? [] : $this->files($slug, $sourceType, $name),
             'status' => session('status'),
-            'translations' => ['common' => __('common'), 'theme' => ['ui' => __('theme.ui')]],
         ]);
     }
 

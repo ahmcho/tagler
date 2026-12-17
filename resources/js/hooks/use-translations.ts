@@ -1,6 +1,7 @@
 import { usePage } from '@inertiajs/react';
+import { useCallback } from 'react';
 
-/** Lang groups that a controller sends as the `translations` prop, for example `{ common: {...}, theme: { ui: {...} } }`. */
+/** The `translations` lang group, which `HandleInertiaRequests` shares on every page, for example `{ common: {...}, themes: {...} }`. */
 export type Translations = Record<string, unknown>;
 
 export type TranslateFn = (
@@ -42,7 +43,11 @@ export function translate(
 
 /** Reads the page's `translations` prop. Use `translate()` where hooks cannot run, such as a page's `layout`. */
 export function useTranslations(): TranslateFn {
-    const { translations } = usePage<{ translations?: Translations }>().props;
+    const { translations } = usePage().props;
 
-    return (key, replace) => translate(translations, key, replace);
+    // Stable while the prop is, so `t` can go in dependency arrays.
+    return useCallback(
+        (key, replace) => translate(translations, key, replace),
+        [translations],
+    );
 }

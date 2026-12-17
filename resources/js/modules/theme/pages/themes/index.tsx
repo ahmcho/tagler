@@ -39,12 +39,12 @@ const columns = (t: TranslateFn): DataTableColumn<ThemeRecord>[] => [
     },
     {
         key: 'version',
-        header: t('theme.ui.version'),
+        header: t('themes.version'),
         accessor: 'version',
     },
     {
         key: 'templates',
-        header: t('theme.ui.templates'),
+        header: t('themes.templates'),
         cell: (theme) => theme.templates.join(', '),
     },
     {
@@ -56,10 +56,10 @@ const columns = (t: TranslateFn): DataTableColumn<ThemeRecord>[] => [
                     color="success"
                     prefixIcon={<Check className="size-3" />}
                 >
-                    {t('common.active')}
+                    {t('common.status_active')}
                 </Badge>
             ) : (
-                t('common.inactive')
+                t('common.status_inactive')
             ),
     },
 ];
@@ -71,9 +71,9 @@ function activateAction(t: TranslateFn): ResourceRowAction<ThemeRecord> {
         icon: <Palette className="size-4" />,
         tone: 'primary',
         confirm: {
-            title: t('theme.ui.activate_title'),
+            title: t('themes.activate_title'),
             description: (target) =>
-                t('theme.ui.activate_description', { name: target.name }),
+                t('themes.activate_description', { name: target.name }),
             confirmLabel: t('common.activate'),
             icon: <Palette className="size-4" />,
         },
@@ -101,7 +101,7 @@ function sourcesAction(
 ): ResourceRowAction<ThemeRecord> {
     return {
         key: 'sources',
-        label: t('theme.ui.edit_sources'),
+        label: t('themes.edit_sources'),
         icon: <FileCode className="size-4" />,
         onAction: (target) =>
             router.visit(sources.url({ slug: target.slug, type })),
@@ -131,9 +131,9 @@ export default function Index({ themes }: Props) {
     );
 
     return (
-        <ResourcePage title={t('theme.ui.title')}>
+        <ResourcePage title={t('themes.title')}>
             <ResourceIndexContent<ThemeRecord>
-                caption={t('theme.ui.title')}
+                caption={t('themes.title')}
                 indexUrl={index.url()}
                 dataKey="themes"
                 query={{}}
@@ -145,7 +145,7 @@ export default function Index({ themes }: Props) {
                 rows={themes}
                 columns={columns(t)}
                 getRowId={(theme) => theme.slug}
-                emptyState={t('theme.ui.empty')}
+                emptyState={t('themes.empty')}
                 rowActions={(theme) => [
                     ...(ability('themes.index') && theme.templates.length > 0
                         ? [previewAction(t)]
@@ -164,7 +164,7 @@ export default function Index({ themes }: Props) {
 Index.layout = (page: Props) => ({
     breadcrumbs: [
         {
-            title: translate(page.translations, 'theme.ui.title'),
+            title: translate(page.translations, 'themes.title'),
             href: index.url(),
             icon: <Palette />,
         },

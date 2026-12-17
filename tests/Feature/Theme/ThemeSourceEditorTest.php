@@ -264,6 +264,6 @@ test('the editor sends its UI text in the app locale', function (): void {
         ->get(route('themes.sources.index', ['slug' => 'default', 'type' => 'partial']))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->where('translations.theme.ui.revisions', 'Versiyalar')
-            ->where('translations.common.save', 'Saxla'));
+            ->where('translations.themes.revisions', 'Versiyalar')
+            ->where('translations.common.save', 'Yadda saxla'));
 });

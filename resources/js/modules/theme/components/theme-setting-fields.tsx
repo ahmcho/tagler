@@ -79,7 +79,7 @@ export function ThemeSettingFields({ fields, fontLabels, form }: Props) {
                         <div className="flex items-center gap-3">
                             <input
                                 type="color"
-                                aria-label={t('theme.ui.color_picker', {
+                                aria-label={t('themes.color_picker', {
                                     label: field.label,
                                 })}
                                 value={value}
@@ -91,7 +91,7 @@ export function ThemeSettingFields({ fields, fontLabels, form }: Props) {
                             <Input className="w-full" />
                         </div>
                         <FieldDescription>
-                            {t('theme.ui.color_hint', {
+                            {t('themes.color_hint', {
                                 example: field.default,
                             })}
                         </FieldDescription>

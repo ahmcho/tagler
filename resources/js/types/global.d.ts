@@ -1,3 +1,4 @@
+import type { Translations } from '@/hooks/use-translations';
 import type { Auth } from '@/types/auth';
 
 declare module '@inertiajs/core' {
@@ -11,6 +12,7 @@ declare module '@inertiajs/core' {
             timezone: string;
             auth: Auth;
             can: Record<string, boolean>;
+            translations: Translations;
             [key: string]: unknown;
         };
     }

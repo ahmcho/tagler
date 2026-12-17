@@ -38,13 +38,6 @@ class ProfileController extends Controller
                 'name' => $locale['name'],
                 'country' => config("modules.pages.locale_countries.{$locale['code']}"),
             ], config('app.supported_locales', [])),
-            'strings' => [
-                'avatar' => __('translations.settings.avatar'),
-                'avatar_description' => __('translations.settings.avatar_description'),
-                'bio' => __('translations.settings.bio'),
-                'bio_description' => __('translations.settings.bio_description'),
-                'bio_counter' => __('translations.settings.bio_counter'),
-            ],
         ]);
     }
 

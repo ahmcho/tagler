@@ -7,6 +7,7 @@ use App\Modules\Settings\Enums\SettingKeyEnum;
 use App\Modules\Settings\Enums\TimeFormatVariantEnum;
 use App\Modules\Settings\Support\LocalDateFormatter;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -52,6 +53,10 @@ class HandleInertiaRequests extends Middleware
                 'permissions' => $request->user()?->getAllPermissions()->pluck('name')->sort()->values()->all() ?? [],
             ],
             'can' => fn (): array => app(AbilityRegistry::class)->resolveFor($request->user()),
+            // Sent once per locale and kept by the browser between visits. The translation pages send it again, so an edit there shows at once.
+            'translations' => Inertia::once(fn (): array => app('translation.loader')->load(app()->getLocale(), 'translations'))
+                ->as('translations:'.app()->getLocale())
+                ->fresh($request->routeIs('translations.*')),
         ];
     }
 }

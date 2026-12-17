@@ -78,14 +78,12 @@ export default function Settings({
     };
 
     return (
-        <ResourcePage
-            title={t('theme.ui.settings_title', { name: theme.name })}
-        >
+        <ResourcePage title={t('themes.settings_title', { name: theme.name })}>
             <Card className="mb-6">
                 <CardHeader>
-                    <CardTitle>{t('theme.ui.details')}</CardTitle>
+                    <CardTitle>{t('themes.details')}</CardTitle>
                     <CardDescription>
-                        {t('theme.ui.details_description')}
+                        {t('themes.details_description')}
                     </CardDescription>
                 </CardHeader>
 
@@ -133,7 +131,7 @@ export default function Settings({
                             pending={details.processing}
                         >
                             <Save className="size-4" />
-                            {t('theme.ui.save_details')}
+                            {t('themes.save_details')}
                         </Button>
                     </CardFooter>
                 </form>
@@ -144,14 +142,14 @@ export default function Settings({
                     <CardTitle>{theme.name}</CardTitle>
                     <CardDescription>
                         {[
-                            t('theme.ui.version_number', {
+                            t('themes.version_number', {
                                 version: theme.version,
                             }),
                             theme.author &&
-                                t('theme.ui.by_author', {
+                                t('themes.by_author', {
                                     author: theme.author,
                                 }),
-                            theme.active && t('theme.ui.is_active'),
+                            theme.active && t('themes.is_active'),
                         ]
                             .filter(Boolean)
                             .join(', ')}
@@ -163,7 +161,7 @@ export default function Settings({
                     <CardContent>
                         {fields.length === 0 ? (
                             <span className="text-sm text-title-50">
-                                {t('theme.ui.no_settings')}
+                                {t('themes.no_settings')}
                             </span>
                         ) : (
                             <FieldGroup>
@@ -215,15 +213,15 @@ export default function Settings({
 
             <Card className="mt-6">
                 <CardHeader>
-                    <CardTitle>{t('theme.ui.history')}</CardTitle>
+                    <CardTitle>{t('themes.history')}</CardTitle>
                     <CardDescription>
-                        {t('theme.ui.history_description')}
+                        {t('themes.history_description')}
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
                     {history.length === 0 ? (
                         <span className="text-sm text-title-50">
-                            {t('theme.ui.no_history')}
+                            {t('themes.no_history')}
                         </span>
                     ) : (
                         <ul className="divide-stroke divide-y text-sm">
@@ -255,7 +253,7 @@ export default function Settings({
 Settings.layout = (page: Props) => ({
     breadcrumbs: [
         {
-            title: translate(page.translations, 'theme.ui.title'),
+            title: translate(page.translations, 'themes.title'),
             href: index.url(),
             icon: <Palette />,
         },
