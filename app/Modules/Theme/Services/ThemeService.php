@@ -137,7 +137,7 @@ class ThemeService implements ThemeServiceContract
             ]);
         }
 
-        return DB::transaction(function () use ($package, $userId): Theme {
+        $theme = DB::transaction(function () use ($package, $userId): Theme {
             $existing = $this->themes->findBySlug($package->slug);
 
             if ($existing !== null) {
@@ -146,6 +146,11 @@ class ThemeService implements ThemeServiceContract
 
             return $this->install($package, $userId);
         });
+
+        // install() flushes inside this transaction, so flush again after the commit.
+        $this->registry->forget();
+
+        return $theme;
     }
 
     public function revisions(string $slug): EloquentCollection
