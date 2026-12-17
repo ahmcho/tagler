@@ -3,6 +3,7 @@
 namespace App\Modules\Blog\Services;
 
 use App\Models\User;
+use App\Modules\Auth\Enums\MediaCollectionEnum;
 use App\Modules\Blog\Models\Category;
 use App\Modules\Blog\Models\Post;
 use App\Modules\Blog\Models\Tag;
@@ -263,7 +264,7 @@ class PublicBlogProps
         return [
             'name' => $author->name,
             'bio' => $author->translationFor($locale)?->bio,
-            'avatar' => $this->image($author->singleMedia(User::AVATAR_COLLECTION), $author->name),
+            'avatar' => $this->image($author->singleMedia(MediaCollectionEnum::AvatarCollection->value), $author->name),
         ];
     }
 

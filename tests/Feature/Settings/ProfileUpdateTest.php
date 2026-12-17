@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Modules\Auth\Enums\MediaCollectionEnum;
 use App\Modules\Media\Models\Media;
 use Inertia\Testing\AssertableInertia;
 
@@ -89,7 +90,7 @@ test('correct password must be provided to delete account', function (): void {
 test('the profile page shows the avatar and the bio of each locale', function (): void {
     $user = User::factory()->create();
     $avatar = Media::factory()->public()->create();
-    $user->attachSingle(User::AVATAR_COLLECTION, $avatar);
+    $user->attachSingle(MediaCollectionEnum::AvatarCollection->value, $avatar);
     $user->syncTranslations(['en' => ['bio' => 'I write about tea.']]);
 
     $response = $this->actingAs($user)->get(route('profile.edit'));
@@ -101,7 +102,7 @@ test('the profile page shows the avatar and the bio of each locale', function ()
 
 test('the profile page hides an avatar that is no longer public', function (): void {
     $user = User::factory()->create();
-    $user->attachSingle(User::AVATAR_COLLECTION, Media::factory()->create());
+    $user->attachSingle(MediaCollectionEnum::AvatarCollection->value, Media::factory()->create());
 
     $response = $this->actingAs($user)->get(route('profile.edit'));
 
@@ -120,7 +121,7 @@ test('the avatar and the bio of each locale can be saved', function (): void {
     ]);
 
     $response->assertSessionHasNoErrors()->assertRedirect(route('profile.edit'));
-    expect($user->singleMedia(User::AVATAR_COLLECTION)?->is($avatar))->toBeTrue()
+    expect($user->singleMedia(MediaCollectionEnum::AvatarCollection->value)?->is($avatar))->toBeTrue()
         ->and($user->load('translations')->translationsMap())->toBe([
             'az' => ['bio' => 'Çay haqqında yazıram.'],
             'en' => ['bio' => 'I write about tea.'],
@@ -129,7 +130,7 @@ test('the avatar and the bio of each locale can be saved', function (): void {
 
 test('an empty avatar removes the avatar', function (): void {
     $user = User::factory()->create();
-    $user->attachSingle(User::AVATAR_COLLECTION, Media::factory()->public()->create());
+    $user->attachSingle(MediaCollectionEnum::AvatarCollection->value, Media::factory()->public()->create());
 
     $this->actingAs($user)->patch(route('profile.update'), [
         'name' => $user->name,
@@ -137,7 +138,7 @@ test('an empty avatar removes the avatar', function (): void {
         'avatar' => '',
     ])->assertSessionHasNoErrors();
 
-    expect($user->singleMedia(User::AVATAR_COLLECTION))->toBeNull();
+    expect($user->singleMedia(MediaCollectionEnum::AvatarCollection->value))->toBeNull();
 });
 
 test('a private avatar is refused', function (): void {

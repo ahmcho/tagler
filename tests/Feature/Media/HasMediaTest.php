@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Modules\Auth\Enums\MediaCollectionEnum;
 use App\Modules\Media\Models\Media;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -9,11 +10,11 @@ test('attachSingle replaces the file of a collection', function (): void {
     $user = User::factory()->create();
     $first = Media::factory()->public()->create();
     $second = Media::factory()->public()->create();
-    $user->attachSingle(User::AVATAR_COLLECTION, $first);
+    $user->attachSingle(MediaCollectionEnum::AvatarCollection->value, $first);
 
-    $user->attachSingle(User::AVATAR_COLLECTION, $second);
+    $user->attachSingle(MediaCollectionEnum::AvatarCollection->value, $second);
 
-    expect($user->singleMedia(User::AVATAR_COLLECTION)?->is($second))->toBeTrue();
+    expect($user->singleMedia(MediaCollectionEnum::AvatarCollection->value)?->is($second))->toBeTrue();
     $this->assertDatabaseCount('mediables', 1);
     $this->assertDatabaseHas('mediables', [
         'media_id' => $second->id,
@@ -39,7 +40,7 @@ test('detachCollection removes only that collection', function (): void {
 test('deleting the owner removes its mediables rows but keeps the files', function (): void {
     $user = User::factory()->create();
     $avatar = Media::factory()->create();
-    $user->attachSingle(User::AVATAR_COLLECTION, $avatar);
+    $user->attachSingle(MediaCollectionEnum::AvatarCollection->value, $avatar);
 
     $user->delete();
 
@@ -49,7 +50,7 @@ test('deleting the owner removes its mediables rows but keeps the files', functi
 
 test('the database refuses a second avatar for one owner', function (): void {
     $user = User::factory()->create();
-    $user->attachSingle(User::AVATAR_COLLECTION, Media::factory()->create());
+    $user->attachSingle(MediaCollectionEnum::AvatarCollection->value, Media::factory()->create());
 
     $insert = fn () => DB::table('mediables')->insert([
         'media_id' => Media::factory()->create()->id,

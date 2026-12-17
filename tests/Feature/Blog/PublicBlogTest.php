@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Modules\Auth\Enums\MediaCollectionEnum;
 use App\Modules\Blog\Models\Category;
 use App\Modules\Blog\Models\Post;
 use App\Modules\Blog\Models\Series;
@@ -131,7 +132,7 @@ test('the Russian view label uses the right plural form', function (int $count, 
 test('a post shows its cover and its author box with the avatar and the bio of the locale', function (): void {
     $author = User::factory()->create(['name' => 'Aysel']);
     $author->syncTranslations([$this->locale => ['bio' => 'Writes code.']]);
-    $author->attachSingle(User::AVATAR_COLLECTION, Media::factory()->public()->create(['mime_type' => 'image/png', 'alt_text' => '']));
+    $author->attachSingle(MediaCollectionEnum::AvatarCollection->value, Media::factory()->public()->create(['mime_type' => 'image/png', 'alt_text' => '']));
     $post = Post::factory()->withTranslation($this->locale, ['title' => 'Hello', 'slug' => 'hello'])->create(['author_id' => $author->id]);
     $post->attachSingle(Post::COVER_COLLECTION, Media::factory()->public()->create(['mime_type' => 'image/png', 'alt_text' => 'A green field']));
 

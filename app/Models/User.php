@@ -62,8 +62,6 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasActivityLogs, HasFactory, HasLocalDates, HasMedia, HasRoles, HasTranslations, Notifiable, TwoFactorAuthenticatable;
 
-    public const string AVATAR_COLLECTION = 'avatar';
-
     /**
      * @var array<string, mixed>
      */

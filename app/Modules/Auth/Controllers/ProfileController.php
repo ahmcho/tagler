@@ -4,6 +4,7 @@ namespace App\Modules\Auth\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Modules\Auth\Enums\MediaCollectionEnum;
 use App\Modules\Auth\Requests\ProfileDeleteRequest;
 use App\Modules\Auth\Requests\ProfileUpdateRequest;
 use App\Modules\Auth\Support\LastAdminGuard;
@@ -25,7 +26,7 @@ class ProfileController extends Controller
     public function edit(Request $request): Response
     {
         $user = $request->user() ?? abort(401);
-        $avatar = $user->singleMedia(User::AVATAR_COLLECTION);
+        $avatar = $user->singleMedia(MediaCollectionEnum::AvatarCollection->value);
 
         return Inertia::render('settings/profile', [
             'mustVerifyEmail' => $user instanceof MustVerifyEmail,
@@ -91,11 +92,11 @@ class ProfileController extends Controller
     private function syncAvatar(User $user, ?Media $avatar): void
     {
         if ($avatar === null) {
-            $user->detachCollection(User::AVATAR_COLLECTION);
+            $user->detachCollection(MediaCollectionEnum::AvatarCollection->value);
 
             return;
         }
 
-        $user->attachSingle(User::AVATAR_COLLECTION, $avatar);
+        $user->attachSingle(MediaCollectionEnum::AvatarCollection->value, $avatar);
     }
 }
