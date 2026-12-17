@@ -12,8 +12,6 @@ class ProfileUpdateRequest extends FormRequest
 {
     use ProfileValidationRules;
 
-    public const int BIO_MAX_LENGTH = 500;
-
     /**
      * Get the validation rules that apply to the request.
      *
@@ -25,7 +23,7 @@ class ProfileUpdateRequest extends FormRequest
             ...$this->profileRules($this->user()?->id),
             'avatar' => ['nullable', 'string', new SocialImageRule],
             'bio' => ['nullable', 'array:'.implode(',', LocaleEnum::codes())],
-            'bio.*' => ['nullable', 'string', 'max:'.self::BIO_MAX_LENGTH],
+            'bio.*' => ['nullable', 'string', 'max:'.config('modules.auth.bio_max_length')],
         ];
     }
 

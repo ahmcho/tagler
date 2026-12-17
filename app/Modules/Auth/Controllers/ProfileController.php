@@ -33,7 +33,7 @@ class ProfileController extends Controller
             'status' => $request->session()->get('status'),
             'avatar' => SocialImageRule::accepts($avatar) ? $avatar?->uuid : null,
             'bio' => array_map(fn (array $values): string => $values['bio'] ?? '', $user->load('translations')->translationsMap()),
-            'bioMaxLength' => ProfileUpdateRequest::BIO_MAX_LENGTH,
+            'bioMaxLength' => config('modules.auth.bio_max_length'),
             'locales' => array_map(fn (array $locale): array => [
                 'code' => $locale['code'],
                 'name' => $locale['name'],
