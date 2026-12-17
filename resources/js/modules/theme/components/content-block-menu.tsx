@@ -14,6 +14,7 @@ import {
     DropdownMenuItem,
     DropdownMenuSeparator,
 } from '@/components/tailgrids/core/dropdown';
+import { useTranslations } from '@/hooks/use-translations';
 
 export type ContentBlockAction = 'rename' | 'duplicate' | 'delete';
 
@@ -24,8 +25,8 @@ type Props = {
 };
 
 const items = [
-    { action: 'rename', label: 'Rename…', icon: Pencil },
-    { action: 'duplicate', label: 'Duplicate…', icon: Copy },
+    { action: 'rename', label: 'theme.ui.rename_menu', icon: Pencil },
+    { action: 'duplicate', label: 'theme.ui.duplicate_menu', icon: Copy },
 ] as const;
 
 /**
@@ -33,6 +34,8 @@ const items = [
  * for keyboard and touch users.
  */
 export function ContentBlockMenu({ name, onAction, children }: Props) {
+    const t = useTranslations();
+
     return (
         <div className="flex min-w-0 items-center gap-1">
             <ContextMenu>
@@ -46,7 +49,7 @@ export function ContentBlockMenu({ name, onAction, children }: Props) {
                             onClick={() => onAction(action)}
                         >
                             <Icon />
-                            {label}
+                            {t(label)}
                         </ContextMenuItem>
                     ))}
                     <ContextMenuSeparator />
@@ -55,7 +58,7 @@ export function ContentBlockMenu({ name, onAction, children }: Props) {
                         onClick={() => onAction('delete')}
                     >
                         <Trash2 />
-                        Delete
+                        {t('common.delete')}
                     </ContextMenuItem>
                 </ContextMenuContent>
             </ContextMenu>
@@ -65,7 +68,7 @@ export function ContentBlockMenu({ name, onAction, children }: Props) {
                     appearance="outline"
                     iconOnly
                     size="sm"
-                    aria-label={`Actions for ${name}`}
+                    aria-label={t('theme.ui.actions_for', { name })}
                     className="shrink-0"
                 >
                     <MoreHorizontal className="size-4" />
@@ -80,7 +83,7 @@ export function ContentBlockMenu({ name, onAction, children }: Props) {
                             onAction={() => onAction(action)}
                         >
                             <Icon className="size-4" />
-                            {label}
+                            {t(label)}
                         </DropdownMenuItem>
                     ))}
                     <DropdownMenuSeparator className="my-1" />
@@ -89,7 +92,7 @@ export function ContentBlockMenu({ name, onAction, children }: Props) {
                         onAction={() => onAction('delete')}
                     >
                         <Trash2 className="size-4" />
-                        Delete
+                        {t('common.delete')}
                     </DropdownMenuItem>
                 </DropdownMenuContent>
             </DropdownMenu>

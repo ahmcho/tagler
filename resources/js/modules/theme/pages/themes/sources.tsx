@@ -27,6 +27,8 @@ import {
     TabTrigger,
 } from '@/components/tailgrids/core/tabs';
 import { TextField } from '@/components/tailgrids/core/text-field';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { TranslateFn, Translations } from '@/hooks/use-translations';
 import type { ContentLocaleOption } from '@/modules/pages/components/content-form-fields';
 import { LocaleFlag } from '@/modules/pages/components/locale-flag';
 import { ContentBlockMenu } from '@/modules/theme/components/content-block-menu';
@@ -63,14 +65,11 @@ type Props = {
     can_create: boolean;
     locales: ContentLocaleOption[];
     files: SourceFile[];
+    translations: Translations;
 };
 
-const typeLabels: Record<SourceType, string> = {
-    layout: 'Layouts',
-    partial: 'Partials',
-    template: 'Templates',
-    content: 'Content blocks',
-};
+const typeLabel = (t: TranslateFn, type: SourceType) =>
+    t(`theme.ui.types.${type}`);
 
 const NAME_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
@@ -84,6 +83,7 @@ export default function Sources({
     locales,
     files,
 }: Props) {
+    const t = useTranslations();
     const [newName, setNewName] = useState('');
     const [nameDialog, setNameDialog] = useState<{
         action: 'rename' | 'duplicate';
@@ -98,9 +98,11 @@ export default function Sources({
         }
 
         setPending({
-            title: 'Delete content block',
-            description: `Delete content/${option} in every locale? You cannot undo this.`,
-            confirmLabel: 'Delete',
+            title: t('theme.ui.delete_block_title'),
+            description: t('theme.ui.delete_block_description', {
+                name: option,
+            }),
+            confirmLabel: t('common.delete'),
             icon: <Trash2 className="size-4" />,
             tone: 'danger',
             run: ({ onFinish }) =>
@@ -123,7 +125,7 @@ export default function Sources({
         name === null || names.includes(name) ? names : [...names, name].sort();
 
     return (
-        <ResourcePage title={`${theme.name}: ${typeLabels[type]}`}>
+        <ResourcePage title={`${theme.name}: ${typeLabel(t, type)}`}>
             <div className="flex flex-wrap gap-2">
                 {types.map((option) => (
                     <Button
@@ -131,7 +133,7 @@ export default function Sources({
                         appearance={option === type ? 'fill' : 'outline'}
                         onPress={() => visit(option)}
                     >
-                        {typeLabels[option]}
+                        {typeLabel(t, option)}
                     </Button>
                 ))}
             </div>
@@ -139,12 +141,12 @@ export default function Sources({
             <div className="mt-6 grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
                 <Card className="md:min-w-0">
                     <CardHeader>
-                        <CardTitle>{typeLabels[type]}</CardTitle>
+                        <CardTitle>{typeLabel(t, type)}</CardTitle>
                     </CardHeader>
                     <CardContent className="flex flex-col gap-1">
                         {listedNames.length === 0 && (
                             <span className="text-sm text-title-50">
-                                None yet.
+                                {t('theme.ui.none_yet')}
                             </span>
                         )}
                         {listedNames.map((option) => {
@@ -163,7 +165,7 @@ export default function Sources({
                                     {option}
                                     {!names.includes(option) && (
                                         <span className="ml-auto text-xs font-normal">
-                                            not saved
+                                            {t('theme.ui.not_saved')}
                                         </span>
                                     )}
                                 </Button>
@@ -201,10 +203,12 @@ export default function Sources({
                                     onChange={setNewName}
                                     className="flex flex-col gap-1.5"
                                 >
-                                    <FieldLabel>New name</FieldLabel>
+                                    <FieldLabel>
+                                        {t('theme.ui.new_name')}
+                                    </FieldLabel>
                                     <Input className="w-full" />
                                     <FieldDescription>
-                                        Lowercase letters, digits and dashes.
+                                        {t('common.slug_hint')}
                                     </FieldDescription>
                                 </TextField>
                                 <Button
@@ -213,7 +217,7 @@ export default function Sources({
                                     disabled={!newNameIsValid}
                                 >
                                     <Plus className="size-4" />
-                                    New
+                                    {t('common.new')}
                                 </Button>
                             </form>
                         )}
@@ -224,7 +228,7 @@ export default function Sources({
                     <Card>
                         <CardContent>
                             <span className="text-sm text-title-50">
-                                Pick a file on the left or make a new one.
+                                {t('theme.ui.pick_file')}
                             </span>
                         </CardContent>
                     </Card>
@@ -248,11 +252,17 @@ export default function Sources({
                 <SourceNameDialog
                     title={
                         nameDialog.action === 'rename'
-                            ? `Rename content/${nameDialog.name}`
-                            : `Duplicate content/${nameDialog.name}`
+                            ? t('theme.ui.rename_title', {
+                                  name: nameDialog.name,
+                              })
+                            : t('theme.ui.duplicate_title', {
+                                  name: nameDialog.name,
+                              })
                     }
                     submitLabel={
-                        nameDialog.action === 'rename' ? 'Rename' : 'Duplicate'
+                        nameDialog.action === 'rename'
+                            ? t('common.rename')
+                            : t('common.duplicate')
                     }
                     initialName={
                         nameDialog.action === 'rename'
@@ -296,6 +306,7 @@ function SourceEditor({
     locales,
     files,
 }: SourceEditorProps) {
+    const t = useTranslations();
     const isContent = type === 'content';
     const [activeLocale, setActiveLocale] = useState(files[0]?.locale ?? '');
     const [pending, setPending] = useState<PendingConfirm | null>(null);
@@ -323,9 +334,11 @@ function SourceEditor({
 
     const confirmDelete = () =>
         setPending({
-            title: 'Delete file',
-            description: `Delete ${type}/${label}? You cannot undo this.`,
-            confirmLabel: 'Delete',
+            title: t('theme.ui.delete_file_title'),
+            description: t('theme.ui.delete_file_description', {
+                source: `${type}/${label}`,
+            }),
+            confirmLabel: t('common.delete'),
             icon: <Trash2 className="size-4" />,
             tone: 'danger',
             run: ({ onFinish }) =>
@@ -334,9 +347,12 @@ function SourceEditor({
 
     const confirmRestore = (revision: Revision) =>
         setPending({
-            title: 'Restore revision',
-            description: `Put back ${type}/${label} as saved on ${revision.created_at}? The current text is kept as a new revision.`,
-            confirmLabel: 'Restore',
+            title: t('theme.ui.restore_title'),
+            description: t('theme.ui.restore_description', {
+                source: `${type}/${label}`,
+                date: revision.created_at,
+            }),
+            confirmLabel: t('common.restore'),
             icon: <History className="size-4" />,
             tone: 'default',
             run: ({ onFinish }) =>
@@ -380,8 +396,8 @@ function SourceEditor({
                     </CardTitle>
                     <CardDescription>
                         {files.some((file) => file.exists)
-                            ? 'Saved files keep their last revisions.'
-                            : 'New file. The first save creates it.'}
+                            ? t('theme.ui.saved_file')
+                            : t('theme.ui.new_file')}
                     </CardDescription>
                 </CardHeader>
 
@@ -448,8 +464,10 @@ function SourceEditor({
                             >
                                 <Trash2 className="size-4" />
                                 {isContent
-                                    ? `Delete ${activeLocale}`
-                                    : 'Delete'}
+                                    ? t('theme.ui.delete_locale', {
+                                          locale: activeLocale,
+                                      })
+                                    : t('common.delete')}
                             </Button>
                         )}
                         <Button
@@ -458,7 +476,7 @@ function SourceEditor({
                             pending={form.processing}
                         >
                             <Save className="size-4" />
-                            Save
+                            {t('common.save')}
                         </Button>
                     </CardFooter>
                 </form>
@@ -466,17 +484,19 @@ function SourceEditor({
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Revisions</CardTitle>
+                    <CardTitle>{t('theme.ui.revisions')}</CardTitle>
                     <CardDescription>
                         {isContent
-                            ? `Saved versions of the ${activeLocale} text, newest first.`
-                            : 'Saved versions, newest first.'}
+                            ? t('theme.ui.revisions_locale', {
+                                  locale: activeLocale,
+                              })
+                            : t('theme.ui.revisions_all')}
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
                     {!active || active.revisions.length === 0 ? (
                         <span className="text-sm text-title-50">
-                            No revisions yet.
+                            {t('theme.ui.no_revisions')}
                         </span>
                     ) : (
                         <ul className="divide-stroke divide-y text-sm">
@@ -487,8 +507,9 @@ function SourceEditor({
                                 >
                                     <span>
                                         {revision.created_at},{' '}
-                                        {revision.user ?? 'System'}
-                                        {position === 0 && ' (current)'}
+                                        {revision.user ?? t('common.system')}
+                                        {position === 0 &&
+                                            ` ${t('theme.ui.current')}`}
                                     </span>
                                     {position > 0 && (
                                         <Button
@@ -498,7 +519,7 @@ function SourceEditor({
                                             }
                                         >
                                             <History className="size-4" />
-                                            Restore
+                                            {t('common.restore')}
                                         </Button>
                                     )}
                                 </li>
@@ -519,17 +540,17 @@ function SourceEditor({
     );
 }
 
-Sources.layout = {
+Sources.layout = (page: Props) => ({
     breadcrumbs: [
         {
-            title: 'Themes',
+            title: translate(page.translations, 'theme.ui.title'),
             href: themesIndex.url(),
             icon: <Palette />,
         },
         {
-            title: 'Sources',
+            title: translate(page.translations, 'theme.ui.sources'),
             href: '#',
             icon: <FileCode />,
         },
     ],
-};
+});

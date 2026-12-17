@@ -256,3 +256,14 @@ test('the editor passes the flashed status to the page', function (): void {
         ->get(route('themes.sources.index', ['slug' => 'default', 'type' => 'partial']))
         ->assertInertia(fn (Assert $page) => $page->where('status', 'Saved partial/page-header.'));
 });
+
+test('the editor sends its UI text in the app locale', function (): void {
+    app()->setLocale('az');
+
+    $this->actingAs(sourceEditor(['themes.partials']))
+        ->get(route('themes.sources.index', ['slug' => 'default', 'type' => 'partial']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('translations.theme.ui.revisions', 'Versiyalar')
+            ->where('translations.common.save', 'Saxla'));
+});

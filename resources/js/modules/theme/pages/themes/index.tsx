@@ -6,6 +6,8 @@ import { ResourcePage } from '@/components/resource/resource-page';
 import type { ResourceRowAction } from '@/components/resource/types';
 import { Badge } from '@/components/tailgrids/core/badge';
 import { useAbility } from '@/hooks/use-ability';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { TranslateFn, Translations } from '@/hooks/use-translations';
 import { activate, index, preview, settings } from '@/routes/themes';
 import { index as sources } from '@/routes/themes/sources';
 
@@ -21,12 +23,13 @@ type ThemeRecord = {
 
 type Props = {
     themes: ThemeRecord[];
+    translations: Translations;
 };
 
-const columns: DataTableColumn<ThemeRecord>[] = [
+const columns = (t: TranslateFn): DataTableColumn<ThemeRecord>[] => [
     {
         key: 'name',
-        header: 'Name',
+        header: t('common.name'),
         cell: (theme) => (
             <span className="flex flex-col">
                 <span className="font-medium">{theme.name}</span>
@@ -36,42 +39,42 @@ const columns: DataTableColumn<ThemeRecord>[] = [
     },
     {
         key: 'version',
-        header: 'Version',
+        header: t('theme.ui.version'),
         accessor: 'version',
     },
     {
         key: 'templates',
-        header: 'Templates',
+        header: t('theme.ui.templates'),
         cell: (theme) => theme.templates.join(', '),
     },
     {
         key: 'status',
-        header: 'Status',
+        header: t('common.status'),
         cell: (theme) =>
             theme.active ? (
                 <Badge
                     color="success"
                     prefixIcon={<Check className="size-3" />}
                 >
-                    Active
+                    {t('common.active')}
                 </Badge>
             ) : (
-                'Inactive'
+                t('common.inactive')
             ),
     },
 ];
 
-function activateAction(): ResourceRowAction<ThemeRecord> {
+function activateAction(t: TranslateFn): ResourceRowAction<ThemeRecord> {
     return {
         key: 'activate',
-        label: 'Activate',
+        label: t('common.activate'),
         icon: <Palette className="size-4" />,
         tone: 'primary',
         confirm: {
-            title: 'Activate theme',
+            title: t('theme.ui.activate_title'),
             description: (target) =>
-                `Make "${target.name}" the theme of the public site? The homepage changes at once.`,
-            confirmLabel: 'Activate',
+                t('theme.ui.activate_description', { name: target.name }),
+            confirmLabel: t('common.activate'),
             icon: <Palette className="size-4" />,
         },
         onAction: (target, { onFinish }) =>
@@ -83,29 +86,32 @@ function activateAction(): ResourceRowAction<ThemeRecord> {
     };
 }
 
-function settingsAction(): ResourceRowAction<ThemeRecord> {
+function settingsAction(t: TranslateFn): ResourceRowAction<ThemeRecord> {
     return {
         key: 'settings',
-        label: 'Settings',
+        label: t('common.settings'),
         icon: <Settings2 className="size-4" />,
         onAction: (target) => router.visit(settings.url(target.slug)),
     };
 }
 
-function sourcesAction(type: string): ResourceRowAction<ThemeRecord> {
+function sourcesAction(
+    t: TranslateFn,
+    type: string,
+): ResourceRowAction<ThemeRecord> {
     return {
         key: 'sources',
-        label: 'Edit sources',
+        label: t('theme.ui.edit_sources'),
         icon: <FileCode className="size-4" />,
         onAction: (target) =>
             router.visit(sources.url({ slug: target.slug, type })),
     };
 }
 
-function previewAction(): ResourceRowAction<ThemeRecord> {
+function previewAction(t: TranslateFn): ResourceRowAction<ThemeRecord> {
     return {
         key: 'preview',
-        label: 'Preview',
+        label: t('common.preview'),
         icon: <Eye className="size-4" />,
         onAction: (target) =>
             window.open(
@@ -118,15 +124,16 @@ function previewAction(): ResourceRowAction<ThemeRecord> {
 
 export default function Index({ themes }: Props) {
     const ability = useAbility();
+    const t = useTranslations();
     const sourceType = ['layout', 'partial', 'template', 'content'].find(
         (type) =>
             ability(type === 'content' ? 'themes.content' : `themes.${type}s`),
     );
 
     return (
-        <ResourcePage title="Themes">
+        <ResourcePage title={t('theme.ui.title')}>
             <ResourceIndexContent<ThemeRecord>
-                caption="Themes"
+                caption={t('theme.ui.title')}
                 indexUrl={index.url()}
                 dataKey="themes"
                 query={{}}
@@ -136,17 +143,17 @@ export default function Index({ themes }: Props) {
                     total: themes.length,
                 }}
                 rows={themes}
-                columns={columns}
+                columns={columns(t)}
                 getRowId={(theme) => theme.slug}
-                emptyState="No themes are installed."
+                emptyState={t('theme.ui.empty')}
                 rowActions={(theme) => [
                     ...(ability('themes.index') && theme.templates.length > 0
-                        ? [previewAction()]
+                        ? [previewAction(t)]
                         : []),
-                    ...(sourceType ? [sourcesAction(sourceType)] : []),
-                    ...(ability('themes.update') ? [settingsAction()] : []),
+                    ...(sourceType ? [sourcesAction(t, sourceType)] : []),
+                    ...(ability('themes.update') ? [settingsAction(t)] : []),
                     ...(ability('themes.activate') && !theme.active
-                        ? [activateAction()]
+                        ? [activateAction(t)]
                         : []),
                 ]}
             />
@@ -154,12 +161,12 @@ export default function Index({ themes }: Props) {
     );
 }
 
-Index.layout = {
+Index.layout = (page: Props) => ({
     breadcrumbs: [
         {
-            title: 'Themes',
+            title: translate(page.translations, 'theme.ui.title'),
             href: index.url(),
             icon: <Palette />,
         },
     ],
-};
+});

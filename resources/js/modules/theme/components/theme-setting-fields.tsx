@@ -7,6 +7,7 @@ import {
 } from '@/components/tailgrids/core/field';
 import { Input } from '@/components/tailgrids/core/input';
 import { TextField } from '@/components/tailgrids/core/text-field';
+import { useTranslations } from '@/hooks/use-translations';
 import { ThemeFontEnum } from '@/types/generated';
 
 export type ThemeSettingField = {
@@ -30,6 +31,7 @@ type Props = {
 
 /** Setting fields only. The settings page provides the form and the buttons. */
 export function ThemeSettingFields({ fields, fontLabels, form }: Props) {
+    const t = useTranslations();
     // The font list is the PHP ThemeFontEnum, generated into the shared types.
     const fontOptions = Object.values(ThemeFontEnum).map((font) => ({
         value: font,
@@ -77,7 +79,9 @@ export function ThemeSettingFields({ fields, fontLabels, form }: Props) {
                         <div className="flex items-center gap-3">
                             <input
                                 type="color"
-                                aria-label={`${field.label} picker`}
+                                aria-label={t('theme.ui.color_picker', {
+                                    label: field.label,
+                                })}
                                 value={value}
                                 onChange={(event) =>
                                     setValue(event.target.value)
@@ -87,7 +91,9 @@ export function ThemeSettingFields({ fields, fontLabels, form }: Props) {
                             <Input className="w-full" />
                         </div>
                         <FieldDescription>
-                            Hex colour, for example {field.default}.
+                            {t('theme.ui.color_hint', {
+                                example: field.default,
+                            })}
                         </FieldDescription>
                         <FieldError>{error}</FieldError>
                     </TextField>

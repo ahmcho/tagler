@@ -19,6 +19,8 @@ import {
 } from '@/components/tailgrids/core/field';
 import { Input } from '@/components/tailgrids/core/input';
 import { TextField } from '@/components/tailgrids/core/text-field';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import { ThemeSettingFields } from '@/modules/theme/components/theme-setting-fields';
 import type {
     ThemeSettingField,
@@ -48,6 +50,7 @@ type Props = {
     values: Record<string, string>;
     font_labels: Record<string, string>;
     history: HistoryEntry[];
+    translations: Translations;
 };
 
 export default function Settings({
@@ -57,6 +60,7 @@ export default function Settings({
     font_labels,
     history,
 }: Props) {
+    const t = useTranslations();
     const form = useForm<ThemeSettingsData>({ values });
     const details = useForm({
         name: theme.name,
@@ -74,12 +78,14 @@ export default function Settings({
     };
 
     return (
-        <ResourcePage title={`${theme.name} settings`}>
+        <ResourcePage
+            title={t('theme.ui.settings_title', { name: theme.name })}
+        >
             <Card className="mb-6">
                 <CardHeader>
-                    <CardTitle>Details</CardTitle>
+                    <CardTitle>{t('theme.ui.details')}</CardTitle>
                     <CardDescription>
-                        The name and description in the theme list.
+                        {t('theme.ui.details_description')}
                     </CardDescription>
                 </CardHeader>
 
@@ -94,7 +100,7 @@ export default function Settings({
                                 invalid={Boolean(details.errors.name)}
                                 className="flex w-full flex-col gap-1.5"
                             >
-                                <FieldLabel>Name</FieldLabel>
+                                <FieldLabel>{t('common.name')}</FieldLabel>
                                 <Input className="w-full" />
                                 <FieldError>{details.errors.name}</FieldError>
                             </TextField>
@@ -106,7 +112,9 @@ export default function Settings({
                                 invalid={Boolean(details.errors.description)}
                                 className="flex w-full flex-col gap-1.5"
                             >
-                                <FieldLabel>Description</FieldLabel>
+                                <FieldLabel>
+                                    {t('common.description')}
+                                </FieldLabel>
                                 <TextArea
                                     rows={3}
                                     className="w-full max-w-full resize-y rounded-lg border border-base-300 bg-input-background px-4 py-2.5 text-title-50 outline-none placeholder:text-input-placeholder-text focus:border-input-primary-focus-border focus:ring-4 focus:ring-input-primary-focus-border/20 data-invalid:border-input-error-focus-border data-invalid:focus:ring-input-error-focus-border/20"
@@ -125,7 +133,7 @@ export default function Settings({
                             pending={details.processing}
                         >
                             <Save className="size-4" />
-                            Save details
+                            {t('theme.ui.save_details')}
                         </Button>
                     </CardFooter>
                 </form>
@@ -135,9 +143,18 @@ export default function Settings({
                 <CardHeader>
                     <CardTitle>{theme.name}</CardTitle>
                     <CardDescription>
-                        Version {theme.version}
-                        {theme.author ? `, by ${theme.author}` : ''}
-                        {theme.active ? ', active' : ''}
+                        {[
+                            t('theme.ui.version_number', {
+                                version: theme.version,
+                            }),
+                            theme.author &&
+                                t('theme.ui.by_author', {
+                                    author: theme.author,
+                                }),
+                            theme.active && t('theme.ui.is_active'),
+                        ]
+                            .filter(Boolean)
+                            .join(', ')}
                         {theme.description ? `. ${theme.description}` : ''}
                     </CardDescription>
                 </CardHeader>
@@ -146,7 +163,7 @@ export default function Settings({
                     <CardContent>
                         {fields.length === 0 ? (
                             <span className="text-sm text-title-50">
-                                This theme has no settings.
+                                {t('theme.ui.no_settings')}
                             </span>
                         ) : (
                             <FieldGroup>
@@ -166,7 +183,7 @@ export default function Settings({
                             onPress={() => router.visit(index.url())}
                         >
                             <X className="size-4" />
-                            Back
+                            {t('common.back')}
                         </Button>
                         <Button
                             type="button"
@@ -180,7 +197,7 @@ export default function Settings({
                             }
                         >
                             <Eye className="size-4" />
-                            Preview
+                            {t('common.preview')}
                         </Button>
                         {fields.length > 0 && (
                             <Button
@@ -189,7 +206,7 @@ export default function Settings({
                                 pending={form.processing}
                             >
                                 <Save className="size-4" />
-                                Save
+                                {t('common.save')}
                             </Button>
                         )}
                     </CardFooter>
@@ -198,15 +215,15 @@ export default function Settings({
 
             <Card className="mt-6">
                 <CardHeader>
-                    <CardTitle>History</CardTitle>
+                    <CardTitle>{t('theme.ui.history')}</CardTitle>
                     <CardDescription>
-                        The newest changes to this theme.
+                        {t('theme.ui.history_description')}
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
                     {history.length === 0 ? (
                         <span className="text-sm text-title-50">
-                            No history yet.
+                            {t('theme.ui.no_history')}
                         </span>
                     ) : (
                         <ul className="divide-stroke divide-y text-sm">
@@ -222,7 +239,7 @@ export default function Settings({
                                         (v{entry.version})
                                     </span>
                                     <span className="text-title-50">
-                                        {entry.user ?? 'System'},{' '}
+                                        {entry.user ?? t('common.system')},{' '}
                                         {entry.created_at}
                                     </span>
                                 </li>
@@ -235,17 +252,17 @@ export default function Settings({
     );
 }
 
-Settings.layout = {
+Settings.layout = (page: Props) => ({
     breadcrumbs: [
         {
-            title: 'Themes',
+            title: translate(page.translations, 'theme.ui.title'),
             href: index.url(),
             icon: <Palette />,
         },
         {
-            title: 'Settings',
+            title: translate(page.translations, 'common.settings'),
             href: '#',
             icon: <Palette />,
         },
     ],
-};
+});

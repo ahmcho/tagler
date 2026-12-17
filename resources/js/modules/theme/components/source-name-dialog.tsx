@@ -16,6 +16,7 @@ import {
 } from '@/components/tailgrids/core/field';
 import { Input } from '@/components/tailgrids/core/input';
 import { TextField } from '@/components/tailgrids/core/text-field';
+import { useTranslations } from '@/hooks/use-translations';
 
 type Props = {
     title: string;
@@ -35,6 +36,7 @@ export function SourceNameDialog({
     method,
     onClose,
 }: Props) {
+    const t = useTranslations();
     const [name, setName] = useState(initialName);
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
@@ -71,10 +73,10 @@ export function SourceNameDialog({
                         autoFocus
                         className="flex w-full flex-col gap-1.5"
                     >
-                        <FieldLabel>Name</FieldLabel>
+                        <FieldLabel>{t('common.name')}</FieldLabel>
                         <Input className="w-full" />
                         <FieldDescription>
-                            Lowercase letters, digits and dashes.
+                            {t('common.slug_hint')}
                         </FieldDescription>
                         <FieldError>{error ?? undefined}</FieldError>
                     </TextField>
@@ -86,7 +88,7 @@ export function SourceNameDialog({
                         type="button"
                         onPress={onClose}
                     >
-                        Cancel
+                        {t('common.cancel')}
                     </Button>
                     <Button
                         variant="primary"

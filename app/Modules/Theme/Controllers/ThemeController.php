@@ -41,6 +41,7 @@ class ThemeController extends Controller
                 ->values()
                 ->all(),
             'status' => session('status'),
+            'translations' => ['common' => __('common'), 'theme' => ['ui' => __('theme.ui')]],
         ]);
     }
 
@@ -85,6 +86,7 @@ class ThemeController extends Controller
                 ->values()
                 ->all(),
             'status' => session('status'),
+            'translations' => ['common' => __('common'), 'theme' => ['ui' => __('theme.ui')]],
         ]);
     }
 
