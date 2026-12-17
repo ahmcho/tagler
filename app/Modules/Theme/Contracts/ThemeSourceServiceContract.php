@@ -21,17 +21,18 @@ interface ThemeSourceServiceContract
     /**
      * Deletes a source and logs it.
      *
-     * @throws ModelHasRelationsException when another source of the theme uses it, or it is the default layout
+     * @throws ModelHasRelationsException when another source of the theme uses it, when pages pick it as their layout, or when it is the default layout
      */
     public function delete(ThemeSource $source, ?int $userId = null): void;
 
     /**
      * Gives a source a new name: every locale of a content block, or the one row of another type. The calls to it
      * in the theme's Twig sources change too, such as `content('old')` to `content('new')`. The revisions stay
-     * with the source.
+     * with the source. When the layout of the active theme is renamed, the pages that pick it move to the new name.
      *
-     * @return list<string> the labels of the sources whose calls changed
+     * @return array{sources: list<string>, pages: list<string>} the labels of the sources whose calls changed, and the titles of the pages that moved
      *
+     * @throws ModelHasRelationsException when the source is the default layout
      * @throws NotFoundHttpException when the source does not exist
      */
     public function rename(Theme $theme, ThemeSourceTypeEnum $type, string $name, string $newName, ?int $userId = null): array;

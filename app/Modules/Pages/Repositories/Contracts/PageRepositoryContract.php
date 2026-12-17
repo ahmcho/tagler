@@ -15,6 +15,13 @@ interface PageRepositoryContract extends EloquentRepositoryContract
     public function findHomepage(): ?Page;
 
     /**
+     * The pages that pick this theme layout by name, with their translations loaded.
+     *
+     * @return Collection<int, Page>
+     */
+    public function usingLayout(string $layout): Collection;
+
+    /**
      * The page that has this path in this locale, with its translations loaded.
      */
     public function findByLocalizedPath(string $locale, PagePath $path): ?Page;

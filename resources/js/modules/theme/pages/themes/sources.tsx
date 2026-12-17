@@ -32,8 +32,8 @@ import { translate, useTranslations } from '@/hooks/use-translations';
 import type { TranslateFn, Translations } from '@/hooks/use-translations';
 import type { ContentLocaleOption } from '@/modules/pages/components/content-form-fields';
 import { LocaleFlag } from '@/modules/pages/components/locale-flag';
-import { ContentBlockMenu } from '@/modules/theme/components/content-block-menu';
-import type { ContentBlockAction } from '@/modules/theme/components/content-block-menu';
+import { SourceMenu } from '@/modules/theme/components/source-menu';
+import type { SourceAction } from '@/modules/theme/components/source-menu';
 import { SourceNameDialog } from '@/modules/theme/components/source-name-dialog';
 import { index as themesIndex } from '@/routes/themes';
 import {
@@ -78,6 +78,10 @@ const NAME_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const ASSET_NAME_PATTERN =
     /^(?:[a-z0-9][a-z0-9_-]{0,99}\/){0,3}[a-z0-9][a-z0-9_-]{0,99}\.(?:css|js)$/;
 
+/** A copy keeps an asset's extension: `css/theme.css` gives `css/theme-copy.css`. */
+const copyName = (name: string) =>
+    name.replace(/(\.(?:css|js))?$/, (extension) => `-copy${extension}`);
+
 const editorMode = (type: SourceType, name: string): CodeEditorMode => {
     if (type === 'content') {
         return 'html';
@@ -107,7 +111,7 @@ export default function Sources({
         name: string;
     } | null>(null);
     const [pending, setPending] = useState<PendingConfirm | null>(null);
-    const blockAction = (option: string, action: ContentBlockAction) => {
+    const sourceAction = (option: string, action: SourceAction) => {
         if (action !== 'delete') {
             setNameDialog({ action, name: option });
 
@@ -115,10 +119,16 @@ export default function Sources({
         }
 
         setPending({
-            title: t('themes.delete_block_title'),
-            description: t('themes.delete_block_description', {
-                name: option,
-            }),
+            title:
+                type === 'content'
+                    ? t('themes.delete_block_title')
+                    : t('themes.delete_source_title'),
+            description:
+                type === 'content'
+                    ? t('themes.delete_block_description', { name: option })
+                    : t('themes.delete_source_description', {
+                          source: `${type}/${option}`,
+                      }),
             confirmLabel: t('common.delete'),
             icon: <Trash2 className="size-4" />,
             tone: 'danger',
@@ -190,17 +200,21 @@ export default function Sources({
                                 </Button>
                             );
 
-                            return type === 'content' &&
+                            return type !== 'template' &&
                                 names.includes(option) ? (
-                                <ContentBlockMenu
+                                <SourceMenu
                                     key={option}
                                     name={option}
+                                    locked={
+                                        type === 'layout' &&
+                                        option === 'default'
+                                    }
                                     onAction={(action) =>
-                                        blockAction(option, action)
+                                        sourceAction(option, action)
                                     }
                                 >
                                     {row}
-                                </ContentBlockMenu>
+                                </SourceMenu>
                             ) : (
                                 <Fragment key={option}>{row}</Fragment>
                             );
@@ -274,10 +288,10 @@ export default function Sources({
                     title={
                         nameDialog.action === 'rename'
                             ? t('themes.rename_title', {
-                                  name: nameDialog.name,
+                                  source: `${type}/${nameDialog.name}`,
                               })
                             : t('themes.duplicate_title', {
-                                  name: nameDialog.name,
+                                  source: `${type}/${nameDialog.name}`,
                               })
                     }
                     submitLabel={
@@ -288,13 +302,18 @@ export default function Sources({
                     initialName={
                         nameDialog.action === 'rename'
                             ? nameDialog.name
-                            : `${nameDialog.name}-copy`
+                            : copyName(nameDialog.name)
                     }
                     url={(nameDialog.action === 'rename'
                         ? rename
                         : duplicate
                     ).url({ slug: theme.slug, type, name: nameDialog.name })}
                     method={nameDialog.action === 'rename' ? 'put' : 'post'}
+                    hint={
+                        type === 'asset'
+                            ? t('themes.asset_name_hint')
+                            : t('common.slug_hint')
+                    }
                     onClose={() => setNameDialog(null)}
                 />
             )}

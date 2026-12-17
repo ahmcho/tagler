@@ -30,6 +30,11 @@ class PageRepository extends EloquentRepository implements PageRepositoryContrac
         return $this->model->newQuery()->where('is_homepage', true)->with('translations')->first();
     }
 
+    public function usingLayout(string $layout): Collection
+    {
+        return $this->model->newQuery()->where('layout', $layout)->with('translations')->orderBy('id')->get();
+    }
+
     public function findByLocalizedPath(string $locale, PagePath $path): ?Page
     {
         return $this->model->newQuery()

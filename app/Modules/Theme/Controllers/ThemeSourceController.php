@@ -112,18 +112,30 @@ class ThemeSourceController extends Controller
     }
 
     /**
-     * Renames a content block and the `content()` calls to it.
+     * Renames a source and the calls to it. A layout rename of the active theme also moves the pages that pick it.
      */
     public function rename(ThemeSourceNameRequest $request, string $slug, string $type, string $name): RedirectResponse
     {
-        abort_unless($type === ThemeSourceTypeEnum::Content->value, 404);
+        $sourceType = ThemeSourceTypeEnum::from($type);
+        abort_if($sourceType === ThemeSourceTypeEnum::Template, 404);
 
-        $newName = (string) $request->validated('new_name');
-        $changed = $this->sources->rename($this->themes->modelOrFail($slug), ThemeSourceTypeEnum::Content, $name, $newName, $request->user()?->id);
+        $payload = $request->validated();
+        $newName = (string) $payload['new_name'];
 
-        $message = $changed === []
-            ? __('theme.messages.source_renamed', ['source' => 'content/'.$name, 'name' => $newName])
-            : __('theme.messages.source_renamed_with_calls', ['source' => 'content/'.$name, 'name' => $newName, 'sources' => implode(', ', $changed)]);
+        try {
+            $changed = $this->sources->rename($this->themes->modelOrFail($slug), $sourceType, $name, $newName, $request->user()?->id);
+        } catch (ModelHasRelationsException $exception) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => $exception->getMessage()]);
+
+            return back();
+        }
+
+        $replace = ['source' => $type.'/'.$name, 'name' => $newName, 'sources' => implode(', ', $changed['sources'])];
+        $message = __($changed['sources'] === [] ? 'theme.messages.source_renamed' : 'theme.messages.source_renamed_with_calls', $replace);
+
+        if ($changed['pages'] !== []) {
+            $message .= ' '.__('theme.messages.pages_moved', ['pages' => implode(', ', $changed['pages'])]);
+        }
 
         return redirect()->route('themes.sources.index', ['slug' => $slug, 'type' => $type, 'name' => $newName])
             ->with('status', $message);
@@ -131,13 +143,15 @@ class ThemeSourceController extends Controller
 
     public function duplicate(ThemeSourceNameRequest $request, string $slug, string $type, string $name): RedirectResponse
     {
-        abort_unless($type === ThemeSourceTypeEnum::Content->value, 404);
+        $sourceType = ThemeSourceTypeEnum::from($type);
+        abort_if($sourceType === ThemeSourceTypeEnum::Template, 404);
 
-        $newName = (string) $request->validated('new_name');
-        $this->sources->duplicate($this->themes->modelOrFail($slug), ThemeSourceTypeEnum::Content, $name, $newName, $request->user()?->id);
+        $payload = $request->validated();
+        $newName = (string) $payload['new_name'];
+        $this->sources->duplicate($this->themes->modelOrFail($slug), $sourceType, $name, $newName, $request->user()?->id);
 
         return redirect()->route('themes.sources.index', ['slug' => $slug, 'type' => $type, 'name' => $newName])
-            ->with('status', __('theme.messages.source_duplicated', ['source' => 'content/'.$name, 'name' => $newName]));
+            ->with('status', __('theme.messages.source_duplicated', ['source' => $type.'/'.$name, 'name' => $newName]));
     }
 
     /**

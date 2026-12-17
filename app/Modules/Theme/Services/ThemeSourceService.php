@@ -2,6 +2,8 @@
 
 namespace App\Modules\Theme\Services;
 
+use App\Modules\Pages\Models\Page;
+use App\Modules\Pages\Repositories\Contracts\PageRepositoryContract;
 use App\Modules\Theme\Contracts\ThemeRegistryContract;
 use App\Modules\Theme\Contracts\ThemeSourceServiceContract;
 use App\Modules\Theme\Enums\ThemeAuditEventEnum;
@@ -28,6 +30,7 @@ class ThemeSourceService implements ThemeSourceServiceContract
         private readonly ThemeSourceRevisionRepositoryContract $revisions,
         private readonly ThemeRegistryContract $registry,
         private readonly ThemeAudit $audit,
+        private readonly PageRepositoryContract $pages,
     ) {}
 
     public function save(Theme $theme, ThemeSourceTypeEnum $type, string $name, ?string $locale, string $body, ?int $userId = null, bool $log = true): ThemeSource
@@ -76,6 +79,15 @@ class ThemeSourceService implements ThemeSourceServiceContract
             throw new ModelHasRelationsException(__('theme.errors.default_layout', ['source' => $source->label()]));
         }
 
+        $pages = $this->pagesUsing($source->theme, $source->type, $source->name);
+
+        if ($pages->isNotEmpty()) {
+            throw new ModelHasRelationsException(__('theme.errors.layout_in_use_by_pages', [
+                'source' => $source->label(),
+                'pages' => implode(', ', self::pageTitles($pages)),
+            ]));
+        }
+
         DB::transaction(function () use ($source, $userId): void {
             $this->sources->deleteById($source->id);
             $this->audit->log($source->theme, ThemeAuditEventEnum::Deleted, $userId, ['source' => $source->label()]);
@@ -109,9 +121,14 @@ class ThemeSourceService implements ThemeSourceServiceContract
 
     public function rename(Theme $theme, ThemeSourceTypeEnum $type, string $name, string $newName, ?int $userId = null): array
     {
-        $sources = $this->named($theme, $type, $name);
+        if ($type === ThemeSourceTypeEnum::Layout && $name === PublicThemeView::DEFAULT_LAYOUT) {
+            throw new ModelHasRelationsException(__('theme.errors.default_layout_rename', ['source' => $type->value.'/'.$name]));
+        }
 
-        $changed = DB::transaction(function () use ($theme, $type, $name, $newName, $sources, $userId): array {
+        $sources = $this->named($theme, $type, $name);
+        $pages = $this->pagesUsing($theme, $type, $name);
+
+        $changed = DB::transaction(function () use ($theme, $type, $name, $newName, $sources, $pages, $userId): array {
             foreach ($sources as $source) {
                 $this->sources->update($source, ['name' => $newName]);
             }
@@ -123,9 +140,13 @@ class ThemeSourceService implements ThemeSourceServiceContract
                 $changed[] = $caller->label();
             }
 
+            foreach ($pages as $page) {
+                $this->pages->update($page, ['layout' => $newName]);
+            }
+
             $this->audit->log($theme, ThemeAuditEventEnum::Renamed, $userId, ['source' => $type->value.'/'.$name, 'to' => $type->value.'/'.$newName]);
 
-            return $changed;
+            return ['sources' => $changed, 'pages' => self::pageTitles($pages)];
         });
 
         $this->registry->forget();
@@ -215,6 +236,34 @@ class ThemeSourceService implements ThemeSourceServiceContract
     {
         return $source->type === ThemeSourceTypeEnum::Content
             && $this->sources->hasOtherLocale($source);
+    }
+
+    /**
+     * The pages that pick this layout. Pages render with the active theme only, so another theme's layout has none.
+     *
+     * @return Collection<int, Page>
+     */
+    private function pagesUsing(Theme $theme, ThemeSourceTypeEnum $type, string $name): Collection
+    {
+        if ($type !== ThemeSourceTypeEnum::Layout || ! $theme->is_active) {
+            return new Collection;
+        }
+
+        return $this->pages->usingLayout($name);
+    }
+
+    /**
+     * The page titles in the app locale, for a message. A page without a title there shows its id.
+     *
+     * @param  Collection<int, Page>  $pages
+     * @return list<string>
+     */
+    private static function pageTitles(Collection $pages): array
+    {
+        return $pages
+            ->map(fn (Page $page): string => (string) ($page->translationFor(app()->getLocale())?->title ?: '#'.$page->id))
+            ->values()
+            ->all();
     }
 
     /**

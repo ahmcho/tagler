@@ -16,12 +16,14 @@ import {
 } from '@/components/tailgrids/core/dropdown';
 import { useTranslations } from '@/hooks/use-translations';
 
-export type ContentBlockAction = 'rename' | 'duplicate' | 'delete';
+export type SourceAction = 'rename' | 'duplicate' | 'delete';
 
 type Props = {
     name: string;
-    onAction: (action: ContentBlockAction) => void;
+    onAction: (action: SourceAction) => void;
     children: ReactNode;
+    /** The default layout can be duplicated, but not renamed or deleted. */
+    locked?: boolean;
 };
 
 const items = [
@@ -30,11 +32,19 @@ const items = [
 ] as const;
 
 /**
- * One row of the content block list. A right-click opens the context menu. The "⋯" button opens the same actions
- * for keyboard and touch users.
+ * One row of a source list. A right-click opens the context menu. The "⋯" button opens the same actions for
+ * keyboard and touch users.
  */
-export function ContentBlockMenu({ name, onAction, children }: Props) {
+export function SourceMenu({
+    name,
+    onAction,
+    children,
+    locked = false,
+}: Props) {
     const t = useTranslations();
+    const actions = items.filter(
+        ({ action }) => !locked || action === 'duplicate',
+    );
 
     return (
         <div className="flex min-w-0 items-center gap-1">
@@ -43,7 +53,7 @@ export function ContentBlockMenu({ name, onAction, children }: Props) {
                     {children}
                 </ContextMenuTrigger>
                 <ContextMenuContent>
-                    {items.map(({ action, label, icon: Icon }) => (
+                    {actions.map(({ action, label, icon: Icon }) => (
                         <ContextMenuItem
                             key={action}
                             onClick={() => onAction(action)}
@@ -52,14 +62,18 @@ export function ContentBlockMenu({ name, onAction, children }: Props) {
                             {t(label)}
                         </ContextMenuItem>
                     ))}
-                    <ContextMenuSeparator />
-                    <ContextMenuItem
-                        variant="destructive"
-                        onClick={() => onAction('delete')}
-                    >
-                        <Trash2 />
-                        {t('common.delete')}
-                    </ContextMenuItem>
+                    {!locked && (
+                        <>
+                            <ContextMenuSeparator />
+                            <ContextMenuItem
+                                variant="destructive"
+                                onClick={() => onAction('delete')}
+                            >
+                                <Trash2 />
+                                {t('common.delete')}
+                            </ContextMenuItem>
+                        </>
+                    )}
                 </ContextMenuContent>
             </ContextMenu>
             <DropdownMenu>
@@ -77,7 +91,7 @@ export function ContentBlockMenu({ name, onAction, children }: Props) {
                     placement="bottom end"
                     className="border p-1"
                 >
-                    {items.map(({ action, label, icon: Icon }) => (
+                    {actions.map(({ action, label, icon: Icon }) => (
                         <DropdownMenuItem
                             key={action}
                             onAction={() => onAction(action)}
@@ -86,14 +100,18 @@ export function ContentBlockMenu({ name, onAction, children }: Props) {
                             {t(label)}
                         </DropdownMenuItem>
                     ))}
-                    <DropdownMenuSeparator className="my-1" />
-                    <DropdownMenuItem
-                        className="text-error-500 focus:text-error-500"
-                        onAction={() => onAction('delete')}
-                    >
-                        <Trash2 className="size-4" />
-                        {t('common.delete')}
-                    </DropdownMenuItem>
+                    {!locked && (
+                        <>
+                            <DropdownMenuSeparator className="my-1" />
+                            <DropdownMenuItem
+                                className="text-error-500 focus:text-error-500"
+                                onAction={() => onAction('delete')}
+                            >
+                                <Trash2 className="size-4" />
+                                {t('common.delete')}
+                            </DropdownMenuItem>
+                        </>
+                    )}
                 </DropdownMenuContent>
             </DropdownMenu>
         </div>

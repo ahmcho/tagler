@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
 use App\Modules\Auth\Models\Role;
+use App\Modules\Pages\Models\Page;
 use App\Modules\Theme\Contracts\ThemeSourceServiceContract;
 use App\Modules\Theme\Enums\ThemeSourceTypeEnum;
 use App\Modules\Theme\Models\ThemeSource;
@@ -202,7 +203,7 @@ test('a content block cannot take a name that is in use', function (string $rout
     $this->actingAs(sourceEditor(['themes.content']))
         ->from(route('themes.sources.index', ['slug' => 'default', 'type' => 'content']))
         ->{$route === 'rename' ? 'put' : 'post'}(route("themes.sources.{$route}", ['slug' => 'default', 'type' => 'content', 'name' => 'intro']), ['new_name' => 'taken'])
-        ->assertSessionHasErrors(['new_name' => 'A content block named "taken" already exists.']);
+        ->assertSessionHasErrors(['new_name' => 'A source named "taken" already exists.']);
 })->with(['rename', 'duplicate']);
 
 test('a content block duplicate copies every locale', function (): void {
@@ -241,14 +242,93 @@ test('an unused content block is deleted in every locale', function (): void {
         ->and(storedSource('content', 'intro', 'en'))->toBeNull();
 });
 
-test('rename and duplicate are for content blocks only', function (): void {
-    $this->actingAs(sourceEditor(['themes.partials']))
-        ->put(route('themes.sources.rename', ['slug' => 'default', 'type' => 'partial', 'name' => 'page-header']), ['new_name' => 'top'])
+test('templates cannot be renamed or duplicated', function (string $route): void {
+    $this->actingAs(sourceEditor(['themes.templates']))
+        ->{$route === 'rename' ? 'put' : 'post'}(route("themes.sources.{$route}", ['slug' => 'default', 'type' => 'template', 'name' => 'home']), ['new_name' => 'start'])
         ->assertNotFound();
 
+    expect(storedSource('template', 'home'))->not->toBeNull();
+})->with(['rename', 'duplicate']);
+
+test('rename and duplicate check the permission of the route type', function (): void {
     $this->actingAs(sourceEditor(['themes.partials']))
         ->post(route('themes.sources.duplicate', ['slug' => 'default', 'type' => 'content', 'name' => 'intro']), ['new_name' => 'copy'])
         ->assertForbidden();
+});
+
+test('a partial rename updates the partial tags that use it', function (): void {
+    $this->actingAs(sourceEditor(['themes.partials']))
+        ->put(route('themes.sources.rename', ['slug' => 'default', 'type' => 'partial', 'name' => 'page-header']), ['new_name' => 'top'])
+        ->assertRedirect(route('themes.sources.index', ['slug' => 'default', 'type' => 'partial', 'name' => 'top']));
+
+    expect(storedSource('partial', 'page-header'))->toBeNull()
+        ->and(storedSource('partial', 'top'))->not->toBeNull()
+        ->and(storedSource('template', '404')->body)->toContain("{% partial 'top' %}")->not->toContain('page-header');
+});
+
+test('an asset rename updates the asset() calls and keeps the extension', function (): void {
+    $user = sourceEditor(['themes.assets']);
+    $route = ['slug' => 'default', 'type' => 'asset', 'name' => 'css/theme.css'];
+
+    $this->actingAs($user)
+        ->from(route('themes.sources.index', ['slug' => 'default', 'type' => 'asset']))
+        ->put(route('themes.sources.rename', $route), ['new_name' => 'css/site.js'])
+        ->assertSessionHasErrors(['new_name' => 'Keep the extension ".css".']);
+
+    $this->actingAs($user)
+        ->put(route('themes.sources.rename', $route), ['new_name' => 'styles/site.css'])
+        ->assertSessionHas('status', 'Renamed asset/css/theme.css to styles/site.css. Updated the calls in: layout/default.');
+
+    expect(storedSource('asset', 'css/theme.css'))->toBeNull()
+        ->and(storedSource('layout', 'default')->body)->toContain("asset('styles/site.css')");
+});
+
+test('an asset duplicate copies the body under the new path', function (): void {
+    $this->actingAs(sourceEditor(['themes.assets']))
+        ->post(route('themes.sources.duplicate', ['slug' => 'default', 'type' => 'asset', 'name' => 'css/theme.css']), ['new_name' => 'css/theme-copy.css'])
+        ->assertRedirect(route('themes.sources.index', ['slug' => 'default', 'type' => 'asset', 'name' => 'css/theme-copy.css']));
+
+    expect(storedSource('asset', 'css/theme-copy.css')->body)->toBe(storedSource('asset', 'css/theme.css')->body);
+});
+
+test('a layout rename of the active theme moves the pages that pick it', function (bool $active): void {
+    $this->theme->update(['is_active' => $active]);
+    $page = Page::factory()->create(['layout' => 'blank']);
+
+    $this->actingAs(sourceEditor(['themes.layouts']))
+        ->put(route('themes.sources.rename', ['slug' => 'default', 'type' => 'layout', 'name' => 'blank']), ['new_name' => 'plain'])
+        ->assertRedirect(route('themes.sources.index', ['slug' => 'default', 'type' => 'layout', 'name' => 'plain']));
+
+    expect(storedSource('layout', 'plain'))->not->toBeNull()
+        ->and($page->fresh()->layout)->toBe($active ? 'plain' : 'blank');
+})->with(['active theme' => true, 'inactive theme' => false]);
+
+test('a layout that pages of the active theme pick cannot be deleted', function (): void {
+    $this->theme->update(['is_active' => true]);
+    Page::factory()->create(['layout' => 'blank']);
+
+    $this->actingAs(sourceEditor(['themes.layouts']))
+        ->from(route('themes.sources.index', ['slug' => 'default', 'type' => 'layout']))
+        ->delete(route('themes.sources.destroy', ['slug' => 'default', 'type' => 'layout', 'name' => 'blank']))
+        ->assertRedirect(route('themes.sources.index', ['slug' => 'default', 'type' => 'layout']));
+
+    expect(storedSource('layout', 'blank'))->not->toBeNull();
+});
+
+test('the default layout cannot be renamed, but it can be duplicated', function (): void {
+    $user = sourceEditor(['themes.layouts']);
+
+    $this->actingAs($user)
+        ->from(route('themes.sources.index', ['slug' => 'default', 'type' => 'layout']))
+        ->put(route('themes.sources.rename', ['slug' => 'default', 'type' => 'layout', 'name' => 'default']), ['new_name' => 'main'])
+        ->assertRedirect(route('themes.sources.index', ['slug' => 'default', 'type' => 'layout']));
+
+    $this->actingAs($user)
+        ->post(route('themes.sources.duplicate', ['slug' => 'default', 'type' => 'layout', 'name' => 'default']), ['new_name' => 'main'])
+        ->assertRedirect();
+
+    expect(storedSource('layout', 'default'))->not->toBeNull()
+        ->and(storedSource('layout', 'main')->body)->toBe(storedSource('layout', 'default')->body);
 });
 
 test('the editor passes the flashed status to the page', function (): void {

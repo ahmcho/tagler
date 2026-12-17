@@ -8,7 +8,10 @@ return [
         'default_layout' => '":source" silinə bilməz. Öz şablonu olmayan səhifələr onu istifadə edir.',
         'twig' => 'Twig xətası, sətir :line: :message',
         'content_empty' => 'Ən azı bir dildə mətn yazın. Boş məzmun bloku saxlanılmır.',
-        'name_taken' => '":name" adlı məzmun bloku artıq var.',
+        'name_taken' => '":name" adlı mənbə artıq var.',
+        'default_layout_rename' => '":source" adını dəyişmək olmaz. Öz şablonu olmayan səhifələr onu istifadə edir.',
+        'layout_in_use_by_pages' => '":source" silinə bilməz. Onu bu səhifələr istifadə edir: :pages.',
+        'extension_changed' => '".:extension" uzantısını saxlayın.',
     ],
     'messages' => [
         'activated' => '":name" mövzusu indi aktivdir.',
@@ -20,6 +23,7 @@ return [
         'source_renamed' => ':source adı :name olaraq dəyişdirildi.',
         'source_renamed_with_calls' => ':source adı :name olaraq dəyişdirildi. Çağırışlar yeniləndi: :sources.',
         'source_duplicated' => ':source :name adı ilə kopyalandı.',
+        'pages_moved' => 'Bu səhifələr yeni şablon adına keçirildi: :pages.',
     ],
     'preview' => [
         'title' => 'Nümunə səhifə başlığı',

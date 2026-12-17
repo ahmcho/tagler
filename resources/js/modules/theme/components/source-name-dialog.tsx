@@ -24,6 +24,7 @@ type Props = {
     initialName: string;
     url: string;
     method: 'put' | 'post';
+    hint: string;
     onClose: () => void;
 };
 
@@ -34,6 +35,7 @@ export function SourceNameDialog({
     initialName,
     url,
     method,
+    hint,
     onClose,
 }: Props) {
     const t = useTranslations();
@@ -75,9 +77,7 @@ export function SourceNameDialog({
                     >
                         <FieldLabel>{t('common.name')}</FieldLabel>
                         <Input className="w-full" />
-                        <FieldDescription>
-                            {t('common.slug_hint')}
-                        </FieldDescription>
+                        <FieldDescription>{hint}</FieldDescription>
                         <FieldError>{error ?? undefined}</FieldError>
                     </TextField>
                 </DialogBody>

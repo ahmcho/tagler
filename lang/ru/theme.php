@@ -8,7 +8,10 @@ return [
         'default_layout' => 'Нельзя удалить ":source". Его используют страницы без своего макета.',
         'twig' => 'Ошибка Twig в строке :line: :message',
         'content_empty' => 'Введите текст хотя бы на одном языке. Пустой блок контента не сохраняется.',
-        'name_taken' => 'Блок контента ":name" уже существует.',
+        'name_taken' => 'Источник ":name" уже существует.',
+        'default_layout_rename' => 'Нельзя переименовать ":source". Его используют страницы без своего макета.',
+        'layout_in_use_by_pages' => 'Нельзя удалить ":source". Его используют страницы: :pages.',
+        'extension_changed' => 'Сохраните расширение ".:extension".',
     ],
     'messages' => [
         'activated' => 'Тема ":name" теперь активна.',
@@ -20,6 +23,7 @@ return [
         'source_renamed' => ':source переименован в :name.',
         'source_renamed_with_calls' => ':source переименован в :name. Обновлены вызовы в: :sources.',
         'source_duplicated' => ':source скопирован как :name.',
+        'pages_moved' => 'Эти страницы переведены на новое имя макета: :pages.',
     ],
     'preview' => [
         'title' => 'Пример заголовка страницы',

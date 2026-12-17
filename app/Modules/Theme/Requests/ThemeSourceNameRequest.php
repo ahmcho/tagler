@@ -4,11 +4,13 @@ namespace App\Modules\Theme\Requests;
 
 use App\Modules\Theme\Contracts\ThemeServiceContract;
 use App\Modules\Theme\Enums\ThemeSourceTypeEnum;
+use App\Modules\Theme\Support\ThemePackageReader;
 use Closure;
 use Crud\Requests\AppFormRequest;
 
 /**
- * The new name of a content block, for a rename or a duplicate. The name must be free in the theme.
+ * The new name of a source, for a rename or a duplicate. The name must be free in the theme for the route's type.
+ * An asset name is a path that keeps the extension of the old name, so a CSS file stays CSS.
  */
 class ThemeSourceNameRequest extends AppFormRequest
 {
@@ -22,16 +24,27 @@ class ThemeSourceNameRequest extends AppFormRequest
      */
     public function rules(): array
     {
+        $type = ThemeSourceTypeEnum::tryFrom((string) $this->route('type'));
+        $pattern = $type === ThemeSourceTypeEnum::Asset ? ThemePackageReader::ASSET_NAME_PATTERN : '[a-z0-9][a-z0-9-]{0,63}';
+
         return [
             'new_name' => [
                 'required',
                 'string',
-                'regex:/^[a-z0-9][a-z0-9-]{0,63}$/',
+                'regex:#^'.$pattern.'$#',
                 'different:name',
-                function (string $attribute, mixed $value, Closure $fail): void {
+                function (string $attribute, mixed $value, Closure $fail) use ($type): void {
+                    $extension = pathinfo((string) $this->route('name'), PATHINFO_EXTENSION);
+
+                    if ($type === ThemeSourceTypeEnum::Asset && pathinfo((string) $value, PATHINFO_EXTENSION) !== $extension) {
+                        $fail(__('theme.errors.extension_changed', ['extension' => $extension]));
+
+                        return;
+                    }
+
                     $theme = app(ThemeServiceContract::class)->findOrFail((string) $this->route('slug'));
 
-                    if ($theme->has(ThemeSourceTypeEnum::Content, (string) $value)) {
+                    if ($type !== null && $theme->has($type, (string) $value)) {
                         $fail(__('theme.errors.name_taken', ['name' => $value]));
                     }
                 },
