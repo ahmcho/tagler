@@ -28,6 +28,11 @@ final class ThemePackageReader
     private const string NAME_PATTERN = '[a-z0-9][a-z0-9_-]{0,99}';
 
     /**
+     * An asset name: a path of up to three folders that ends in `.css` or `.js`, such as `css/theme.css`.
+     */
+    public const string ASSET_NAME_PATTERN = '(?:'.self::NAME_PATTERN.'/){0,3}'.self::NAME_PATTERN.'\.(?:css|js)';
+
+    /**
      * @throws InvalidThemeException
      */
     public function read(string $folder): ThemePackage
@@ -79,7 +84,7 @@ final class ThemePackageReader
             ThemeSourceTypeEnum::Partial->value => '#^('.self::NAME_PATTERN.')\.twig$#',
             ThemeSourceTypeEnum::Template->value => '#^('.self::NAME_PATTERN.')\.twig$#',
             ThemeSourceTypeEnum::Content->value => '#^('.self::NAME_PATTERN.')\.('.$locales.')\.html$#',
-            ThemeSourceTypeEnum::Asset->value => '#^((?:'.self::NAME_PATTERN.'/){0,3}'.self::NAME_PATTERN.'\.(?:css|js))$#',
+            ThemeSourceTypeEnum::Asset->value => '#^('.self::ASSET_NAME_PATTERN.')$#',
         ];
 
         $sources = [];
