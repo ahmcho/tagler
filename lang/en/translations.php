@@ -547,7 +547,7 @@ return [
         'duplicate_theme_title' => 'Duplicate :name',
         'copy_name' => ':name (copy)',
         'theme_revisions' => 'Theme revisions',
-        'theme_revisions_description' => 'Each replace by an import saves the whole theme first: details, strings and files. Newest first.',
+        'theme_revisions_description' => 'A replace by an import and a restore each save the whole theme first: details, strings and files. Newest first.',
         'no_theme_revisions' => 'No theme revisions yet.',
         'theme_restore_title' => 'Restore theme',
         'theme_restore_description' => 'Put the whole theme back as saved on :date? Files and strings added after that are deleted. The current state is kept as a new revision.',

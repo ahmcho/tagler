@@ -547,7 +547,7 @@ return [
         'duplicate_theme_title' => ':name surətini çıxar',
         'copy_name' => ':name (surət)',
         'theme_revisions' => 'Mövzu versiyaları',
-        'theme_revisions_description' => 'İdxal ilə hər əvəzetmədən əvvəl bütün mövzu saxlanılır: məlumatlar, sətirlər və fayllar. Ən yenisi əvvəldə.',
+        'theme_revisions_description' => 'İdxal ilə hər əvəzetmədən və hər bərpadan əvvəl bütün mövzu saxlanılır: məlumatlar, sətirlər və fayllar. Ən yenisi əvvəldə.',
         'no_theme_revisions' => 'Hələ mövzu versiyası yoxdur.',
         'theme_restore_title' => 'Mövzunu bərpa et',
         'theme_restore_description' => 'Bütün mövzu :date tarixində saxlanılan vəziyyətə qaytarılsın? Ondan sonra əlavə edilən fayllar və sətirlər silinir. Cari vəziyyət yeni versiya kimi saxlanılır.',
