@@ -3,7 +3,6 @@
 namespace App\Modules\Auth\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Http\Middleware\SetAdminLocale;
 use App\Modules\Auth\Requests\LocaleUpdateRequest;
 use Illuminate\Http\RedirectResponse;
 
@@ -17,7 +16,7 @@ class LocaleController extends Controller
     {
         $payload = $request->validated();
 
-        $request->session()->put(SetAdminLocale::SESSION_KEY, $payload['locale']);
+        $request->session()->put('locale', $payload['locale']);
         $request->user()?->update(['locale' => $payload['locale']]);
 
         return back();

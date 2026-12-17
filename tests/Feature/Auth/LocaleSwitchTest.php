@@ -14,7 +14,7 @@ test('a signed-in user switches the admin language for the account and the sessi
         ->from(route('dashboard'))
         ->put(route('locale.update'), ['locale' => 'ru'])
         ->assertRedirect(route('dashboard'))
-        ->assertSessionHas(SetAdminLocale::SESSION_KEY, 'ru');
+        ->assertSessionHas('locale', 'ru');
 
     expect($user->fresh()->locale)->toBe('ru');
 
@@ -29,7 +29,7 @@ test('the account language wins over the session language', function (): void {
     $user = User::factory()->create(['locale' => 'az']);
 
     $this->actingAs($user)
-        ->withSession([SetAdminLocale::SESSION_KEY => 'ru'])
+        ->withSession(['locale' => 'ru'])
         ->get(route('dashboard'))
         ->assertInertia(fn (AssertableInertia $page) => $page->where('locale', 'az'));
 });
@@ -38,7 +38,7 @@ test('a guest switches the language of the login pages through the session', fun
     $this->from(route('login'))
         ->put(route('locale.update'), ['locale' => 'az'])
         ->assertRedirect(route('login'))
-        ->assertSessionHas(SetAdminLocale::SESSION_KEY, 'az');
+        ->assertSessionHas('locale', 'az');
 
     $this->get(route('login'))
         ->assertInertia(fn (AssertableInertia $page) => $page->where('locale', 'az'));
@@ -57,7 +57,7 @@ test('an unsupported language is refused', function (): void {
 test('the public site keeps its own locale', function (): void {
     $request = Request::create('/en/about');
     $request->setLaravelSession(app('session.store'));
-    $request->session()->put(SetAdminLocale::SESSION_KEY, 'ru');
+    $request->session()->put('locale', 'ru');
     app()->setLocale('en');
 
     (new SetAdminLocale)->handle($request, fn (): Response => new Response);
