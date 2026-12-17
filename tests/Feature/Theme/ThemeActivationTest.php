@@ -59,6 +59,15 @@ test('the shared abilities tell the theme list which actions the user may use', 
         ->toMatchArray(['themes.index' => true, 'themes.activate' => true]);
 });
 
+test('the shared abilities include the asset permission, so the theme list offers the asset editor', function (): void {
+    $response = $this->actingAs(themeUser(['themes.index', 'themes.assets']))
+        ->get(route('themes.index'))
+        ->assertOk();
+
+    expect($response->viewData('page')['props']['can'])
+        ->toMatchArray(['themes.assets' => true, 'themes.layouts' => false]);
+});
+
 test('activation needs the themes.activate permission', function (): void {
     $this->actingAs(themeUser(['themes.index']))
         ->post(route('themes.activate', 'default'))
