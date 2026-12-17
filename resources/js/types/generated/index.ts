@@ -81,6 +81,9 @@ export enum MediaCategoryEnum {
     Documents = 'documents',
     Other = 'other',
 }
+export enum MediaCollectionEnum {
+    AvatarCollection = 'avatar',
+}
 export enum MediaConversionEnum {
     Thumbnail = 'thumbnail',
     Medium = 'medium',
