@@ -28,6 +28,14 @@ class TranslationRepository extends EloquentRepository implements TranslationRep
             ->get();
     }
 
+    public function findByKeyPrefix(string $group, string $prefix): Collection
+    {
+        return $this->model->newQuery()
+            ->where('group', $group)
+            ->whereLike('key', addcslashes($prefix, '\\%_').'%', caseSensitive: true)
+            ->get();
+    }
+
     public function findByIds(array $ids): Collection
     {
         return $this->model->newQuery()

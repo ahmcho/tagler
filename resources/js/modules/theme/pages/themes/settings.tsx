@@ -21,6 +21,8 @@ import { Input } from '@/components/tailgrids/core/input';
 import { TextField } from '@/components/tailgrids/core/text-field';
 import { translate, useTranslations } from '@/hooks/use-translations';
 import type { Translations } from '@/hooks/use-translations';
+import { ThemeRevisionsCard } from '@/modules/theme/components/theme-revisions-card';
+import type { ThemeRevisionEntry } from '@/modules/theme/components/theme-revisions-card';
 import { ThemeSettingFields } from '@/modules/theme/components/theme-setting-fields';
 import type {
     ThemeSettingField,
@@ -50,6 +52,7 @@ type Props = {
     values: Record<string, string>;
     font_labels: Record<string, string>;
     history: HistoryEntry[];
+    revisions: ThemeRevisionEntry[];
     translations: Translations;
 };
 
@@ -59,6 +62,7 @@ export default function Settings({
     values,
     font_labels,
     history,
+    revisions,
 }: Props) {
     const t = useTranslations();
     const form = useForm<ThemeSettingsData>({ values });
@@ -246,6 +250,8 @@ export default function Settings({
                     )}
                 </CardContent>
             </Card>
+
+            <ThemeRevisionsCard slug={theme.slug} revisions={revisions} />
         </ResourcePage>
     );
 }

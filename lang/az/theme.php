@@ -47,6 +47,7 @@ return [
         'pages_moved' => 'Bu səhifələr yeni şablon adına keçirildi: :pages.',
         'imported' => '":name" mövzusu idxal edildi.',
         'duplicated' => '":name" mövzusu yaradıldı.',
+        'theme_restored' => 'Mövzu bərpa edildi. Bərpadan əvvəlki vəziyyət yeni versiya kimi saxlanıldı.',
     ],
     'preview' => [
         'title' => 'Nümunə səhifə başlığı',

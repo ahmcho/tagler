@@ -4,6 +4,7 @@ use App\Models\User;
 use App\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
 use App\Modules\Auth\Models\Role;
 use App\Modules\Theme\Models\Theme;
+use App\Modules\Theme\Models\ThemeRevision;
 use App\Modules\Theme\Models\ThemeSourceRevision;
 use App\Modules\Translation\Models\Translation;
 use Illuminate\Http\UploadedFile;
@@ -153,7 +154,48 @@ test('each action needs its own permission', function (string $method, string $r
     'import' => ['post', 'themes.import', []],
     'export' => ['get', 'themes.export', ['default']],
     'duplicate' => ['post', 'themes.duplicate', ['default']],
+    'restore a theme revision' => ['post', 'themes.revisions.restore', ['default', 1]],
 ]);
+
+test('a restore undoes a replace: details, strings and files', function (): void {
+    $this->theme->update(['name' => 'Old name']);
+    Translation::query()->create(['lang' => 'az', 'group' => 'theme', 'key' => 'default.by', 'value' => 'Old']);
+    $homeBefore = $this->theme->sources()->where('name', 'home')->value('body');
+    $sourceCount = $this->theme->sources()->count();
+
+    $this->actingAs($this->admin)->post(route('themes.import'), ['replace' => true, 'file' => themeZip([
+        'theme.json' => json_encode(ThemeFixtures::manifest('default', ['name' => 'New name'])),
+        'templates/home.twig' => '<p>new</p>',
+        'partials/added.twig' => '<p>added</p>',
+        'lang/az.json' => json_encode(['by' => 'New', 'added' => 'Added']),
+    ])])->assertSessionHasNoErrors();
+
+    $revision = ThemeRevision::query()->where('theme_id', $this->theme->id)->sole();
+
+    expect($this->theme->fresh()->name)->toBe('New name')
+        ->and($revision->snapshot['name'])->toBe('Old name');
+
+    $this->post(route('themes.revisions.restore', ['default', $revision->id]))
+        ->assertRedirect(route('themes.settings', 'default'))
+        ->assertSessionHas('status', __('theme.messages.theme_restored'));
+
+    $strings = Translation::query()->where('group', 'theme')->where('key', 'like', 'default.%')->pluck('value', 'key')->all();
+
+    expect($this->theme->fresh()->name)->toBe('Old name')
+        ->and($this->theme->sources()->where('name', 'home')->value('body'))->toBe($homeBefore)
+        ->and($this->theme->sources()->where('name', 'added')->exists())->toBeFalse()
+        ->and($this->theme->sources()->count())->toBe($sourceCount)
+        ->and($strings)->toBe(['default.by' => 'Old'])
+        ->and(ThemeRevision::query()->where('theme_id', $this->theme->id)->count())->toBe(2);
+});
+
+test('a revision of another theme is not found', function (): void {
+    $other = ThemeRevision::factory()->create();
+
+    $this->actingAs($this->admin)
+        ->post(route('themes.revisions.restore', ['default', $other->id]))
+        ->assertNotFound();
+});
 
 test('the import error is in the locale of the user', function (): void {
     app()->setLocale('az');

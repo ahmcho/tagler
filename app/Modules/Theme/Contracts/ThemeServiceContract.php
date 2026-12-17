@@ -5,8 +5,10 @@ namespace App\Modules\Theme\Contracts;
 use App\Modules\Auth\Models\ActivityLog;
 use App\Modules\Theme\Enums\ThemeAuditEventEnum;
 use App\Modules\Theme\Models\Theme;
+use App\Modules\Theme\Models\ThemeRevision;
 use App\Modules\Theme\Support\ThemeManifest;
 use App\Modules\Theme\Support\ThemePackage;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
 interface ThemeServiceContract
@@ -35,10 +37,24 @@ interface ThemeServiceContract
 
     /**
      * Reads a theme zip, compiles every Twig file and installs it. A theme with the same slug is replaced only when
-     * `$replace` is true; a replace writes new revisions, so it can be undone. Throws a validation error on `file`
+     * `$replace` is true. A replace first saves the whole theme as a theme revision, so it can be undone. Throws a validation error on `file`
      * for an invalid package and on `replace` for a slug that exists.
      */
     public function import(string $zipPath, bool $replace, ?int $userId = null): Theme;
+
+    /**
+     * The whole-theme revisions of a theme, newest first, with their users. A replace and a restore each make one.
+     *
+     * @return EloquentCollection<int, ThemeRevision>
+     */
+    public function revisions(string $slug): EloquentCollection;
+
+    /**
+     * Puts the whole theme back as the revision saved it: details, settings schema, strings and source files. Strings
+     * and sources added after the revision are deleted. The state before the restore is saved as a new revision first,
+     * so a restore can be undone. Throws a 404 for a revision of another theme.
+     */
+    public function restoreRevision(string $slug, int $revisionId, ?int $userId = null): void;
 
     /**
      * Writes the theme to a temporary zip in the package layout and returns its path. The caller deletes the file.

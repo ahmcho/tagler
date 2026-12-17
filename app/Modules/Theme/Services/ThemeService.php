@@ -8,10 +8,13 @@ use App\Modules\Theme\Contracts\ThemeRegistryContract;
 use App\Modules\Theme\Contracts\ThemeServiceContract;
 use App\Modules\Theme\Contracts\ThemeSourceServiceContract;
 use App\Modules\Theme\Enums\ThemeAuditEventEnum;
+use App\Modules\Theme\Enums\ThemeSourceTypeEnum;
 use App\Modules\Theme\Exceptions\InvalidThemeException;
 use App\Modules\Theme\Models\Theme;
+use App\Modules\Theme\Models\ThemeRevision;
 use App\Modules\Theme\Models\ThemeSource;
 use App\Modules\Theme\Repositories\Contracts\ThemeRepositoryContract;
+use App\Modules\Theme\Repositories\Contracts\ThemeRevisionRepositoryContract;
 use App\Modules\Theme\Repositories\Contracts\ThemeSourceRepositoryContract;
 use App\Modules\Theme\Support\ThemeAudit;
 use App\Modules\Theme\Support\ThemeManifest;
@@ -19,7 +22,9 @@ use App\Modules\Theme\Support\ThemePackage;
 use App\Modules\Theme\Support\ThemeRenderer;
 use App\Modules\Theme\Support\ThemeSettings;
 use App\Modules\Theme\Support\ThemeZip;
+use App\Modules\Translation\Models\Translation;
 use App\Modules\Translation\Repositories\Contracts\TranslationRepositoryContract;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -44,6 +49,7 @@ class ThemeService implements ThemeServiceContract
         private readonly ThemeSourceRepositoryContract $sourceRows,
         private readonly TranslationRepositoryContract $translations,
         private readonly ThemeZip $zip,
+        private readonly ThemeRevisionRepositoryContract $revisions,
     ) {}
 
     public function activeTheme(): ?ThemeManifest
@@ -131,7 +137,65 @@ class ThemeService implements ThemeServiceContract
             ]);
         }
 
-        return $this->install($package, $userId);
+        return DB::transaction(function () use ($package, $userId): Theme {
+            $existing = $this->themes->findBySlug($package->slug);
+
+            if ($existing !== null) {
+                $this->recordRevision($existing, $userId);
+            }
+
+            return $this->install($package, $userId);
+        });
+    }
+
+    public function revisions(string $slug): EloquentCollection
+    {
+        return $this->revisions->forTheme($this->modelOrFail($slug));
+    }
+
+    public function restoreRevision(string $slug, int $revisionId, ?int $userId = null): void
+    {
+        $theme = $this->modelOrFail($slug);
+        $revision = $this->revisions->findForTheme($theme, $revisionId) ?? throw new NotFoundHttpException;
+
+        DB::transaction(function () use ($theme, $revision, $userId): void {
+            $this->recordRevision($theme, $userId);
+
+            $snapshot = $revision->snapshot;
+            $this->themes->update($theme, Arr::only($snapshot, ['name', 'version', 'description', 'author', 'settings_schema']));
+
+            $keptStrings = [];
+
+            foreach ($snapshot['translations'] as $locale => $strings) {
+                foreach ($strings as $key => $value) {
+                    $this->translations->updateOrCreate(['lang' => $locale, 'group' => 'theme', 'key' => "{$theme->slug}.{$key}"], ['value' => $value]);
+                    $keptStrings["{$locale}|{$theme->slug}.{$key}"] = true;
+                }
+            }
+
+            foreach ($this->themeStrings($theme) as $row) {
+                if (! isset($keptStrings["{$row->lang}|{$row->key}"])) {
+                    $this->translations->deleteById($row);
+                }
+            }
+
+            $keptSources = [];
+
+            foreach ($snapshot['sources'] as $source) {
+                $saved = $this->sources->save($theme, ThemeSourceTypeEnum::from($source['type']), $source['name'], $source['locale'], $source['body'], $userId, log: false);
+                $keptSources[$saved->id] = true;
+            }
+
+            foreach ($this->sourceRows->forThemeSlug($theme->slug) as $source) {
+                if (! isset($keptSources[$source->id])) {
+                    $this->sourceRows->deleteById($source->id);
+                }
+            }
+
+            $this->audit->log($theme, ThemeAuditEventEnum::Restored, $userId, ['revision_id' => $revision->id]);
+        });
+
+        $this->registry->forget();
     }
 
     public function export(string $slug): string
@@ -271,6 +335,46 @@ class ThemeService implements ThemeServiceContract
         }
 
         return "theme/{$theme->slug}/{$templateKey}";
+    }
+
+    /**
+     * Saves the whole theme as it is now: details, settings schema, its strings in the database and every source.
+     */
+    private function recordRevision(Theme $theme, ?int $userId): ThemeRevision
+    {
+        $translations = [];
+
+        foreach ($this->themeStrings($theme) as $row) {
+            $translations[$row->lang][substr($row->key, strlen($theme->slug) + 1)] = $row->value;
+        }
+
+        /** @var ThemeRevision $revision */
+        $revision = $this->revisions->create([
+            'theme_id' => $theme->id,
+            'user_id' => $userId,
+            'snapshot' => [
+                ...$theme->only(['name', 'version', 'description', 'author', 'settings_schema']),
+                'translations' => $translations,
+                'sources' => $this->sourceRows->forThemeSlug($theme->slug)
+                    ->map(fn (ThemeSource $source): array => ['type' => $source->type->value, 'name' => $source->name, 'locale' => $source->locale, 'body' => $source->body])
+                    ->values()
+                    ->all(),
+            ],
+        ]);
+
+        $this->revisions->pruneForTheme($theme, (int) config('modules.theme.revisions.keep'));
+
+        return $revision;
+    }
+
+    /**
+     * The database rows of the theme's strings, `theme.{slug}.*`, in every locale.
+     *
+     * @return EloquentCollection<int, Translation>
+     */
+    private function themeStrings(Theme $theme): EloquentCollection
+    {
+        return $this->translations->findByKeyPrefix('theme', $theme->slug.'.');
     }
 
     /**

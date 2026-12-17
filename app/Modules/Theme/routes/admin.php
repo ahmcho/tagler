@@ -25,6 +25,12 @@ Route::prefix('admin')->middleware(['auth', 'verified'])->group(function (): voi
         ->middleware('can:themes.duplicate')
         ->name('themes.duplicate');
 
+    Route::post('themes/{slug}/revisions/{revision}/restore', [ThemeController::class, 'restoreRevision'])
+        ->where('slug', '[a-z][a-z0-9-]{1,39}')
+        ->whereNumber('revision')
+        ->middleware('can:themes.import')
+        ->name('themes.revisions.restore');
+
     Route::post('themes/{slug}/activate', [ThemeController::class, 'activate'])
         ->where('slug', '[a-z][a-z0-9-]{1,39}')
         ->middleware('can:themes.activate')

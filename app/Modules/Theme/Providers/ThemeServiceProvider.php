@@ -15,9 +15,11 @@ use App\Modules\Theme\Contracts\ThemeSourceServiceContract;
 use App\Modules\Theme\Enums\ThemeSourceTypeEnum;
 use App\Modules\Theme\Models\Theme;
 use App\Modules\Theme\Repositories\Contracts\ThemeRepositoryContract;
+use App\Modules\Theme\Repositories\Contracts\ThemeRevisionRepositoryContract;
 use App\Modules\Theme\Repositories\Contracts\ThemeSourceRepositoryContract;
 use App\Modules\Theme\Repositories\Contracts\ThemeSourceRevisionRepositoryContract;
 use App\Modules\Theme\Repositories\ThemeRepository;
+use App\Modules\Theme\Repositories\ThemeRevisionRepository;
 use App\Modules\Theme\Repositories\ThemeSourceRepository;
 use App\Modules\Theme\Repositories\ThemeSourceRevisionRepository;
 use App\Modules\Theme\Services\ThemeService;
@@ -37,6 +39,7 @@ class ThemeServiceProvider extends ModuleServiceProvider
      */
     protected array $repositories = [
         ThemeRepositoryContract::class => ThemeRepository::class,
+        ThemeRevisionRepositoryContract::class => ThemeRevisionRepository::class,
         ThemeSourceRepositoryContract::class => ThemeSourceRepository::class,
         ThemeSourceRevisionRepositoryContract::class => ThemeSourceRevisionRepository::class,
     ];

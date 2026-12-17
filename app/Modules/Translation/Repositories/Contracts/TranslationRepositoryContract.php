@@ -16,6 +16,13 @@ interface TranslationRepositoryContract extends EloquentRepositoryContract
     public function findAllLocalesFor(string $group, string $key): Collection;
 
     /**
+     * All rows of a group whose key starts with the prefix, any locale. `_` and `%` in the prefix match literally.
+     *
+     * @return Collection<int, Translation>
+     */
+    public function findByKeyPrefix(string $group, string $prefix): Collection;
+
+    /**
      * Distinct non-null `table` values for a locale, alphabetically.
      *
      * @return array<int, string>

@@ -47,6 +47,7 @@ return [
         'pages_moved' => 'Moved these pages to the new layout name: :pages.',
         'imported' => 'Imported the theme ":name".',
         'duplicated' => 'Created the theme ":name".',
+        'theme_restored' => 'The theme was restored. The state before the restore is kept as a new revision.',
     ],
     'preview' => [
         'title' => 'Sample page title',

@@ -8,6 +8,7 @@ use App\Modules\Theme\Contracts\ThemeRegistryContract;
 use App\Modules\Theme\Contracts\ThemeServiceContract;
 use App\Modules\Theme\Enums\ThemeAuditEventEnum;
 use App\Modules\Theme\Enums\ThemeFontEnum;
+use App\Modules\Theme\Models\ThemeRevision;
 use App\Modules\Theme\Requests\ThemeDetailsRequest;
 use App\Modules\Theme\Requests\ThemeDuplicateRequest;
 use App\Modules\Theme\Requests\ThemeImportRequest;
@@ -87,8 +88,24 @@ class ThemeController extends Controller
                 ])
                 ->values()
                 ->all(),
+            'revisions' => $this->themes->revisions($slug)
+                ->map(fn (ThemeRevision $revision): array => [
+                    'id' => $revision->id,
+                    'version' => (string) $revision->getAttribute('version'),
+                    'user' => $revision->user?->name,
+                    'created_at' => $revision->created_at->format('Y-m-d H:i'),
+                ])
+                ->values()
+                ->all(),
             'status' => session('status'),
         ]);
+    }
+
+    public function restoreRevision(Request $request, string $slug, int $revision): RedirectResponse
+    {
+        $this->themes->restoreRevision($slug, $revision, $request->user()?->id);
+
+        return redirect()->route('themes.settings', $slug)->with('status', __('theme.messages.theme_restored'));
     }
 
     public function updateSettings(ThemeSettingsRequest $request, string $slug): RedirectResponse
