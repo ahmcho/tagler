@@ -1,6 +1,6 @@
 ---
 paths:
-  - 'app/Modules/Translation/**'
+  - 'src/Modules/Translation/**'
   - 'lang/**'
 ---
 
@@ -9,7 +9,7 @@ paths:
 ## Two sources, one overlay
 
 - `lang/{locale}/{group}.php` files hold the default strings. Laravel reads them.
-- The `translations` table overlays those files. A row wins over a file entry with the same locale, group and key. `App\Modules\Translation\Support\DatabaseTranslationLoader` does the overlay. `CachingTranslationLoader` caches it.
+- The `translations` table overlays those files. A row wins over a file entry with the same locale, group and key. `Tagler\Modules\Translation\Support\DatabaseTranslationLoader` does the overlay. `CachingTranslationLoader` caches it.
 
 ## Columns and keys
 
@@ -37,4 +37,4 @@ Put generic chrome strings (`save`, `edit`, `operation_success`) under `common.*
 
 ## Permissions
 
-The translation pages need the permissions `translations.index` (list) and `translations.update` (edit and save). The Translation provider defines a gate for each. Controllers call `Gate::authorize(...)`. Roles that hold them are seeded in `app/Modules/Auth/Database/Seeders/RolesAndPermissionsSeeder.php`. See `.ai/rules/auth.md`.
+The translation pages need the permissions `translations.index` (list) and `translations.update` (edit and save). The Translation provider defines a gate for each. Controllers call `Gate::authorize(...)`. Roles that hold them are seeded in `src/Modules/Auth/Database/Seeders/RolesAndPermissionsSeeder.php`. See `.ai/rules/auth.md`.

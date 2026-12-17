@@ -1,15 +1,15 @@
 ---
 paths:
   - 'routes/**'
-  - 'app/Modules/*/routes/**'
-  - 'app/Modules/*/Controllers/**'
+  - 'src/Modules/*/routes/**'
+  - 'src/Modules/*/Controllers/**'
 ---
 
 # Routes
 
 ## Module routes stay in the module
 
-A module's routes go in `app/Modules/{Module}/routes/settings.php`. `bootstrap/app.php` loads every `app/Modules/*/routes/*.php` file in the web group. Do not load them in a provider. Do not put console or channel files there either. Register commands and `Broadcast::channel` in the module provider. See `.ai/rules/modules.md`.
+A module's routes go in `src/Modules/{Module}/routes/settings.php`. `bootstrap/app.php` loads every `src/Modules/*/routes/*.php` file in the web group. Do not load them in a provider. Do not put console or channel files there either. Register commands and `Broadcast::channel` in the module provider. See `.ai/rules/modules.md`.
 
 ## Named routes
 
@@ -29,7 +29,7 @@ Do not add the prefix in `bootstrap/app.php`. That glob loads every module file 
 
 ## Admin pages
 
-Admin pages that edit shared data use `password.confirm` in the middleware group, as in `app/Modules/Translation/routes/settings.php`.
+Admin pages that edit shared data use `password.confirm` in the middleware group, as in `src/Modules/Translation/routes/settings.php`.
 
 ## Check the routes
 

@@ -205,7 +205,7 @@ If it does, you MUST use a MongoDB Laravel equivalent tool instead, if available
 ## Working rules
 
 - Before you plan or edit, open `.ai/rules/index.md`. Read every rule file whose glob covers the paths you change.
-- Each feature is a module in `app/Modules/{Module}`. Its models, migrations, routes and providers stay in the module.
+- Each feature is a module in `src/Modules/{Module}`. Its models, migrations, routes and providers stay in the module.
 - A question is not a request to implement. When the user asks why, how or whether something is right, answer and do not change code.
 - Do not stash, reset or switch branches unless the user asks. Never create a new git branch unless the user explicitly asks for one. Commit on the current branch.
 - When the user says they reverted or changed a file, read the file again before you edit it.

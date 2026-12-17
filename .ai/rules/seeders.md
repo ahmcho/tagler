@@ -1,7 +1,7 @@
 ---
 paths:
   - 'database/seeders/**'
-  - 'app/Modules/*/Database/Seeders/**'
+  - 'src/Modules/*/Database/Seeders/**'
 ---
 
 # Seeders

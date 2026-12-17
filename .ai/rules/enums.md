@@ -1,6 +1,7 @@
 ---
 paths:
   - 'app/**'
+  - 'src/**'
 ---
 
 # Backed enums

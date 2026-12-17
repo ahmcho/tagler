@@ -1,14 +1,14 @@
 ---
 paths:
-  - 'app/Modules/*/Requests/**'
-  - 'app/Modules/*/Resources/**'
+  - 'src/Modules/*/Requests/**'
+  - 'src/Modules/*/Resources/**'
 ---
 
 # Requests and resources
 
 ## Requests extend AppFormRequest
 
-Use `Crud\Requests\AppFormRequest`. Set the scenario through the HTTP method: `PUT`/`PATCH` gives `SCENARIO_UPDATE`. Call `$request->parser()` to get automatic filters for `getAllPaginated`.
+Use `Tagler\Crud\Requests\AppFormRequest`. Set the scenario through the HTTP method: `PUT`/`PATCH` gives `SCENARIO_UPDATE`. Call `$request->parser()` to get automatic filters for `getAllPaginated`.
 
 ## Filters echoed to the page
 

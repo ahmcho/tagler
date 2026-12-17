@@ -1,6 +1,6 @@
 ---
 paths:
-  - 'app/Modules/Auth/**'
+  - 'src/Modules/Auth/**'
   - 'app/Models/User.php'
   - 'config/permission.php'
   - 'config/activitylog.php'
@@ -14,17 +14,17 @@ paths:
 
 Roles and permissions use `spatie/laravel-permission` (v8, guard `web`). `App\Models\User` uses the `HasRoles` trait. Do not write your own role tables.
 
-`App\Modules\Auth\Models\Role` and `App\Modules\Auth\Models\Permission` extend the Spatie models. `config/permission.php` points at them.
+`Tagler\Modules\Auth\Models\Role` and `Tagler\Modules\Auth\Models\Permission` extend the Spatie models. `config/permission.php` points at them.
 
 ## Migrations
 
-The package tables come from `app/Modules/Auth/Database/Migrations/2026_11_05_000000_create_permission_tables.php`. Do not edit that file. Add a new migration for a schema change. The `description` column on `permissions` comes from `2026_11_16_100000_add_description_to_permissions_table.php`.
+The package tables come from `src/Modules/Auth/Database/Migrations/2026_11_05_000000_create_permission_tables.php`. Do not edit that file. Add a new migration for a schema change. The `description` column on `permissions` comes from `2026_11_16_100000_add_description_to_permissions_table.php`.
 
 `config/permission.php` is the package config, copied from the vendor package. Only the model entries differ.
 
 ## Permissions come from the modules
 
-Each module lists its permissions in its provider's `boot()`, through `App\Modules\Auth\Support\PermissionRegistry`:
+Each module lists its permissions in its provider's `boot()`, through `Tagler\Modules\Auth\Support\PermissionRegistry`:
 
 ```php
 app(PermissionRegistry::class)->register([
@@ -38,7 +38,7 @@ Set `ADMIN_EMAIL` in `.env` to give the Admin role to that user when the seeder 
 
 ## Authorization uses policies
 
-Policies are discovered, not registered. A model's policy is named `{Model}Policy` and lives in the `Policies` folder of the model's module, for example `App\Modules\Media\Policies\MediaPolicy` for `App\Modules\Media\Models\Media`. Do not call `Gate::policy()`. `App\Models\User` is the exception: its policy is `App\Policies\UserPolicy`, which Laravel also discovers. `tests/Feature/Auth/PolicyDiscoveryTest.php` checks each model.
+Policies are discovered, not registered. A model's policy is named `{Model}Policy` and lives in the `Policies` folder of the model's module, for example `Tagler\Modules\Media\Policies\MediaPolicy` for `Tagler\Modules\Media\Models\Media`. Do not call `Gate::policy()`. `App\Models\User` is the exception: its policy is `App\Policies\UserPolicy`, which Laravel also discovers. `tests/Feature/Auth/PolicyDiscoveryTest.php` checks each model.
 
 - A policy method checks the permission with `holdsPermission()` from `HasPermissionCheck`. That method uses `getAllPermissions()->contains('name', ...)`, so a missing permission returns false and does not throw.
 - A denial returns the translated `translations.common.forbidden` message (`HasTranslatedDenialResponse`).
@@ -72,7 +72,7 @@ The Admin role cannot be edited or deleted (`RolePolicy`).
 
 ## Activity log lives in MongoDB
 
-`spatie/laravel-activitylog` writes to MongoDB. The connection is `mongodb` (`config/database.php`, `ACTIVITY_LOGGER_DB_CONNECTION`). The model is `App\Modules\Auth\Models\ActivityLog`, which extends Spatie's `Activity` and uses `MongoDB\Laravel\Eloquent\DocumentModel`. Do not publish Spatie's SQL `activity_log` migration.
+`spatie/laravel-activitylog` writes to MongoDB. The connection is `mongodb` (`config/database.php`, `ACTIVITY_LOGGER_DB_CONNECTION`). The model is `Tagler\Modules\Auth\Models\ActivityLog`, which extends Spatie's `Activity` and uses `MongoDB\Laravel\Eloquent\DocumentModel`. Do not publish Spatie's SQL `activity_log` migration.
 
 Log entries are read by `ActivityLogRepository`, which queries MongoDB directly. Do not join them to SQL tables.
 

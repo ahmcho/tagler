@@ -1,6 +1,6 @@
 ---
 paths:
-  - 'app/Modules/*/Services/**'
+  - 'src/Modules/*/Services/**'
 ---
 
 # Services
@@ -11,7 +11,7 @@ A service holds the business logic and calls a repository for every database ope
 
 ## Extend BaseCrudService for one model
 
-A service that fronts one Eloquent model extends `Crud\Services\BaseCrudService` and implements a contract. The contract extends `Crud\Services\Contracts\BaseCrudServiceContract`, and lives in `Services/Contracts/` as `{Name}ServiceContract`.
+A service that fronts one Eloquent model extends `Tagler\Crud\Services\BaseCrudService` and implements a contract. The contract extends `Tagler\Crud\Services\Contracts\BaseCrudServiceContract`, and lives in `Services/Contracts/` as `{Name}ServiceContract`.
 
 The base class already provides `getAll()`, `getAllPaginated()`, `create()`, `findById()`, `update()` and `delete()`. Add only the extra methods the resource needs, for example `UserService::createWithRole()`.
 

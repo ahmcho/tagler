@@ -1,8 +1,8 @@
 ---
 paths:
   - 'routes/**'
-  - 'app/Modules/*/routes/**'
-  - 'app/Modules/*/Controllers/**'
+  - 'src/Modules/*/routes/**'
+  - 'src/Modules/*/Controllers/**'
   - 'resources/js/routes/**'
   - 'resources/js/actions/**'
 ---

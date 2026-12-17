@@ -1,6 +1,6 @@
 ---
 paths:
-  - 'app/Modules/*/Database/Migrations/**'
+  - 'src/Modules/*/Database/Migrations/**'
   - 'database/migrations/**'
 ---
 
@@ -8,7 +8,7 @@ paths:
 
 ## Module migrations go in the module
 
-A feature's migrations live in `app/Modules/{Module}/Database/Migrations`. Only the framework base migrations (`0001_01_01_*`) and app-wide tables stay in `database/migrations`. See `.ai/rules/modules.md`.
+A feature's migrations live in `src/Modules/{Module}/Database/Migrations`. Only the framework base migrations (`0001_01_01_*`) and app-wide tables stay in `database/migrations`. See `.ai/rules/modules.md`.
 
 ## Generate with Artisan, then move
 

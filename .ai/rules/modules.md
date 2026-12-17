@@ -1,16 +1,16 @@
 ---
 paths:
-  - 'app/Modules/**'
+  - 'src/Modules/**'
 ---
 
 # Modules
 
-Each feature lives in its own module under `app/Modules/{Module}`. The module owns everything it needs. Current modules: `Auth`, `Translation`.
+Each feature lives in its own module under `src/Modules/{Module}`. The module owns everything it needs. Current modules: `Auth`, `Translation`.
 
 ## Layout
 
 ```
-app/Modules/{Module}/
+src/Modules/{Module}/
   Actions/ Concerns/ Console/ Controllers/ Enums/ Models/ Observers/
   Providers/ Repositories/ Requests/ Resources/ Services/ Support/
   config/                  module config, read with config('modules.{module}.key')
@@ -22,7 +22,7 @@ Create only the folders the module uses. Do not add new folders directly under `
 
 ## Module migrations
 
-Every module keeps its own migrations in `app/Modules/{Module}/Database/Migrations`. The module provider loads them, so `php artisan migrate` runs all modules' migrations together with `database/migrations`:
+Every module keeps its own migrations in `src/Modules/{Module}/Database/Migrations`. The module provider loads them, so `php artisan migrate` runs all modules' migrations together with `database/migrations`:
 
 ```php
 $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
@@ -32,12 +32,12 @@ Do not add a module's migration to `database/migrations`. Moving a file keeps it
 
 ## Module routes
 
-Routes live in `app/Modules/{Module}/routes/*.php`. `bootstrap/app.php` loads every module route file automatically inside the web group. Do not load module routes in a provider, or the routes register twice:
+Routes live in `src/Modules/{Module}/routes/*.php`. `bootstrap/app.php` loads every module route file automatically inside the web group. Do not load module routes in a provider, or the routes register twice:
 
 ```php
 web: [
     __DIR__.'/../routes/web.php',
-    ...glob(__DIR__.'/../app/Modules/*/routes/*.php'),
+    ...glob(__DIR__.'/../src/Modules/*/routes/*.php'),
 ],
 ```
 
@@ -47,7 +47,7 @@ web: [
 
 Register these in the module provider. Do not add them to `bootstrap/app.php`. `withRouting(commands:)` and `withRouting(channels:)` take one string, not a glob.
 
-- Commands: put the class in `app/Modules/{Module}/Console/Commands` and register it in `boot()`:
+- Commands: put the class in `src/Modules/{Module}/Console/Commands` and register it in `boot()`:
   ```php
   $this->commands([SyncFileTranslationsToDatabase::class]);
   ```
@@ -56,15 +56,15 @@ Register these in the module provider. Do not add them to `bootstrap/app.php`. `
   Broadcast::channel('translations.{id}', fn (User $user, int $id): bool => ...);
   ```
 
-Do not put a console or channel file in `app/Modules/{Module}/routes/`. The `bootstrap/app.php` glob loads every file in that folder as web routes.
+Do not put a console or channel file in `src/Modules/{Module}/routes/`. The `bootstrap/app.php` glob loads every file in that folder as web routes.
 
 ## Models
 
-A module's models live in `app/Modules/{Module}/Models`. Do not put them in `app/Models`. The only exception is `App\Models\User`, which Fortify and Laravel require.
+A module's models live in `src/Modules/{Module}/Models`. Do not put them in `app/Models`. The only exception is `App\Models\User`, which Fortify and Laravel require.
 
 ## Module config
 
-A module declares its settings in `app/Modules/{Module}/config/{module}.php`. The provider merges the file in `register()` under the `modules.{module}` key, so the values read with `config('modules.{module}.key')`. Put `env()` defaults in the module file. Do not add module settings to `config/`:
+A module declares its settings in `src/Modules/{Module}/config/{module}.php`. The provider merges the file in `register()` under the `modules.{module}` key, so the values read with `config('modules.{module}.key')`. Put `env()` defaults in the module file. Do not add module settings to `config/`:
 
 ```php
 $this->mergeConfigFrom(__DIR__.'/../config/auth.php', 'modules.auth');
@@ -74,7 +74,7 @@ $this->mergeConfigFrom(__DIR__.'/../config/auth.php', 'modules.auth');
 
 - Traits go in the module's `Concerns/` folder and are named `Has{Feature}`.
 - Interfaces end with `Contract` and live in a `Contracts/` folder.
-- Repository and service bindings go in the module provider. Use `Crud\Providers\ModuleServiceProvider` with `$repositories` and `$services` pairs when the module uses the crud package.
+- Repository and service bindings go in the module provider. Use `Tagler\Crud\Providers\ModuleServiceProvider` with `$repositories` and `$services` pairs when the module uses the crud package.
 
 ## Authorization
 

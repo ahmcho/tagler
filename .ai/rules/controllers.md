@@ -1,6 +1,6 @@
 ---
 paths:
-  - 'app/Modules/*/Controllers/**'
+  - 'src/Modules/*/Controllers/**'
 ---
 
 # Controllers and authorization
