@@ -55,7 +55,7 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
 
             setQrCodeSvg(svg);
         } catch {
-            setErrors((prev) => [...prev, 'Failed to fetch QR code']);
+            setErrors((prev) => [...prev, 'auth.two_factor_errors.qr_code']);
             setQrCodeSvg(null);
         }
     }, [submit]);
@@ -68,7 +68,7 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
 
             setManualSetupKey(key);
         } catch {
-            setErrors((prev) => [...prev, 'Failed to fetch a setup key']);
+            setErrors((prev) => [...prev, 'auth.two_factor_errors.setup_key']);
             setManualSetupKey(null);
         }
     }, [submit]);
@@ -79,7 +79,10 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
             const codes = (await submit(recoveryCodes())) as string[];
             setRecoveryCodesList(codes);
         } catch {
-            setErrors((prev) => [...prev, 'Failed to fetch recovery codes']);
+            setErrors((prev) => [
+                ...prev,
+                'auth.two_factor_errors.recovery_codes',
+            ]);
             setRecoveryCodesList([]);
         }
     }, [submit]);

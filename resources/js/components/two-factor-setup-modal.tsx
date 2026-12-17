@@ -21,11 +21,13 @@ import { Input } from '@/components/tailgrids/core/input';
 import { TextField } from '@/components/tailgrids/core/text-field';
 import { useAppearance } from '@/hooks/use-appearance';
 import { useClipboard } from '@/hooks/use-clipboard';
+import { useTranslations } from '@/hooks/use-translations';
 import { OTP_MAX_LENGTH } from '@/hooks/use-two-factor-auth';
 import { confirm } from '@/routes/two-factor';
 
 function QrCodeFrame({ qrCodeSvg }: { qrCodeSvg: string | null }) {
     const { resolvedAppearance } = useAppearance();
+    const t = useTranslations();
 
     return (
         <div className="mx-auto aspect-square w-64 rounded-lg border border-gray-200 p-5 dark:border-gray-800">
@@ -42,7 +44,7 @@ function QrCodeFrame({ qrCodeSvg }: { qrCodeSvg: string | null }) {
                 />
             ) : (
                 <div className="flex h-full items-center justify-center text-sm text-gray-500 dark:text-gray-400">
-                    Loading…
+                    {t('common.loading')}
                 </div>
             )}
         </div>
@@ -50,6 +52,7 @@ function QrCodeFrame({ qrCodeSvg }: { qrCodeSvg: string | null }) {
 }
 
 function SetupKeyField({ manualSetupKey }: { manualSetupKey: string | null }) {
+    const t = useTranslations();
     const [copiedText, copy] = useClipboard();
     const CopyIcon = copiedText === manualSetupKey ? Check : Copy;
 
@@ -58,14 +61,14 @@ function SetupKeyField({ manualSetupKey }: { manualSetupKey: string | null }) {
             <input
                 type="text"
                 readOnly
-                value={manualSetupKey ?? 'Loading…'}
+                value={manualSetupKey ?? t('common.loading')}
                 className="w-full bg-transparent p-3 text-sm text-gray-800 outline-none dark:text-white/90"
             />
             {manualSetupKey && (
                 <Button
                     variant="ghost"
                     size="sm"
-                    aria-label="Copy setup key"
+                    aria-label={t('auth.two_factor_copy_setup_key')}
                     onPress={() => copy(manualSetupKey)}
                 >
                     <CopyIcon size={18} />
@@ -88,6 +91,8 @@ function TwoFactorSetupStep({
     onNextStep: () => void;
     errors: string[];
 }) {
+    const t = useTranslations();
+
     if (errors.length) {
         return (
             <>
@@ -95,7 +100,7 @@ function TwoFactorSetupStep({
                     <Alert key={error} status="error">
                         <AlertIndicator />
                         <AlertContent>
-                            <AlertTitle>{error}</AlertTitle>
+                            <AlertTitle>{t(error)}</AlertTitle>
                         </AlertContent>
                     </Alert>
                 ))}
@@ -112,7 +117,7 @@ function TwoFactorSetupStep({
             </Button>
 
             <p className="text-center text-sm text-gray-500 dark:text-gray-400">
-                or, enter the code manually
+                {t('auth.two_factor_enter_code_manually')}
             </p>
 
             <SetupKeyField manualSetupKey={manualSetupKey} />
@@ -127,6 +132,7 @@ function TwoFactorVerificationStep({
     onClose: () => void;
     onBack: () => void;
 }) {
+    const t = useTranslations();
     const [code, setCode] = useState<string>('');
 
     return (
@@ -155,7 +161,7 @@ function TwoFactorVerificationStep({
                         )}
                         className="flex w-full flex-col gap-1.5"
                     >
-                        <FieldLabel>Authentication code</FieldLabel>
+                        <FieldLabel>{t('auth.auth_code_title')}</FieldLabel>
                         <Input
                             inputMode="numeric"
                             autoComplete="one-time-code"
@@ -176,7 +182,7 @@ function TwoFactorVerificationStep({
                             onPress={onBack}
                             disabled={processing}
                         >
-                            Back
+                            {t('common.back')}
                         </Button>
                         <Button
                             type="submit"
@@ -185,7 +191,7 @@ function TwoFactorVerificationStep({
                             }
                             pending={processing}
                         >
-                            Confirm
+                            {t('common.confirm')}
                         </Button>
                     </DialogFooter>
                 </>
@@ -217,6 +223,7 @@ export default function TwoFactorSetupModal({
     fetchSetupData,
     errors,
 }: Props) {
+    const t = useTranslations();
     const [showVerificationStep, setShowVerificationStep] =
         useState<boolean>(false);
 
@@ -227,29 +234,26 @@ export default function TwoFactorSetupModal({
     }>(() => {
         if (twoFactorEnabled) {
             return {
-                title: 'Two-factor authentication enabled',
-                description:
-                    'Two-factor authentication is now enabled. Scan the QR code or enter the setup key in your authenticator app.',
-                buttonText: 'Close',
+                title: t('auth.two_factor_enabled_title'),
+                description: t('auth.two_factor_enabled_description'),
+                buttonText: t('common.close'),
             };
         }
 
         if (showVerificationStep) {
             return {
-                title: 'Verify authentication code',
-                description:
-                    'Enter the 6-digit code from your authenticator app',
-                buttonText: 'Continue',
+                title: t('auth.two_factor_verify_title'),
+                description: t('auth.two_factor_verify_description'),
+                buttonText: t('auth.continue_button'),
             };
         }
 
         return {
-            title: 'Enable two-factor authentication',
-            description:
-                'To finish enabling two-factor authentication, scan the QR code or enter the setup key in your authenticator app',
-            buttonText: 'Continue',
+            title: t('auth.two_factor_setup_title'),
+            description: t('auth.two_factor_setup_description'),
+            buttonText: t('auth.continue_button'),
         };
-    }, [twoFactorEnabled, showVerificationStep]);
+    }, [twoFactorEnabled, showVerificationStep, t]);
 
     const handleClose = useCallback(() => {
         setShowVerificationStep(false);

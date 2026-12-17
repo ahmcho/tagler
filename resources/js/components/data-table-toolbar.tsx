@@ -26,6 +26,7 @@ import {
 } from '@/components/tailgrids/core/dropdown';
 import { Input } from '@/components/tailgrids/core/input';
 import { TextField } from '@/components/tailgrids/core/text-field';
+import { useTranslations } from '@/hooks/use-translations';
 import { cn } from '@/utils/cn';
 
 function DataTableHeading({
@@ -58,6 +59,8 @@ function DataTableSearchForm({
     search: DataTableSearch;
     onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }) {
+    const t = useTranslations();
+
     return (
         <form
             role="search"
@@ -71,7 +74,7 @@ function DataTableSearchForm({
                 <Search1 />
             </span>
             <TextField
-                aria-label={search.label ?? 'Search'}
+                aria-label={search.label ?? t('common.search')}
                 value={search.value}
                 onChange={search.onChange}
                 className="w-full"
@@ -96,6 +99,8 @@ function DataTableFilterControl({
     isOpen: boolean;
     onOpenChange: (open: boolean) => void;
 }) {
+    const t = useTranslations();
+
     return (
         <>
             <Button appearance="outline" onPress={() => onOpenChange(true)}>
@@ -105,7 +110,7 @@ function DataTableFilterControl({
                 >
                     <Filter />
                 </span>
-                Filter
+                {t('common.filter')}
                 {(filter.activeCount ?? 0) > 0 && (
                     <span className="rounded-full bg-primary-500 px-1.5 text-xs leading-5 font-medium text-white">
                         {filter.activeCount}
@@ -123,7 +128,9 @@ function DataTableFilterControl({
                 )}
             >
                 <DialogHeader>
-                    <DialogTitle>{filter.title ?? 'Filter'}</DialogTitle>
+                    <DialogTitle>
+                        {filter.title ?? t('common.filter')}
+                    </DialogTitle>
                     {filter.description && (
                         <DialogDescription>
                             {filter.description}
@@ -143,7 +150,7 @@ function DataTableFilterControl({
                             onOpenChange(false);
                         }}
                     >
-                        Reset
+                        {t('common.reset')}
                     </Button>
                     <Button
                         onPress={() => {
@@ -151,7 +158,7 @@ function DataTableFilterControl({
                             onOpenChange(false);
                         }}
                     >
-                        Apply
+                        {t('common.apply')}
                     </Button>
                 </DialogFooter>
             </Dialog>
@@ -167,19 +174,20 @@ function DataTableBatchMenu<Row>({
     actions: DataTableBulkAction[];
     selection: DataTableSelection<Row>;
 }) {
+    const t = useTranslations();
     const selectedCount = selection.selectedIds.size;
 
     return (
         <>
             {selectedCount > 0 && (
                 <span className="text-sm text-text-100">
-                    {selectedCount} selected
+                    {t('common.selected_count', { count: selectedCount })}
                 </span>
             )}
 
             <DropdownMenu>
                 <Button
-                    aria-label="Batch actions"
+                    aria-label={t('common.batch_actions')}
                     appearance="outline"
                     iconOnly
                 >

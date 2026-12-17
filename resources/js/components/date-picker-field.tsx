@@ -23,6 +23,7 @@ import {
     DatePickerTrigger,
 } from '@/components/tailgrids/core/date-picker';
 import { FieldError, FieldLabel } from '@/components/tailgrids/core/field';
+import { useTranslations } from '@/hooks/use-translations';
 import { cn } from '@/utils/cn';
 import { formatCalendarDate } from '@/utils/date-format';
 
@@ -64,6 +65,8 @@ export function DatePickerField({
     displayFormat,
     className = 'flex w-full flex-col gap-1.5',
 }: DatePickerFieldProps) {
+    const t = useTranslations();
+
     return (
         <DatePicker
             value={value}
@@ -100,7 +103,7 @@ export function DatePickerField({
                     <DateInput>
                         {(segment) => <DateSegment segment={segment} />}
                     </DateInput>
-                    <DatePickerTrigger aria-label="Open calendar">
+                    <DatePickerTrigger aria-label={t('common.open_calendar')}>
                         <CalendarIcon className="size-5" />
                     </DatePickerTrigger>
                 </DatePickerGroup>

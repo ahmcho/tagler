@@ -13,6 +13,7 @@ import {
     CardContent,
     CardHeader,
 } from '@/components/tailgrids/core/card';
+import { useTranslations } from '@/hooks/use-translations';
 import { regenerateRecoveryCodes } from '@/routes/two-factor';
 
 type Props = {
@@ -34,6 +35,7 @@ function RecoveryCodesToolbar({
     onToggleVisibility,
     fetchRecoveryCodes,
 }: RecoveryCodesToolbarProps) {
+    const t = useTranslations();
     const RecoveryCodeIcon = codesAreVisible ? EyeOff : Eye;
 
     return (
@@ -44,7 +46,9 @@ function RecoveryCodesToolbar({
                 aria-controls="recovery-codes-section"
             >
                 <RecoveryCodeIcon size={16} aria-hidden="true" />
-                {codesAreVisible ? 'Hide' : 'View'} recovery codes
+                {codesAreVisible
+                    ? t('auth.recovery_codes_hide')
+                    : t('auth.recovery_codes_view')}
             </Button>
 
             {canRegenerateCodes && (
@@ -62,7 +66,7 @@ function RecoveryCodesToolbar({
                             pending={processing}
                         >
                             <RefreshCw size={16} />
-                            Regenerate codes
+                            {t('auth.recovery_codes_regenerate')}
                         </Button>
                     )}
                 </Form>
@@ -72,11 +76,13 @@ function RecoveryCodesToolbar({
 }
 
 function RecoveryCodeList({ codes }: { codes: string[] }) {
+    const t = useTranslations();
+
     return (
         <div
             className="grid gap-1 rounded-lg bg-gray-50 p-4 font-mono text-sm text-gray-800 dark:bg-white/[0.03] dark:text-white/90"
             role="list"
-            aria-label="Recovery codes"
+            aria-label={t('auth.recovery_codes')}
         >
             {codes.length ? (
                 codes.map((code) => (
@@ -85,7 +91,9 @@ function RecoveryCodeList({ codes }: { codes: string[] }) {
                     </div>
                 ))
             ) : (
-                <div className="text-gray-500 dark:text-gray-400">Loading…</div>
+                <div className="text-gray-500 dark:text-gray-400">
+                    {t('common.loading')}
+                </div>
             )}
         </div>
     );
@@ -97,13 +105,16 @@ type RecoveryCodesSectionProps = {
 };
 
 function RecoveryCodesSection({ codes, errors }: RecoveryCodesSectionProps) {
+    const t = useTranslations();
+    const [hintStart, hintEnd] = t('auth.recovery_codes_hint').split(':action');
+
     return (
         <div id="recovery-codes-section" className="space-y-3">
             {errors.map((error) => (
                 <Alert key={error} status="error">
                     <AlertIndicator />
                     <AlertContent>
-                        <AlertTitle>{error}</AlertTitle>
+                        <AlertTitle>{t(error)}</AlertTitle>
                     </AlertContent>
                 </Alert>
             ))}
@@ -113,11 +124,11 @@ function RecoveryCodesSection({ codes, errors }: RecoveryCodesSectionProps) {
                     <RecoveryCodeList codes={codes} />
 
                     <p className="text-xs text-gray-500 dark:text-gray-400">
-                        Each recovery code can be used once to access your
-                        account and will be removed after use. If you need more,
-                        click{' '}
-                        <span className="font-bold">Regenerate codes</span>{' '}
-                        above.
+                        {hintStart}
+                        <span className="font-bold">
+                            {t('auth.recovery_codes_regenerate')}
+                        </span>
+                        {hintEnd}
                     </p>
                 </>
             )}
@@ -130,6 +141,7 @@ export default function TwoFactorRecoveryCodes({
     fetchRecoveryCodes,
     errors,
 }: Props) {
+    const t = useTranslations();
     const [codesAreVisible, setCodesAreVisible] = useState<boolean>(false);
     const canRegenerateCodes = recoveryCodesList.length > 0 && codesAreVisible;
 
@@ -153,11 +165,10 @@ export default function TwoFactorRecoveryCodes({
                 <div>
                     <h3 className="flex items-center gap-2 text-base font-semibold text-gray-800 dark:text-white/90">
                         <LockKeyhole size={16} aria-hidden="true" />
-                        2FA recovery codes
+                        {t('auth.recovery_codes_title')}
                     </h3>
                     <p className="text-sm text-gray-500 dark:text-gray-400">
-                        Recovery codes let you regain access if you lose your
-                        2FA device. Store them in a secure password manager.
+                        {t('auth.recovery_codes_description')}
                     </p>
                 </div>
             </CardHeader>

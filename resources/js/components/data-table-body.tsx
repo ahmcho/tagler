@@ -16,6 +16,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/tailgrids/core/table';
+import { useTranslations } from '@/hooks/use-translations';
 import { cn } from '@/utils/cn';
 
 const alignClasses = {
@@ -114,13 +115,15 @@ export function DataTableHeader<Row>({
     hasActions: boolean;
     actionsHeader?: ReactNode;
 }) {
+    const t = useTranslations();
+
     return (
         <TableHeader>
             <TableRow className="bg-background-soft-50 [&>th]:text-text-50">
                 {hasSelection && (
                     <TableHead className="w-12">
                         <Checkbox
-                            aria-label="Select all rows on this page"
+                            aria-label={t('common.select_all_rows')}
                             checked={areAllSelected}
                             disabled={!hasSelectableRows}
                             onChange={onSelectAll}

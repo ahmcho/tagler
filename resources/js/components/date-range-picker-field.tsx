@@ -23,6 +23,7 @@ import {
     RangeCalendarHeading,
     RangeNavButton,
 } from '@/components/tailgrids/core/range-calendar';
+import { useTranslations } from '@/hooks/use-translations';
 import { formatCalendarDate } from '@/utils/date-format';
 
 type DateRangePickerFieldProps = {
@@ -73,10 +74,11 @@ function formatDayLabel(date: CalendarDate): string {
 /** Button text, for example "05 Feb 2026 - 06 Mar 2026", or in the given pattern. */
 function formatRangeLabel(
     range: RangeValue<CalendarDate> | null,
+    placeholder: string,
     displayFormat?: string,
 ): string {
     if (range === null) {
-        return 'Select dates';
+        return placeholder;
     }
 
     if (displayFormat) {
@@ -95,6 +97,8 @@ export function DateRangePickerField({
     displayFormat,
     className = 'flex w-full flex-col gap-1.5',
 }: DateRangePickerFieldProps) {
+    const t = useTranslations();
+
     return (
         <DateRangePicker
             value={value}
@@ -111,7 +115,11 @@ export function DateRangePickerField({
                     className="w-full justify-start"
                 >
                     <CalendarIcon className="size-5" />
-                    {formatRangeLabel(value, displayFormat)}
+                    {formatRangeLabel(
+                        value,
+                        t('common.select_dates'),
+                        displayFormat,
+                    )}
                 </Button>
             </DatePickerGroup>
             <DatePickerPopover>

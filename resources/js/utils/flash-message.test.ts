@@ -42,10 +42,12 @@ describe('getFlashMessage', () => {
     });
 
     it('turns a Fortify status key into a sentence', () => {
-        expect(getFlashMessage({}, 'verification-link-sent')).toEqual({
-            status: 'success',
-            message:
-                'A new verification link has been sent to your email address.',
-        });
+        const translations = {
+            auth: { status: { verification_link_sent: 'Link sent.' } },
+        };
+
+        expect(
+            getFlashMessage({}, 'verification-link-sent', translations),
+        ).toEqual({ status: 'success', message: 'Link sent.' });
     });
 });

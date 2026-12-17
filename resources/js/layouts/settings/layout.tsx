@@ -15,6 +15,7 @@ import {
     TabTrigger,
 } from '@/components/tailgrids/core/tabs';
 import { useAbility } from '@/hooks/use-ability';
+import { useTranslations } from '@/hooks/use-translations';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
@@ -23,35 +24,35 @@ import { index as translationsIndex } from '@/routes/translations';
 const settingsNavigationItems = [
     {
         value: 'profile',
-        title: 'Profile',
+        title: 'settings.profile_title',
         href: edit().url,
         icon: UserRound,
         permission: null,
     },
     {
         value: 'security',
-        title: 'Security',
+        title: 'settings.security_title',
         href: editSecurity().url,
         icon: ShieldCheck,
         permission: null,
     },
     {
         value: 'application',
-        title: 'Application settings',
+        title: 'settings.app_settings_title',
         href: SettingController.index.url(),
         icon: SlidersHorizontal,
         permission: 'settings.index',
     },
     {
         value: 'appearance',
-        title: 'Appearance',
+        title: 'settings.appearance_title',
         href: editAppearance().url,
         icon: Palette,
         permission: null,
     },
     {
         value: 'translations',
-        title: 'Translations',
+        title: 'translations.title',
         href: translationsIndex.url(),
         icon: Languages,
         permission: 'translations.index',
@@ -61,6 +62,7 @@ const settingsNavigationItems = [
 export default function SettingsLayout({ children }: PropsWithChildren) {
     const { url } = usePage();
     const can = useAbility();
+    const t = useTranslations();
     const currentPath = url.split('?')[0];
 
     const navigationItems = settingsNavigationItems.filter(
@@ -77,10 +79,10 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
         <div className="space-y-6">
             <div>
                 <h1 className="text-3xl font-semibold text-gray-800 dark:text-white/90">
-                    Settings
+                    {t('settings.title')}
                 </h1>
                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                    Manage your profile and account settings
+                    {t('settings.description')}
                 </p>
             </div>
 
@@ -98,7 +100,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                             icon={<item.icon />}
                             onClick={() => router.visit(item.href)}
                         >
-                            {item.title}
+                            {t(item.title)}
                         </TabTrigger>
                     ))}
                 </TabList>

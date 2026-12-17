@@ -13,6 +13,7 @@ import {
     SelectItem,
 } from '@/components/tailgrids/core/select';
 import type { SearchPage } from '@/hooks/use-search';
+import { useTranslations } from '@/hooks/use-translations';
 import { cn } from '@/utils/cn';
 
 const DEBOUNCE_MS = 500;
@@ -92,6 +93,8 @@ function SearchableField({
     canClear,
     onClear,
 }: SearchableFieldProps) {
+    const t = useTranslations();
+
     return (
         <div
             className={cn(
@@ -109,7 +112,7 @@ function SearchableField({
             {canClear && (
                 <AriaButton
                     slot={null}
-                    aria-label="Clear"
+                    aria-label={t('common.clear')}
                     onPress={onClear}
                     className="flex size-6 shrink-0 items-center justify-center rounded-md text-text-100 outline-none hover:text-title-50 focus-visible:ring-2 focus-visible:ring-primary-500 [&>svg]:size-4"
                 >

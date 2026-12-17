@@ -5,24 +5,29 @@ import {
     CardContent,
     CardHeader,
 } from '@/components/tailgrids/core/card';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import { dashboard } from '@/routes';
 
 export default function Dashboard() {
     const { auth } = usePage().props;
+    const t = useTranslations();
 
     return (
         <>
-            <Head title="Dashboard" />
+            <Head title={t('common.nav.dashboard')} />
 
             <div className="grid gap-4 md:grid-cols-3">
                 <Card className="pb-5 md:col-span-3">
                     <CardHeader>
                         <div>
                             <h2 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-                                Welcome back, {auth.user.name}
+                                {t('dashboard.welcome_back', {
+                                    name: auth.user.name,
+                                })}
                             </h2>
                             <p className="text-sm text-gray-500 dark:text-gray-400">
-                                Your content overview will appear here.
+                                {t('dashboard.overview_soon')}
                             </p>
                         </div>
                     </CardHeader>
@@ -69,12 +74,12 @@ export default function Dashboard() {
     );
 }
 
-Dashboard.layout = {
+Dashboard.layout = (page: { translations: Translations }) => ({
     breadcrumbs: [
         {
-            title: 'Dashboard',
+            title: translate(page.translations, 'common.nav.dashboard'),
             href: dashboard().url,
             icon: <LayoutGrid />,
         },
     ],
-};
+});

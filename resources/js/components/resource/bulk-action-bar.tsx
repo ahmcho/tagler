@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Button } from '@/components/tailgrids/core/button';
+import { useTranslations } from '@/hooks/use-translations';
 
 export type BulkAction = {
     key: string;
@@ -29,6 +30,8 @@ export function BulkActionBar({
     onClear,
     busy = false,
 }: BulkActionBarProps) {
+    const t = useTranslations();
+
     if (count === 0) {
         return null;
     }
@@ -38,15 +41,15 @@ export function BulkActionBar({
     return (
         <div
             role="toolbar"
-            aria-label="Checked items"
+            aria-label={t('common.checked_items')}
             className="flex flex-col gap-3 rounded-2xl border border-primary-200 bg-primary-50 px-4 py-3 md:flex-row md:items-center md:justify-between dark:border-primary-500/30 dark:bg-primary-500/10"
         >
             <p className="text-sm font-medium text-title-50">
-                {count} selected
+                {t('common.selected_count', { count })}
             </p>
             <div className="flex flex-wrap items-center gap-2">
                 <Button appearance="outline" onPress={onClear} disabled={busy}>
-                    Clear
+                    {t('common.clear')}
                 </Button>
                 {visibleActions.map((action) => (
                     <Button

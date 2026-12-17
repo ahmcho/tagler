@@ -8,6 +8,7 @@ import {
     DialogIcon,
     DialogTitle,
 } from '@/components/tailgrids/core/dialog';
+import { useTranslations } from '@/hooks/use-translations';
 import type { ResourceActionOptions, ResourceConfirm } from './types';
 
 /** A confirm request waiting for the user. `run` starts the action once they confirm. */
@@ -55,6 +56,7 @@ export function ResourceConfirmDialog({
     onClose,
     onConfirm,
 }: ResourceConfirmDialogProps) {
+    const t = useTranslations();
     const shownConfirm = pending ?? CLOSED_CONFIRM;
     const isDanger = shownConfirm.tone === 'danger';
 
@@ -82,7 +84,7 @@ export function ResourceConfirmDialog({
 
             <DialogFooter>
                 <Button appearance="outline" onPress={onClose}>
-                    Cancel
+                    {t('common.cancel')}
                 </Button>
                 <Button
                     variant={isDanger ? 'danger' : 'primary'}

@@ -27,26 +27,30 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/tailgrids/core/dialog';
+import { useTranslations } from '@/hooks/use-translations';
 
 export default function DeleteUser() {
+    const t = useTranslations();
     const passwordInput = useRef<HTMLInputElement>(null);
     const [isOpen, setIsOpen] = useState<boolean>(false);
 
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Delete account</CardTitle>
+                <CardTitle>{t('settings.delete_account_title')}</CardTitle>
                 <CardDescription>
-                    Delete your account and all of its resources
+                    {t('settings.delete_account_description')}
                 </CardDescription>
             </CardHeader>
             <CardContent>
                 <Alert status="error" className="max-w-none">
                     <AlertIndicator />
                     <AlertContent>
-                        <AlertTitle>Warning</AlertTitle>
+                        <AlertTitle>
+                            {t('settings.delete_account_warning_title')}
+                        </AlertTitle>
                         <AlertDescription>
-                            Please proceed with caution, this cannot be undone.
+                            {t('settings.delete_account_warning_text')}
                         </AlertDescription>
                     </AlertContent>
                 </Alert>
@@ -59,20 +63,17 @@ export default function DeleteUser() {
                     data-test="delete-user-button"
                 >
                     <Trash2 className="size-4" />
-                    Delete account
+                    {t('settings.delete_account_button')}
                 </Button>
             </CardFooter>
 
             <Dialog isOpen={isOpen} onOpenChange={setIsOpen}>
                 <DialogHeader>
                     <DialogTitle>
-                        Are you sure you want to delete your account?
+                        {t('settings.delete_account_confirm')}
                     </DialogTitle>
                     <DialogDescription>
-                        Once your account is deleted, all of its resources and
-                        data will also be permanently deleted. Please enter your
-                        password to confirm you would like to permanently delete
-                        your account.
+                        {t('settings.delete_account_consequence')}
                     </DialogDescription>
                 </DialogHeader>
 
@@ -91,9 +92,9 @@ export default function DeleteUser() {
                             <DialogBody className="mt-4 mb-6">
                                 <PasswordField
                                     name="password"
-                                    label="Password"
+                                    label={t('auth.password')}
                                     inputRef={passwordInput}
-                                    placeholder="Password"
+                                    placeholder={t('auth.password')}
                                     autoComplete="current-password"
                                     error={errors.password}
                                 />
@@ -105,7 +106,7 @@ export default function DeleteUser() {
                                     appearance="outline"
                                     onPress={() => setIsOpen(false)}
                                 >
-                                    Cancel
+                                    {t('common.cancel')}
                                 </Button>
                                 <Button
                                     type="submit"
@@ -114,7 +115,7 @@ export default function DeleteUser() {
                                     pending={processing}
                                     data-test="confirm-delete-user-button"
                                 >
-                                    Delete account
+                                    {t('settings.delete_account_button')}
                                 </Button>
                             </DialogFooter>
                         </>

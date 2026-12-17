@@ -10,6 +10,8 @@ import {
 } from '@/components/tailgrids/core/card';
 import { useAppearance } from '@/hooks/use-appearance';
 import type { Appearance } from '@/hooks/use-appearance';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import { edit as editAppearance } from '@/routes/appearance';
 
 const appearanceOptions: {
@@ -17,23 +19,24 @@ const appearanceOptions: {
     label: string;
     icon: typeof Sun;
 }[] = [
-    { value: 'light', label: 'Light', icon: Sun },
-    { value: 'dark', label: 'Dark', icon: Moon },
-    { value: 'system', label: 'System', icon: Monitor },
+    { value: 'light', label: 'settings.appearance_light', icon: Sun },
+    { value: 'dark', label: 'settings.appearance_dark', icon: Moon },
+    { value: 'system', label: 'settings.appearance_system', icon: Monitor },
 ];
 
 export default function Appearance() {
     const { appearance, updateAppearance } = useAppearance();
+    const t = useTranslations();
 
     return (
         <>
-            <Head title="Appearance settings" />
+            <Head title={t('settings.appearance_settings')} />
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Appearance settings</CardTitle>
+                    <CardTitle>{t('settings.appearance_settings')}</CardTitle>
                     <CardDescription>
-                        Update your account&apos;s appearance settings
+                        {t('settings.appearance_settings_description')}
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-wrap gap-3 pb-5">
@@ -46,7 +49,7 @@ export default function Appearance() {
                             onPress={() => updateAppearance(value)}
                         >
                             <Icon size={18} />
-                            {label}
+                            {t(label)}
                         </Button>
                     ))}
                 </CardContent>
@@ -55,12 +58,12 @@ export default function Appearance() {
     );
 }
 
-Appearance.layout = {
+Appearance.layout = (page: { translations: Translations }) => ({
     breadcrumbs: [
         {
-            title: 'Appearance settings',
+            title: translate(page.translations, 'settings.appearance_settings'),
             href: editAppearance().url,
             icon: <Settings />,
         },
     ],
-};
+});

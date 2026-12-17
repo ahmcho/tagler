@@ -6,6 +6,7 @@ import { FieldError, FieldLabel } from '@/components/tailgrids/core/field';
 import { Input } from '@/components/tailgrids/core/input';
 import type { TextFieldProps } from '@/components/tailgrids/core/text-field';
 import { TextField } from '@/components/tailgrids/core/text-field';
+import { useTranslations } from '@/hooks/use-translations';
 
 type PasswordFieldProps = Omit<TextFieldProps, 'type' | 'children'> & {
     label: string;
@@ -25,6 +26,7 @@ export function PasswordField({
     inputRef,
     ...props
 }: PasswordFieldProps) {
+    const t = useTranslations();
     const [isVisible, setIsVisible] = useState(false);
 
     return (
@@ -46,7 +48,11 @@ export function PasswordField({
                 <Button
                     variant="ghost"
                     iconOnly
-                    aria-label={isVisible ? 'Hide password' : 'Show password'}
+                    aria-label={
+                        isVisible
+                            ? t('common.hide_password')
+                            : t('common.show_password')
+                    }
                     className="absolute inset-y-0 right-2 my-auto"
                     onPress={() => setIsVisible(!isVisible)}
                 >

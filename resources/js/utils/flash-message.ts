@@ -1,4 +1,6 @@
 import type { AlertStatus } from '@/components/tailgrids/core/alert';
+import { translate } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 
 export type FlashMessage = {
     status: AlertStatus;
@@ -7,18 +9,16 @@ export type FlashMessage = {
 
 /**
  * Fortify flashes these keys as the session `status`. They are not text, so
- * the toast shows the sentence for each one.
+ * the toast shows the translation key's sentence for each one.
  */
 const FORTIFY_STATUS_MESSAGES: Record<string, string> = {
-    'password-updated': 'Password updated.',
-    'profile-information-updated': 'Profile updated.',
-    'recovery-codes-generated': 'Recovery codes generated.',
-    'two-factor-authentication-confirmed':
-        'Two-factor authentication confirmed.',
-    'two-factor-authentication-disabled': 'Two-factor authentication disabled.',
-    'two-factor-authentication-enabled': 'Two-factor authentication enabled.',
-    'verification-link-sent':
-        'A new verification link has been sent to your email address.',
+    'password-updated': 'settings.password_updated',
+    'profile-information-updated': 'settings.profile_updated',
+    'recovery-codes-generated': 'auth.status.recovery_codes_generated',
+    'two-factor-authentication-confirmed': 'auth.status.two_factor_confirmed',
+    'two-factor-authentication-disabled': 'auth.status.two_factor_disabled',
+    'two-factor-authentication-enabled': 'auth.status.two_factor_enabled',
+    'verification-link-sent': 'auth.status.verification_link_sent',
 };
 
 const ALERT_STATUSES: readonly AlertStatus[] = [
@@ -40,6 +40,7 @@ function isAlertStatus(value: unknown): value is AlertStatus {
 export function getFlashMessage(
     flash: Record<string, unknown> | undefined,
     status: unknown,
+    translations?: Translations,
 ): FlashMessage | null {
     const toast = flash?.toast as
         | { type?: unknown; message?: unknown }
@@ -59,7 +60,7 @@ export function getFlashMessage(
     return {
         status: 'success',
         message: Object.hasOwn(FORTIFY_STATUS_MESSAGES, status)
-            ? FORTIFY_STATUS_MESSAGES[status]
+            ? translate(translations, FORTIFY_STATUS_MESSAGES[status])
             : status,
     };
 }

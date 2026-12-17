@@ -31,6 +31,7 @@ import {
     SidebarMenuSubItem,
 } from '@/components/tailgrids/core/sidebar';
 import { useAbility } from '@/hooks/use-ability';
+import { useTranslations } from '@/hooks/use-translations';
 import { dashboard } from '@/routes';
 import { index as activityLogsIndex } from '@/routes/activity-logs';
 import { index as categoriesIndex } from '@/routes/categories';
@@ -46,6 +47,7 @@ import { index as usersIndex } from '@/routes/users';
 import { cn } from '@/utils/cn';
 
 type NavigationItem = {
+    /** A translation key. The sidebar shows its text. */
     label: string;
     href: string;
     icon: ReactNode;
@@ -72,7 +74,7 @@ const isParent = (entry: NavigationEntry): entry is NavigationParent =>
 
 const ungroupedItems: NavigationItem[] = [
     {
-        label: 'Dashboard',
+        label: 'common.nav.dashboard',
         href: dashboard().url,
         icon: <LayoutGrid />,
         end: true,
@@ -81,38 +83,38 @@ const ungroupedItems: NavigationItem[] = [
 
 const navigationGroups: NavigationGroup[] = [
     {
-        label: 'Content',
+        label: 'common.nav.content',
         items: [
             {
-                label: 'Pages',
+                label: 'pages.title',
                 href: pagesIndex.url(),
                 icon: <FileText />,
                 ability: 'pages.index',
             },
             {
-                label: 'Posts',
+                label: 'posts.title',
                 icon: <Newspaper />,
                 children: [
                     {
-                        label: 'All posts',
+                        label: 'posts.all',
                         href: postsIndex.url(),
                         icon: <List />,
                         ability: 'blog.index',
                     },
                     {
-                        label: 'Series',
+                        label: 'series.title',
                         href: seriesIndex.url(),
                         icon: <Library />,
                         ability: 'series.index',
                     },
                     {
-                        label: 'Categories',
+                        label: 'categories.title',
                         href: categoriesIndex.url(),
                         icon: <Folder />,
                         ability: 'categories.index',
                     },
                     {
-                        label: 'Tags',
+                        label: 'tags.title',
                         href: tagsIndex.url(),
                         icon: <Tags />,
                         ability: 'tags.index',
@@ -120,7 +122,7 @@ const navigationGroups: NavigationGroup[] = [
                 ],
             },
             {
-                label: 'Media',
+                label: 'media.title',
                 href: mediaIndex.url(),
                 icon: <Images />,
                 ability: 'media.index',
@@ -128,10 +130,10 @@ const navigationGroups: NavigationGroup[] = [
         ],
     },
     {
-        label: 'Appearance',
+        label: 'common.nav.appearance',
         items: [
             {
-                label: 'Themes',
+                label: 'themes.title',
                 href: themesIndex.url(),
                 icon: <Palette />,
                 ability: 'themes.index',
@@ -139,16 +141,16 @@ const navigationGroups: NavigationGroup[] = [
         ],
     },
     {
-        label: 'RBAC',
+        label: 'common.nav.rbac',
         items: [
             {
-                label: 'Roles',
+                label: 'roles.title',
                 href: rolesIndex.url(),
                 icon: <ShieldCheck />,
                 ability: 'roles.index',
             },
             {
-                label: 'Permissions',
+                label: 'permissions.title',
                 href: permissionsIndex.url(),
                 icon: <KeyRound />,
                 ability: 'permissions.index',
@@ -156,16 +158,16 @@ const navigationGroups: NavigationGroup[] = [
         ],
     },
     {
-        label: 'System',
+        label: 'common.nav.system',
         items: [
             {
-                label: 'Users',
+                label: 'users.title',
                 href: usersIndex.url(),
                 icon: <Users />,
                 ability: 'users.index',
             },
             {
-                label: 'Activity log',
+                label: 'activity_logs.title',
                 href: activityLogsIndex.url(),
                 icon: <History />,
                 ability: 'activity-logs.index',
@@ -186,6 +188,7 @@ const subButtonClassName =
 export function AppSidebar({ name, icon }: { name: string; icon: string }) {
     const pathname = usePage().url.split('?')[0];
     const ability = useAbility();
+    const t = useTranslations();
 
     const isAllowed = (item: NavigationItem): boolean =>
         item.ability === undefined || ability(item.ability);
@@ -193,18 +196,27 @@ export function AppSidebar({ name, icon }: { name: string; icon: string }) {
     const isActive = (item: NavigationItem): boolean =>
         item.end ? pathname === item.href : pathname.startsWith(item.href);
 
-    const visibleUngroupedItems = ungroupedItems.filter(isAllowed);
+    const visibleUngroupedItems = ungroupedItems
+        .filter(isAllowed)
+        .map((item) => ({ ...item, label: t(item.label) }));
     const visibleGroups = navigationGroups
         .map((group) => ({
             ...group,
+            label: t(group.label),
             items: group.items
                 .map((entry) =>
                     isParent(entry)
                         ? {
                               ...entry,
-                              children: entry.children.filter(isAllowed),
+                              label: t(entry.label),
+                              children: entry.children
+                                  .filter(isAllowed)
+                                  .map((child) => ({
+                                      ...child,
+                                      label: t(child.label),
+                                  })),
                           }
-                        : entry,
+                        : { ...entry, label: t(entry.label) },
                 )
                 .filter((entry) =>
                     isParent(entry)

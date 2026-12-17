@@ -20,6 +20,7 @@ import {
 import { SidebarTrigger } from '@/components/tailgrids/core/sidebar';
 import { useAppearance } from '@/hooks/use-appearance';
 import { useInitials } from '@/hooks/use-initials';
+import { useTranslations } from '@/hooks/use-translations';
 import { logout } from '@/routes';
 import { edit } from '@/routes/profile';
 
@@ -27,6 +28,7 @@ export function AppHeader() {
     const { auth } = usePage().props;
     const getInitials = useInitials();
     const { resolvedAppearance, updateAppearance } = useAppearance();
+    const t = useTranslations();
 
     return (
         <header className="sticky top-0 z-10 flex h-16 w-full items-center justify-between gap-3 border-b border-base-200 bg-background-100 px-4 dark:border-gray-800 dark:bg-gray-900">
@@ -38,7 +40,7 @@ export function AppHeader() {
                 <Button
                     variant="ghost"
                     iconOnly
-                    aria-label="Toggle dark mode"
+                    aria-label={t('common.toggle_dark_mode')}
                     onPress={() =>
                         updateAppearance(
                             resolvedAppearance === 'dark' ? 'light' : 'dark',
@@ -51,7 +53,7 @@ export function AppHeader() {
 
                 <DropdownMenu>
                     <DropdownMenuTrigger
-                        aria-label="Account menu"
+                        aria-label={t('common.account_menu')}
                         className="group flex h-10 items-center gap-2 rounded-full border border-base-200 bg-background-50 px-4 text-sm font-medium text-title-50 shadow-sm transition-all hover:bg-background-soft-50 focus-visible:bg-background-soft-50"
                     >
                         <div className="flex h-6 w-6 items-center justify-center rounded-full bg-linear-to-tr from-white-100 to-button-primary-background text-[10px] text-white-100">
@@ -76,23 +78,23 @@ export function AppHeader() {
                             </DropdownMenuHeader>
                             <DropdownMenuItem
                                 id="settings"
-                                textValue="Settings"
+                                textValue={t('settings.title')}
                                 className="cursor-pointer gap-2.5 py-2"
                                 onAction={() => router.visit(edit().url)}
                             >
                                 <Settings className="size-5" />
-                                <span>Settings</span>
+                                <span>{t('settings.title')}</span>
                             </DropdownMenuItem>
                         </DropdownMenuSection>
                         <DropdownMenuSeparator className="-mx-1.5 my-1" />
                         <DropdownMenuItem
                             id="logout"
-                            textValue="Log out"
+                            textValue={t('common.nav.logout')}
                             className="cursor-pointer gap-2.5 py-2 text-error-500 focus:bg-alert-danger-background focus:text-alert-danger-title"
                             onAction={() => router.post(logout().url)}
                         >
                             <LogOut className="size-5" />
-                            <span>Log out</span>
+                            <span>{t('common.nav.logout')}</span>
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>

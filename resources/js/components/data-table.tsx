@@ -14,6 +14,7 @@ import type {
 } from '@/components/data-table-types';
 import { Pagination } from '@/components/tailgrids/core/pagination';
 import { TableRoot } from '@/components/tailgrids/core/table';
+import { useTranslations } from '@/hooks/use-translations';
 import { cn } from '@/utils/cn';
 
 export type * from '@/components/data-table-types';
@@ -135,7 +136,7 @@ export function DataTable<Row>({
     rowClassName,
     isLoading = false,
     loadingRowCount = 5,
-    emptyState = 'No records found.',
+    emptyState,
     sort,
     onSortChange,
     selection,
@@ -144,6 +145,7 @@ export function DataTable<Row>({
     actionsHeader,
     pagination,
 }: DataTableProps<Row>) {
+    const t = useTranslations();
     const [isFilterOpen, setIsFilterOpen] = useState(false);
 
     const hasSelection = selection !== undefined;
@@ -234,7 +236,7 @@ export function DataTable<Row>({
                     columnCount={columnCount}
                     isLoading={isLoading}
                     loadingRowCount={loadingRowCount}
-                    emptyState={emptyState}
+                    emptyState={emptyState ?? t('common.empty_message')}
                     selection={selection}
                     onSelectRow={handleSelectRow}
                     rowClassName={rowClassName}

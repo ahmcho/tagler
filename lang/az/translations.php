@@ -100,6 +100,14 @@ return [
             'title_503' => '503: Xidmət əlçatan deyil',
             'description_503' => 'Sistem qısa müddətli texniki xidmətdədir. Bir az sonra yenidən cəhd edin.',
             'return_home' => 'Ana səhifəyə qayıt',
+            'title_401' => '401: Avtorizasiya tələb olunur',
+            'description_401' => 'Bu səhifəni görmək üçün daxil olmalısınız.',
+            'title_422' => '422: Sorğu emal edilə bilmir',
+            'description_422' => 'Sorğu emal edilə bilmədi.',
+            'title_client' => ':status: Sorğu xətası',
+            'description_client' => 'Sorğu tamamlana bilmədi.',
+            'title_server' => ':status: Server xətası',
+            'description_server' => 'Serverdə gözlənilməz xəta baş verdi.',
         ],
         'model_translations' => [
             'model_name' => 'Model tərcüməsi',
@@ -111,6 +119,11 @@ return [
             'notifications' => 'Bildirişlər',
             'logout' => 'Çıxış',
             'welcome_header' => 'Xoş gəldiniz !',
+            'dashboard' => 'İdarə paneli',
+            'content' => 'Məzmun',
+            'appearance' => 'Görünüş',
+            'rbac' => 'RBAC',
+            'system' => 'Sistem',
         ],
         'preview' => 'Önizləmə',
         'restore' => 'Bərpa et',
@@ -123,6 +136,20 @@ return [
         'new' => 'Yeni',
         'system' => 'Sistem',
         'slug_hint' => 'Kiçik hərflər, rəqəmlər və tire.',
+        'welcome' => 'Xoş gəlmisiniz',
+        'welcome_description' => 'Məzmununuzu idarə etmək üçün daxil olun.',
+        'go_to_dashboard' => 'İdarə panelinə keç',
+        'loading' => 'Yüklənir…',
+        'reset' => 'Sıfırla',
+        'clear' => 'Təmizlə',
+        'selected_count' => ':count seçilib',
+        'batch_actions' => 'Toplu əməliyyatlar',
+        'checked_items' => 'Seçilmiş elementlər',
+        'select_all_rows' => 'Bu səhifədəki bütün sətirləri seç',
+        'select_dates' => 'Tarixləri seçin',
+        'open_calendar' => 'Təqvimi aç',
+        'toggle_dark_mode' => 'Qaranlıq rejimi dəyiş',
+        'account_menu' => 'Hesab menyusu',
     ],
 
     'translations' => [
@@ -340,6 +367,11 @@ return [
             'unknown_key' => 'Naməlum tənzimləmə açarı.',
         ],
         'model_name' => 'Tənzimləmə',
+        'description' => 'Profilinizi və hesab parametrlərinizi idarə edin',
+        'appearance_title' => 'Görünüş',
+        'appearance_settings' => 'Görünüş parametrləri',
+        'appearance_settings_description' => 'Hesabınızın görünüş parametrlərini yeniləyin',
+        'delete_account_description' => 'Hesabınızı və onun bütün məlumatlarını silin',
     ],
 
     'auth' => [
@@ -383,11 +415,32 @@ return [
         'two_factor_disable' => '2FA-nı deaktiv et',
         'two_factor_enable' => '2FA-nı aktiv et',
         'two_factor_continue_setup' => 'Quraşdırmanı davam etdir',
+        'recovery_codes_title' => '2FA bərpa kodları',
+        'recovery_codes_description' => 'Bərpa kodları 2FA cihazınızı itirsəniz, hesaba yenidən daxil olmağa imkan verir. Onları etibarlı parol menecerində saxlayın.',
+        'recovery_codes' => 'Bərpa kodları',
+        'recovery_codes_view' => 'Bərpa kodlarını göstər',
+        'recovery_codes_hide' => 'Bərpa kodlarını gizlət',
+        'recovery_codes_regenerate' => 'Kodları yenidən yarat',
+        'recovery_codes_hint' => 'Hər bərpa kodu hesaba daxil olmaq üçün bir dəfə istifadə edilə bilər və istifadədən sonra silinir. Daha çox kod lazımdırsa, yuxarıda :action düyməsini basın.',
+        'two_factor_errors' => [
+            'qr_code' => 'QR kodu yüklənmədi',
+            'setup_key' => 'Quraşdırma açarı yüklənmədi',
+            'recovery_codes' => 'Bərpa kodları yüklənmədi',
+        ],
+        'status' => [
+            'recovery_codes_generated' => 'Bərpa kodları yaradıldı.',
+            'two_factor_confirmed' => 'İki faktorlu autentifikasiya təsdiqləndi.',
+            'two_factor_disabled' => 'İki faktorlu autentifikasiya söndürüldü.',
+            'two_factor_enabled' => 'İki faktorlu autentifikasiya aktivləşdirildi.',
+            'verification_link_sent' => 'E-poçt ünvanınıza yeni təsdiq linki göndərildi.',
+        ],
     ],
 
     'dashboard' => [
         'title' => 'Ana səhifə',
         'users_card' => 'İstifadəçilər',
+        'welcome_back' => 'Yenidən xoş gəldiniz, :name',
+        'overview_soon' => 'Məzmununuzun icmalı burada görünəcək.',
     ],
 
     'ui_kit' => [
@@ -459,6 +512,31 @@ return [
         'no_history' => 'Hələ tarixçə yoxdur.',
         'color_hint' => 'Hex rəng, məsələn :example.',
         'color_picker' => ':label seçicisi',
+    ],
+
+    'pages' => [
+        'title' => 'Səhifələr',
+    ],
+
+    'posts' => [
+        'title' => 'Yazılar',
+        'all' => 'Bütün yazılar',
+    ],
+
+    'series' => [
+        'title' => 'Seriyalar',
+    ],
+
+    'categories' => [
+        'title' => 'Kateqoriyalar',
+    ],
+
+    'tags' => [
+        'title' => 'Teqlər',
+    ],
+
+    'media' => [
+        'title' => 'Media',
     ],
 
 ];

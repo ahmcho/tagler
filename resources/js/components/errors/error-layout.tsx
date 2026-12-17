@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { useTranslations } from '@/hooks/use-translations';
 import gridShape from '@/lib/error-art/grid.svg';
 import { home } from '@/routes';
 
@@ -20,6 +21,7 @@ export default function ErrorLayout({
     artwork,
     message,
 }: ErrorLayoutProps) {
+    const t = useTranslations();
     const contentWidth =
         variant === 'server' ? 'sm:max-w-140.5' : 'sm:max-w-118';
 
@@ -65,7 +67,7 @@ export default function ErrorLayout({
                     href={home()}
                     className="shadow-theme-xs inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-5 py-3.5 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 hover:text-gray-800 focus-visible:ring-3 focus-visible:ring-gray-300/50 active:translate-y-px dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50 dark:hover:text-white"
                 >
-                    Back to Home Page
+                    {t('common.errors.return_home')}
                 </Link>
             </div>
 

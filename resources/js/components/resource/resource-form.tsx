@@ -12,6 +12,7 @@ import {
     CardTitle,
 } from '@/components/tailgrids/core/card';
 import { FieldGroup } from '@/components/tailgrids/core/field';
+import { useTranslations } from '@/hooks/use-translations';
 
 /** Visit options passed to the Inertia request on submit. */
 export type ResourceSubmitOptions = {
@@ -67,6 +68,7 @@ export function ResourceForm<TData extends Record<string, unknown>>({
     submitOptions,
     children,
 }: ResourceFormProps<TData>) {
+    const t = useTranslations();
     const isCreating = !model.id;
     const url = isCreating ? storeUrl : updateUrl;
 
@@ -107,7 +109,7 @@ export function ResourceForm<TData extends Record<string, unknown>>({
                         onPress={() => router.visit(backHref)}
                     >
                         <X className="size-4" />
-                        Back
+                        {t('common.back')}
                     </Button>
                     <Button
                         type="submit"

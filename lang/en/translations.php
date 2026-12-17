@@ -100,6 +100,14 @@ return [
             'title_503' => '503: Service unavailable',
             'description_503' => 'The system is undergoing brief maintenance. Please try again shortly.',
             'return_home' => 'Return home',
+            'title_401' => '401: Unauthorized',
+            'description_401' => 'You need to sign in to view this page.',
+            'title_422' => '422: Unprocessable content',
+            'description_422' => 'The request could not be processed.',
+            'title_client' => ':status: Request error',
+            'description_client' => 'The request could not be completed.',
+            'title_server' => ':status: Server error',
+            'description_server' => 'An unexpected error occurred on the server.',
         ],
         'model_translations' => [
             'model_name' => 'Model translation',
@@ -111,6 +119,11 @@ return [
             'notifications' => 'Notifications',
             'logout' => 'Logout',
             'welcome_header' => 'Welcome!',
+            'dashboard' => 'Dashboard',
+            'content' => 'Content',
+            'appearance' => 'Appearance',
+            'rbac' => 'RBAC',
+            'system' => 'System',
         ],
         'preview' => 'Preview',
         'restore' => 'Restore',
@@ -123,6 +136,20 @@ return [
         'new' => 'New',
         'system' => 'System',
         'slug_hint' => 'Lowercase letters, digits and dashes.',
+        'welcome' => 'Welcome',
+        'welcome_description' => 'Sign in to manage your content.',
+        'go_to_dashboard' => 'Go to dashboard',
+        'loading' => 'Loading…',
+        'reset' => 'Reset',
+        'clear' => 'Clear',
+        'selected_count' => ':count selected',
+        'batch_actions' => 'Batch actions',
+        'checked_items' => 'Checked items',
+        'select_all_rows' => 'Select all rows on this page',
+        'select_dates' => 'Select dates',
+        'open_calendar' => 'Open calendar',
+        'toggle_dark_mode' => 'Toggle dark mode',
+        'account_menu' => 'Account menu',
     ],
 
     'translations' => [
@@ -340,6 +367,11 @@ return [
             'unknown_key' => 'Unknown setting key.',
         ],
         'model_name' => 'Setting',
+        'description' => 'Manage your profile and account settings',
+        'appearance_title' => 'Appearance',
+        'appearance_settings' => 'Appearance settings',
+        'appearance_settings_description' => 'Update your account\'s appearance settings',
+        'delete_account_description' => 'Delete your account and all of its resources',
     ],
 
     'auth' => [
@@ -383,11 +415,32 @@ return [
         'two_factor_disable' => 'Disable 2FA',
         'two_factor_enable' => 'Enable 2FA',
         'two_factor_continue_setup' => 'Continue setup',
+        'recovery_codes_title' => '2FA recovery codes',
+        'recovery_codes_description' => 'Recovery codes let you regain access if you lose your 2FA device. Store them in a secure password manager.',
+        'recovery_codes' => 'Recovery codes',
+        'recovery_codes_view' => 'View recovery codes',
+        'recovery_codes_hide' => 'Hide recovery codes',
+        'recovery_codes_regenerate' => 'Regenerate codes',
+        'recovery_codes_hint' => 'Each recovery code can be used once to access your account and will be removed after use. If you need more, click :action above.',
+        'two_factor_errors' => [
+            'qr_code' => 'Failed to fetch QR code',
+            'setup_key' => 'Failed to fetch a setup key',
+            'recovery_codes' => 'Failed to fetch recovery codes',
+        ],
+        'status' => [
+            'recovery_codes_generated' => 'Recovery codes generated.',
+            'two_factor_confirmed' => 'Two-factor authentication confirmed.',
+            'two_factor_disabled' => 'Two-factor authentication disabled.',
+            'two_factor_enabled' => 'Two-factor authentication enabled.',
+            'verification_link_sent' => 'A new verification link has been sent to your email address.',
+        ],
     ],
 
     'dashboard' => [
         'title' => 'Home',
         'users_card' => 'Users',
+        'welcome_back' => 'Welcome back, :name',
+        'overview_soon' => 'Your content overview will appear here.',
     ],
 
     'ui_kit' => [
@@ -459,6 +512,31 @@ return [
         'no_history' => 'No history yet.',
         'color_hint' => 'Hex colour, for example :example.',
         'color_picker' => ':label picker',
+    ],
+
+    'pages' => [
+        'title' => 'Pages',
+    ],
+
+    'posts' => [
+        'title' => 'Posts',
+        'all' => 'All posts',
+    ],
+
+    'series' => [
+        'title' => 'Series',
+    ],
+
+    'categories' => [
+        'title' => 'Categories',
+    ],
+
+    'tags' => [
+        'title' => 'Tags',
+    ],
+
+    'media' => [
+        'title' => 'Media',
     ],
 
 ];

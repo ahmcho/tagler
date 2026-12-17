@@ -9,6 +9,7 @@ import {
     AlertTitle,
 } from '@/components/tailgrids/core/alert';
 import { Button } from '@/components/tailgrids/core/button';
+import { useTranslations } from '@/hooks/use-translations';
 import type { FlashMessage } from '@/utils/flash-message';
 import { getFlashMessage } from '@/utils/flash-message';
 
@@ -20,6 +21,8 @@ type FlashToastProps = FlashMessage & {
 
 /** One toast, drawn with the TailGrids alert. */
 function FlashToast({ id, status, message }: FlashToastProps) {
+    const t = useTranslations();
+
     // The alert tints are translucent in dark mode, so an opaque surface sits
     // behind them. Otherwise the page shows through the floating toast.
     return (
@@ -32,7 +35,7 @@ function FlashToast({ id, status, message }: FlashToastProps) {
                 <Button
                     variant="ghost"
                     iconOnly
-                    aria-label="Close"
+                    aria-label={t('common.close')}
                     onPress={() => toast.dismiss(id)}
                 >
                     <Close />
@@ -57,7 +60,11 @@ export function FlashToaster() {
 
         handledPage.current = page;
 
-        const flashMessage = getFlashMessage(page.flash, page.props.status);
+        const flashMessage = getFlashMessage(
+            page.flash,
+            page.props.status,
+            page.props.translations,
+        );
 
         if (flashMessage === null) {
             return;
