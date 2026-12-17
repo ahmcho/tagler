@@ -100,7 +100,7 @@ final class ThemeRenderer
             try {
                 $environment->load(self::templateName($source->type, $source->name))->unwrap()->ensureSecurityChecked();
             } catch (Error $error) {
-                throw new InvalidThemeException(ThemeZip::entryName($source->type, $source->name, null).', line '.$error->getTemplateLine().': '.$error->getRawMessage(), previous: $error);
+                throw new InvalidThemeException(ThemeZip::entryName($source->type, $source->name, null).': '.__('theme.errors.twig', ['line' => $error->getTemplateLine(), 'message' => $error->getRawMessage()]), previous: $error);
             }
         }
     }

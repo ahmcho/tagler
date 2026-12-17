@@ -36,7 +36,7 @@ final class ThemePackageReader
      * The keys of `lang/{locale}/theme.php` that hold CMS strings. A theme's strings live under `theme.{slug}`, so a
      * theme with one of these slugs could read and overwrite them.
      */
-    public const array RESERVED_SLUGS = ['errors', 'messages', 'preview', 'fonts', 'history', 'warnings'];
+    public const array RESERVED_SLUGS = ['errors', 'package', 'messages', 'preview', 'fonts', 'history', 'warnings'];
 
     /**
      * An asset name: a path of up to three folders that ends in `.css` or `.js`, such as `css/theme.css`.
@@ -53,7 +53,7 @@ final class ThemePackageReader
         $result = (new Validator)->validate($this->decode($json, false), $this->schema());
 
         if (! $result->isValid()) {
-            throw new InvalidThemeException('theme.json is invalid: '.$result->error()?->message());
+            throw new InvalidThemeException(__('theme.package.manifest_invalid', ['reason' => (string) $result->error()?->message()]));
         }
 
         /** @var array<string, mixed> $data */
@@ -62,11 +62,11 @@ final class ThemePackageReader
         $slug = (string) $data['slug'];
 
         if (in_array($slug, self::RESERVED_SLUGS, true)) {
-            throw new InvalidThemeException("The slug \"{$slug}\" is reserved.");
+            throw new InvalidThemeException(__('theme.package.slug_reserved', ['slug' => $slug]));
         }
 
         if ($slug !== basename($folder)) {
-            throw new InvalidThemeException("The slug \"{$slug}\" must equal the folder name \"".basename($folder).'".');
+            throw new InvalidThemeException(__('theme.package.slug_folder', ['slug' => $slug, 'folder' => basename($folder)]));
         }
 
         /** @var array{tagler: string, php: string} $requires */
@@ -108,18 +108,18 @@ final class ThemePackageReader
             $locale = $file->getBasename('.json');
 
             if ($file->getRelativePathname() !== $locale.'.json' || ! in_array($locale, $locales, true)) {
-                throw new InvalidThemeException("The file \"lang/{$file->getRelativePathname()}\" is not allowed in a theme package.");
+                throw new InvalidThemeException(__('theme.package.file_not_allowed', ['file' => 'lang/'.$file->getRelativePathname()]));
             }
 
             $strings = $this->decode($this->readFile($file->getPathname(), self::MAX_MANIFEST_BYTES), true);
 
             if (! is_array($strings)) {
-                throw new InvalidThemeException("lang/{$locale}.json must hold a JSON object.");
+                throw new InvalidThemeException(__('theme.package.strings_not_object', ['file' => "lang/{$locale}.json"]));
             }
 
             foreach ($strings as $key => $value) {
                 if (preg_match(self::TRANSLATION_KEY_PATTERN, (string) $key) !== 1 || ! is_string($value) || mb_strlen($value) > self::MAX_TRANSLATION_LENGTH) {
-                    throw new InvalidThemeException("The string \"{$key}\" in lang/{$locale}.json is invalid.");
+                    throw new InvalidThemeException(__('theme.package.string_invalid', ['key' => $key, 'file' => "lang/{$locale}.json"]));
                 }
             }
 
@@ -160,7 +160,7 @@ final class ThemePackageReader
                 $relative = str_replace('\\', '/', $file->getRelativePathname());
 
                 if (preg_match($patterns[$type->value], $relative, $match) !== 1) {
-                    throw new InvalidThemeException("The file \"{$type->folder()}/{$relative}\" is not allowed in a theme package.");
+                    throw new InvalidThemeException(__('theme.package.file_not_allowed', ['file' => $type->folder().'/'.$relative]));
                 }
 
                 $sources[] = [
@@ -192,11 +192,11 @@ final class ThemePackageReader
             $options = array_map(strval(...), (array) ($definition['options'] ?? []));
 
             if ($definition['type'] === 'select' && ! array_key_exists((string) $definition['default'], $options)) {
-                throw new InvalidThemeException("The default of the setting \"{$key}\" must be one of its options.");
+                throw new InvalidThemeException(__('theme.package.select_default', ['key' => $key]));
             }
 
             if ($definition['type'] === 'font' && ThemeFontEnum::tryFrom((string) $definition['default']) === null) {
-                throw new InvalidThemeException("The default of the setting \"{$key}\" must be a font the CMS provides.");
+                throw new InvalidThemeException(__('theme.package.font_default', ['key' => $key]));
             }
 
             $settings[(string) $key] = [
@@ -216,11 +216,11 @@ final class ThemePackageReader
     private function readFile(string $file, int $maxBytes): string
     {
         if (! is_file($file) || is_link($file)) {
-            throw new InvalidThemeException('"'.basename($file).'" is missing or is a link.');
+            throw new InvalidThemeException(__('theme.package.file_missing', ['file' => basename($file)]));
         }
 
         if (filesize($file) > $maxBytes) {
-            throw new InvalidThemeException('"'.basename($file)."\" is larger than {$maxBytes} bytes.");
+            throw new InvalidThemeException(__('theme.package.file_too_large', ['file' => basename($file), 'bytes' => $maxBytes]));
         }
 
         return (string) file_get_contents($file);
@@ -234,7 +234,7 @@ final class ThemePackageReader
         try {
             return json_decode($json, $associative, 32, JSON_THROW_ON_ERROR);
         } catch (JsonException $exception) {
-            throw new InvalidThemeException('A JSON file is not valid: '.$exception->getMessage(), previous: $exception);
+            throw new InvalidThemeException(__('theme.package.json_invalid', ['reason' => $exception->getMessage()]), previous: $exception);
         }
     }
 
@@ -252,7 +252,7 @@ final class ThemePackageReader
         $provided = (int) explode('.', (string) config('modules.theme.tagler_version'))[0];
 
         if ($required !== $provided) {
-            throw new InvalidThemeException("The theme requires Tagler {$constraint}. This CMS provides version ".config('modules.theme.tagler_version').'.');
+            throw new InvalidThemeException(__('theme.package.tagler_version', ['required' => $constraint, 'provided' => (string) config('modules.theme.tagler_version')]));
         }
     }
 
@@ -264,7 +264,7 @@ final class ThemePackageReader
         $minimum = ltrim($constraint, '^');
 
         if (version_compare(PHP_VERSION, $minimum.'.0', '<')) {
-            throw new InvalidThemeException("The theme requires PHP {$constraint}. This server runs PHP ".PHP_VERSION.'.');
+            throw new InvalidThemeException(__('theme.package.php_version', ['required' => $constraint, 'provided' => PHP_VERSION]));
         }
     }
 }

@@ -35,7 +35,7 @@ final class ThemeZip
         $zip = new ZipArchive;
 
         if ($zip->open($zipPath, ZipArchive::RDONLY) !== true) {
-            throw new InvalidThemeException('The file is not a valid zip archive.');
+            throw new InvalidThemeException(__('theme.package.zip_invalid'));
         }
 
         $folder = sys_get_temp_dir().'/theme-import-'.Str::uuid();
@@ -103,7 +103,7 @@ final class ThemeZip
     private function entries(ZipArchive $zip): array
     {
         if ($zip->numFiles > self::MAX_ENTRIES) {
-            throw new InvalidThemeException('The zip has more than '.self::MAX_ENTRIES.' entries.');
+            throw new InvalidThemeException(__('theme.package.too_many_entries', ['count' => self::MAX_ENTRIES]));
         }
 
         $files = [];
@@ -119,14 +119,14 @@ final class ThemeZip
             }
 
             if (preg_match(self::ENTRY_PATTERN, $name) !== 1 || in_array('..', explode('/', $name), true) || str_contains($name, '\\')) {
-                throw new InvalidThemeException("The file \"{$name}\" is not allowed in a theme package.");
+                throw new InvalidThemeException(__('theme.package.file_not_allowed', ['file' => $name]));
             }
 
             $files[$index] = $name;
         }
 
         if ($size > self::MAX_UNPACKED_BYTES) {
-            throw new InvalidThemeException('The unpacked theme is larger than '.self::MAX_UNPACKED_BYTES.' bytes.');
+            throw new InvalidThemeException(__('theme.package.unpacked_too_large', ['bytes' => self::MAX_UNPACKED_BYTES]));
         }
 
         return $files;
@@ -143,7 +143,7 @@ final class ThemeZip
         $slug = is_array($manifest) ? ($manifest['slug'] ?? null) : null;
 
         if (! is_string($slug) || preg_match('/^[a-z][a-z0-9-]{1,39}$/', $slug) !== 1) {
-            throw new InvalidThemeException('theme.json is missing or has no valid slug.');
+            throw new InvalidThemeException(__('theme.package.slug_missing'));
         }
 
         return $slug;

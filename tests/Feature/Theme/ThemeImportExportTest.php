@@ -109,7 +109,7 @@ test('an invalid zip is refused and saves nothing', function (array $entries, st
     expect(session('errors')->first('file'))->toContain($reason)
         ->and(Theme::query()->where('slug', 'sample')->exists())->toBeFalse();
 })->with([
-    'Twig syntax error' => [sampleEntries(['partials/bad.twig' => '{% if %}']), 'partials/bad.twig, line 1'],
+    'Twig syntax error' => [sampleEntries(['partials/bad.twig' => '{% if %}']), 'partials/bad.twig: Twig error on line 1'],
     'tag the sandbox refuses' => [sampleEntries(['partials/bad.twig' => '{% include "x" %}']), 'partials/bad.twig'],
     'unknown folder' => [sampleEntries(['resources/js/index.tsx' => 'x']), 'resources/js/index.tsx'],
     'path traversal' => [sampleEntries(['assets/../../evil.css' => 'x']), 'assets/../../evil.css'],
@@ -154,3 +154,13 @@ test('each action needs its own permission', function (string $method, string $r
     'export' => ['get', 'themes.export', ['default']],
     'duplicate' => ['post', 'themes.duplicate', ['default']],
 ]);
+
+test('the import error is in the locale of the user', function (): void {
+    app()->setLocale('az');
+
+    $this->actingAs($this->admin)
+        ->post(route('themes.import'), ['file' => themeZip(sampleEntries(['resources/js/index.tsx' => 'x']))])
+        ->assertSessionHasErrors(['file' => __('theme.errors.import_invalid', [
+            'reason' => __('theme.package.file_not_allowed', ['file' => 'resources/js/index.tsx']),
+        ])]);
+});
