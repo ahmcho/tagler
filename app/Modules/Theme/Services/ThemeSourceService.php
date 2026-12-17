@@ -2,8 +2,10 @@
 
 namespace App\Modules\Theme\Services;
 
+use App\Modules\Blog\Repositories\Contracts\PostRepositoryContract;
 use App\Modules\Pages\Models\Page;
 use App\Modules\Pages\Repositories\Contracts\PageRepositoryContract;
+use App\Modules\Settings\Support\LocalDateFormatter;
 use App\Modules\Theme\Contracts\ThemeRegistryContract;
 use App\Modules\Theme\Contracts\ThemeSourceServiceContract;
 use App\Modules\Theme\Enums\ThemeAuditEventEnum;
@@ -31,7 +33,31 @@ class ThemeSourceService implements ThemeSourceServiceContract
         private readonly ThemeRegistryContract $registry,
         private readonly ThemeAudit $audit,
         private readonly PageRepositoryContract $pages,
+        private readonly PostRepositoryContract $posts,
     ) {}
+
+    public function previewPages(string $locale): array
+    {
+        $now = LocalDateFormatter::now();
+        $latestPost = $this->posts->livePage($locale, $now, 1, 1)->first()?->publicUrl($locale);
+        $label = fn (string $key): string => __("translations.themes.preview_pages.{$key}");
+
+        $fixed = array_filter([
+            ['key' => 'home', 'label' => $label('home'), 'url' => "/{$locale}"],
+            ['key' => 'blog', 'label' => $label('blog'), 'url' => route('blog.public.index', ['locale' => $locale], false)],
+            $latestPost === null ? null : ['key' => 'post', 'label' => $label('post'), 'url' => $latestPost],
+            ['key' => 'not_found', 'label' => $label('not_found'), 'url' => "/{$locale}/theme-preview-not-found"],
+        ]);
+
+        $pages = $this->pages->liveInLocale($locale, $now)
+            ->map(fn (Page $page): array => ['key' => 'page-'.$page->id, 'label' => (string) $page->translationFor($locale)?->title, 'url' => (string) $page->publicUrl($locale)])
+            ->reject(fn (array $page): bool => $page['url'] === "/{$locale}")
+            ->sortBy('label', SORT_NATURAL | SORT_FLAG_CASE)
+            ->values()
+            ->all();
+
+        return [...array_values($fixed), ...$pages];
+    }
 
     public function save(Theme $theme, ThemeSourceTypeEnum $type, string $name, ?string $locale, string $body, ?int $userId = null, bool $log = true): ThemeSource
     {

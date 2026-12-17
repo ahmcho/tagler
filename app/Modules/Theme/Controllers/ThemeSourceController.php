@@ -3,6 +3,7 @@
 namespace App\Modules\Theme\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Pages\Enums\LocaleEnum;
 use App\Modules\Theme\Contracts\ThemeServiceContract;
 use App\Modules\Theme\Contracts\ThemeSourceServiceContract;
 use App\Modules\Theme\Enums\ThemeSourceTypeEnum;
@@ -55,6 +56,7 @@ class ThemeSourceController extends Controller
             'can_create' => $sourceType !== ThemeSourceTypeEnum::Template,
             'locales' => $sourceType === ThemeSourceTypeEnum::Content ? $this->localeOptions() : [],
             'files' => $name === null ? [] : $this->files($slug, $sourceType, $name),
+            'preview_pages' => $this->sources->previewPages(in_array(app()->getLocale(), LocaleEnum::codes(), true) ? app()->getLocale() : (string) config('app.fallback_locale')),
             'status' => session('status'),
         ]);
     }

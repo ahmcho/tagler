@@ -72,11 +72,14 @@ Route::prefix('admin')->middleware(['auth', 'verified'])->group(function (): voi
             Route::post('{name}/revisions/{revision}/restore', [ThemeSourceController::class, 'restore'])
                 ->whereNumber('revision')
                 ->name('restore');
+            Route::post('{name}/preview', [ThemePreviewController::class, 'source'])->name('preview');
         });
 
-    Route::get('themes/{slug}/preview/{template}', ThemePreviewController::class)
+    Route::get('themes/{slug}/preview', [ThemePreviewController::class, 'show'])
         ->where('slug', '[a-z][a-z0-9-]{1,39}')
-        ->where('template', '[a-z][a-z0-9.-]*')
         ->middleware('can:themes.index')
         ->name('themes.preview');
+
+    Route::post('themes/preview/exit', [ThemePreviewController::class, 'exit'])
+        ->name('themes.preview.exit');
 });

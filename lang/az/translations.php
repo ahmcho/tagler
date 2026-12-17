@@ -564,6 +564,13 @@ return [
         'asset_name_hint' => 'Sonu .css və ya .js olan yol, məsələn css/site.css.',
         'none_yet' => 'Hələ yoxdur.',
         'not_saved' => 'saxlanılmayıb',
+        'preview_on' => 'Önizləmə səhifəsi',
+        'preview_pages' => [
+            'home' => 'Ana səhifə',
+            'blog' => 'Bloq',
+            'post' => 'Son yazı',
+            'not_found' => 'Tapılmadı səhifəsi',
+        ],
         'new_title' => ':type — yeni fayl',
         'pick_file' => 'Soldan fayl seçin və ya yenisini yaradın.',
         'delete_block_title' => 'Məzmun blokunu sil',

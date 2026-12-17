@@ -55,13 +55,14 @@ final class ThemeRenderer
      * Renders a layout or template of the theme, for example `templates/home`.
      *
      * @param  array<string, mixed>  $context  Plain values only: the sandbox allows no object methods or properties
+     * @param  list<ThemeSource>  $overrides  Unsaved bodies a preview shows in place of the saved sources
      */
-    public function render(ThemeManifest $theme, string $template, string $locale, array $context): string
+    public function render(ThemeManifest $theme, string $template, string $locale, array $context, array $overrides = []): string
     {
         // ponytail: one query for all source bodies on each render; cache them with the registry if it shows in profiles.
-        $sources = $this->sources->forThemeSlug($theme->slug);
+        $sources = $this->withOverrides($this->sources->forThemeSlug($theme->slug), $overrides);
 
-        return $this->environment($theme, $sources, $locale, $this->themes->tokensFor($theme))->render($template, $context);
+        return $this->environment($theme, $sources, $locale, $this->themes->tokensFor($theme), $overrides)->render($template, $context);
     }
 
     /**
@@ -74,10 +75,7 @@ final class ThemeRenderer
     public function compile(ThemeManifest $theme, ThemeSourceTypeEnum $type, string $name, string $body): void
     {
         $candidate = new ThemeSource(['type' => $type, 'name' => $name, 'locale' => null, 'body' => $body]);
-
-        $sources = $this->sources->forThemeSlug($theme->slug)
-            ->reject(fn (ThemeSource $source): bool => $source->type === $type && $source->name === $name)
-            ->push($candidate);
+        $sources = $this->withOverrides($this->sources->forThemeSlug($theme->slug), [$candidate]);
 
         $this->environment($theme, $sources, (string) config('app.fallback_locale'), $this->themes->tokensFor($theme))->load(self::templateName($type, $name))
             ->unwrap()
@@ -106,10 +104,29 @@ final class ThemeRenderer
     }
 
     /**
+     * The saved sources with each override in place of the source of the same type, name and locale.
+     *
+     * @param  Collection<int, ThemeSource>  $sources
+     * @param  list<ThemeSource>  $overrides
+     * @return Collection<int, ThemeSource>
+     */
+    private function withOverrides(Collection $sources, array $overrides): Collection
+    {
+        foreach ($overrides as $override) {
+            $sources = $sources
+                ->reject(fn (ThemeSource $source): bool => $source->type === $override->type && $source->name === $override->name && $source->locale === $override->locale)
+                ->push($override);
+        }
+
+        return $sources->values();
+    }
+
+    /**
      * @param  Collection<int, ThemeSource>  $sources  Every source of the theme, with its body
      * @param  array<string, string>  $tokens  The theme's CSS custom properties
+     * @param  list<ThemeSource>  $overrides  Unsaved bodies; an overridden asset is inlined, because the asset route serves saved bodies only
      */
-    private function environment(ThemeManifest $theme, Collection $sources, string $locale, array $tokens): Environment
+    private function environment(ThemeManifest $theme, Collection $sources, string $locale, array $tokens, array $overrides = []): Environment
     {
         $templates = $sources
             ->filter(fn (ThemeSource $source): bool => in_array($source->type, [ThemeSourceTypeEnum::Layout, ThemeSourceTypeEnum::Partial, ThemeSourceTypeEnum::Template], true))
@@ -123,6 +140,7 @@ final class ThemeRenderer
             'locale' => $locale,
             'sources' => $sources,
             'tokens' => $tokens,
+            'overrides' => $overrides,
         ]));
 
         return $environment;

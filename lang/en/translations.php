@@ -564,6 +564,13 @@ return [
         'asset_name_hint' => 'A path that ends in .css or .js, for example css/site.css.',
         'none_yet' => 'None yet.',
         'not_saved' => 'not saved',
+        'preview_on' => 'Preview on',
+        'preview_pages' => [
+            'home' => 'Homepage',
+            'blog' => 'Blog',
+            'post' => 'Latest post',
+            'not_found' => 'Not found page',
+        ],
         'new_title' => 'New file in :type',
         'pick_file' => 'Pick a file on the left or make a new one.',
         'delete_block_title' => 'Delete content block',

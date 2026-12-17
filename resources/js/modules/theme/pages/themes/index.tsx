@@ -131,11 +131,7 @@ function previewAction(t: TranslateFn): ResourceRowAction<ThemeRecord> {
         label: t('common.preview'),
         icon: <Eye className="size-4" />,
         onAction: (target) =>
-            window.open(
-                preview.url([target.slug, target.templates[0] ?? 'home']),
-                '_blank',
-                'noopener',
-            ),
+            window.open(preview.url(target.slug), '_blank', 'noopener'),
     };
 }
 
@@ -196,9 +192,7 @@ export default function Index({ themes }: Props) {
                 getRowId={(theme) => theme.slug}
                 emptyState={t('themes.empty')}
                 rowActions={(theme) => [
-                    ...(ability('themes.index') && theme.templates.length > 0
-                        ? [previewAction(t)]
-                        : []),
+                    ...(ability('themes.index') ? [previewAction(t)] : []),
                     ...(sourceType ? [sourcesAction(t, sourceType)] : []),
                     ...(ability('themes.update') ? [settingsAction(t)] : []),
                     ...(ability('themes.activate') && !theme.active

@@ -1,5 +1,13 @@
-import { router, useForm } from '@inertiajs/react';
-import { FileCode, History, Palette, Plus, Save, Trash2 } from 'lucide-react';
+import { router, useForm, useHttp } from '@inertiajs/react';
+import {
+    Eye,
+    FileCode,
+    History,
+    Palette,
+    Plus,
+    Save,
+    Trash2,
+} from 'lucide-react';
 import { Fragment, useState } from 'react';
 import type { FormEvent } from 'react';
 import { CodeEditor } from '@/components/code-editor';
@@ -8,6 +16,7 @@ import { NamedIcon } from '@/components/named-icon';
 import { ResourceConfirmDialog } from '@/components/resource/resource-confirm-dialog';
 import type { PendingConfirm } from '@/components/resource/resource-confirm-dialog';
 import { ResourcePage } from '@/components/resource/resource-page';
+import { SelectField } from '@/components/select-field';
 import { Button } from '@/components/tailgrids/core/button';
 import {
     Card,
@@ -35,6 +44,7 @@ import {
     destroy,
     duplicate,
     index,
+    preview,
     rename,
     restore,
     update,
@@ -52,6 +62,8 @@ type SourceFile = {
     revisions: Revision[];
 };
 
+type PreviewPage = { key: string; label: string; url: string };
+
 type Props = {
     theme: { slug: string; name: string };
     type: SourceType;
@@ -61,6 +73,7 @@ type Props = {
     can_create: boolean;
     locales: ContentLocaleOption[];
     files: SourceFile[];
+    preview_pages: PreviewPage[];
     translations: Translations;
 };
 
@@ -76,6 +89,24 @@ const ASSET_NAME_PATTERN =
 /** A copy keeps an asset's extension: `css/theme.css` gives `css/theme-copy.css`. */
 const copyName = (name: string) =>
     name.replace(/(\.(?:css|js))?$/, (extension) => `-copy${extension}`);
+
+/** A template previews on the page it renders; every other file on the homepage. */
+const TEMPLATE_PREVIEW_PAGES: Record<string, string> = {
+    'blog-index': 'blog',
+    'blog-post': 'post',
+    '404': 'not_found',
+};
+
+const defaultPreviewUrl = (
+    type: SourceType,
+    name: string,
+    pages: PreviewPage[],
+) => {
+    const key =
+        type === 'template' ? (TEMPLATE_PREVIEW_PAGES[name] ?? 'home') : 'home';
+
+    return (pages.find((page) => page.key === key) ?? pages[0])?.url ?? '/';
+};
 
 const editorMode = (type: SourceType, name: string): CodeEditorMode => {
     if (type === 'content') {
@@ -98,6 +129,7 @@ export default function Sources({
     can_create,
     locales,
     files,
+    preview_pages: previewPages,
 }: Props) {
     const t = useTranslations();
     const [nameDialog, setNameDialog] = useState<{
@@ -248,6 +280,7 @@ export default function Sources({
                         }
                         locales={locales}
                         files={files}
+                        previewPages={previewPages}
                     />
                 )}
             </div>
@@ -335,6 +368,7 @@ type SourceEditorProps = {
     canDelete: boolean;
     locales: ContentLocaleOption[];
     files: SourceFile[];
+    previewPages: PreviewPage[];
 };
 
 /** One source, or the locales of one content block. A new `key` loads it again after a save or restore. */
@@ -345,6 +379,7 @@ function SourceEditor({
     canDelete,
     locales,
     files,
+    previewPages,
 }: SourceEditorProps) {
     const t = useTranslations();
     const isContent = type === 'content';
@@ -363,6 +398,36 @@ function SourceEditor({
         ? { query: { locale: activeLocale } }
         : undefined;
     const label = isContent ? `${name} (${activeLocale})` : name;
+    const previewHttp = useHttp<
+        { body: string; bodies: Record<string, string>; url: string },
+        { url: string }
+    >({ body: '', bodies: {}, url: '' });
+    const [previewUrl, setPreviewUrl] = useState(() =>
+        defaultPreviewUrl(type, name, previewPages),
+    );
+
+    /** The tab opens before the request, so the browser does not block it as a popup. */
+    const openPreview = () => {
+        const tab = window.open('', '_blank');
+
+        if (tab) {
+            tab.opener = null;
+        }
+
+        previewHttp.transform(() => ({
+            body: form.data.body,
+            bodies: form.data.bodies,
+            url: previewUrl,
+        }));
+        previewHttp
+            .post(preview.url(route))
+            .then((response) => {
+                if (tab) {
+                    tab.location.href = response.url;
+                }
+            })
+            .catch(() => tab?.close());
+    };
 
     const submit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -495,6 +560,30 @@ function SourceEditor({
                     </CardContent>
 
                     <CardFooter className="flex flex-wrap justify-end gap-2 pt-6">
+                        {previewPages.length > 0 && (
+                            <div className="w-full sm:w-auto sm:max-w-64 sm:min-w-40 sm:flex-1">
+                                <SelectField
+                                    label={t('themes.preview_on')}
+                                    hideLabel
+                                    value={previewUrl}
+                                    onChange={setPreviewUrl}
+                                    options={previewPages.map((page) => ({
+                                        value: page.url,
+                                        label: page.label,
+                                    }))}
+                                />
+                            </div>
+                        )}
+                        <Button
+                            type="button"
+                            appearance="outline"
+                            disabled={previewHttp.processing}
+                            pending={previewHttp.processing}
+                            onPress={openPreview}
+                        >
+                            <Eye className="size-4" />
+                            {t('common.preview')}
+                        </Button>
                         {canDelete && active?.exists && (
                             <Button
                                 type="button"

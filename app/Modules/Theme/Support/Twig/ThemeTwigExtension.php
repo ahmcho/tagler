@@ -29,6 +29,7 @@ final class ThemeTwigExtension extends AbstractExtension
     /**
      * @param  Collection<int, ThemeSource>  $sources  Every source of the theme, with its body
      * @param  array<string, string>  $tokens  The CSS custom properties of the theme settings
+     * @param  list<ThemeSource>  $overrides  The unsaved sources of a preview
      */
     public function __construct(
         private readonly string $themeSlug,
@@ -39,6 +40,7 @@ final class ThemeTwigExtension extends AbstractExtension
         private readonly MediaRepositoryContract $media,
         private readonly MediaUrlService $mediaUrls,
         private readonly PageRepositoryContract $pages,
+        private readonly array $overrides = [],
     ) {}
 
     public function getTokenParsers(): array
@@ -96,7 +98,8 @@ final class ThemeTwigExtension extends AbstractExtension
 
     /**
      * The address of a CSS or JS asset. The content hash in it changes on every edit, so browsers may cache it
-     * for a year. A missing asset gives an empty string.
+     * for a year. A missing asset gives an empty string. An unsaved asset of a preview is a `data:` address, because
+     * the asset route serves saved bodies only.
      */
     public function asset(string $path): string
     {
@@ -104,6 +107,12 @@ final class ThemeTwigExtension extends AbstractExtension
 
         if ($asset === null) {
             return '';
+        }
+
+        if (in_array($asset, $this->overrides, true)) {
+            $mime = str_ends_with($path, '.js') ? 'text/javascript' : 'text/css';
+
+            return 'data:'.$mime.';base64,'.base64_encode($asset->body);
         }
 
         return route('themes.assets', ['slug' => $this->themeSlug, 'hash' => self::hash($asset->body), 'path' => $path], absolute: false);

@@ -192,7 +192,7 @@ export default function Settings({
                             appearance="outline"
                             onPress={() =>
                                 window.open(
-                                    preview.url([theme.slug, 'home']),
+                                    preview.url(theme.slug),
                                     '_blank',
                                     'noopener',
                                 )

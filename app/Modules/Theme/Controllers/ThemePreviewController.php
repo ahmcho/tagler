@@ -3,115 +3,62 @@
 namespace App\Modules\Theme\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Blog\Services\PublicBlogProps;
-use App\Modules\Meta\Services\SeoMetaResolver;
-use App\Modules\Pages\Resources\PublicPageResource;
-use App\Modules\Settings\Support\LocalDateFormatter;
 use App\Modules\Theme\Contracts\ThemeServiceContract;
+use App\Modules\Theme\Enums\ThemeSourceTypeEnum;
+use App\Modules\Theme\Requests\ThemePreviewRequest;
+use App\Modules\Theme\Support\PublicThemeView;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
-use Inertia\Inertia;
-use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /**
- * Shows one template of any installed theme with sample content and its saved settings. The theme does not need to
- * be active. The response is never indexed and never cached.
+ * Starts and ends a theme preview. The preview lives in the session, so the admin browses the real public site with
+ * the previewed theme and its unsaved sources; see PublicThemeView. Visitors keep the active theme.
  */
 class ThemePreviewController extends Controller
 {
-    public function __invoke(Request $request, ThemeServiceContract $themes, string $slug, string $template): HttpResponse
+    public function __construct(private readonly ThemeServiceContract $themes) {}
+
+    /**
+     * Previews the saved state of any installed theme, from the homepage.
+     */
+    public function show(Request $request, string $slug): RedirectResponse
     {
-        $theme = $themes->findOrFail($slug);
+        $this->themes->findOrFail($slug);
 
-        abort_unless($theme->provides($template), HttpResponse::HTTP_NOT_FOUND);
+        $request->session()->put(PublicThemeView::PREVIEW_SESSION_KEY, ['slug' => $slug, 'sources' => []]);
 
-        Inertia::setRootView('public');
-
-        $locale = app()->getLocale();
-
-        $response = Inertia::render("theme/{$theme->slug}/{$template}", [
-            'page' => [
-                'locale' => $locale,
-                'title' => __('theme.preview.title'),
-                'subtitle' => __('theme.preview.subtitle'),
-                'path' => 'preview',
-                'layout' => null,
-                'seo' => Arr::except(app(SeoMetaResolver::class)->fallback(__('theme.preview.title')), 'canonical_url'),
-                'canonical_url' => null,
-                'alternates' => [],
-                'og_locale' => PublicPageResource::ogLocaleFor($locale),
-            ],
-            ...$this->sampleContent($template, $locale),
-            'theme' => ['tokens' => $themes->tokensFor($theme)],
-        ])->toResponse($request);
-
-        $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
-        $response->headers->set('Cache-Control', 'no-store, private');
-
-        return $response;
+        return redirect()->route('home');
     }
 
     /**
-     * Sample content in the props shape each template receives. The blog templates get a post list or one post.
-     *
-     * @return array<string, mixed>
+     * Previews the editor's unsaved body of one source. A content block sends the body of every locale. The editor
+     * opens the returned address in a new tab.
      */
-    private function sampleContent(string $template, string $locale): array
+    public function source(ThemePreviewRequest $request, string $slug, string $type, string $name): JsonResponse
     {
-        $body = '<p>'.e(__('theme.preview.body')).'</p>';
-        $date = LocalDateFormatter::date(LocalDateFormatter::now());
-        $post = fn (int $number): array => [
-            'title' => __('theme.preview.post', ['number' => $number]),
-            'subtitle' => null,
-            'excerpt' => __('theme.preview.excerpt'),
-            'url' => "/{$locale}/preview/post-{$number}",
-            'cover' => null,
-            'published_at' => $date,
-            'author_name' => __('theme.preview.author'),
-        ];
+        $this->themes->findOrFail($slug);
 
-        return match ($template) {
-            'blog.index' => [
-                'posts' => [$post(1), $post(2)],
-                'pagination' => [
-                    'current_page' => 1,
-                    'last_page' => 2,
-                    'previous_url' => null,
-                    'next_url' => "/{$locale}/preview?page=2",
-                    'label' => __('blog.public.page_of', ['number' => 1, 'total' => 2]),
-                ],
-                'labels' => PublicBlogProps::labels(),
-            ],
-            'blog.post' => [
-                'post' => [
-                    ...Arr::except($post(1), 'author_name'),
-                    'view_count' => 12,
-                    'views_label' => trans_choice('blog.public.views', 12, ['count' => 12]),
-                    'author' => ['name' => __('theme.preview.author'), 'bio' => __('theme.preview.bio'), 'avatar' => null],
-                    'series' => [
-                        'title' => __('theme.preview.series'),
-                        'label' => __('blog.public.part_of', ['number' => 1, 'total' => 2]),
-                        'parts' => [
-                            ['title' => __('theme.preview.post', ['number' => 1]), 'url' => "/{$locale}/preview/post-1", 'current' => true],
-                            ['title' => __('theme.preview.post', ['number' => 2]), 'url' => "/{$locale}/preview/post-2", 'current' => false],
-                        ],
-                    ],
-                    'categories' => [['name' => __('blog.public.categories'), 'url' => "/{$locale}/preview/category"]],
-                    'tags' => [['name' => __('blog.public.tags'), 'url' => "/{$locale}/preview/tag"]],
-                    'related' => [$post(2), $post(3)],
-                    'previous' => null,
-                    'next' => ['title' => __('theme.preview.post', ['number' => 2]), 'url' => "/{$locale}/preview/post-2"],
-                ],
-                'body' => $body,
-                'labels' => PublicBlogProps::labels(),
-            ],
-            default => [
-                'body' => $body,
-                'children' => [
-                    ['title' => __('theme.preview.child', ['number' => 1]), 'url' => "/{$locale}/preview/child-1"],
-                    ['title' => __('theme.preview.child', ['number' => 2]), 'url' => "/{$locale}/preview/child-2"],
-                ],
-            ],
-        };
+        $payload = $request->validated();
+        $bodies = $type === ThemeSourceTypeEnum::Content->value ? $payload['bodies'] : ['' => $payload['body'] ?? ''];
+        $sources = [];
+
+        foreach ($bodies as $locale => $body) {
+            $sources[] = ['type' => $type, 'name' => $name, 'locale' => $locale === '' ? null : (string) $locale, 'body' => (string) $body];
+        }
+
+        $request->session()->put(PublicThemeView::PREVIEW_SESSION_KEY, ['slug' => $slug, 'sources' => $sources]);
+
+        return response()->json(['url' => $payload['url']]);
+    }
+
+    /**
+     * Ends the preview and shows the same page with the active theme.
+     */
+    public function exit(Request $request): RedirectResponse
+    {
+        $request->session()->forget(PublicThemeView::PREVIEW_SESSION_KEY);
+
+        return redirect()->back(fallback: route('home'));
     }
 }

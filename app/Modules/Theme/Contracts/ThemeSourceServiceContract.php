@@ -91,4 +91,12 @@ interface ThemeSourceServiceContract
      * @return list<string>
      */
     public function usedBy(ThemeSource $source): array;
+
+    /**
+     * The public pages the editor offers to preview a source on, in one locale: the homepage, the blog, the latest
+     * post, a missing page and every live page by title.
+     *
+     * @return list<array{key: string, label: string, url: string}>
+     */
+    public function previewPages(string $locale): array;
 }
