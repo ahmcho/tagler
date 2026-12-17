@@ -538,6 +538,8 @@ return [
         'edit_sources' => 'Mənbələri redaktə et',
         'activate_title' => 'Mövzunu aktivləşdir',
         'activate_description' => '":name" ictimai saytın mövzusu olsun? Ana səhifə dərhal dəyişəcək.',
+        'delete_title' => 'Mövzunu sil',
+        'delete_description' => '":name" bütün mənbələri, versiyaları və mətnləri ilə silinsin? Bunu geri qaytarmaq olmaz.',
         'import' => 'Mövzunu idxal et',
         'import_file' => 'mövzu zip faylı',
         'importing' => 'İdxal edilir…',

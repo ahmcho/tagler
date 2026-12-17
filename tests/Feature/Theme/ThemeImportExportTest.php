@@ -7,6 +7,7 @@ use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
 use Tagler\Modules\Auth\Models\Role;
 use Tagler\Modules\Theme\Models\Theme;
 use Tagler\Modules\Theme\Models\ThemeRevision;
+use Tagler\Modules\Theme\Models\ThemeSource;
 use Tagler\Modules\Theme\Models\ThemeSourceRevision;
 use Tagler\Modules\Translation\Models\Translation;
 use Tests\Support\ThemeFixtures;
@@ -143,6 +144,27 @@ test('a duplicate needs a free, valid slug', function (string $slug): void {
         ->assertSessionHasErrors('slug');
 })->with(['taken' => 'default', 'invalid' => 'Bad Slug', 'reserved' => 'errors']);
 
+test('a delete removes an inactive theme with its sources and strings', function (): void {
+    $this->actingAs($this->admin)
+        ->delete(route('themes.destroy', 'default'))
+        ->assertRedirect(route('themes.index'))
+        ->assertSessionHasNoErrors();
+
+    expect(Theme::query()->where('slug', 'default')->exists())->toBeFalse()
+        ->and(ThemeSource::query()->where('theme_id', $this->theme->id)->exists())->toBeFalse()
+        ->and(Translation::query()->where('group', 'theme')->where('key', 'like', 'default.%')->exists())->toBeFalse();
+});
+
+test('the active theme cannot be deleted', function (): void {
+    ThemeFixtures::activateDefault();
+
+    $this->actingAs($this->admin)
+        ->delete(route('themes.destroy', 'default'))
+        ->assertSessionHasErrors('delete');
+
+    expect(Theme::query()->where('slug', 'default')->exists())->toBeTrue();
+});
+
 test('each action needs its own permission', function (string $method, string $route, array $parameters): void {
     $role = Role::create(['name' => 'Viewer', 'guard_name' => 'web']);
     $role->givePermissionTo('themes.index');
@@ -154,6 +176,7 @@ test('each action needs its own permission', function (string $method, string $r
     'import' => ['post', 'themes.import', []],
     'export' => ['get', 'themes.export', ['default']],
     'duplicate' => ['post', 'themes.duplicate', ['default']],
+    'delete' => ['delete', 'themes.destroy', ['default']],
     'restore a theme revision' => ['post', 'themes.revisions.restore', ['default', 1]],
 ]);
 

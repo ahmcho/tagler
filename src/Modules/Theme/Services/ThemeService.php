@@ -226,6 +226,28 @@ class ThemeService implements ThemeServiceContract
         return $theme;
     }
 
+    public function delete(string $slug, ?int $userId = null): void
+    {
+        $theme = $this->modelOrFail($slug);
+
+        if ($theme->is_active) {
+            throw ValidationException::withMessages([
+                'delete' => __('theme.errors.delete_active', ['name' => $theme->name]),
+            ]);
+        }
+
+        DB::transaction(function () use ($theme, $userId): void {
+            foreach ($this->themeStrings($theme) as $row) {
+                $this->translations->deleteById($row);
+            }
+
+            $this->audit->log($theme, ThemeAuditEventEnum::Deleted, $userId);
+            $this->themes->deleteById($theme);
+        });
+
+        $this->registry->forget();
+    }
+
     public function activate(string $slug, ?int $userId = null): ThemeManifest
     {
         $theme = $this->themes->findBySlug($slug);

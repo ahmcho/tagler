@@ -14,6 +14,7 @@ return [
         'extension_changed' => 'Keep the extension ".:extension".',
         'import_exists' => 'A theme with the slug ":slug" exists already.',
         'import_invalid' => 'The theme cannot be imported: :reason',
+        'delete_active' => 'The theme ":name" is active. Activate another theme before you delete it.',
     ],
     'package' => [
         'manifest_invalid' => 'theme.json is invalid: :reason',
@@ -48,6 +49,7 @@ return [
         'imported' => 'Imported the theme ":name".',
         'duplicated' => 'Created the theme ":name".',
         'theme_restored' => 'The theme was restored. The state before the restore is kept as a new revision.',
+        'deleted' => 'Deleted the theme ":name".',
     ],
     'preview' => [
         'label' => 'Theme preview',

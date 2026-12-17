@@ -131,6 +131,14 @@ class ThemeController extends Controller
         return redirect()->route('themes.index')->with('status', __('theme.messages.activated', ['name' => $theme->name]));
     }
 
+    public function destroy(string $slug, Request $request): RedirectResponse
+    {
+        $name = $this->themes->findOrFail($slug)->name;
+        $this->themes->delete($slug, $request->user()?->id);
+
+        return redirect()->route('themes.index')->with('status', __('theme.messages.deleted', ['name' => $name]));
+    }
+
     public function import(ThemeImportRequest $request): RedirectResponse
     {
         $theme = $this->themes->import($request->file('file')->getRealPath(), $request->boolean('replace'), $request->user()?->id);

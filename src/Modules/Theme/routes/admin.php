@@ -41,6 +41,11 @@ Route::prefix('admin')->middleware(['auth', 'verified'])->group(function (): voi
         ->middleware('can:themes.update')
         ->name('themes.update');
 
+    Route::delete('themes/{slug}', [ThemeController::class, 'destroy'])
+        ->where('slug', '[a-z][a-z0-9-]{1,39}')
+        ->middleware('can:themes.delete')
+        ->name('themes.destroy');
+
     Route::get('themes/{slug}/settings', [ThemeController::class, 'settings'])
         ->where('slug', '[a-z][a-z0-9-]{1,39}')
         ->middleware('can:themes.update')

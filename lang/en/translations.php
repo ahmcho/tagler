@@ -538,6 +538,8 @@ return [
         'edit_sources' => 'Edit sources',
         'activate_title' => 'Activate theme',
         'activate_description' => 'Make ":name" the theme of the public site? The homepage changes at once.',
+        'delete_title' => 'Delete theme',
+        'delete_description' => 'Delete ":name" with all its sources, revisions and strings? You cannot undo this.',
         'import' => 'Import theme',
         'import_file' => 'theme zip file',
         'importing' => 'Importing…',

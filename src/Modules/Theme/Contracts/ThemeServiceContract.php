@@ -67,6 +67,12 @@ interface ThemeServiceContract
     public function duplicate(string $slug, string $newSlug, string $newName, ?int $userId = null): Theme;
 
     /**
+     * Deletes an inactive theme with its sources, revisions and strings, and records who did it. Throws a validation
+     * error on `delete` for the active theme.
+     */
+    public function delete(string $slug, ?int $userId = null): void;
+
+    /**
      * Makes a theme the active one and records who did it. Throws a validation error for an unknown slug.
      */
     public function activate(string $slug, ?int $userId = null): ThemeManifest;

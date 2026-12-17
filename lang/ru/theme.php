@@ -14,6 +14,7 @@ return [
         'extension_changed' => 'Сохраните расширение ".:extension".',
         'import_exists' => 'Тема с идентификатором ":slug" уже есть.',
         'import_invalid' => 'Не удалось импортировать тему: :reason',
+        'delete_active' => 'Тема ":name" активна. Активируйте другую тему, прежде чем удалить её.',
     ],
     'package' => [
         'manifest_invalid' => 'theme.json содержит ошибку: :reason',
@@ -48,6 +49,7 @@ return [
         'imported' => 'Тема ":name" импортирована.',
         'duplicated' => 'Тема ":name" создана.',
         'theme_restored' => 'Тема восстановлена. Состояние до восстановления сохранено как новая ревизия.',
+        'deleted' => 'Тема ":name" удалена.',
     ],
     'preview' => [
         'label' => 'Предпросмотр темы',

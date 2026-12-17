@@ -11,7 +11,7 @@ use Tests\Support\ThemeFixtures;
 test('the seeder creates the theme permissions and gives them to the Admin role', function (): void {
     $this->seed(RolesAndPermissionsSeeder::class);
 
-    $names = ['themes.layouts', 'themes.partials', 'themes.templates', 'themes.content', 'themes.assets', 'themes.import', 'themes.export', 'themes.duplicate'];
+    $names = ['themes.layouts', 'themes.partials', 'themes.templates', 'themes.content', 'themes.assets', 'themes.import', 'themes.export', 'themes.duplicate', 'themes.delete'];
     $admin = Role::query()->where('name', config('modules.auth.admin_role_name'))->firstOrFail();
 
     expect(Permission::query()->whereIn('name', $names)->count())->toBe(count($names))

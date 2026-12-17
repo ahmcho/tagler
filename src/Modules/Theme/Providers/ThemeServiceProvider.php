@@ -102,6 +102,7 @@ class ThemeServiceProvider extends ModuleServiceProvider
             'themes.import' => 'themes.import',
             'themes.export' => 'themes.export',
             'themes.duplicate' => 'themes.duplicate',
+            'themes.delete' => 'themes.delete',
         ]);
     }
 
@@ -128,6 +129,7 @@ class ThemeServiceProvider extends ModuleServiceProvider
             ['name' => 'themes.import', 'description' => 'Import a theme package'],
             ['name' => 'themes.export', 'description' => 'Export a theme package'],
             ['name' => 'themes.duplicate', 'description' => 'Duplicate a theme'],
+            ['name' => 'themes.delete', 'description' => 'Delete an inactive theme'],
         ]);
     }
 }

@@ -1,4 +1,4 @@
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import {
     Check,
     Copy,
@@ -7,18 +7,26 @@ import {
     FileCode,
     Palette,
     Settings2,
+    Trash2,
 } from 'lucide-react';
 import { useState } from 'react';
 import type { DataTableColumn } from '@/components/data-table';
 import { ResourceIndexContent } from '@/components/resource/resource-index-content';
 import { ResourcePage } from '@/components/resource/resource-page';
 import type { ResourceRowAction } from '@/components/resource/types';
+import {
+    Alert,
+    AlertContent,
+    AlertIndicator,
+    AlertTitle,
+} from '@/components/tailgrids/core/alert';
 import { Badge } from '@/components/tailgrids/core/badge';
 import { useAbility } from '@/hooks/use-ability';
 import { translate, useTranslations } from '@/hooks/use-translations';
 import type { TranslateFn, Translations } from '@/hooks/use-translations';
 import {
     activate,
+    destroy,
     exportMethod,
     index,
     preview,
@@ -158,10 +166,35 @@ function duplicateAction(
     };
 }
 
+function deleteAction(t: TranslateFn): ResourceRowAction<ThemeRecord> {
+    return {
+        key: 'delete',
+        label: t('common.delete'),
+        icon: <Trash2 className="size-4" />,
+        tone: 'danger',
+        confirm: {
+            title: t('themes.delete_title'),
+            description: (target) =>
+                t('themes.delete_description', { name: target.name }),
+            confirmLabel: t('common.delete'),
+            icon: <Trash2 />,
+            tone: 'danger',
+        },
+        onAction: (target, { onFinish }) =>
+            router.delete(destroy.url(target.slug), {
+                preserveScroll: true,
+                onFinish,
+            }),
+    };
+}
+
 export default function Index({ themes }: Props) {
     const ability = useAbility();
     const t = useTranslations();
     const [duplicating, setDuplicating] = useState<ThemeRecord | null>(null);
+    const deleteError = usePage<{
+        errors: Record<string, string | undefined>;
+    }>().props.errors.delete;
     const sourceType = [
         'layout',
         'partial',
@@ -177,6 +210,14 @@ export default function Index({ themes }: Props) {
             title={t('themes.title')}
             actions={ability('themes.import') ? <ThemeImportButton /> : null}
         >
+            {deleteError && (
+                <Alert status="error" className="max-w-none">
+                    <AlertIndicator />
+                    <AlertContent>
+                        <AlertTitle>{deleteError}</AlertTitle>
+                    </AlertContent>
+                </Alert>
+            )}
             <ResourceIndexContent<ThemeRecord>
                 caption={t('themes.title')}
                 indexUrl={index.url()}
@@ -201,6 +242,9 @@ export default function Index({ themes }: Props) {
                     ...(ability('themes.export') ? [exportAction(t)] : []),
                     ...(ability('themes.duplicate')
                         ? [duplicateAction(t, setDuplicating)]
+                        : []),
+                    ...(ability('themes.delete') && !theme.active
+                        ? [deleteAction(t)]
                         : []),
                 ]}
             />

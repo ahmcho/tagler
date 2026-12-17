@@ -14,6 +14,7 @@ return [
         'extension_changed' => '".:extension" uzantısını saxlayın.',
         'import_exists' => '":slug" identifikatorlu mövzu artıq var.',
         'import_invalid' => 'Mövzunu idxal etmək olmur: :reason',
+        'delete_active' => '":name" mövzusu aktivdir. Onu silməzdən əvvəl başqa mövzunu aktiv edin.',
     ],
     'package' => [
         'manifest_invalid' => 'theme.json yanlışdır: :reason',
@@ -48,6 +49,7 @@ return [
         'imported' => '":name" mövzusu idxal edildi.',
         'duplicated' => '":name" mövzusu yaradıldı.',
         'theme_restored' => 'Mövzu bərpa edildi. Bərpadan əvvəlki vəziyyət yeni versiya kimi saxlanıldı.',
+        'deleted' => '":name" mövzusu silindi.',
     ],
     'preview' => [
         'label' => 'Mövzu önizləməsi',
