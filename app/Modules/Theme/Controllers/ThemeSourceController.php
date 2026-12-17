@@ -47,7 +47,7 @@ class ThemeSourceController extends Controller
             'type' => $sourceType->value,
             'types' => collect(ThemeSourceTypeEnum::cases())
                 ->filter(fn (ThemeSourceTypeEnum $case): bool => (bool) $request->user()?->can($case->permission()))
-                ->map(fn (ThemeSourceTypeEnum $case): string => $case->value)
+                ->map(fn (ThemeSourceTypeEnum $case): array => ['value' => $case->value, 'icon' => $case->icon()])
                 ->values()
                 ->all(),
             'names' => $names,

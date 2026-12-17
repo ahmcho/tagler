@@ -4,6 +4,7 @@ import { Fragment, useState } from 'react';
 import type { FormEvent } from 'react';
 import { CodeEditor } from '@/components/code-editor';
 import type { CodeEditorMode } from '@/components/code-editor';
+import { NamedIcon } from '@/components/named-icon';
 import { ResourceConfirmDialog } from '@/components/resource/resource-confirm-dialog';
 import type { PendingConfirm } from '@/components/resource/resource-confirm-dialog';
 import { ResourcePage } from '@/components/resource/resource-page';
@@ -17,17 +18,11 @@ import {
     CardTitle,
 } from '@/components/tailgrids/core/card';
 import {
-    FieldDescription,
-    FieldLabel,
-} from '@/components/tailgrids/core/field';
-import { Input } from '@/components/tailgrids/core/input';
-import {
     TabContent,
     TabList,
     TabRoot,
     TabTrigger,
 } from '@/components/tailgrids/core/tabs';
-import { TextField } from '@/components/tailgrids/core/text-field';
 import { translate, useTranslations } from '@/hooks/use-translations';
 import type { TranslateFn, Translations } from '@/hooks/use-translations';
 import type { ContentLocaleOption } from '@/modules/pages/components/content-form-fields';
@@ -60,7 +55,7 @@ type SourceFile = {
 type Props = {
     theme: { slug: string; name: string };
     type: SourceType;
-    types: SourceType[];
+    types: { value: SourceType; icon: string }[];
     names: string[];
     source_name: string | null;
     can_create: boolean;
@@ -105,9 +100,8 @@ export default function Sources({
     files,
 }: Props) {
     const t = useTranslations();
-    const [newName, setNewName] = useState('');
     const [nameDialog, setNameDialog] = useState<{
-        action: 'rename' | 'duplicate';
+        action: 'new' | 'rename' | 'duplicate';
         name: string;
     } | null>(null);
     const [pending, setPending] = useState<PendingConfirm | null>(null);
@@ -146,9 +140,8 @@ export default function Sources({
                 nextName ? { query: { name: nextName } } : undefined,
             ),
         );
-    const newNameIsValid = (
-        type === 'asset' ? ASSET_NAME_PATTERN : NAME_PATTERN
-    ).test(newName);
+    const isNameValid = (value: string) =>
+        (type === 'asset' ? ASSET_NAME_PATTERN : NAME_PATTERN).test(value);
     // A name opened with New is not stored until its first save. It shows in the list so the admin sees it.
     const listedNames =
         name === null || names.includes(name) ? names : [...names, name].sort();
@@ -158,19 +151,32 @@ export default function Sources({
             <div className="flex flex-wrap gap-2">
                 {types.map((option) => (
                     <Button
-                        key={option}
-                        appearance={option === type ? 'fill' : 'outline'}
-                        onPress={() => visit(option)}
+                        key={option.value}
+                        appearance={option.value === type ? 'fill' : 'outline'}
+                        onPress={() => visit(option.value)}
                     >
-                        {typeLabel(t, option)}
+                        <NamedIcon name={option.icon} className="size-4" />
+                        {typeLabel(t, option.value)}
                     </Button>
                 ))}
             </div>
 
             <div className="mt-6 grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
                 <Card className="md:min-w-0">
-                    <CardHeader>
+                    <CardHeader className="flex flex-row items-center justify-between gap-2">
                         <CardTitle>{typeLabel(t, type)}</CardTitle>
+                        {can_create && (
+                            <Button
+                                appearance="outline"
+                                className="shrink-0"
+                                onPress={() =>
+                                    setNameDialog({ action: 'new', name: '' })
+                                }
+                            >
+                                <Plus className="size-4" />
+                                {t('common.new')}
+                            </Button>
+                        )}
                     </CardHeader>
                     <CardContent className="flex flex-col gap-1">
                         {listedNames.length === 0 && (
@@ -219,43 +225,6 @@ export default function Sources({
                                 <Fragment key={option}>{row}</Fragment>
                             );
                         })}
-                        {can_create && (
-                            <form
-                                noValidate
-                                className="mt-4 flex min-w-0 flex-col gap-2"
-                                onSubmit={(event) => {
-                                    event.preventDefault();
-
-                                    if (newNameIsValid) {
-                                        visit(type, newName);
-                                    }
-                                }}
-                            >
-                                <TextField
-                                    value={newName}
-                                    onChange={setNewName}
-                                    className="flex flex-col gap-1.5"
-                                >
-                                    <FieldLabel>
-                                        {t('themes.new_name')}
-                                    </FieldLabel>
-                                    <Input className="w-full" />
-                                    <FieldDescription>
-                                        {type === 'asset'
-                                            ? t('themes.asset_name_hint')
-                                            : t('common.slug_hint')}
-                                    </FieldDescription>
-                                </TextField>
-                                <Button
-                                    type="submit"
-                                    appearance="outline"
-                                    disabled={!newNameIsValid}
-                                >
-                                    <Plus className="size-4" />
-                                    {t('common.new')}
-                                </Button>
-                            </form>
-                        )}
                     </CardContent>
                 </Card>
 
@@ -286,34 +255,65 @@ export default function Sources({
             {nameDialog && (
                 <SourceNameDialog
                     title={
-                        nameDialog.action === 'rename'
-                            ? t('themes.rename_title', {
-                                  source: `${type}/${nameDialog.name}`,
+                        nameDialog.action === 'new'
+                            ? t('themes.new_title', {
+                                  type: typeLabel(t, type),
                               })
-                            : t('themes.duplicate_title', {
+                            : t(`themes.${nameDialog.action}_title`, {
                                   source: `${type}/${nameDialog.name}`,
                               })
                     }
                     submitLabel={
-                        nameDialog.action === 'rename'
-                            ? t('common.rename')
-                            : t('common.duplicate')
+                        {
+                            new: t('common.ok'),
+                            rename: t('common.rename'),
+                            duplicate: t('common.duplicate'),
+                        }[nameDialog.action]
                     }
                     initialName={
-                        nameDialog.action === 'rename'
-                            ? nameDialog.name
-                            : copyName(nameDialog.name)
+                        nameDialog.action === 'duplicate'
+                            ? copyName(nameDialog.name)
+                            : nameDialog.name
                     }
-                    url={(nameDialog.action === 'rename'
-                        ? rename
-                        : duplicate
-                    ).url({ slug: theme.slug, type, name: nameDialog.name })}
-                    method={nameDialog.action === 'rename' ? 'put' : 'post'}
                     hint={
                         type === 'asset'
                             ? t('themes.asset_name_hint')
                             : t('common.slug_hint')
                     }
+                    isValid={isNameValid}
+                    onSubmit={(newName, options) => {
+                        if (nameDialog.action === 'new') {
+                            router.visit(
+                                index.url(
+                                    { slug: theme.slug, type },
+                                    { query: { name: newName } },
+                                ),
+                                options,
+                            );
+
+                            return;
+                        }
+
+                        const route = {
+                            slug: theme.slug,
+                            type,
+                            name: nameDialog.name,
+                        };
+
+                        if (nameDialog.action === 'rename') {
+                            router.put(
+                                rename.url(route),
+                                { new_name: newName },
+                                options,
+                            );
+                        } else {
+                            router.post(
+                                duplicate.url(route),
+                                { new_name: newName },
+                                options,
+                            );
+                        }
+                    }}
                     onClose={() => setNameDialog(null)}
                 />
             )}

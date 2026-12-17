@@ -28,6 +28,20 @@ enum ThemeSourceTypeEnum: string
     }
 
     /**
+     * The lucide icon drawn before this type's tab. `NamedIcon` must know the name.
+     */
+    public function icon(): string
+    {
+        return match ($this) {
+            self::Layout => 'layout-template',
+            self::Partial => 'puzzle',
+            self::Template => 'file-code',
+            self::Content => 'file-text',
+            self::Asset => 'brush',
+        };
+    }
+
+    /**
      * Layouts, partials and templates are Twig. Content blocks are HTML; assets are CSS or JS.
      */
     public function isTwig(): bool

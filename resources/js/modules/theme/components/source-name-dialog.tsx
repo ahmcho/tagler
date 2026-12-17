@@ -1,4 +1,3 @@
-import { router } from '@inertiajs/react';
 import { Save } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/tailgrids/core/button';
@@ -18,24 +17,34 @@ import { Input } from '@/components/tailgrids/core/input';
 import { TextField } from '@/components/tailgrids/core/text-field';
 import { useTranslations } from '@/hooks/use-translations';
 
+/** The visit callbacks the dialog hands to `onSubmit`. */
+export type SourceNameVisit = {
+    preserveScroll: true;
+    onSuccess: () => void;
+    onError: (errors: Record<string, string>) => void;
+    onFinish: () => void;
+};
+
 type Props = {
     title: string;
     submitLabel: string;
     initialName: string;
-    url: string;
-    method: 'put' | 'post';
     hint: string;
+    /** OK stays disabled while this is false. The server still checks the name. */
+    isValid: (name: string) => boolean;
+    /** Starts the visit. Pass `visit` on so a `new_name` error shows under the field and a success closes the dialog. */
+    onSubmit: (name: string, visit: SourceNameVisit) => void;
     onClose: () => void;
 };
 
-/** Asks for a new source name and sends it as `new_name`. A server error, such as a taken name, shows under the field. */
+/** Asks for a source name. A server error, such as a taken name, shows under the field. */
 export function SourceNameDialog({
     title,
     submitLabel,
     initialName,
-    url,
-    method,
     hint,
+    isValid,
+    onSubmit,
     onClose,
 }: Props) {
     const t = useTranslations();
@@ -52,19 +61,19 @@ export function SourceNameDialog({
                 noValidate
                 onSubmit={(event) => {
                     event.preventDefault();
+
+                    if (!isValid(name.trim())) {
+                        return;
+                    }
+
                     setBusy(true);
                     setError(null);
-                    router[method](
-                        url,
-                        { new_name: name.trim() },
-                        {
-                            preserveScroll: true,
-                            onSuccess: onClose,
-                            onError: (errors) =>
-                                setError(errors.new_name ?? null),
-                            onFinish: () => setBusy(false),
-                        },
-                    );
+                    onSubmit(name.trim(), {
+                        preserveScroll: true,
+                        onSuccess: onClose,
+                        onError: (errors) => setError(errors.new_name ?? null),
+                        onFinish: () => setBusy(false),
+                    });
                 }}
             >
                 <DialogBody>
@@ -93,7 +102,7 @@ export function SourceNameDialog({
                     <Button
                         variant="primary"
                         type="submit"
-                        disabled={busy || name.trim() === ''}
+                        disabled={busy || !isValid(name.trim())}
                     >
                         <Save className="size-4" />
                         {submitLabel}

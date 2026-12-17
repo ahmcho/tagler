@@ -43,7 +43,7 @@ test('each source type needs its own permission', function (string $type, string
     $this->actingAs(sourceEditor([$permission]))
         ->get(route('themes.sources.index', ['slug' => 'default', 'type' => $type]))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('themes/sources')->where('types', [$type]));
+        ->assertInertia(fn (Assert $page) => $page->component('themes/sources')->where('types', [['value' => $type, 'icon' => ThemeSourceTypeEnum::from($type)->icon()]]));
 })->with([
     ['layout', 'themes.layouts'],
     ['partial', 'themes.partials'],
