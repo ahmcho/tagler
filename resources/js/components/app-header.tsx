@@ -7,6 +7,7 @@ import {
     Settings,
     Sun,
 } from 'lucide-react';
+import { LocaleSwitcher } from '@/components/locale-switcher';
 import { Button } from '@/components/tailgrids/core/button';
 import {
     DropdownMenu,
@@ -50,6 +51,8 @@ export function AppHeader() {
                     <Moon size={20} className="dark:hidden" />
                     <Sun size={20} className="hidden dark:block" />
                 </Button>
+
+                <LocaleSwitcher />
 
                 <DropdownMenu>
                     <DropdownMenuTrigger

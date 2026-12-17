@@ -150,6 +150,7 @@ return [
         'open_calendar' => 'Təqvimi aç',
         'toggle_dark_mode' => 'Qaranlıq rejimi dəyiş',
         'account_menu' => 'Hesab menyusu',
+        'language' => 'Dil',
     ],
 
     'translations' => [

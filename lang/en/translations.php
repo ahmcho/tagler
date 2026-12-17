@@ -150,6 +150,7 @@ return [
         'open_calendar' => 'Open calendar',
         'toggle_dark_mode' => 'Toggle dark mode',
         'account_menu' => 'Account menu',
+        'language' => 'Language',
     ],
 
     'translations' => [

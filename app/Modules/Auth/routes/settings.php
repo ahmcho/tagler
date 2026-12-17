@@ -1,9 +1,13 @@
 <?php
 
+use App\Modules\Auth\Controllers\LocaleController;
 use App\Modules\Auth\Controllers\ProfileController;
 use App\Modules\Auth\Controllers\SecurityController;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Route;
+
+// Guests can switch too, so the login pages follow the choice.
+Route::put('admin/locale', [LocaleController::class, 'update'])->name('locale.update');
 
 Route::prefix('admin')->middleware(['auth'])->group(function (): void {
     Route::get('settings', fn (): RedirectResponse => redirect()->route('profile.edit'));

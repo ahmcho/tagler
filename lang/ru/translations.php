@@ -150,6 +150,7 @@ return [
         'open_calendar' => 'Открыть календарь',
         'toggle_dark_mode' => 'Переключить тёмную тему',
         'account_menu' => 'Меню аккаунта',
+        'language' => 'Язык',
     ],
 
     'translations' => [
