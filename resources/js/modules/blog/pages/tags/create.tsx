@@ -1,7 +1,8 @@
 import { useForm } from '@inertiajs/react';
 import { Tags } from 'lucide-react';
 import { ResourceCreateContent } from '@/components/resource/resource-create-content';
-import { useTranslations } from '@/hooks/use-translations';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import { TagFields } from '@/modules/blog/components/tag-fields';
 import type {
     TagFormData,
@@ -21,7 +22,7 @@ export default function Create({
 
     return (
         <ResourceCreateContent
-            pageTitle="New tag"
+            pageTitle={t('tags.new')}
             model={model}
             form={form}
             storeUrl={store.url()}
@@ -38,9 +39,16 @@ export default function Create({
     );
 }
 
-Create.layout = {
+Create.layout = (page: { translations: Translations }) => ({
     breadcrumbs: [
-        { title: 'Tags', href: index.url(), icon: <Tags /> },
-        { title: 'New tag', href: create.url() },
+        {
+            title: translate(page.translations, 'tags.title'),
+            href: index.url(),
+            icon: <Tags />,
+        },
+        {
+            title: translate(page.translations, 'tags.new'),
+            href: create.url(),
+        },
     ],
-};
+});

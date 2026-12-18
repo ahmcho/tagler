@@ -1,7 +1,8 @@
 import { useForm } from '@inertiajs/react';
 import { Folder } from 'lucide-react';
 import { ResourceEditContent } from '@/components/resource/resource-edit-content';
-import { useTranslations } from '@/hooks/use-translations';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import { CategoryFields } from '@/modules/blog/components/category-fields';
 import type {
     CategoryFormData,
@@ -24,7 +25,7 @@ export default function Edit(props: Props) {
 
     return (
         <ResourceEditContent
-            pageTitle={`Edit category ${nameOf(props)}`}
+            pageTitle={t('categories.edit_named', { name: nameOf(props) })}
             model={model}
             form={form}
             storeUrl={null}
@@ -41,11 +42,17 @@ export default function Edit(props: Props) {
     );
 }
 
-Edit.layout = (props: Props) => ({
+Edit.layout = (props: Props & { translations: Translations }) => ({
     breadcrumbs: [
-        { title: 'Categories', href: index.url(), icon: <Folder /> },
         {
-            title: `Edit category ${nameOf(props)}`,
+            title: translate(props.translations, 'categories.title'),
+            href: index.url(),
+            icon: <Folder />,
+        },
+        {
+            title: translate(props.translations, 'categories.edit_named', {
+                name: nameOf(props),
+            }),
             href: edit.url(props.model.id),
         },
     ],

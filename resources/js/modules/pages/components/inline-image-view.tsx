@@ -7,15 +7,17 @@ import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
 
 import { Button } from '@/components/tailgrids/core/button';
+import { useTranslations } from '@/hooks/use-translations';
 import { cn } from '@/utils/cn';
 
 import type { InlineImagePosition } from './inline-image-node';
 import { maxWidthForPosition, widthFromDrag } from './inline-image-width';
 
+/** Positions with the translation keys of their labels. */
 const POSITION_OPTIONS: [InlineImagePosition, string][] = [
-    ['left', 'Left'],
-    ['right', 'Right'],
-    ['full', 'Full width'],
+    ['left', 'pages.editor.position_left'],
+    ['right', 'pages.editor.position_right'],
+    ['full', 'pages.editor.position_full'],
 ];
 
 const POSITION_CLASSES: Record<InlineImagePosition, string> = {
@@ -57,6 +59,7 @@ export function InlineImageView({
     onCommitWidth,
     onCommitPosition,
 }: InlineImageViewProps) {
+    const t = useTranslations();
     const [editor] = useLexicalComposerContext();
     const isEditable = useLexicalEditable();
     const [isSelected, setSelected] = useLexicalNodeSelection(nodeKey);
@@ -169,7 +172,7 @@ export function InlineImageView({
                                 editor.update(() => onCommitPosition(value))
                             }
                         >
-                            {label}
+                            {t(label)}
                         </Button>
                     ))}
                 </div>
@@ -188,7 +191,7 @@ export function InlineImageView({
             )}
             {showControls && (
                 <span
-                    title="Drag to resize"
+                    title={t('pages.editor.drag_to_resize')}
                     onPointerDown={handlePointerDown}
                     onPointerMove={handlePointerMove}
                     onPointerUp={handlePointerEnd}

@@ -11,6 +11,8 @@ import {
 } from '@/components/tailgrids/core/alert';
 import { Button } from '@/components/tailgrids/core/button';
 import { useAbility } from '@/hooks/use-ability';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { TranslateFn, Translations } from '@/hooks/use-translations';
 import { LocaleFlag } from '@/modules/pages/components/locale-flag';
 import type {
     PageLocaleOption,
@@ -46,23 +48,24 @@ type Props = {
 
 function createColumns(
     localeByCode: Map<string, PageLocaleOption>,
+    t: TranslateFn,
 ): DataTableColumn<PageRecord>[] {
     return [
         {
             key: 'title',
-            header: 'Title',
+            header: t('common.title'),
             accessor: 'title',
             sortable: true,
         },
         {
             key: 'path',
-            header: 'Path',
+            header: t('common.path'),
             cell: (page) =>
                 page.is_homepage ? '/' : page.path ? `/${page.path}` : '',
         },
         {
             key: 'locales',
-            header: 'Languages',
+            header: t('common.languages'),
             cell: (page) => (
                 <span className="inline-flex items-center gap-2">
                     {page.locales.map((code) => {
@@ -81,22 +84,22 @@ function createColumns(
         },
         {
             key: 'status',
-            header: 'Status',
+            header: t('common.status'),
             cell: (page) => <PageStatusBadge status={page.status} />,
         },
         {
             key: 'live',
-            header: 'Live',
-            cell: (page) => (page.is_live ? 'Yes' : 'No'),
+            header: t('common.live'),
+            cell: (page) => (page.is_live ? t('common.yes') : t('common.no')),
         },
         {
             key: 'homepage',
-            header: 'Homepage',
-            cell: (page) => (page.is_homepage ? 'Yes' : ''),
+            header: t('pages.homepage'),
+            cell: (page) => (page.is_homepage ? t('common.yes') : ''),
         },
         {
             key: 'updated_at',
-            header: 'Updated',
+            header: t('common.updated'),
             cell: (page) => page.updated_at,
             sortable: true,
         },
@@ -106,17 +109,17 @@ function createColumns(
 /** Errors from row actions (delete, homepage) that the server returns as validation keys. */
 const ACTION_ERROR_KEYS = ['delete', 'is_homepage'];
 
-const YES_NO_OPTIONS = [
-    { value: '1', label: 'Yes' },
-    { value: '0', label: 'No' },
-];
-
 export default function Index({ pages, filters, locales }: Props) {
+    const t = useTranslations();
     const ability = useAbility();
     const localeByCode = new Map(
         locales.map((locale) => [locale.code, locale]),
     );
-    const columns = createColumns(localeByCode);
+    const columns = createColumns(localeByCode, t);
+    const yesNoOptions = [
+        { value: '1', label: t('common.yes') },
+        { value: '0', label: t('common.no') },
+    ];
     const { errors } = usePage<{ errors: Record<string, string | undefined> }>()
         .props;
     const actionErrors = ACTION_ERROR_KEYS.map((key) => errors[key]).filter(
@@ -124,7 +127,7 @@ export default function Index({ pages, filters, locales }: Props) {
     );
 
     return (
-        <ResourcePage title="Pages">
+        <ResourcePage title={t('pages.title')}>
             {actionErrors.map((message) => (
                 <Alert key={message} status="error" className="max-w-none">
                     <AlertIndicator />
@@ -135,7 +138,7 @@ export default function Index({ pages, filters, locales }: Props) {
             ))}
 
             <ResourceIndexContent<PageRecord>
-                caption="Pages"
+                caption={t('pages.title')}
                 subtitle={
                     ability('pages.store') || ability('pages.clear-cache') ? (
                         <div className="flex flex-wrap items-center gap-3">
@@ -151,7 +154,7 @@ export default function Index({ pages, filters, locales }: Props) {
                                     }
                                 >
                                     <DatabaseZap className="size-4" />
-                                    Clear cache
+                                    {t('common.nav.clear_cache')}
                                 </Button>
                             ) : null}
                             {ability('pages.store') ? (
@@ -159,7 +162,7 @@ export default function Index({ pages, filters, locales }: Props) {
                                     onPress={() => router.visit(create.url())}
                                 >
                                     <Plus className="size-4" />
-                                    New page
+                                    {t('pages.new')}
                                 </Button>
                             ) : null}
                         </div>
@@ -176,61 +179,74 @@ export default function Index({ pages, filters, locales }: Props) {
                 rows={pages.data}
                 columns={columns}
                 getRowId={(page) => page.id}
-                emptyState="No pages yet."
+                emptyState={t('pages.empty')}
                 filters={{
                     wide: true,
-                    title: 'Filter pages',
-                    description:
-                        'Show only pages that match these values. Text filters match part of the value.',
+                    title: t('pages.filter_title'),
+                    description: t('pages.filter_description'),
                     fields: [
                         {
                             type: 'select',
                             name: 'status',
-                            label: 'Status',
-                            allLabel: 'All statuses',
+                            label: t('common.status'),
+                            allLabel: t('common.all_statuses'),
                             options: [
-                                { value: 'draft', label: 'Draft' },
-                                { value: 'published', label: 'Published' },
-                                { value: 'scheduled', label: 'Scheduled' },
+                                { value: 'draft', label: t('common.draft') },
+                                {
+                                    value: 'published',
+                                    label: t('common.published'),
+                                },
+                                {
+                                    value: 'scheduled',
+                                    label: t('common.scheduled'),
+                                },
                             ],
                         },
                         {
                             type: 'select',
                             name: 'live',
-                            label: 'Live',
-                            allLabel: 'Any',
-                            options: YES_NO_OPTIONS,
+                            label: t('common.live'),
+                            allLabel: t('common.any'),
+                            options: yesNoOptions,
                         },
                         {
                             type: 'select',
                             name: 'homepage',
-                            label: 'Homepage',
-                            allLabel: 'Any',
-                            options: YES_NO_OPTIONS,
+                            label: t('pages.homepage'),
+                            allLabel: t('common.any'),
+                            options: yesNoOptions,
                         },
                         {
                             type: 'daterange',
                             name: 'publish_date',
-                            label: 'Publish date',
+                            label: t('common.publish_date'),
                         },
-                        { type: 'text', name: 'title', label: 'Title' },
-                        { type: 'text', name: 'subtitle', label: 'Subtitle' },
-                        { type: 'text', name: 'slug', label: 'Slug' },
-                        { type: 'text', name: 'path', label: 'Path' },
+                        {
+                            type: 'text',
+                            name: 'title',
+                            label: t('common.title'),
+                        },
+                        {
+                            type: 'text',
+                            name: 'subtitle',
+                            label: t('common.subtitle'),
+                        },
+                        { type: 'text', name: 'slug', label: t('common.slug') },
+                        { type: 'text', name: 'path', label: t('common.path') },
                     ],
                 }}
-                rowActions={(page) => pageRowActions(page)}
+                rowActions={(page) => pageRowActions(page, t)}
             />
         </ResourcePage>
     );
 }
 
-Index.layout = {
+Index.layout = (page: { translations: Translations }) => ({
     breadcrumbs: [
         {
-            title: 'Pages',
+            title: translate(page.translations, 'pages.title'),
             href: index.url(),
             icon: <FileText />,
         },
     ],
-};
+});

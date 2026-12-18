@@ -2,6 +2,7 @@ import type { InertiaFormProps } from '@inertiajs/react';
 import { FieldError, FieldLabel } from '@/components/tailgrids/core/field';
 import { Input } from '@/components/tailgrids/core/input';
 import { TextField } from '@/components/tailgrids/core/text-field';
+import { useTranslations } from '@/hooks/use-translations';
 import {
     errorFor,
     LocaleTabPanels,
@@ -30,12 +31,11 @@ export function TagFields({
     locales: ContentLocaleOption[];
     defaultLocale: string;
 }) {
+    const t = useTranslations();
+
     return (
         <>
-            <p className="text-sm text-title-50">
-                The tag page lives at /language/blog/tag/slug. Leave a language
-                empty to give the tag no page in it.
-            </p>
+            <p className="text-sm text-title-50">{t('tags.fields_intro')}</p>
             <LocaleTabPanels
                 locales={locales}
                 defaultLocale={defaultLocale}
@@ -80,12 +80,12 @@ export function TagFields({
                         <>
                             <p className="text-sm text-title-50">
                                 {isDefault
-                                    ? 'The default language. Name and slug are required.'
-                                    : 'Leave name and slug empty to skip this language.'}
+                                    ? t('categories.default_locale_hint')
+                                    : t('categories.optional_locale_hint')}
                             </p>
                             <div className="grid gap-6 md:grid-cols-2">
-                                {field('name', 'Name')}
-                                {field('slug', 'URL slug')}
+                                {field('name', t('common.name'))}
+                                {field('slug', t('common.url_slug'))}
                             </div>
                         </>
                     );

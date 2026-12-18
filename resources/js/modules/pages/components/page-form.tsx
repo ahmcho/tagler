@@ -19,6 +19,7 @@ import {
     SelectValue,
 } from '@/components/tailgrids/core/select';
 import { TextField } from '@/components/tailgrids/core/text-field';
+import { useTranslations } from '@/hooks/use-translations';
 import { SeoMetaFields } from '@/modules/meta/components/seo-meta-fields';
 import { automaticMetaText } from '@/modules/meta/lib/automatic-meta';
 import type {
@@ -118,6 +119,8 @@ function ParentSelect({
     form,
     parents,
 }: PageFormProps & { parents: PageParentOption[] }) {
+    const t = useTranslations();
+
     return (
         <div className="flex flex-col gap-1.5">
             <Select
@@ -127,14 +130,14 @@ function ParentSelect({
                 }
                 isInvalid={Boolean(form.errors.parent_id)}
             >
-                <SelectLabel>Parent page</SelectLabel>
+                <SelectLabel>{t('pages.parent')}</SelectLabel>
                 <SelectTrigger>
                     <SelectValue />
                     <SelectIndicator />
                 </SelectTrigger>
                 <SelectContent>
                     <SelectItem id={NO_PARENT_KEY}>
-                        No parent (top level)
+                        {t('pages.no_parent')}
                     </SelectItem>
                     {parents.map((parent) => (
                         <SelectItem key={parent.id} id={String(parent.id)}>
@@ -159,6 +162,7 @@ export function PageFields({
     locales,
     defaultLocale,
 }: Props) {
+    const t = useTranslations();
     const [activeLocale, setActiveLocale] = useState(defaultLocale);
     const { timeHourCycle, dateFormat, metaAutomatic, metaStrings } =
         usePage<PageMetaProps>().props;
@@ -181,11 +185,11 @@ export function PageFields({
                         form.clearErrors('publish_date', 'publish_time');
                     }}
                     error={form.errors.status}
-                    helpText="A scheduled page goes live on its publish date and time. Both must be later than now. Times use UTC."
+                    helpText={t('pages.status_help')}
                 />
 
                 <DatePickerField
-                    label="Publish date"
+                    label={t('common.publish_date')}
                     value={toCalendarDate(form.data.publish_date)}
                     onChange={(next) => {
                         form.setData(
@@ -200,6 +204,7 @@ export function PageFields({
                         form.errors.publish_date,
                         scheduleIssue,
                         'publish_date',
+                        t,
                     )}
                 />
 
@@ -214,6 +219,7 @@ export function PageFields({
                         form.errors.publish_time,
                         scheduleIssue,
                         'publish_time',
+                        t,
                     )}
                 />
 
@@ -269,6 +275,7 @@ function LocaleFields({
     metaAutomatic: SeoMetaAutomatic | undefined;
     metaStrings: SeoMetaStrings;
 }) {
+    const t = useTranslations();
     const translation = form.data.translations[code];
     const field = (name: keyof PageTranslationFormData) =>
         `translations.${code}.${name}`;
@@ -287,8 +294,8 @@ function LocaleFields({
         <>
             <p className="text-sm text-title-50">
                 {isDefault
-                    ? 'The default language. Title and slug are required.'
-                    : 'Leave title and slug empty to skip this language.'}
+                    ? t('pages.default_locale_hint')
+                    : t('pages.optional_locale_hint')}
             </p>
 
             <TextField
@@ -297,7 +304,7 @@ function LocaleFields({
                 invalid={Boolean(errorFor(form.errors, field('title')))}
                 className="flex w-full flex-col gap-1.5"
             >
-                <FieldLabel>Title</FieldLabel>
+                <FieldLabel>{t('common.title')}</FieldLabel>
                 <Input className="w-full" />
                 <FieldError>{errorFor(form.errors, field('title'))}</FieldError>
             </TextField>
@@ -308,7 +315,7 @@ function LocaleFields({
                 invalid={Boolean(errorFor(form.errors, field('subtitle')))}
                 className="flex w-full flex-col gap-1.5"
             >
-                <FieldLabel>Subtitle</FieldLabel>
+                <FieldLabel>{t('common.subtitle')}</FieldLabel>
                 <Input className="w-full" />
                 <FieldError>
                     {errorFor(form.errors, field('subtitle'))}
@@ -321,13 +328,13 @@ function LocaleFields({
                 invalid={Boolean(errorFor(form.errors, field('slug')))}
                 className="flex w-full flex-col gap-1.5"
             >
-                <FieldLabel>URL slug</FieldLabel>
+                <FieldLabel>{t('common.url_slug')}</FieldLabel>
                 <Input className="w-full" />
                 <FieldError>{errorFor(form.errors, field('slug'))}</FieldError>
             </TextField>
 
             <div className="flex flex-col gap-3">
-                <FieldLabel>Body</FieldLabel>
+                <FieldLabel>{t('common.body')}</FieldLabel>
                 <RichTextEditor
                     value={translation.body}
                     format={translation.body_format}

@@ -11,6 +11,7 @@ import type {
     ResourceActionOptions,
     ResourceRowAction,
 } from '@/components/resource/types';
+import type { TranslateFn } from '@/hooks/use-translations';
 import {
     destroy,
     edit,
@@ -44,13 +45,14 @@ export type PageRecord = {
 /** Row actions for the page list. Each action passes `onFinish`, so the confirm dialog closes when the request ends, even on failure. */
 export function pageRowActions(
     page: PageRecord,
+    t: TranslateFn,
 ): ResourceRowAction<PageRecord>[] {
     return [
         ...(page.public_url
             ? [
                   {
                       key: 'view-online',
-                      label: 'View online',
+                      label: t('common.view_online'),
                       icon: <ExternalLink className="size-4" />,
                       tone: 'primary' as const,
                       onAction: () =>
@@ -66,7 +68,7 @@ export function pageRowActions(
             ? [
                   {
                       key: 'edit',
-                      label: 'Edit',
+                      label: t('common.edit'),
                       icon: <Pencil className="size-4" />,
                       tone: 'success' as const,
                       onAction: () => router.visit(edit.url(page.id)),
@@ -78,7 +80,7 @@ export function pageRowActions(
                   page.status === 'draft'
                       ? {
                             key: 'publish',
-                            label: 'Publish',
+                            label: t('common.publish'),
                             icon: <Globe className="size-4" />,
                             tone: 'primary' as const,
                             onAction: (
@@ -96,7 +98,7 @@ export function pageRowActions(
                         }
                       : {
                             key: 'unpublish',
-                            label: 'Unpublish',
+                            label: t('common.unpublish'),
                             icon: <CircleOff className="size-4" />,
                             tone: 'warning' as const,
                             onAction: (
@@ -118,7 +120,7 @@ export function pageRowActions(
             ? [
                   {
                       key: 'homepage',
-                      label: 'Set as homepage',
+                      label: t('pages.set_homepage'),
                       icon: <Home className="size-4" />,
                       tone: 'primary' as const,
                       onAction: (
@@ -140,14 +142,16 @@ export function pageRowActions(
             ? [
                   {
                       key: 'delete',
-                      label: 'Delete',
+                      label: t('common.delete'),
                       icon: <Trash2 className="size-4" />,
                       tone: 'danger' as const,
                       confirm: {
-                          title: 'Delete page',
+                          title: t('pages.delete_title'),
                           description: (target: PageRecord) =>
-                              `Delete the page "${target.title}"? Pages below it must be moved or deleted first.`,
-                          confirmLabel: 'Delete',
+                              t('pages.delete_description', {
+                                  title: target.title ?? '',
+                              }),
+                          confirmLabel: t('common.delete'),
                           icon: <Trash2 />,
                           tone: 'danger' as const,
                       },

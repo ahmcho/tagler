@@ -100,6 +100,7 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from '@/components/tailgrids/core/tooltip';
+import { useTranslations } from '@/hooks/use-translations';
 import { mediaApi } from '@/modules/media/api/media-api';
 import { MediaLibraryPicker } from '@/modules/media/picker';
 import { cn } from '@/utils/cn';
@@ -120,16 +121,17 @@ type ImageDraft = {
     width: number;
 };
 
-/** Link target choices. `true` opens the link in a new tab. */
+/** Link target choices with the translation keys of their labels. `true` opens the link in a new tab. */
 const LINK_TARGETS: [boolean, string][] = [
-    [false, 'Same tab'],
-    [true, 'New tab'],
+    [false, 'pages.editor.same_tab'],
+    [true, 'pages.editor.new_tab'],
 ];
 
+/** Image positions with the translation keys of their labels. */
 const IMAGE_POSITIONS: [InlineImagePosition, string][] = [
-    ['left', 'Left'],
-    ['right', 'Right'],
-    ['full', 'Full width'],
+    ['left', 'pages.editor.position_left'],
+    ['right', 'pages.editor.position_right'],
+    ['full', 'pages.editor.position_full'],
 ];
 
 /** Link targets the editor accepts. The server applies the same rules again on save. */
@@ -269,6 +271,7 @@ const NO_ACTIVE: ActiveState = {
  * Toolbar buttons and link form. Reads the selection on each update, so the buttons show the active state.
  */
 function Toolbar() {
+    const t = useTranslations();
     const [editor] = useLexicalComposerContext();
     const [active, setActive] = useState<ActiveState>(NO_ACTIVE);
     const [canUndo, setCanUndo] = useState(false);
@@ -382,9 +385,7 @@ function Toolbar() {
     // The editor sits inside the page form, so this is not a <form>. Nested forms are invalid HTML.
     const applyLink = () => {
         if (!isAllowedLink(linkUrl)) {
-            setLinkError(
-                'Use an http, https or mailto link, or a path that starts with /.',
-            );
+            setLinkError(t('pages.editor.link_invalid'));
 
             return;
         }
@@ -413,7 +414,7 @@ function Toolbar() {
             });
             setMediaError(null);
         } catch {
-            setMediaError('The file link could not be loaded.');
+            setMediaError(t('pages.editor.file_link_failed'));
         }
 
         editor.focus();
@@ -428,9 +429,7 @@ function Toolbar() {
             ]);
 
             if (temporary) {
-                setMediaError(
-                    'Only public files can be inserted as images. Set the file to public in the media library.',
-                );
+                setMediaError(t('pages.editor.image_not_public'));
 
                 return;
             }
@@ -444,7 +443,7 @@ function Toolbar() {
                 width: 100,
             });
         } catch {
-            setMediaError('The image could not be loaded.');
+            setMediaError(t('pages.editor.image_failed'));
         }
     };
 
@@ -493,23 +492,23 @@ function Toolbar() {
         <>
             <div
                 role="toolbar"
-                aria-label="Text formatting"
+                aria-label={t('pages.editor.text_formatting')}
                 className="flex flex-wrap items-center gap-1 border-b border-base-300 p-2"
             >
                 {tool(
-                    'Bold',
+                    t('pages.editor.bold'),
                     active.bold,
                     () => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'bold'),
                     <Bold className="size-4" />,
                 )}
                 {tool(
-                    'Italic',
+                    t('pages.editor.italic'),
                     active.italic,
                     () => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'italic'),
                     <Italic className="size-4" />,
                 )}
                 {tool(
-                    'Strikethrough',
+                    t('pages.editor.strikethrough'),
                     active.strikethrough,
                     () =>
                         editor.dispatchCommand(
@@ -519,7 +518,7 @@ function Toolbar() {
                     <Strikethrough className="size-4" />,
                 )}
                 {tool(
-                    'Bullet list',
+                    t('pages.editor.bullet_list'),
                     active.bulletList,
                     () =>
                         editor.dispatchCommand(
@@ -531,7 +530,7 @@ function Toolbar() {
                     <List className="size-4" />,
                 )}
                 {tool(
-                    'Numbered list',
+                    t('pages.editor.numbered_list'),
                     active.orderedList,
                     () =>
                         editor.dispatchCommand(
@@ -543,19 +542,19 @@ function Toolbar() {
                     <ListOrdered className="size-4" />,
                 )}
                 {tool(
-                    'Quote',
+                    t('pages.editor.quote'),
                     active.quote,
                     () => toggleBlock(active.quote, $createQuoteNode),
                     <Quote className="size-4" />,
                 )}
                 {tool(
-                    'Code block',
+                    t('pages.editor.code_block'),
                     active.code,
                     () => toggleBlock(active.code, $createCodeNode),
                     <Code className="size-4" />,
                 )}
                 {tool(
-                    'Table',
+                    t('pages.editor.table'),
                     false,
                     () =>
                         editor.dispatchCommand(INSERT_TABLE_COMMAND, {
@@ -566,52 +565,52 @@ function Toolbar() {
                     <Grid3x3 className="size-4" />,
                 )}
                 {tool(
-                    'Choose media file from library and paste the link',
+                    t('pages.editor.insert_media_link'),
                     false,
                     () => setMediaOpen(true),
                     <Images className="size-4" />,
                 )}
                 {tool(
-                    'Insert image file from library',
+                    t('pages.editor.insert_image'),
                     false,
                     () => setImageOpen(true),
                     <ImagePlus className="size-4" />,
                 )}
                 {tool(
-                    'Link',
+                    t('pages.editor.link'),
                     active.link || linkOpen,
                     openLinkForm,
                     <Link2 className="size-4" />,
                 )}
                 {active.link &&
                     tool(
-                        'Remove link',
+                        t('pages.editor.remove_link'),
                         false,
                         () => editor.dispatchCommand(TOGGLE_LINK_COMMAND, null),
                         <Link2Off className="size-4" />,
                     )}
                 {tool(
-                    'Undo',
+                    t('pages.editor.undo'),
                     false,
                     () => editor.dispatchCommand(UNDO_COMMAND, undefined),
                     <Undo2 className="size-4" />,
                     !canUndo,
                 )}
                 {tool(
-                    'Redo',
+                    t('pages.editor.redo'),
                     false,
                     () => editor.dispatchCommand(REDO_COMMAND, undefined),
                     <Redo2 className="size-4" />,
                     !canRedo,
                 )}
                 {tool(
-                    'Export file',
+                    t('pages.editor.export_file'),
                     false,
                     () => exportFile(editor, { fileName: 'page-body' }),
                     <Download className="size-4" />,
                 )}
                 {tool(
-                    'Import file',
+                    t('pages.editor.import_file'),
                     false,
                     () => importFile(editor),
                     <Upload className="size-4" />,
@@ -652,8 +651,8 @@ function Toolbar() {
                 >
                     <div className="min-w-48 flex-1">
                         <Input
-                            aria-label="Image alt text"
-                            placeholder="Alt text"
+                            aria-label={t('pages.editor.image_alt_text')}
+                            placeholder={t('pages.editor.alt_text')}
                             value={imageDraft.altText}
                             onChange={(event) =>
                                 setImageDraft((draft) =>
@@ -670,8 +669,8 @@ function Toolbar() {
                     </div>
                     <div className="min-w-48 flex-1">
                         <Input
-                            aria-label="Image caption"
-                            placeholder="Caption (optional)"
+                            aria-label={t('pages.editor.image_caption')}
+                            placeholder={t('pages.editor.caption_optional')}
                             value={imageDraft.caption}
                             onChange={(event) =>
                                 setImageDraft((draft) =>
@@ -729,7 +728,7 @@ function Toolbar() {
                                 )
                             }
                         >
-                            {label}
+                            {t(label)}
                         </Button>
                     ))}
                     <Button
@@ -737,14 +736,14 @@ function Toolbar() {
                         variant="primary"
                         onPress={() => insertImage(imageDraft)}
                     >
-                        Insert image
+                        {t('pages.editor.insert_image_button')}
                     </Button>
                     <Button
                         type="button"
                         variant="ghost"
                         onPress={() => setImageDraft(null)}
                     >
-                        Cancel
+                        {t('common.cancel')}
                     </Button>
                 </div>
             )}
@@ -761,8 +760,8 @@ function Toolbar() {
                 >
                     <div className="min-w-64 flex-1">
                         <Input
-                            aria-label="Link address"
-                            placeholder="https://example.com or /contact"
+                            aria-label={t('pages.editor.link_address')}
+                            placeholder={t('pages.editor.link_placeholder')}
                             value={linkUrl}
                             onChange={(event) => setLinkUrl(event.target.value)}
                             className="w-full"
@@ -787,18 +786,18 @@ function Toolbar() {
                             aria-pressed={linkNewTab === isNewTab}
                             onPress={() => setLinkNewTab(isNewTab)}
                         >
-                            {label}
+                            {t(label)}
                         </Button>
                     ))}
                     <Button type="button" variant="primary" onPress={applyLink}>
-                        Apply link
+                        {t('pages.editor.apply_link')}
                     </Button>
                     <Button
                         type="button"
                         variant="ghost"
                         onPress={() => setLinkOpen(false)}
                     >
-                        Cancel
+                        {t('common.cancel')}
                     </Button>
                 </div>
             )}
@@ -872,6 +871,7 @@ export function RichTextEditor({
     onChange: (body: string, format: BodyFormatValue) => void;
     invalid?: boolean;
 }) {
+    const t = useTranslations();
     const [mode, setMode] = useState<BodyFormatValue>(format);
     const [draft, setDraft] = useState(format === 'markdown' ? value : '');
     // The rich editor is built from this seed each time it mounts.
@@ -914,7 +914,7 @@ export function RichTextEditor({
         >
             <div
                 role="group"
-                aria-label="Body format"
+                aria-label={t('pages.editor.body_format')}
                 className="flex items-center gap-2 border-b border-base-300 p-2"
             >
                 <Button
@@ -928,7 +928,7 @@ export function RichTextEditor({
                         }
                     }}
                 >
-                    Rich text
+                    {t('pages.editor.rich_text')}
                 </Button>
                 <Button
                     type="button"
@@ -947,7 +947,7 @@ export function RichTextEditor({
 
             {mode === 'markdown' && (
                 <textarea
-                    aria-label="Markdown source"
+                    aria-label={t('pages.editor.markdown_source')}
                     value={draft}
                     onChange={(event) => {
                         setDraft(event.target.value);

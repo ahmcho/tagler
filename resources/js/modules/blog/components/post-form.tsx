@@ -18,6 +18,7 @@ import {
 import { Input } from '@/components/tailgrids/core/input';
 import { TextField } from '@/components/tailgrids/core/text-field';
 import { useSearch } from '@/hooks/use-search';
+import { useTranslations } from '@/hooks/use-translations';
 import { MediaPickerField } from '@/modules/media/picker';
 import { SeoMetaFields } from '@/modules/meta/components/seo-meta-fields';
 import { automaticMetaText } from '@/modules/meta/lib/automatic-meta';
@@ -155,6 +156,7 @@ export function PostFields({
     metaAutomatic,
     metaStrings,
 }: PostFormProps & { form: InertiaFormProps<PostFormData> }) {
+    const t = useTranslations();
     const [activeLocale, setActiveLocale] = useState(defaultLocale);
     const [author, setAuthor] = useState(model.author);
     const [series, setSeries] = useState(model.series);
@@ -171,6 +173,10 @@ export function PostFields({
         toOption,
     });
     const tagOptions = useSearch<SearchItem>({ route: tagsSearch, toOption });
+    const searchMessages = {
+        loadingMessage: t('common.searching'),
+        noOptionsMessage: t('common.no_options'),
+    };
 
     const scheduleIssue = scheduleError(
         form.data.status,
@@ -188,16 +194,17 @@ export function PostFields({
                         form.clearErrors('publish_date', 'publish_time');
                     }}
                     error={form.errors.status}
-                    helpText="A scheduled post goes live on its publish date and time. Both must be later than now. Times use UTC."
+                    helpText={t('posts.status_help')}
                 />
 
                 <div className="flex flex-col gap-1.5">
-                    <FieldLabel htmlFor="post-author">Author</FieldLabel>
+                    <FieldLabel htmlFor="post-author">
+                        {t('posts.author')}
+                    </FieldLabel>
                     <SearchableList
                         inputId="post-author"
-                        placeholder="Search users"
-                        loadingMessage="Loading users…"
-                        noOptionsMessage="No users found"
+                        placeholder={t('common.search_placeholder')}
+                        {...searchMessages}
                         loadOptions={authors.loadOptions}
                         value={author}
                         onChange={(option) => {
@@ -213,7 +220,7 @@ export function PostFields({
                 </div>
 
                 <DatePickerField
-                    label="Publish date"
+                    label={t('common.publish_date')}
                     value={toCalendarDate(form.data.publish_date)}
                     onChange={(next) => {
                         form.setData(
@@ -232,6 +239,7 @@ export function PostFields({
                         form.errors.publish_date,
                         scheduleIssue,
                         'publish_date',
+                        t,
                     )}
                 />
 
@@ -246,16 +254,18 @@ export function PostFields({
                         form.errors.publish_time,
                         scheduleIssue,
                         'publish_time',
+                        t,
                     )}
                 />
 
                 <div className="flex flex-col gap-1.5">
-                    <FieldLabel htmlFor="post-series">Series</FieldLabel>
+                    <FieldLabel htmlFor="post-series">
+                        {t('series.title')}
+                    </FieldLabel>
                     <SearchableList
                         inputId="post-series"
-                        placeholder="Not in a series"
-                        loadingMessage="Loading series…"
-                        noOptionsMessage="No series found"
+                        placeholder={t('posts.no_series')}
+                        {...searchMessages}
                         loadOptions={seriesOptions.loadOptions}
                         value={series}
                         onChange={(option) => {
@@ -278,23 +288,22 @@ export function PostFields({
                     disabled={form.data.series_id === null}
                     className="flex w-full flex-col gap-1.5"
                 >
-                    <FieldLabel>Part number</FieldLabel>
+                    <FieldLabel>{t('posts.part_number')}</FieldLabel>
                     <Input className="w-full" inputMode="numeric" />
                     <FieldDescription>
-                        Leave empty to place the post by its publish date.
+                        {t('posts.part_number_help')}
                     </FieldDescription>
                     <FieldError>{form.errors.series_position}</FieldError>
                 </TextField>
 
                 <div className="flex flex-col gap-1.5">
                     <FieldLabel htmlFor="post-categories">
-                        Categories
+                        {t('categories.title')}
                     </FieldLabel>
                     <SearchableMultiList
                         inputId="post-categories"
-                        placeholder="Search categories"
-                        loadingMessage="Loading categories…"
-                        noOptionsMessage="No categories found"
+                        placeholder={t('common.search_placeholder')}
+                        {...searchMessages}
                         loadOptions={categoryOptions.loadOptions}
                         value={categories}
                         onChange={(options) => {
@@ -314,12 +323,13 @@ export function PostFields({
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                    <FieldLabel htmlFor="post-tags">Tags</FieldLabel>
+                    <FieldLabel htmlFor="post-tags">
+                        {t('tags.title')}
+                    </FieldLabel>
                     <SearchableMultiList
                         inputId="post-tags"
-                        placeholder="Search tags"
-                        loadingMessage="Loading tags…"
-                        noOptionsMessage="No tags found"
+                        placeholder={t('common.search_placeholder')}
+                        {...searchMessages}
                         loadOptions={tagOptions.loadOptions}
                         value={tags}
                         onChange={(options) => {
@@ -336,11 +346,11 @@ export function PostFields({
 
                 <div className="md:col-span-2">
                     <MediaPickerField
-                        label="Cover image"
+                        label={t('posts.cover')}
                         value={form.data.cover}
                         onChange={(uuid) => form.setData('cover', uuid)}
                         accept="image/*"
-                        description="Shown at the top of the post and used as the sharing image. Use a public image (not SVG) under 5 MB."
+                        description={t('posts.cover_help')}
                         error={form.errors.cover}
                     />
                 </div>
@@ -392,6 +402,7 @@ function LocaleFields({
     metaAutomatic: SeoMetaAutomatic | undefined;
     metaStrings: SeoMetaStrings;
 }) {
+    const t = useTranslations();
     const translation = form.data.translations[code];
     const field = (name: keyof PostTranslationFormData) =>
         `translations.${code}.${name}`;
@@ -423,13 +434,13 @@ function LocaleFields({
         <>
             <p className="text-sm text-title-50">
                 {isDefault
-                    ? 'The default language. Title and slug are required.'
-                    : 'Leave title and slug empty to skip this language.'}
+                    ? t('pages.default_locale_hint')
+                    : t('pages.optional_locale_hint')}
             </p>
 
-            {textField('title', 'Title')}
-            {textField('subtitle', 'Subtitle')}
-            {textField('slug', 'URL slug')}
+            {textField('title', t('common.title'))}
+            {textField('subtitle', t('common.subtitle'))}
+            {textField('slug', t('common.url_slug'))}
 
             <TextField
                 value={translation.excerpt}
@@ -437,14 +448,14 @@ function LocaleFields({
                 invalid={Boolean(errorFor(form.errors, field('excerpt')))}
                 className="flex w-full flex-col gap-1.5"
             >
-                <FieldLabel>Excerpt</FieldLabel>
+                <FieldLabel>{t('posts.excerpt')}</FieldLabel>
                 <TextArea
                     rows={3}
                     maxLength={excerptMaxLength}
                     className="w-full max-w-full resize-y rounded-lg border border-base-300 bg-input-background px-4 py-2.5 text-title-50 outline-none placeholder:text-input-placeholder-text focus:border-input-primary-focus-border focus:ring-4 focus:ring-input-primary-focus-border/20 data-invalid:border-input-error-focus-border data-invalid:focus:ring-input-error-focus-border/20"
                 />
                 <FieldDescription>
-                    Plain text for the post list and the automatic description.{' '}
+                    {t('posts.excerpt_help')}{' '}
                     {Array.from(translation.excerpt).length} /{' '}
                     {excerptMaxLength}
                 </FieldDescription>
@@ -454,7 +465,7 @@ function LocaleFields({
             </TextField>
 
             <div className="flex flex-col gap-3">
-                <FieldLabel>Body</FieldLabel>
+                <FieldLabel>{t('common.body')}</FieldLabel>
                 <RichTextEditor
                     value={translation.body}
                     format={translation.body_format}

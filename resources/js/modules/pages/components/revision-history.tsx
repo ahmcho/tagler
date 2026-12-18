@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { FieldLabel } from '@/components/tailgrids/core/field';
+import { useTranslations } from '@/hooks/use-translations';
 
 /**
  * The revision notice and list of an edit form, shared by pages and posts. A revision opens through the edit
@@ -24,20 +25,21 @@ export function RevisionNotice({
     editUrl: string;
     createdAt: string;
 }) {
+    const t = useTranslations();
+
     return (
         <div
             role="status"
             className="flex flex-col gap-2 rounded-lg border border-base-300 bg-background-50 p-4 text-sm"
         >
             <p className="text-title-50">
-                You are editing the version saved on {createdAt}. Nothing has
-                changed yet. Save to make this version the current one.
+                {t('pages.revision_notice', { date: createdAt })}
             </p>
             <Link
                 href={editUrl}
                 className="w-fit text-primary-500 hover:underline"
             >
-                Discard and show the current version
+                {t('pages.revision_discard')}
             </Link>
         </div>
     );
@@ -52,13 +54,15 @@ export function RevisionList({
     revisions: Revision[];
     openRevisionId: number | null;
 }) {
+    const t = useTranslations();
+
     if (revisions.length === 0) {
         return null;
     }
 
     return (
         <div className="flex flex-col gap-2">
-            <FieldLabel>History</FieldLabel>
+            <FieldLabel>{t('common.history')}</FieldLabel>
             <ul className="flex flex-col gap-2">
                 {revisions.map((revision) => (
                     <li
@@ -70,13 +74,15 @@ export function RevisionList({
                             {revision.user ? ` · ${revision.user}` : ''}
                         </span>
                         {revision.id === openRevisionId ? (
-                            <span className="text-title-50">Open now</span>
+                            <span className="text-title-50">
+                                {t('pages.revision_open_now')}
+                            </span>
                         ) : (
                             <Link
                                 href={`${editUrl}?revision=${revision.id}`}
                                 className="text-primary-500 hover:underline"
                             >
-                                Open this version
+                                {t('pages.revision_open')}
                             </Link>
                         )}
                     </li>

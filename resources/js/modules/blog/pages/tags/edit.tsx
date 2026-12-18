@@ -1,7 +1,8 @@
 import { useForm } from '@inertiajs/react';
 import { Tags } from 'lucide-react';
 import { ResourceEditContent } from '@/components/resource/resource-edit-content';
-import { useTranslations } from '@/hooks/use-translations';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import { TagFields } from '@/modules/blog/components/tag-fields';
 import type {
     TagFormData,
@@ -24,7 +25,7 @@ export default function Edit(props: Props) {
 
     return (
         <ResourceEditContent
-            pageTitle={`Edit tag ${nameOf(props)}`}
+            pageTitle={t('tags.edit_named', { name: nameOf(props) })}
             model={model}
             form={form}
             storeUrl={null}
@@ -41,11 +42,17 @@ export default function Edit(props: Props) {
     );
 }
 
-Edit.layout = (props: Props) => ({
+Edit.layout = (props: Props & { translations: Translations }) => ({
     breadcrumbs: [
-        { title: 'Tags', href: index.url(), icon: <Tags /> },
         {
-            title: `Edit tag ${nameOf(props)}`,
+            title: translate(props.translations, 'tags.title'),
+            href: index.url(),
+            icon: <Tags />,
+        },
+        {
+            title: translate(props.translations, 'tags.edit_named', {
+                name: nameOf(props),
+            }),
             href: edit.url(props.model.id),
         },
     ],

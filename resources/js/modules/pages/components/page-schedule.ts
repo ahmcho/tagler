@@ -1,10 +1,12 @@
+import type { TranslateFn } from '@/hooks/use-translations';
 import type { PageStatus } from '@/modules/pages/components/page-form';
 
 /** The backend compares publish dates and times in UTC, so the form uses UTC too. */
 export const SERVER_TIME_ZONE = 'UTC';
 
-const PAST_DATE_MESSAGE = 'Choose a date that is not in the past.';
-const PAST_TIME_MESSAGE = 'Choose a time later than the current time (UTC).';
+/** Translation keys of the early schedule messages. */
+const PAST_DATE_MESSAGE = 'pages.past_date';
+const PAST_TIME_MESSAGE = 'pages.past_time';
 
 /** The current date and time in UTC, as `YYYY-MM-DD` and `HH:mm`. */
 function utcNow(): { date: string; time: string } {
@@ -45,14 +47,15 @@ export function scheduleError(
 
 type ScheduleIssue = NonNullable<ReturnType<typeof scheduleError>>;
 
-/** The server error for a publish field. Without one, the early schedule message for that field. */
+/** The server error for a publish field. Without one, the translated early schedule message for that field. */
 export function publishError(
     serverError: string | undefined,
     scheduleIssue: ScheduleIssue | null,
     field: ScheduleIssue['field'],
+    t: TranslateFn,
 ): string | undefined {
     return (
         serverError ??
-        (scheduleIssue?.field === field ? scheduleIssue.message : undefined)
+        (scheduleIssue?.field === field ? t(scheduleIssue.message) : undefined)
     );
 }

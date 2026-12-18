@@ -1,7 +1,8 @@
 import { useForm } from '@inertiajs/react';
 import { Newspaper } from 'lucide-react';
 import { ResourceCreateContent } from '@/components/resource/resource-create-content';
-import { useTranslations } from '@/hooks/use-translations';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import { PostFields, postFormData } from '@/modules/blog/components/post-form';
 import type {
     PostFormData,
@@ -15,7 +16,7 @@ export default function Create(props: PostFormProps) {
 
     return (
         <ResourceCreateContent
-            pageTitle="New post"
+            pageTitle={t('posts.new')}
             model={props.model}
             form={form}
             storeUrl={store.url()}
@@ -28,9 +29,16 @@ export default function Create(props: PostFormProps) {
     );
 }
 
-Create.layout = {
+Create.layout = (page: { translations: Translations }) => ({
     breadcrumbs: [
-        { title: 'Posts', href: index.url(), icon: <Newspaper /> },
-        { title: 'New post', href: create.url() },
+        {
+            title: translate(page.translations, 'posts.title'),
+            href: index.url(),
+            icon: <Newspaper />,
+        },
+        {
+            title: translate(page.translations, 'posts.new'),
+            href: create.url(),
+        },
     ],
-};
+});

@@ -4,12 +4,14 @@ import { AppSidebar } from '@/components/app-sidebar';
 import { FlashToaster } from '@/components/flash-toaster';
 import { Breadcrumbs } from '@/components/tailgrids/core/breadcrumbs';
 import { SidebarProvider } from '@/components/tailgrids/core/sidebar';
+import { useTranslations } from '@/hooks/use-translations';
 import type { AppLayoutProps } from '@/types';
 
 export default function AppLayout({
     breadcrumbs = [],
     children,
 }: AppLayoutProps) {
+    const t = useTranslations();
     const { name, favicon } = usePage().props;
 
     return (
@@ -22,7 +24,10 @@ export default function AppLayout({
                 <main className="relative flex-1 overflow-y-auto">
                     <div className="mx-auto max-w-screen-2xl p-4 md:p-6">
                         {breadcrumbs.length > 0 && (
-                            <nav aria-label="Breadcrumb" className="mb-6">
+                            <nav
+                                aria-label={t('common.breadcrumb')}
+                                className="mb-6"
+                            >
                                 <Breadcrumbs
                                     dividerType="chevron"
                                     items={breadcrumbs.map((item) => ({

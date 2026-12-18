@@ -1,7 +1,8 @@
 import { useForm } from '@inertiajs/react';
 import { Newspaper } from 'lucide-react';
 import { ResourceEditContent } from '@/components/resource/resource-edit-content';
-import { useTranslations } from '@/hooks/use-translations';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import { PostFields, postFormData } from '@/modules/blog/components/post-form';
 import type {
     PostFormData,
@@ -37,7 +38,7 @@ function EditForm({ revisions, loadedRevision, ...props }: Props) {
 
     return (
         <ResourceEditContent
-            pageTitle={`Edit post ${titleOf(props)}`}
+            pageTitle={t('posts.edit_named', { title: titleOf(props) })}
             model={props.model}
             form={form}
             storeUrl={null}
@@ -73,11 +74,17 @@ function titleOf(props: PostFormProps): string {
     return props.model.translations[props.defaultLocale]?.title ?? '';
 }
 
-Edit.layout = (props: Props) => ({
+Edit.layout = (props: Props & { translations: Translations }) => ({
     breadcrumbs: [
-        { title: 'Posts', href: index.url(), icon: <Newspaper /> },
         {
-            title: `Edit post ${titleOf(props)}`,
+            title: translate(props.translations, 'posts.title'),
+            href: index.url(),
+            icon: <Newspaper />,
+        },
+        {
+            title: translate(props.translations, 'posts.edit_named', {
+                title: titleOf(props),
+            }),
             href: edit.url(props.model.id),
         },
     ],

@@ -9,6 +9,8 @@ import type {
 } from '@/components/resource/types';
 import { Button } from '@/components/tailgrids/core/button';
 import { useAbility } from '@/hooks/use-ability';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { TranslateFn, Translations } from '@/hooks/use-translations';
 import type { ContentLocaleOption } from '@/modules/pages/components/content-form-fields';
 import { LocaleFlag } from '@/modules/pages/components/locale-flag';
 import { create, destroy, edit, index } from '@/routes/series';
@@ -33,13 +35,16 @@ type Props = {
     locales: ContentLocaleOption[];
 };
 
-function rowActions(series: SeriesRecord): ResourceRowAction<SeriesRecord>[] {
+function rowActions(
+    series: SeriesRecord,
+    t: TranslateFn,
+): ResourceRowAction<SeriesRecord>[] {
     return [
         ...(series.can.update
             ? [
                   {
                       key: 'edit',
-                      label: 'Edit',
+                      label: t('common.edit'),
                       icon: <Pencil className="size-4" />,
                       tone: 'success' as const,
                       onAction: () => router.visit(edit.url(series.id)),
@@ -50,14 +55,16 @@ function rowActions(series: SeriesRecord): ResourceRowAction<SeriesRecord>[] {
             ? [
                   {
                       key: 'delete',
-                      label: 'Delete',
+                      label: t('common.delete'),
                       icon: <Trash2 className="size-4" />,
                       tone: 'danger' as const,
                       confirm: {
-                          title: 'Delete series',
+                          title: t('series.delete_title'),
                           description: (target: SeriesRecord) =>
-                              `Delete the series "${target.title}"? Its posts are kept outside any series.`,
-                          confirmLabel: 'Delete',
+                              t('series.delete_description', {
+                                  name: target.title ?? '',
+                              }),
+                          confirmLabel: t('common.delete'),
                           icon: <Trash2 />,
                           tone: 'danger' as const,
                       },
@@ -76,15 +83,16 @@ function rowActions(series: SeriesRecord): ResourceRowAction<SeriesRecord>[] {
 }
 
 export default function Index({ series, filters, locales }: Props) {
+    const t = useTranslations();
     const ability = useAbility();
     const localeByCode = new Map(
         locales.map((locale) => [locale.code, locale]),
     );
     const columns: DataTableColumn<SeriesRecord>[] = [
-        { key: 'title', header: 'Title', accessor: 'title' },
+        { key: 'title', header: t('common.title'), accessor: 'title' },
         {
             key: 'locales',
-            header: 'Languages',
+            header: t('common.languages'),
             cell: (row) => (
                 <span className="inline-flex items-center gap-2">
                     {row.locales.map((code) => (
@@ -97,24 +105,28 @@ export default function Index({ series, filters, locales }: Props) {
                 </span>
             ),
         },
-        { key: 'posts_count', header: 'Parts', cell: (row) => row.posts_count },
+        {
+            key: 'posts_count',
+            header: t('series.parts'),
+            cell: (row) => row.posts_count,
+        },
         {
             key: 'updated_at',
-            header: 'Updated',
+            header: t('common.updated'),
             cell: (row) => row.updated_at,
             sortable: true,
         },
     ];
 
     return (
-        <ResourcePage title="Series">
+        <ResourcePage title={t('series.title')}>
             <ResourceIndexContent<SeriesRecord>
-                caption="Series"
+                caption={t('series.title')}
                 subtitle={
                     ability('series.store') ? (
                         <Button onPress={() => router.visit(create.url())}>
                             <Plus className="size-4" />
-                            New series
+                            {t('series.new')}
                         </Button>
                     ) : undefined
                 }
@@ -129,18 +141,30 @@ export default function Index({ series, filters, locales }: Props) {
                 rows={series.data}
                 columns={columns}
                 getRowId={(row) => row.id}
-                emptyState="No series yet."
+                emptyState={t('series.empty')}
                 filters={{
-                    title: 'Filter series',
-                    description: 'Show only series whose title matches.',
-                    fields: [{ type: 'text', name: 'title', label: 'Title' }],
+                    title: t('series.filter_title'),
+                    description: t('series.filter_description'),
+                    fields: [
+                        {
+                            type: 'text',
+                            name: 'title',
+                            label: t('common.title'),
+                        },
+                    ],
                 }}
-                rowActions={rowActions}
+                rowActions={(row) => rowActions(row, t)}
             />
         </ResourcePage>
     );
 }
 
-Index.layout = {
-    breadcrumbs: [{ title: 'Series', href: index.url(), icon: <Library /> }],
-};
+Index.layout = (page: { translations: Translations }) => ({
+    breadcrumbs: [
+        {
+            title: translate(page.translations, 'series.title'),
+            href: index.url(),
+            icon: <Library />,
+        },
+    ],
+});

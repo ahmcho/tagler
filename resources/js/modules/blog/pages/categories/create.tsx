@@ -1,7 +1,8 @@
 import { useForm } from '@inertiajs/react';
 import { Folder } from 'lucide-react';
 import { ResourceCreateContent } from '@/components/resource/resource-create-content';
-import { useTranslations } from '@/hooks/use-translations';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import { CategoryFields } from '@/modules/blog/components/category-fields';
 import type {
     CategoryFormData,
@@ -21,7 +22,7 @@ export default function Create({
 
     return (
         <ResourceCreateContent
-            pageTitle="New category"
+            pageTitle={t('categories.new')}
             model={model}
             form={form}
             storeUrl={store.url()}
@@ -38,9 +39,16 @@ export default function Create({
     );
 }
 
-Create.layout = {
+Create.layout = (page: { translations: Translations }) => ({
     breadcrumbs: [
-        { title: 'Categories', href: index.url(), icon: <Folder /> },
-        { title: 'New category', href: create.url() },
+        {
+            title: translate(page.translations, 'categories.title'),
+            href: index.url(),
+            icon: <Folder />,
+        },
+        {
+            title: translate(page.translations, 'categories.new'),
+            href: create.url(),
+        },
     ],
-};
+});

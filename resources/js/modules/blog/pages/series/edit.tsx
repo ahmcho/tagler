@@ -1,7 +1,8 @@
 import { useForm } from '@inertiajs/react';
 import { Library } from 'lucide-react';
 import { ResourceEditContent } from '@/components/resource/resource-edit-content';
-import { useTranslations } from '@/hooks/use-translations';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import { SeriesFields } from '@/modules/blog/components/series-fields';
 import type {
     SeriesFormData,
@@ -27,7 +28,7 @@ export default function Edit(props: Props) {
 
     return (
         <ResourceEditContent
-            pageTitle={`Edit series ${titleOf(props)}`}
+            pageTitle={t('series.edit_named', { title: titleOf(props) })}
             model={model}
             form={form}
             storeUrl={null}
@@ -50,11 +51,17 @@ export default function Edit(props: Props) {
     );
 }
 
-Edit.layout = (props: Props) => ({
+Edit.layout = (props: Props & { translations: Translations }) => ({
     breadcrumbs: [
-        { title: 'Series', href: index.url(), icon: <Library /> },
         {
-            title: `Edit series ${titleOf(props)}`,
+            title: translate(props.translations, 'series.title'),
+            href: index.url(),
+            icon: <Library />,
+        },
+        {
+            title: translate(props.translations, 'series.edit_named', {
+                title: titleOf(props),
+            }),
             href: edit.url(props.model.id),
         },
     ],

@@ -1,7 +1,8 @@
 import { useForm } from '@inertiajs/react';
 import { FileText } from 'lucide-react';
 import { ResourceCreateContent } from '@/components/resource/resource-create-content';
-import { useTranslations } from '@/hooks/use-translations';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import type {
     PageFormData,
     PageLayoutField,
@@ -38,7 +39,7 @@ export default function Create({
 
     return (
         <ResourceCreateContent
-            pageTitle="New page"
+            pageTitle={t('pages.new')}
             model={model}
             form={form}
             storeUrl={store.url()}
@@ -57,16 +58,16 @@ export default function Create({
     );
 }
 
-Create.layout = {
+Create.layout = (page: { translations: Translations }) => ({
     breadcrumbs: [
         {
-            title: 'Pages',
+            title: translate(page.translations, 'pages.title'),
             href: index.url(),
             icon: <FileText />,
         },
         {
-            title: 'New page',
+            title: translate(page.translations, 'pages.new'),
             href: create.url(),
         },
     ],
-};
+});

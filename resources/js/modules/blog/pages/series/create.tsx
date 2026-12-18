@@ -1,7 +1,8 @@
 import { useForm } from '@inertiajs/react';
 import { Library } from 'lucide-react';
 import { ResourceCreateContent } from '@/components/resource/resource-create-content';
-import { useTranslations } from '@/hooks/use-translations';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import { SeriesFields } from '@/modules/blog/components/series-fields';
 import type {
     SeriesFormData,
@@ -19,7 +20,7 @@ export default function Create({
 
     return (
         <ResourceCreateContent
-            pageTitle="New series"
+            pageTitle={t('series.new')}
             model={model}
             form={form}
             storeUrl={store.url()}
@@ -36,9 +37,16 @@ export default function Create({
     );
 }
 
-Create.layout = {
+Create.layout = (page: { translations: Translations }) => ({
     breadcrumbs: [
-        { title: 'Series', href: index.url(), icon: <Library /> },
-        { title: 'New series', href: create.url() },
+        {
+            title: translate(page.translations, 'series.title'),
+            href: index.url(),
+            icon: <Library />,
+        },
+        {
+            title: translate(page.translations, 'series.new'),
+            href: create.url(),
+        },
     ],
-};
+});

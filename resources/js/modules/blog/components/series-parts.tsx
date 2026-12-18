@@ -23,6 +23,7 @@ import {
     FieldDescription,
     FieldLabel,
 } from '@/components/tailgrids/core/field';
+import { useTranslations } from '@/hooks/use-translations';
 import type { ContentStatus } from '@/modules/pages/components/content-form-fields';
 import { PageStatusBadge } from '@/modules/pages/components/page-status-badge';
 import { edit as editPost } from '@/routes/posts';
@@ -49,6 +50,7 @@ export function SeriesParts({
     seriesId: number;
     parts: SeriesPart[];
 }) {
+    const t = useTranslations();
     const [order, setOrder] = useState(parts);
     const [saving, setSaving] = useState(false);
     // A stable id keeps the server-rendered accessibility ids equal to the client ones.
@@ -89,16 +91,13 @@ export function SeriesParts({
 
     return (
         <div className="flex flex-col gap-3">
-            <FieldLabel>Parts</FieldLabel>
+            <FieldLabel>{t('series.parts')}</FieldLabel>
             {order.length === 0 ? (
-                <FieldDescription>
-                    No posts are in this series yet. Choose the series on a post
-                    to add it.
-                </FieldDescription>
+                <FieldDescription>{t('series.parts_empty')}</FieldDescription>
             ) : (
                 <>
                     <FieldDescription>
-                        Drag the parts into reading order, then save the order.
+                        {t('series.parts_help')}
                     </FieldDescription>
                     <DndContext
                         id={dndId}
@@ -129,7 +128,7 @@ export function SeriesParts({
                             pending={saving}
                         >
                             <Save className="size-4" />
-                            Save order
+                            {t('series.save_order')}
                         </Button>
                     </div>
                 </>
@@ -148,6 +147,7 @@ function SortableRow({ part, number }: { part: SeriesPart; number: number }) {
         transition,
         isDragging,
     } = useSortable({ id: part.id });
+    const t = useTranslations();
 
     return (
         <li
@@ -164,7 +164,10 @@ function SortableRow({ part, number }: { part: SeriesPart; number: number }) {
             <button
                 ref={setActivatorNodeRef}
                 type="button"
-                aria-label={`Move part ${number}: ${part.title}`}
+                aria-label={t('series.move_part', {
+                    number,
+                    title: part.title,
+                })}
                 className="cursor-grab rounded p-1 text-text-50 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none"
                 {...attributes}
                 {...listeners}

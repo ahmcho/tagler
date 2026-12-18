@@ -27,6 +27,7 @@ import {
     TimePicker,
     TimePickerTrigger,
 } from '@/components/tailgrids/core/time-picker';
+import { useTranslations } from '@/hooks/use-translations';
 import { LocaleFlag } from '@/modules/pages/components/locale-flag';
 import { cn } from '@/utils/cn';
 
@@ -45,10 +46,11 @@ export type ContentStatus = 'draft' | 'published' | 'scheduled';
 
 type FormErrors = Record<string, string | undefined>;
 
+/** Translation keys of the status labels. */
 const STATUS_LABELS: Record<ContentStatus, string> = {
-    draft: 'Draft',
-    published: 'Published',
-    scheduled: 'Scheduled',
+    draft: 'common.draft',
+    published: 'common.published',
+    scheduled: 'common.scheduled',
 };
 
 /** Reads a nested error key such as `translations.en.slug`, which typed form errors do not list. */
@@ -81,10 +83,12 @@ export function LocaleTabs({
     errors: object;
     onSelect: (code: string) => void;
 }) {
+    const t = useTranslations();
+
     return (
         <div
             role="tablist"
-            aria-label="Languages"
+            aria-label={t('common.languages')}
             className="flex flex-wrap justify-center gap-2"
         >
             {locales.map((locale) => {
@@ -170,6 +174,8 @@ export function StatusSelect({
     error?: string;
     helpText: string;
 }) {
+    const t = useTranslations();
+
     return (
         <div className="flex flex-col gap-1.5">
             <Select
@@ -177,7 +183,7 @@ export function StatusSelect({
                 onChange={(key) => onChange(String(key) as ContentStatus)}
                 isInvalid={Boolean(error)}
             >
-                <SelectLabel>Status</SelectLabel>
+                <SelectLabel>{t('common.status')}</SelectLabel>
                 <InputGroup
                     className={cn(error && 'border-input-error-focus-border')}
                 >
@@ -193,7 +199,7 @@ export function StatusSelect({
                     {(Object.keys(STATUS_LABELS) as ContentStatus[]).map(
                         (status) => (
                             <SelectItem key={status} id={status}>
-                                {STATUS_LABELS[status]}
+                                {t(STATUS_LABELS[status])}
                             </SelectItem>
                         ),
                     )}
@@ -215,9 +221,11 @@ export function PublishTimeField({
     hourCycle: 12 | 24;
     error: string | undefined;
 }) {
+    const t = useTranslations();
+
     return (
         <div className="flex w-full flex-col gap-1.5">
-            <FieldLabel>Publish time</FieldLabel>
+            <FieldLabel>{t('common.publish_time')}</FieldLabel>
             <TimePicker hourCycle={hourCycle} value={value} onChange={onChange}>
                 <TimePickerTrigger
                     className={cn(
@@ -225,7 +233,7 @@ export function PublishTimeField({
                         error && 'border-input-error-focus-border',
                     )}
                 >
-                    {formatTime(value, hourCycle) || 'Select time'}
+                    {formatTime(value, hourCycle) || t('common.select_time')}
                 </TimePickerTrigger>
             </TimePicker>
             <ErrorMessage message={error} />
@@ -235,10 +243,12 @@ export function PublishTimeField({
 
 /** Small info button by the status field. Its popover explains scheduling. */
 function StatusHelp({ text }: { text: string }) {
+    const t = useTranslations();
+
     return (
         <ButtonContext.Provider value={null}>
             <DialogTrigger>
-                <InputGroupButton aria-label="About scheduling">
+                <InputGroupButton aria-label={t('pages.about_scheduling')}>
                     <Info aria-hidden="true" />
                 </InputGroupButton>
                 <Popover
@@ -246,7 +256,7 @@ function StatusHelp({ text }: { text: string }) {
                     className="max-w-72 rounded-xl bg-dropdown-background p-3 text-sm text-title-50 shadow-md outline-hidden"
                 >
                     <Dialog
-                        aria-label="About scheduling"
+                        aria-label={t('pages.about_scheduling')}
                         className="outline-none"
                     >
                         <p>{text}</p>
@@ -270,6 +280,7 @@ export function PreviewLinks({
     translations: Record<string, { slug: string } | undefined>;
     previewUrl: (localeCode: string) => string;
 }) {
+    const t = useTranslations();
     const savable = locales.filter((locale) => translations[locale.code]?.slug);
 
     if (savable.length === 0) {
@@ -278,7 +289,7 @@ export function PreviewLinks({
 
     return (
         <div className="flex flex-col gap-2">
-            <FieldLabel>Preview the saved version</FieldLabel>
+            <FieldLabel>{t('pages.preview_saved')}</FieldLabel>
             <div className="flex flex-wrap gap-4 text-sm">
                 {savable.map((locale) => (
                     <a

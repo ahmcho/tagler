@@ -1,7 +1,8 @@
 import { useForm } from '@inertiajs/react';
 import { FileText } from 'lucide-react';
 import { ResourceEditContent } from '@/components/resource/resource-edit-content';
-import { useTranslations } from '@/hooks/use-translations';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import { PreviewLinks } from '@/modules/pages/components/content-form-fields';
 import type {
     PageFormData,
@@ -61,7 +62,7 @@ function EditForm({
 
     return (
         <ResourceEditContent
-            pageTitle={`Edit page ${defaultTitle}`}
+            pageTitle={t('pages.edit_named', { title: defaultTitle })}
             model={model}
             form={form}
             storeUrl={null}
@@ -99,15 +100,17 @@ function EditForm({
     );
 }
 
-Edit.layout = (page: Props) => ({
+Edit.layout = (page: Props & { translations: Translations }) => ({
     breadcrumbs: [
         {
-            title: 'Pages',
+            title: translate(page.translations, 'pages.title'),
             href: index.url(),
             icon: <FileText />,
         },
         {
-            title: `Edit page ${page.model.translations[page.defaultLocale]?.title ?? ''}`,
+            title: translate(page.translations, 'pages.edit_named', {
+                title: page.model.translations[page.defaultLocale]?.title ?? '',
+            }),
             href: edit.url(page.model.id),
         },
     ],

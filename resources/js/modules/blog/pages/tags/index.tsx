@@ -9,6 +9,8 @@ import type {
 } from '@/components/resource/types';
 import { Button } from '@/components/tailgrids/core/button';
 import { useAbility } from '@/hooks/use-ability';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { TranslateFn, Translations } from '@/hooks/use-translations';
 import type { ContentLocaleOption } from '@/modules/pages/components/content-form-fields';
 import { LocaleFlag } from '@/modules/pages/components/locale-flag';
 import { create, destroy, edit, index } from '@/routes/tags';
@@ -34,13 +36,16 @@ type Props = {
     locales: ContentLocaleOption[];
 };
 
-function rowActions(tag: TagRecord): ResourceRowAction<TagRecord>[] {
+function rowActions(
+    tag: TagRecord,
+    t: TranslateFn,
+): ResourceRowAction<TagRecord>[] {
     return [
         ...(tag.can.update
             ? [
                   {
                       key: 'edit',
-                      label: 'Edit',
+                      label: t('common.edit'),
                       icon: <Pencil className="size-4" />,
                       tone: 'success' as const,
                       onAction: () => router.visit(edit.url(tag.id)),
@@ -51,14 +56,16 @@ function rowActions(tag: TagRecord): ResourceRowAction<TagRecord>[] {
             ? [
                   {
                       key: 'delete',
-                      label: 'Delete',
+                      label: t('common.delete'),
                       icon: <Trash2 className="size-4" />,
                       tone: 'danger' as const,
                       confirm: {
-                          title: 'Delete tag',
+                          title: t('tags.delete_title'),
                           description: (target: TagRecord) =>
-                              `Delete the tag "${target.name}"? Its posts are kept.`,
-                          confirmLabel: 'Delete',
+                              t('tags.delete_description', {
+                                  name: target.name ?? '',
+                              }),
+                          confirmLabel: t('common.delete'),
                           icon: <Trash2 />,
                           tone: 'danger' as const,
                       },
@@ -77,16 +84,17 @@ function rowActions(tag: TagRecord): ResourceRowAction<TagRecord>[] {
 }
 
 export default function Index({ tags, filters, locales }: Props) {
+    const t = useTranslations();
     const ability = useAbility();
     const localeByCode = new Map(
         locales.map((locale) => [locale.code, locale]),
     );
     const columns: DataTableColumn<TagRecord>[] = [
-        { key: 'name', header: 'Name', accessor: 'name' },
-        { key: 'slug', header: 'Slug', accessor: 'slug' },
+        { key: 'name', header: t('common.name'), accessor: 'name' },
+        { key: 'slug', header: t('common.slug'), accessor: 'slug' },
         {
             key: 'locales',
-            header: 'Languages',
+            header: t('common.languages'),
             cell: (row) => (
                 <span className="inline-flex items-center gap-2">
                     {row.locales.map((code) => (
@@ -99,24 +107,28 @@ export default function Index({ tags, filters, locales }: Props) {
                 </span>
             ),
         },
-        { key: 'posts_count', header: 'Posts', cell: (row) => row.posts_count },
+        {
+            key: 'posts_count',
+            header: t('posts.title'),
+            cell: (row) => row.posts_count,
+        },
         {
             key: 'updated_at',
-            header: 'Updated',
+            header: t('common.updated'),
             cell: (row) => row.updated_at,
             sortable: true,
         },
     ];
 
     return (
-        <ResourcePage title="Tags">
+        <ResourcePage title={t('tags.title')}>
             <ResourceIndexContent<TagRecord>
-                caption="Tags"
+                caption={t('tags.title')}
                 subtitle={
                     ability('tags.store') ? (
                         <Button onPress={() => router.visit(create.url())}>
                             <Plus className="size-4" />
-                            New tag
+                            {t('tags.new')}
                         </Button>
                     ) : undefined
                 }
@@ -131,18 +143,30 @@ export default function Index({ tags, filters, locales }: Props) {
                 rows={tags.data}
                 columns={columns}
                 getRowId={(row) => row.id}
-                emptyState="No tags yet."
+                emptyState={t('tags.empty')}
                 filters={{
-                    title: 'Filter tags',
-                    description: 'Show only tags whose name matches.',
-                    fields: [{ type: 'text', name: 'name', label: 'Name' }],
+                    title: t('tags.filter_title'),
+                    description: t('tags.filter_description'),
+                    fields: [
+                        {
+                            type: 'text',
+                            name: 'name',
+                            label: t('common.name'),
+                        },
+                    ],
                 }}
-                rowActions={rowActions}
+                rowActions={(row) => rowActions(row, t)}
             />
         </ResourcePage>
     );
 }
 
-Index.layout = {
-    breadcrumbs: [{ title: 'Tags', href: index.url(), icon: <Tags /> }],
-};
+Index.layout = (page: { translations: Translations }) => ({
+    breadcrumbs: [
+        {
+            title: translate(page.translations, 'tags.title'),
+            href: index.url(),
+            icon: <Tags />,
+        },
+    ],
+});

@@ -7,6 +7,8 @@ import type { SelectOption } from '@/components/searchable-list';
 import { Button } from '@/components/tailgrids/core/button';
 import { useAbility } from '@/hooks/use-ability';
 import { useSearch } from '@/hooks/use-search';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { TranslateFn, Translations } from '@/hooks/use-translations';
 import { postRowActions } from '@/modules/blog/components/post-row-actions';
 import type { PostRecord } from '@/modules/blog/components/post-row-actions';
 import type {
@@ -55,12 +57,18 @@ const toOption = (item: SearchItem) => ({ value: item.id, label: item.name });
 
 function createColumns(
     localeByCode: Map<string, ContentLocaleOption>,
+    t: TranslateFn,
 ): DataTableColumn<PostRecord>[] {
     return [
-        { key: 'title', header: 'Title', accessor: 'title', sortable: true },
+        {
+            key: 'title',
+            header: t('common.title'),
+            accessor: 'title',
+            sortable: true,
+        },
         {
             key: 'locales',
-            header: 'Languages',
+            header: t('common.languages'),
             cell: (post) => (
                 <span className="inline-flex items-center gap-2">
                     {post.locales.map((code) => (
@@ -75,36 +83,40 @@ function createColumns(
         },
         {
             key: 'status',
-            header: 'Status',
+            header: t('common.status'),
             cell: (post) => <PageStatusBadge status={post.status} />,
         },
         {
             key: 'live',
-            header: 'Live',
-            cell: (post) => (post.is_live ? 'Yes' : 'No'),
+            header: t('common.live'),
+            cell: (post) => (post.is_live ? t('common.yes') : t('common.no')),
         },
-        { key: 'author', header: 'Author', cell: (post) => post.author ?? '' },
+        {
+            key: 'author',
+            header: t('posts.author'),
+            cell: (post) => post.author ?? '',
+        },
         {
             key: 'series',
-            header: 'Series',
+            header: t('series.title'),
             cell: (post) =>
                 post.series ? `${post.series} · ${post.series_position}` : '',
         },
         {
             key: 'view_count',
-            header: 'Views',
+            header: t('posts.views'),
             cell: (post) => post.view_count,
             sortable: true,
         },
         {
             key: 'publish_date',
-            header: 'Publish date',
+            header: t('common.publish_date'),
             cell: (post) => post.publish_date ?? '',
             sortable: true,
         },
         {
             key: 'updated_at',
-            header: 'Updated',
+            header: t('common.updated'),
             cell: (post) => post.updated_at,
             sortable: true,
         },
@@ -120,6 +132,7 @@ export default function Index({
     selectedCategory,
     selectedTag,
 }: Props) {
+    const t = useTranslations();
     const ability = useAbility();
     const authors = useSearch<SearchItem>({ route: authorsSearch, toOption });
     const series = useSearch<SearchItem>({ route: seriesSearch, toOption });
@@ -130,17 +143,23 @@ export default function Index({
     const tags = useSearch<SearchItem>({ route: tagsSearch, toOption });
     const columns = createColumns(
         new Map(locales.map((locale) => [locale.code, locale])),
+        t,
     );
+    const searchMessages = {
+        placeholder: t('common.search_placeholder'),
+        loadingMessage: t('common.searching'),
+        noOptionsMessage: t('common.no_options'),
+    };
 
     return (
-        <ResourcePage title="Posts">
+        <ResourcePage title={t('posts.title')}>
             <ResourceIndexContent<PostRecord>
-                caption="Posts"
+                caption={t('posts.title')}
                 subtitle={
                     ability('blog.store') ? (
                         <Button onPress={() => router.visit(create.url())}>
                             <Plus className="size-4" />
-                            New post
+                            {t('posts.new')}
                         </Button>
                     ) : undefined
                 }
@@ -155,82 +174,90 @@ export default function Index({
                 rows={posts.data}
                 columns={columns}
                 getRowId={(post) => post.id}
-                emptyState="No posts yet."
+                emptyState={t('posts.empty')}
                 filters={{
                     wide: true,
-                    title: 'Filter posts',
-                    description: 'Show only posts that match these values.',
+                    title: t('posts.filter_title'),
+                    description: t('posts.filter_description'),
                     fields: [
                         {
                             type: 'select',
                             name: 'status',
-                            label: 'Status',
-                            allLabel: 'All statuses',
+                            label: t('common.status'),
+                            allLabel: t('common.all_statuses'),
                             options: [
-                                { value: 'draft', label: 'Draft' },
-                                { value: 'published', label: 'Published' },
-                                { value: 'scheduled', label: 'Scheduled' },
+                                { value: 'draft', label: t('common.draft') },
+                                {
+                                    value: 'published',
+                                    label: t('common.published'),
+                                },
+                                {
+                                    value: 'scheduled',
+                                    label: t('common.scheduled'),
+                                },
                             ],
                         },
                         {
                             type: 'select',
                             name: 'live',
-                            label: 'Live',
-                            allLabel: 'Any',
+                            label: t('common.live'),
+                            allLabel: t('common.any'),
                             options: [
-                                { value: '1', label: 'Yes' },
-                                { value: '0', label: 'No' },
+                                { value: '1', label: t('common.yes') },
+                                { value: '0', label: t('common.no') },
                             ],
                         },
-                        { type: 'text', name: 'title', label: 'Title' },
+                        {
+                            type: 'text',
+                            name: 'title',
+                            label: t('common.title'),
+                        },
                         {
                             type: 'searchable',
                             name: 'author_id',
-                            label: 'Author',
-                            placeholder: 'Search users',
-                            loadingMessage: 'Loading users…',
-                            noOptionsMessage: 'No users found',
+                            label: t('posts.author'),
+                            ...searchMessages,
                             loadOptions: authors.loadOptions,
                             initialOption: selectedAuthor,
                         },
                         {
                             type: 'searchable',
                             name: 'series_id',
-                            label: 'Series',
-                            placeholder: 'Search series',
-                            loadingMessage: 'Loading series…',
-                            noOptionsMessage: 'No series found',
+                            label: t('series.title'),
+                            ...searchMessages,
                             loadOptions: series.loadOptions,
                             initialOption: selectedSeries,
                         },
                         {
                             type: 'searchable',
                             name: 'category_id',
-                            label: 'Category',
-                            placeholder: 'Search categories',
-                            loadingMessage: 'Loading categories…',
-                            noOptionsMessage: 'No categories found',
+                            label: t('posts.category'),
+                            ...searchMessages,
                             loadOptions: categories.loadOptions,
                             initialOption: selectedCategory,
                         },
                         {
                             type: 'searchable',
                             name: 'tag_id',
-                            label: 'Tag',
-                            placeholder: 'Search tags',
-                            loadingMessage: 'Loading tags…',
-                            noOptionsMessage: 'No tags found',
+                            label: t('posts.tag'),
+                            ...searchMessages,
                             loadOptions: tags.loadOptions,
                             initialOption: selectedTag,
                         },
                     ],
                 }}
-                rowActions={(post) => postRowActions(post)}
+                rowActions={(post) => postRowActions(post, t)}
             />
         </ResourcePage>
     );
 }
 
-Index.layout = {
-    breadcrumbs: [{ title: 'Posts', href: index.url(), icon: <Newspaper /> }],
-};
+Index.layout = (page: { translations: Translations }) => ({
+    breadcrumbs: [
+        {
+            title: translate(page.translations, 'posts.title'),
+            href: index.url(),
+            icon: <Newspaper />,
+        },
+    ],
+});

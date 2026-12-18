@@ -2,6 +2,7 @@ import type { InertiaFormProps } from '@inertiajs/react';
 import { FieldError, FieldLabel } from '@/components/tailgrids/core/field';
 import { Input } from '@/components/tailgrids/core/input';
 import { TextField } from '@/components/tailgrids/core/text-field';
+import { useTranslations } from '@/hooks/use-translations';
 import {
     errorFor,
     LocaleTabPanels,
@@ -28,12 +29,11 @@ export function SeriesFields({
     locales: ContentLocaleOption[];
     defaultLocale: string;
 }) {
+    const t = useTranslations();
+
     return (
         <>
-            <p className="text-sm text-title-50">
-                The series title shows in the box above each part. Leave a
-                language empty to show no series box in it.
-            </p>
+            <p className="text-sm text-title-50">{t('series.fields_intro')}</p>
             <LocaleTabPanels
                 locales={locales}
                 defaultLocale={defaultLocale}
@@ -46,8 +46,8 @@ export function SeriesFields({
                         <>
                             <p className="text-sm text-title-50">
                                 {isDefault
-                                    ? 'The default language. Title is required.'
-                                    : 'Leave title empty to skip this language.'}
+                                    ? t('series.default_locale_hint')
+                                    : t('series.optional_locale_hint')}
                             </p>
                             <TextField
                                 value={
@@ -63,7 +63,7 @@ export function SeriesFields({
                                 invalid={Boolean(errorFor(form.errors, key))}
                                 className="flex w-full flex-col gap-1.5"
                             >
-                                <FieldLabel>Title</FieldLabel>
+                                <FieldLabel>{t('common.title')}</FieldLabel>
                                 <Input className="w-full" />
                                 <FieldError>
                                     {errorFor(form.errors, key)}

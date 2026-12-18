@@ -4,6 +4,7 @@ import type {
     ResourceActionOptions,
     ResourceRowAction,
 } from '@/components/resource/types';
+import type { TranslateFn } from '@/hooks/use-translations';
 import type { ContentStatus } from '@/modules/pages/components/content-form-fields';
 import { destroy, edit, publish, unpublish } from '@/routes/posts';
 
@@ -40,13 +41,14 @@ function postAction(url: (id: number) => string) {
 
 export function postRowActions(
     post: PostRecord,
+    t: TranslateFn,
 ): ResourceRowAction<PostRecord>[] {
     return [
         ...(post.can.update
             ? [
                   {
                       key: 'edit',
-                      label: 'Edit',
+                      label: t('common.edit'),
                       icon: <Pencil className="size-4" />,
                       tone: 'success' as const,
                       onAction: () => router.visit(edit.url(post.id)),
@@ -58,14 +60,14 @@ export function postRowActions(
                   post.status === 'draft'
                       ? {
                             key: 'publish',
-                            label: 'Publish',
+                            label: t('common.publish'),
                             icon: <Globe className="size-4" />,
                             tone: 'primary' as const,
                             onAction: postAction((id) => publish.url(id)),
                         }
                       : {
                             key: 'unpublish',
-                            label: 'Unpublish',
+                            label: t('common.unpublish'),
                             icon: <CircleOff className="size-4" />,
                             tone: 'warning' as const,
                             onAction: postAction((id) => unpublish.url(id)),
@@ -76,14 +78,16 @@ export function postRowActions(
             ? [
                   {
                       key: 'delete',
-                      label: 'Delete',
+                      label: t('common.delete'),
                       icon: <Trash2 className="size-4" />,
                       tone: 'danger' as const,
                       confirm: {
-                          title: 'Delete post',
+                          title: t('posts.delete_title'),
                           description: (target: PostRecord) =>
-                              `Delete the post "${target.title}"?`,
-                          confirmLabel: 'Delete',
+                              t('posts.delete_description', {
+                                  title: target.title ?? '',
+                              }),
+                          confirmLabel: t('common.delete'),
                           icon: <Trash2 />,
                           tone: 'danger' as const,
                       },
