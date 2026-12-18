@@ -2,6 +2,7 @@
 
 namespace Tagler\Modules\Media\Services;
 
+use LogicException;
 use Tagler\Modules\Media\Enums\MediaProcessingStatusEnum;
 use Tagler\Modules\Media\Models\Media;
 use Tagler\Modules\Media\Repositories\Contracts\MediaRepositoryContract;
@@ -52,6 +53,6 @@ class MediaProcessingService
             }
         }
 
-        throw new \LogicException('No media processor supports this file.');
+        throw new LogicException('No media processor supports this file.');
     }
 }
