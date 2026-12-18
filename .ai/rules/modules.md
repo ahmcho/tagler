@@ -5,13 +5,13 @@ paths:
 
 # Modules
 
-Each feature lives in its own module under `src/Modules/{Module}`. The module owns everything it needs. Current modules: `Auth`, `Translation`.
+Each feature lives in its own module under `src/Modules/{Module}`. The module owns everything it needs. Current modules: `Auth`, `Blog`, `Media`, `Meta`, `Pages`, `Settings`, `Theme`, `Translation`.
 
 ## Layout
 
 ```
 src/Modules/{Module}/
-  Actions/ Concerns/ Console/ Controllers/ Enums/ Models/ Observers/
+  Actions/ Concerns/ Console/ Controllers/Admin/ Controllers/Public/ Enums/ Models/ Observers/
   Providers/ Repositories/ Requests/ Resources/ Services/ Support/
   config/                  module config, read with config('modules.{module}.key')
   Database/Migrations/     module migrations
@@ -79,3 +79,11 @@ $this->mergeConfigFrom(__DIR__.'/../config/auth.php', 'modules.auth');
 ## Authorization
 
 Roles and permissions belong to the Auth module (see `.ai/rules/auth.md`). Each module declares its permissions in its provider's `boot()` through `PermissionRegistry`, and its class-level abilities through `AbilityRegistry`. A module with model access puts its policies in `Policies/`, named `{Model}Policy`. Laravel discovers them, so do not call `Gate::policy()`.
+
+## Module config that reads env()
+
+When a module config key reads `env('NAME', default)`, add `NAME=default` to `.env.example` in the same change.
+
+## Module log channel
+
+Each module has a log channel with its own name in `config/logging.php`. See `.ai/rules/php.md`.

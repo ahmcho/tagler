@@ -37,4 +37,14 @@ Put generic chrome strings (`save`, `edit`, `operation_success`) under `common.*
 
 ## Permissions
 
-The translation pages need the permissions `translations.index` (list) and `translations.update` (edit and save). The Translation provider defines a gate for each. Controllers call `Gate::authorize(...)`. Roles that hold them are seeded in `src/Modules/Auth/Database/Seeders/RolesAndPermissionsSeeder.php`. See `.ai/rules/auth.md`.
+The translation pages need the permissions `translations.index` (list) and `translations.update` (edit and save). The Translation provider defines a gate for each. `TranslationController` authorizes through `authorizeResource()` and the resource map (see `.ai/rules/controllers.md`). Roles that hold them are seeded in `src/Modules/Auth/Database/Seeders/RolesAndPermissionsSeeder.php`. See `.ai/rules/auth.md`.
+
+## Permission descriptions
+
+Permission descriptions are translation keys, not English text. A provider registers `'description' => 'permissions.descriptions.{name}'`, where `{name}` is the permission name with `.` and `-` replaced by `_` (`activity-logs.index` gives `activity_logs_index`). The text lives in `lang/{az,en,ru}/permissions.php` under `descriptions`. `PermissionResource` and `PermissionSearchResource` translate it with `__()`.
+
+After you add or rename a permission, add the key in all three locales, then ask the user before running `RolesAndPermissionsSeeder` on `tagler_cms`.
+
+## After you add a lang file
+
+Run `docker exec tagler-cms-app php artisan tagler:translations:sync`, then `cache:clear`. Fix the file owner afterwards (see `CLAUDE.md`).

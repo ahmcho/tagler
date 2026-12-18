@@ -24,7 +24,7 @@ Modules that need paged CRUD extend `Tagler\Crud\Services\BaseCrudService` and `
 
 ## Blocked actions
 
-Return a `Response::deny(...)` or call `Gate::authorize(...)`. Do not return a generic 500 for a permission failure.
+Return a `Response::deny(...)` from the policy, and authorize controllers through `authorizeResource()`. Do not return a generic 500 for a permission failure.
 
 ## Blocked deletes throw ModelHasRelationsException
 

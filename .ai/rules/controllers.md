@@ -78,3 +78,41 @@ Use `$payload`, not `$data`, so every controller reads the same way.
 ## Denials
 
 Policies return a translated denial message through `HasTranslatedDenialResponse`. Denials return 403. Do not return a generic 500 for a permission failure.
+
+## Admin and Public controllers live in separate folders
+
+Put a controller in `Controllers/Admin` when its route is in the admin panel (`admin/...`, any route file named `admin.php`, `access.php`, `settings.php` or `application.php`). Put it in `Controllers/Public` when its route serves the public site (`public.php`), including signed preview links and the 404 fallback. Decide by the route, not by the class name: `PublicPageCacheController` is an admin route, so it is in `Admin`.
+
+The namespace follows the folder: `Tagler\Modules\Blog\Controllers\Admin\PostController`. After a move, update the route files, the frontend `@/actions/.../Controllers/{Admin|Public}/X` imports, and regenerate Wayfinder.
+
+## Use $payload, never validated('key')
+
+Every action that reads validated input starts with `$payload = $request->validated();` and reads `$payload['key']` after that. Do not call `$request->validated('key')`, `$request->input()` or `$request->safe()->only()` for validated fields. Use `Arr::only($payload, [...])` for a subset.
+
+Exceptions: `$request->boolean('flag')` for checkbox strings, because `$payload['flag']` is the raw string "false". Keep `$request->exists()` and `$request->filled()` when the code must tell "field missing" from "field empty".
+
+## Get the user with auth(), never $request->user()
+
+Use `auth()->user()`, `auth()->check()`, `auth()->guest()`, `auth()->logout()`. When only the id is needed, use `auth()->id()`. If the receiver is typed `?int`, use `auth()->user()?->id`, because `auth()->id()` returns `int|string|null`. This applies to controllers, resources, middleware, services and providers. Do not use the `Auth::` facade either.
+
+Call `auth()` only at request time (in methods and closures), never in a constructor of a class that Octane keeps alive.
+
+## Every Inertia prop that maps records goes through a Resource
+
+A prop built from a model, a collection of models, an `ActivityLog` entry or a value object such as `ThemeManifest` uses a `JsonResource` from the module's `Resources/` folder. Do not write `->map(fn (Model $x): array => [...])` in a controller or a controller concern. Pass extra context (the active slug, the current time, a setting key) through the resource constructor and build it with `Resource::make($item, $context)`.
+
+Plain scalars, flash `status`, locale options and enum label maps (`['value' => label]`) stay plain arrays.
+
+When a method returns resolved resources, its PHPDoc return type is `array<int, array<string, mixed>>` with a note that names the Resource. Do not keep an array shape that the Resource now owns.
+
+## Controllers and controller concerns do not touch the database
+
+No `Model::query()`, no `app(SomeRepositoryContract::class)` and no repository injection in a controller or in a trait that a controller uses (for example `HasPostFormValues`). Call a service method instead. Inlining a trait into a controller does not make its queries acceptable: move them to the service at the same time.
+
+## Locale data for forms comes from HasLocalization
+
+Use `Tagler\Modules\Translation\Concerns\HasLocalization`: `localeOptions()` for the locale picker and `translationValues($model, ['name', 'slug'])` for per-locale form values. Do not write a private `localeOptions()`, `namesAndSlugs()` or `titles()` in a controller.
+
+## Abort with Symfony status constants
+
+`abort(HttpResponse::HTTP_UNAUTHORIZED)`, `abort_if($x, HttpResponse::HTTP_NOT_FOUND)`. Never a number. See `.ai/rules/php.md`.

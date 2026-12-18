@@ -71,3 +71,17 @@ Why this order?
 - Protected methods second: These expose behavior to child classes. They are part of the inheritance contract.
 - Private methods last: These are internal implementation details. Readers generally need them only when investigating how something works.
 
+# Refactoring checklist
+
+A refactor issue lists files, but the rule behind each item applies to the whole codebase. Before you call a refactor done:
+
+1. For every pattern the issue names, grep `src`, `app`, `tests` and `resources/js` and fix every match, not only the files the issue lists. Typical greps: `request->user()`, `Auth::`, `validated('`, `::query()` in `Controllers/` and `Concerns/`, `const `, `Log::error(`, `'Cache-Control'`, `abort(4`, `Gate::authorize`.
+2. If you cannot fix a match in this change, list it in the final report as "not done".
+3. Update every `.ai/rules` file whose text the refactor makes wrong (for example a rule that still says "Controllers call `Gate::authorize`").
+4. Run `vendor/bin/pint --dirty --format agent` and `vendor/bin/phpstan analyse`. PHPStan must stay at 0 errors. Do not add ignores or widen types to pass it.
+5. Regenerate generated files that depend on the change: Wayfinder (`--with-form`), TypeScript enums (`typescript:transform`). Fix file owners after.
+6. Run the affected test folders, then ask before the full suite.
+
+# Delegated edits
+
+When you give edits to a sub-agent, give it a disjoint file list, the exact rule it must follow, and forbid git, docker, artisan and tests. Read its whole diff before you accept it. A sub-agent does not read `.ai/rules` unless you tell it to, so paste the rules that apply.

@@ -28,9 +28,11 @@ Each module lists its permissions in its provider's `boot()`, through `Tagler\Mo
 
 ```php
 app(PermissionRegistry::class)->register([
-    ['name' => 'translations.index', 'description' => 'View the translation list'],
+    ['name' => 'translations.index', 'description' => 'permissions.descriptions.translations_index'],
 ]);
 ```
+
+The description is a translation key. See `.ai/rules/translations.md` "Permission descriptions".
 
 `RolesAndPermissionsSeeder` reads the registry. It creates each permission with its description, gives Admin every permission, and gives User none. The seeder is idempotent.
 
@@ -42,8 +44,7 @@ Policies are discovered, not registered. A model's policy is named `{Model}Polic
 
 - A policy method checks the permission with `holdsPermission()` from `HasPermissionCheck`. That method uses `getAllPermissions()->contains('name', ...)`, so a missing permission returns false and does not throw.
 - A denial returns the translated `translations.common.forbidden` message (`HasTranslatedDenialResponse`).
-- Controllers call `Gate::authorize('viewAny', Role::class)` or `Gate::authorize('update', $role)`.
-- 
+- Controllers authorize with `$this->authorizeResource(Model::class, 'parameter')` and the resource map (see `.ai/rules/controllers.md`). The only manual `Gate::authorize()` is in `ActivityLogController`, because its MongoDB model has no route-model binding.
 
 ## The `can` prop
 

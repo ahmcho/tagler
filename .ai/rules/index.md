@@ -13,8 +13,9 @@ Before planning or editing, find every row whose globs match the file's path and
 | src/Modules/Translation/**, lang/** | .ai/rules/translations.md |
 | src/Modules/*/Requests/**, src/Modules/*/Resources/** | .ai/rules/requests.md |
 | routes/**, src/Modules/*/routes/**, src/Modules/*/Controllers/** | .ai/rules/routes.md |
-| src/Modules/*/Controllers/** | .ai/rules/controllers.md |
-| app/**, src/** (backed enums) | .ai/rules/enums.md |
+| src/Modules/*/Controllers/**, src/Modules/*/Concerns/** (traits that controllers use) | .ai/rules/controllers.md |
+| app/**, src/** (backed enums), app/Enums/** | .ai/rules/enums.md |
+| config/logging.php, .env.example | .ai/rules/php.md, .ai/rules/modules.md |
 | routes/**, src/Modules/*/Controllers/**, resources/js/routes/**, resources/js/actions/** | .ai/rules/wayfinder.md |
 | resources/js/** | .ai/rules/js.md |
 | resources/js/**, resources/css/** | .ai/rules/design.md |
