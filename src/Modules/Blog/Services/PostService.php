@@ -6,7 +6,6 @@ use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Tagler\Crud\Services\BaseCrudService;
 use Tagler\Modules\Auth\Enums\MediaCollectionEnum;
@@ -314,7 +313,7 @@ class PostService extends BaseCrudService implements PostServiceContract
 
         $this->revisionRepository->create([
             'post_id' => $post->id,
-            'user_id' => Auth::id(),
+            'user_id' => auth()->user()?->id,
             'snapshot' => $this->snapshotOf($post),
         ]);
 
