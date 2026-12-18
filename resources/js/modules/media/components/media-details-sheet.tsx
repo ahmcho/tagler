@@ -340,9 +340,8 @@ function MediaDetailsBody({
             await action();
         } catch (failure) {
             setError(
-                failure instanceof MediaApiError
-                    ? failure.message
-                    : t('media.change_failed'),
+                (failure instanceof MediaApiError && failure.message) ||
+                    t('media.change_failed'),
             );
         } finally {
             setBusy(false);
@@ -447,7 +446,7 @@ function MediaDetailsBody({
                     failure instanceof MediaApiError &&
                     failure.status === 409
                 ) {
-                    setError(failure.message);
+                    setError(failure.message || t('media.change_failed'));
                     setInUse(true);
 
                     return;

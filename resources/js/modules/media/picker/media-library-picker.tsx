@@ -207,9 +207,9 @@ function PickerContent({
             files.reload();
         } catch (failure) {
             setUploadError(
-                failure instanceof MediaApiError
-                    ? (failure.errors.file?.[0] ?? failure.message)
-                    : t('media.upload_failed'),
+                (failure instanceof MediaApiError &&
+                    (failure.errors.file?.[0] ?? failure.message)) ||
+                    t('media.upload_failed'),
             );
         } finally {
             setUpload(null);

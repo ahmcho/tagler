@@ -39,7 +39,8 @@ async function readError(response: Response): Promise<MediaApiError> {
     };
 
     return new MediaApiError(
-        body.message ?? `Request failed (${response.status}).`,
+        // An empty message lets the caller show its own translated text.
+        body.message ?? '',
         response.status,
         body.errors ?? {},
     );
@@ -302,20 +303,14 @@ export const mediaApi = {
 
                 reject(
                     new MediaApiError(
-                        body.message ?? `Upload failed (${xhr.status}).`,
+                        body.message ?? '',
                         xhr.status,
                         body.errors ?? {},
                     ),
                 );
             };
 
-            xhr.onerror = () =>
-                reject(
-                    new MediaApiError(
-                        'The upload could not reach the server.',
-                        0,
-                    ),
-                );
+            xhr.onerror = () => reject(new MediaApiError('', 0));
             xhr.send(form);
         }),
 };

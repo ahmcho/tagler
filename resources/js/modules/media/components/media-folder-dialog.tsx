@@ -49,9 +49,8 @@ export function MediaFolderDialog({
                         await onSubmit(name.trim());
                     } catch (failure) {
                         setError(
-                            failure instanceof Error
-                                ? failure.message
-                                : t('media.folder_save_failed'),
+                            (failure instanceof Error && failure.message) ||
+                                t('media.folder_save_failed'),
                         );
                     } finally {
                         setBusy(false);

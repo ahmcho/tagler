@@ -70,9 +70,8 @@ export function useMediaPickerFiles(filters: PickerFilters) {
                     files: previous?.key === filterKey ? previous.files : [],
                     lastPage: page,
                     error:
-                        failure instanceof Error
-                            ? failure.message
-                            : t('media.files_load_failed'),
+                        (failure instanceof Error && failure.message) ||
+                        t('media.files_load_failed'),
                 }));
             });
 

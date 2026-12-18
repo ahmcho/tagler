@@ -54,9 +54,8 @@ export function useMediaLibrary(initial: Partial<MediaLibraryQuery> = {}) {
             .catch((failure: unknown) => {
                 if (active) {
                     setError(
-                        failure instanceof Error
-                            ? failure.message
-                            : t('media.files_load_failed'),
+                        (failure instanceof Error && failure.message) ||
+                            t('media.files_load_failed'),
                     );
                 }
             });

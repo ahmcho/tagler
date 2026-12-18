@@ -374,9 +374,8 @@ export default function MediaLibrary({ upload }: Props) {
             showToast({
                 status: 'error',
                 message:
-                    failure instanceof MediaApiError
-                        ? failure.message
-                        : t('media.batch_failed', { action }),
+                    (failure instanceof MediaApiError && failure.message) ||
+                    t('media.batch_failed', { action }),
             });
         } finally {
             setBatchBusy(false);
@@ -411,9 +410,8 @@ export default function MediaLibrary({ upload }: Props) {
             library.refresh();
         } catch (failure) {
             setFolderError(
-                failure instanceof MediaApiError
-                    ? failure.message
-                    : t('media.delete_folder_failed'),
+                (failure instanceof MediaApiError && failure.message) ||
+                    t('media.delete_folder_failed'),
             );
         }
     }
