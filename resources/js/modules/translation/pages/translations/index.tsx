@@ -3,6 +3,8 @@ import { Download, Languages, Pencil, RotateCcw } from 'lucide-react';
 import type { DataTableColumn, DataTableRowId } from '@/components/data-table';
 import { ResourceIndexContent } from '@/components/resource/resource-index-content';
 import { ResourcePage } from '@/components/resource/resource-page';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import { edit, index, reset } from '@/routes/translations';
 import { downloadCsv } from '@/utils/download-csv';
 
@@ -36,14 +38,6 @@ type Props = {
     filters: Filters;
 };
 
-const columns: DataTableColumn<TranslationRecord>[] = [
-    { key: 'id', header: 'ID', sortable: true },
-    { key: 'group', header: 'Group', sortable: true },
-    { key: 'key', header: 'Key', sortable: true },
-    { key: 'value', header: 'Value' },
-    { key: 'updated_at', header: 'Updated', sortable: true },
-];
-
 const exportColumns: (keyof TranslationRecord & string)[] = [
     'id',
     'lang',
@@ -55,6 +49,18 @@ const exportColumns: (keyof TranslationRecord & string)[] = [
 ];
 
 export default function Index({ records, groups, tables, filters }: Props) {
+    const t = useTranslations();
+    const columns: DataTableColumn<TranslationRecord>[] = [
+        { key: 'id', header: 'ID', sortable: true },
+        {
+            key: 'group',
+            header: t('translations.group_column'),
+            sortable: true,
+        },
+        { key: 'key', header: t('translations.key_column'), sortable: true },
+        { key: 'value', header: t('translations.value_column') },
+        { key: 'updated_at', header: t('common.updated'), sortable: true },
+    ];
     const exportSelected = (selectedRowIds: DataTableRowId[]) => {
         downloadCsv(
             'translations.csv',
@@ -64,9 +70,9 @@ export default function Index({ records, groups, tables, filters }: Props) {
     };
 
     return (
-        <ResourcePage title="Translations">
+        <ResourcePage title={t('translations.title')}>
             <ResourceIndexContent<TranslationRecord>
-                caption="Translations"
+                caption={t('translations.title')}
                 indexUrl={index.url()}
                 dataKey="records"
                 query={filters}
@@ -78,37 +84,36 @@ export default function Index({ records, groups, tables, filters }: Props) {
                 rows={records.data}
                 columns={columns}
                 getRowId={(translation) => translation.id}
-                emptyState="No translations found."
+                emptyState={t('translations.empty')}
                 search={{
                     name: 'key',
-                    label: 'Search by key',
-                    placeholder: 'Search by key, e.g. common.save',
+                    label: t('translations.search_label'),
+                    placeholder: t('translations.search_placeholder'),
                 }}
                 filters={{
-                    title: 'Filter translations',
-                    description:
-                        'Show only translations from one table or group.',
+                    title: t('translations.filter_title'),
+                    description: t('translations.filter_description'),
                     fields: [
                         {
                             type: 'select',
                             name: 'table',
-                            label: 'Table',
+                            label: t('translation.table'),
                             options: tables,
-                            allLabel: 'All tables',
+                            allLabel: t('translations.all_tables'),
                         },
                         {
                             type: 'select',
                             name: 'group',
-                            label: 'Group',
+                            label: t('translation.group'),
                             options: groups,
-                            allLabel: 'All groups',
+                            allLabel: t('translations.all_groups'),
                         },
                     ],
                 }}
                 rowActions={(translation) => [
                     {
                         key: 'edit',
-                        label: 'Edit',
+                        label: t('common.edit'),
                         icon: <Pencil className="size-4" />,
                         tone: 'success',
                         permission: 'translations.update',
@@ -121,20 +126,22 @@ export default function Index({ records, groups, tables, filters }: Props) {
                 bulkActions={[
                     {
                         key: 'export',
-                        label: 'Export selected as CSV',
+                        label: t('translations.export_csv'),
                         icon: <Download className="size-4" />,
                         onAction: exportSelected,
                     },
                     {
                         key: 'reset',
-                        label: 'Reset to file default',
+                        label: t('translations.reset_to_file'),
                         icon: <RotateCcw className="size-4" />,
                         permission: 'translations.update',
                         confirm: {
-                            title: 'Reset to file defaults',
+                            title: t('translations.reset_title'),
                             description: (ids) =>
-                                `Reset ${ids.length} selected translation(s) to their file defaults? This overwrites the current values in all locales.`,
-                            confirmLabel: 'Reset',
+                                t('translations.reset_description', {
+                                    count: ids.length,
+                                }),
+                            confirmLabel: t('common.reset'),
                             icon: <RotateCcw />,
                             tone: 'danger',
                         },
@@ -151,12 +158,12 @@ export default function Index({ records, groups, tables, filters }: Props) {
     );
 }
 
-Index.layout = {
+Index.layout = (page: { translations: Translations }) => ({
     breadcrumbs: [
         {
-            title: 'Translations',
+            title: translate(page.translations, 'translations.title'),
             href: index.url(),
             icon: <Languages />,
         },
     ],
-};
+});

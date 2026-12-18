@@ -19,6 +19,8 @@ import {
     TabRoot,
     TabTrigger,
 } from '@/components/tailgrids/core/tabs';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import { SettingFieldControl } from '@/modules/settings/components/setting-field';
 import type {
     SettingField,
@@ -42,6 +44,7 @@ type Props = {
 };
 
 export default function Application({ tabs, fields }: Props) {
+    const t = useTranslations();
     const form = useForm<SettingFormData>({
         settings: Object.fromEntries(
             fields.map((field) => [
@@ -72,10 +75,9 @@ export default function Application({ tabs, fields }: Props) {
         }
 
         setPendingTab({
-            title: 'Unsaved changes',
-            description:
-                'You have unsaved changes on the settings. Save them, or discard them before you switch tabs.',
-            confirmLabel: 'Discard changes',
+            title: t('settings.unsaved_title'),
+            description: t('settings.unsaved_description'),
+            confirmLabel: t('settings.discard_changes'),
             icon: <TriangleAlert />,
             tone: 'danger',
             run: ({ onFinish }) => {
@@ -114,7 +116,7 @@ export default function Application({ tabs, fields }: Props) {
 
     return (
         <>
-            <Head title="Application settings" />
+            <Head title={t('settings.app_settings_title')} />
 
             <form noValidate onSubmit={submit}>
                 <Card className="md:min-w-0">
@@ -183,7 +185,7 @@ export default function Application({ tabs, fields }: Props) {
                             pending={form.processing}
                         >
                             <Save className="size-4" />
-                            Save
+                            {t('common.save')}
                         </Button>
                     </CardFooter>
                 </Card>
@@ -200,12 +202,12 @@ export default function Application({ tabs, fields }: Props) {
     );
 }
 
-Application.layout = {
+Application.layout = (page: { translations: Translations }) => ({
     breadcrumbs: [
         {
-            title: 'Application settings',
+            title: translate(page.translations, 'settings.app_settings_title'),
             href: SettingController.index.url(),
             icon: <Settings />,
         },
     ],
-};
+});

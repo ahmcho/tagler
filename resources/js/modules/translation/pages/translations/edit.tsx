@@ -4,7 +4,8 @@ import { ResourceEditContent } from '@/components/resource/resource-edit-content
 import { FieldError, FieldLabel } from '@/components/tailgrids/core/field';
 import { Input } from '@/components/tailgrids/core/input';
 import { TextField } from '@/components/tailgrids/core/text-field';
-import { useTranslations } from '@/hooks/use-translations';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import { edit, index, update } from '@/routes/translations';
 
 type Locale = {
@@ -85,10 +86,10 @@ export default function Edit({
     );
 }
 
-Edit.layout = (page: Props) => ({
+Edit.layout = (page: Props & { translations: Translations }) => ({
     breadcrumbs: [
         {
-            title: 'Translations',
+            title: translate(page.translations, 'translations.title'),
             href: index.url(),
             icon: <Languages />,
         },

@@ -206,6 +206,15 @@ return [
         'all_groups' => 'All groups',
         'all_tables' => 'All tables',
         'model_name' => 'Translation',
+        'empty' => 'No translations found.',
+        'search_label' => 'Search by key',
+        'search_placeholder' => 'Search by key, e.g. common.save',
+        'filter_title' => 'Filter translations',
+        'filter_description' => 'Show only translations from one table or group.',
+        'export_csv' => 'Export selected as CSV',
+        'reset_to_file' => 'Reset to file default',
+        'reset_title' => 'Reset to file defaults',
+        'reset_description' => 'Reset :count selected translation(s) to their file defaults? This overwrites the current values in all locales.',
     ],
 
     'translation' => [
@@ -450,6 +459,9 @@ return [
         'resend_verification' => 'Resend the verification email.',
         'security_settings' => 'Security settings',
         'password_update_description' => 'Ensure your account is using a long, random password to stay secure',
+        'unsaved_title' => 'Unsaved changes',
+        'unsaved_description' => 'You have unsaved changes on the settings. Save them, or discard them before you switch tabs.',
+        'discard_changes' => 'Discard changes',
     ],
 
     'auth' => [

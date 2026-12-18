@@ -19,6 +19,7 @@ import {
     SelectValue,
 } from '@/components/tailgrids/core/select';
 import { TextField } from '@/components/tailgrids/core/text-field';
+import { useTranslations } from '@/hooks/use-translations';
 import { MediaPickerField } from '@/modules/media/picker';
 import { AllowedMimeTypesEnum, SettingInputEnum } from '@/types/generated';
 
@@ -133,6 +134,7 @@ function FileSettingControl({
     onChange,
     onReset,
 }: SettingControlProps) {
+    const t = useTranslations();
     const previewUrl = useMemo(
         () => (value instanceof File ? URL.createObjectURL(value) : null),
         [value],
@@ -177,7 +179,7 @@ function FileSettingControl({
                             className="flex-1 whitespace-nowrap"
                             onPress={onReset}
                         >
-                            Reset to default
+                            {t('settings.reset_to_default')}
                         </Button>
                     )}
                 </div>

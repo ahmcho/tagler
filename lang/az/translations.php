@@ -206,6 +206,15 @@ return [
         'all_groups' => 'Bütün qruplar',
         'all_tables' => 'Bütün cədvəllər',
         'model_name' => 'Tərcümə',
+        'empty' => 'Tərcümə tapılmadı.',
+        'search_label' => 'Açara görə axtar',
+        'search_placeholder' => 'Açara görə axtar, məsələn common.save',
+        'filter_title' => 'Tərcümələri süz',
+        'filter_description' => 'Yalnız bir cədvəl və ya qrupdan olan tərcümələri göstər.',
+        'export_csv' => 'Seçilənləri CSV kimi ixrac et',
+        'reset_to_file' => 'Fayldakı dəyərə qaytar',
+        'reset_title' => 'Fayldakı dəyərlərə qaytar',
+        'reset_description' => 'Seçilmiş :count tərcümə fayldakı dəyərlərə qaytarılsın? Bu, bütün dillərdə cari dəyərlərin üzərinə yazır.',
     ],
 
     'translation' => [
@@ -450,6 +459,9 @@ return [
         'resend_verification' => 'Təsdiq məktubunu yenidən göndərin.',
         'security_settings' => 'Təhlükəsizlik parametrləri',
         'password_update_description' => 'Hesabınızın təhlükəsizliyi üçün uzun və təsadüfi parol istifadə edin',
+        'unsaved_title' => 'Yadda saxlanmamış dəyişikliklər',
+        'unsaved_description' => 'Tənzimləmələrdə yadda saxlanmamış dəyişikliklər var. Tabı dəyişməzdən əvvəl onları yadda saxlayın və ya ləğv edin.',
+        'discard_changes' => 'Dəyişiklikləri ləğv et',
     ],
 
     'auth' => [
