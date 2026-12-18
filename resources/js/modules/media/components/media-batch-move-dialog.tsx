@@ -8,6 +8,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/tailgrids/core/dialog';
+import { useTranslations } from '@/hooks/use-translations';
 import { folderPath } from '../lib/format';
 import type { MediaFolder } from '../types';
 
@@ -32,16 +33,17 @@ export function MediaBatchMoveDialog({
     onSubmit,
     onClose,
 }: MediaBatchMoveDialogProps) {
+    const t = useTranslations();
     const [destination, setDestination] = useState(ROOT_VALUE);
 
     const options = [
-        { value: ROOT_VALUE, label: 'Library (root)' },
+        { value: ROOT_VALUE, label: t('media.library_root') },
         ...folders
             .filter((folder) => !excludedFolderIds.includes(folder.id))
             .map((folder) => ({
                 value: String(folder.id),
                 label: [
-                    'Library',
+                    t('media.library'),
                     ...folderPath(folders, folder.id).map((item) => item.name),
                 ].join(' / '),
             })),
@@ -51,12 +53,12 @@ export function MediaBatchMoveDialog({
         <Dialog isOpen onOpenChange={(open) => !open && onClose()}>
             <DialogHeader>
                 <DialogTitle>
-                    Move {itemCount} item{itemCount === 1 ? '' : 's'}
+                    {t('media.move_items', { count: itemCount })}
                 </DialogTitle>
             </DialogHeader>
             <DialogBody>
                 <SelectField
-                    label="Destination folder"
+                    label={t('media.destination_folder')}
                     value={destination}
                     onChange={setDestination}
                     options={options}
@@ -64,7 +66,7 @@ export function MediaBatchMoveDialog({
             </DialogBody>
             <DialogFooter>
                 <Button appearance="outline" onPress={onClose}>
-                    Cancel
+                    {t('common.cancel')}
                 </Button>
                 <Button
                     disabled={busy}
@@ -76,7 +78,7 @@ export function MediaBatchMoveDialog({
                         )
                     }
                 >
-                    Move here
+                    {t('media.move_here')}
                 </Button>
             </DialogFooter>
         </Dialog>

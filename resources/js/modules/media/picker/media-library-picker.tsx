@@ -30,6 +30,7 @@ import {
 } from '@/components/tailgrids/core/scroll-area';
 import { Spinner } from '@/components/tailgrids/core/spinner';
 import { TabList, TabRoot, TabTrigger } from '@/components/tailgrids/core/tabs';
+import { useTranslations } from '@/hooks/use-translations';
 import { mediaApi, MediaApiError } from '../api/media-api';
 import { MediaFolderDialog } from '../components/media-folder-dialog';
 import type { MediaCategory, MediaFolder, MediaRecord } from '../types';
@@ -49,12 +50,13 @@ export type MediaLibraryPickerProps = {
     accept?: string;
 };
 
+/** Category tabs with the translation keys of their labels. */
 const CATEGORY_TABS: { value: 'all' | MediaCategory; label: string }[] = [
-    { value: 'all', label: 'All files' },
-    { value: 'pictures', label: 'Images' },
-    { value: 'documents', label: 'Documents' },
-    { value: 'audio', label: 'Audio' },
-    { value: 'videos', label: 'Video' },
+    { value: 'all', label: 'media.all_files' },
+    { value: 'pictures', label: 'media.categories.pictures' },
+    { value: 'documents', label: 'media.categories.documents' },
+    { value: 'audio', label: 'media.categories.audio' },
+    { value: 'videos', label: 'media.categories.videos' },
 ];
 
 /** Modal that browses the media library and returns one file's uuid through `onSelect`. */
@@ -89,6 +91,7 @@ function PickerContent({
     onSelect,
     accept,
 }: Omit<MediaLibraryPickerProps, 'open'>) {
+    const t = useTranslations();
     const acceptPatterns = parseAccept(accept);
 
     const [folders, setFolders] = useState<MediaFolder[]>([]);
@@ -124,7 +127,7 @@ function PickerContent({
             })
             .catch(() => {
                 if (active) {
-                    setUploadError('The folders could not be loaded.');
+                    setUploadError(t('media.folders_load_failed'));
                 }
             })
             .finally(() => {
@@ -136,7 +139,7 @@ function PickerContent({
         return () => {
             active = false;
         };
-    }, []);
+    }, [t]);
 
     useEffect(() => {
         const timer = window.setTimeout(
@@ -148,9 +151,13 @@ function PickerContent({
     }, [searchInput]);
 
     const trail = folderTrail(folders, folderId);
-    const folderName = trail.at(-1)?.name ?? 'Media library';
+    const folderName = trail.at(-1)?.name ?? t('media.media_library');
     const crumbs = [
-        { href: '#media-root', label: 'Media library', icon: <Home /> },
+        {
+            href: '#media-root',
+            label: t('media.media_library'),
+            icon: <Home />,
+        },
         ...trail.map((folder) => ({
             href: `#media-folder-${folder.id}`,
             label: folder.name,
@@ -202,7 +209,7 @@ function PickerContent({
             setUploadError(
                 failure instanceof MediaApiError
                     ? (failure.errors.file?.[0] ?? failure.message)
-                    : 'The file could not be uploaded.',
+                    : t('media.upload_failed'),
             );
         } finally {
             setUpload(null);
@@ -229,16 +236,16 @@ function PickerContent({
     return (
         <>
             <DialogHeader>
-                <DialogTitle>Media library</DialogTitle>
+                <DialogTitle>{t('media.media_library')}</DialogTitle>
                 <DialogDescription>
-                    Choose a file, or upload a new one to the folder you are in.
+                    {t('media.picker_description')}
                 </DialogDescription>
             </DialogHeader>
 
             <DialogBody className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <nav
-                        aria-label="Current folder"
+                        aria-label={t('media.current_folder')}
                         onClickCapture={handleBreadcrumbClick}
                         className="min-w-0"
                     >
@@ -254,8 +261,8 @@ function PickerContent({
                                 )}
                             </InputGroupAddon>
                             <InputGroupInput
-                                aria-label="Search files"
-                                placeholder="Search by filename"
+                                aria-label={t('media.search_files')}
+                                placeholder={t('media.search_by_filename')}
                                 value={searchInput}
                                 onChange={(event) =>
                                     setSearchInput(event.target.value)
@@ -268,7 +275,7 @@ function PickerContent({
                             onPress={() => setCreatingFolder(true)}
                         >
                             <FolderPlus />
-                            New folder
+                            {t('media.new_folder')}
                         </Button>
                     </div>
                 </div>
@@ -286,7 +293,7 @@ function PickerContent({
                                 value={tab.value}
                                 onClick={() => setCategory(tab.value)}
                             >
-                                {tab.label}
+                                {t(tab.label)}
                             </TabTrigger>
                         ))}
                     </TabList>
@@ -303,7 +310,9 @@ function PickerContent({
                     <Alert status="error" className="max-w-none">
                         <AlertIndicator />
                         <AlertContent>
-                            <AlertTitle>Something went wrong</AlertTitle>
+                            <AlertTitle>
+                                {t('common.error_occurred')}
+                            </AlertTitle>
                             <AlertDescription>{message}</AlertDescription>
                         </AlertContent>
                     </Alert>
@@ -327,8 +336,10 @@ function PickerContent({
                                     selectedId={selected?.id ?? null}
                                     emptyText={
                                         search
-                                            ? `No files match “${search}”.`
-                                            : 'No files here yet. Upload one above.'
+                                            ? t('media.no_files_match', {
+                                                  search,
+                                              })
+                                            : t('media.picker_empty')
                                     }
                                     onSelect={setSelected}
                                 />
@@ -340,7 +351,7 @@ function PickerContent({
                                             disabled={files.loading}
                                             onPress={files.loadMore}
                                         >
-                                            Load more
+                                            {t('media.load_more')}
                                         </Button>
                                     </div>
                                 )}
@@ -353,8 +364,8 @@ function PickerContent({
 
             {creatingFolder && (
                 <MediaFolderDialog
-                    title="Create folder"
-                    submitLabel="Create"
+                    title={t('media.new_folder')}
+                    submitLabel={t('common.create')}
                     initialName=""
                     onSubmit={createFolder}
                     onClose={() => setCreatingFolder(false)}
@@ -372,7 +383,7 @@ function PickerContent({
                                 </span>
                             </>
                         ) : (
-                            <span>No file selected</span>
+                            <span>{t('media.no_file_selected')}</span>
                         )}
                     </div>
                     <div className="flex gap-3">
@@ -381,14 +392,14 @@ function PickerContent({
                             appearance="outline"
                             onPress={onClose}
                         >
-                            Cancel
+                            {t('common.cancel')}
                         </Button>
                         <Button
                             variant="primary"
                             disabled={!selected}
                             onPress={confirm}
                         >
-                            OK
+                            {t('common.ok')}
                         </Button>
                     </div>
                 </div>

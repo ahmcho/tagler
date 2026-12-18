@@ -10,6 +10,7 @@ import { GridList, GridListItem } from 'react-aria-components';
 import type { Selection } from 'react-aria-components';
 import { AspectRatio } from '@/components/tailgrids/core/aspect-ratio';
 import { Skeleton } from '@/components/tailgrids/core/skeleton';
+import { useTranslations } from '@/hooks/use-translations';
 import { cn } from '@/utils/cn';
 import { formatBytes } from '../lib/format';
 import type { MediaRecord } from '../types';
@@ -33,6 +34,8 @@ export function MediaPickerFileGrid({
     emptyText,
     onSelect,
 }: Props) {
+    const t = useTranslations();
+
     if (loading && files.length === 0) {
         return (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -71,7 +74,7 @@ export function MediaPickerFileGrid({
 
     return (
         <GridList
-            aria-label="Files"
+            aria-label={t('media.files')}
             layout="grid"
             items={files}
             selectionMode="single"

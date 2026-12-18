@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslations } from '@/hooks/use-translations';
 import { mediaApi } from '../api/media-api';
 import type {
     MediaFolder,
@@ -26,6 +27,7 @@ type FileState = { key: string; page: PaginatedMedia };
  * it answers, so a slow older response never replaces a newer one.
  */
 export function useMediaLibrary(initial: Partial<MediaLibraryQuery> = {}) {
+    const t = useTranslations();
     const [query, setQuery] = useState<MediaLibraryQuery>(() => ({
         ...DEFAULT_QUERY,
         ...initial,
@@ -54,7 +56,7 @@ export function useMediaLibrary(initial: Partial<MediaLibraryQuery> = {}) {
                     setError(
                         failure instanceof Error
                             ? failure.message
-                            : 'The files could not be loaded.',
+                            : t('media.files_load_failed'),
                     );
                 }
             });
@@ -62,7 +64,7 @@ export function useMediaLibrary(initial: Partial<MediaLibraryQuery> = {}) {
         return () => {
             active = false;
         };
-    }, [query, queryKey, reloadCount]);
+    }, [query, queryKey, reloadCount, t]);
 
     useEffect(() => {
         let active = true;
@@ -76,14 +78,14 @@ export function useMediaLibrary(initial: Partial<MediaLibraryQuery> = {}) {
             })
             .catch(() => {
                 if (active) {
-                    setError('The library summary could not be loaded.');
+                    setError(t('media.summary_load_failed'));
                 }
             });
 
         return () => {
             active = false;
         };
-    }, [reloadCount]);
+    }, [reloadCount, t]);
 
     /** Any filter change returns to page one. A page change passes `page` explicitly. */
     const update = useCallback((patch: Partial<MediaLibraryQuery>) => {

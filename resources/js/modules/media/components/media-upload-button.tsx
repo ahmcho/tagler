@@ -2,6 +2,7 @@ import { Upload } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { showToast } from '@/components/flash-toaster';
 import { Button } from '@/components/tailgrids/core/button';
+import { useTranslations } from '@/hooks/use-translations';
 import { mediaApi, MediaApiError } from '../api/media-api';
 import { formatBytes } from '../lib/format';
 import type { MediaFolderFilter, MediaUploadLimits } from '../types';
@@ -17,6 +18,7 @@ type Props = {
  * changed later in the details panel. Each result shows as a toast.
  */
 export function MediaUploadButton({ limits, folder, onUploaded }: Props) {
+    const t = useTranslations();
     const input = useRef<HTMLInputElement>(null);
     const [busy, setBusy] = useState(false);
 
@@ -29,7 +31,7 @@ export function MediaUploadButton({ limits, folder, onUploaded }: Props) {
             if (file.size > maxBytes) {
                 showToast({
                     status: 'error',
-                    message: `${file.name}: Larger than the limit of ${formatBytes(maxBytes)}.`,
+                    message: `${file.name}: ${t('media.too_large', { size: formatBytes(maxBytes) })}`,
                 });
                 continue;
             }
@@ -48,13 +50,13 @@ export function MediaUploadButton({ limits, folder, onUploaded }: Props) {
                 );
                 showToast({
                     status: 'success',
-                    message: `${file.name} uploaded.`,
+                    message: t('media.uploaded', { name: file.name }),
                 });
             } catch (failure) {
                 const message =
                     failure instanceof MediaApiError && failure.errors.file?.[0]
                         ? failure.errors.file[0]
-                        : 'The file could not be uploaded.';
+                        : t('media.upload_failed');
                 showToast({
                     status: 'error',
                     message: `${file.name}: ${message}`,
@@ -92,7 +94,7 @@ export function MediaUploadButton({ limits, folder, onUploaded }: Props) {
                 className="h-11 gap-2 bg-[#465fff] px-4 hover:bg-[#3641f5]"
             >
                 <Upload className="size-4" />
-                {busy ? 'Uploading…' : 'Upload files'}
+                {busy ? t('media.uploading') : t('media.upload_files')}
             </Button>
         </>
     );

@@ -28,6 +28,7 @@ import {
 } from '@/components/tailgrids/core/table';
 import { useDateFormat } from '@/hooks/use-date-format';
 import type { SelectionState } from '@/hooks/use-selection';
+import { useTranslations } from '@/hooks/use-translations';
 import { formatBytes } from '../lib/format';
 import { fileKey, folderKey } from '../lib/library-item';
 import type { MediaFolder, MediaRecord } from '../types';
@@ -92,6 +93,7 @@ export function MediaLibraryTable({
     onDownloadFolder,
     onOpenFile,
 }: Props) {
+    const t = useTranslations();
     const { formatDate } = useDateFormat();
     const pageKeys = [
         ...folders.map((folder) => folderKey(folder.id)),
@@ -112,7 +114,9 @@ export function MediaLibraryTable({
                     <TableRow key={`folder-${folder.id}`}>
                         <TableCell className="w-12 py-3 pl-6">
                             <Checkbox
-                                aria-label={`Select folder ${folder.name}`}
+                                aria-label={t('media.select_folder', {
+                                    name: folder.name,
+                                })}
                                 checked={selection.isSelected(
                                     folderKey(folder.id),
                                 )}
@@ -137,7 +141,7 @@ export function MediaLibraryTable({
                             </button>
                         </TableCell>
                         <TableCell className="px-4 py-3 text-sm text-text-50">
-                            Folder
+                            {t('media.folder')}
                         </TableCell>
                         <TableCell className="px-4 py-3 text-sm text-text-50">
                             {formatBytes(folder.bytes)}
@@ -147,18 +151,20 @@ export function MediaLibraryTable({
                         </TableCell>
                         <TableCell className="py-3 pr-6 text-right">
                             <RowActions
-                                label={`Actions for ${folder.name}`}
+                                label={t('media.actions_for', {
+                                    name: folder.name,
+                                })}
                                 items={[
                                     {
                                         key: 'open',
-                                        label: 'Open',
+                                        label: t('media.open'),
                                         icon: <FolderOpen className="size-4" />,
                                         tone: 'primary',
                                         onAction: () => onOpenFolder(folder),
                                     },
                                     {
                                         key: 'download',
-                                        label: 'Download as zip',
+                                        label: t('media.download_zip'),
                                         icon: <Download className="size-4" />,
                                         tone: 'primary',
                                         onAction: () =>
@@ -168,7 +174,7 @@ export function MediaLibraryTable({
                                         ? [
                                               {
                                                   key: 'rename',
-                                                  label: 'Rename',
+                                                  label: t('common.rename'),
                                                   icon: (
                                                       <Pencil className="size-4" />
                                                   ),
@@ -178,7 +184,7 @@ export function MediaLibraryTable({
                                               },
                                               {
                                                   key: 'delete',
-                                                  label: 'Delete',
+                                                  label: t('common.delete'),
                                                   icon: (
                                                       <Trash2 className="size-4" />
                                                   ),
@@ -197,7 +203,9 @@ export function MediaLibraryTable({
                     <TableRow key={file.id}>
                         <TableCell className="w-12 py-3 pl-6">
                             <Checkbox
-                                aria-label={`Select file ${file.name}`}
+                                aria-label={t('media.select_file', {
+                                    name: file.name,
+                                })}
                                 checked={selection.isSelected(fileKey(file.id))}
                                 onChange={() =>
                                     selection.toggle(fileKey(file.id))
@@ -230,7 +238,7 @@ export function MediaLibraryTable({
                             </button>
                         </TableCell>
                         <TableCell className="px-4 py-3 text-sm text-text-50">
-                            {CATEGORY_LABEL[file.category]}
+                            {t(CATEGORY_LABEL[file.category])}
                         </TableCell>
                         <TableCell className="px-4 py-3 text-sm text-text-50">
                             {formatBytes(file.size)}
@@ -240,11 +248,13 @@ export function MediaLibraryTable({
                         </TableCell>
                         <TableCell className="py-3 pr-6 text-right">
                             <RowActions
-                                label={`Actions for ${file.name}`}
+                                label={t('media.actions_for', {
+                                    name: file.name,
+                                })}
                                 items={[
                                     {
                                         key: 'details',
-                                        label: 'Details',
+                                        label: t('common.details'),
                                         icon: <Eye className="size-4" />,
                                         tone: 'primary',
                                         onAction: () => onOpenFile(file),
@@ -261,8 +271,14 @@ export function MediaLibraryTable({
 
 /** Placeholder rows in the same table as the loaded library, with the real column headers. */
 export function MediaLibraryTableSkeleton() {
+    const t = useTranslations();
+
     return (
-        <TableRoot fullBleed aria-busy="true" aria-label="Loading library">
+        <TableRoot
+            fullBleed
+            aria-busy="true"
+            aria-label={t('media.loading_library')}
+        >
             <MediaLibraryTableHeader />
             <TableBody>
                 {Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => (
@@ -300,13 +316,15 @@ function MediaLibraryTableHeader({
 }: {
     selectAll?: { checked: boolean; onChange: (checked: boolean) => void };
 }) {
+    const t = useTranslations();
+
     return (
         <TableHeader>
             <TableRow>
                 <TableHead className="h-11 w-12 py-3 pl-6">
                     {selectAll && (
                         <Checkbox
-                            aria-label="Select all on this page"
+                            aria-label={t('common.select_all_rows')}
                             checked={selectAll.checked}
                             onChange={(event) =>
                                 selectAll.onChange(event.target.checked)
@@ -315,19 +333,19 @@ function MediaLibraryTableHeader({
                     )}
                 </TableHead>
                 <TableHead className="h-11 py-3 pr-4 pl-4 text-text-100">
-                    Name
+                    {t('common.name')}
                 </TableHead>
                 <TableHead className="h-11 px-4 py-3 text-text-100 first:pl-6">
-                    Type
+                    {t('media.type')}
                 </TableHead>
                 <TableHead className="h-11 px-4 py-3 text-text-100 first:pl-6">
-                    Size
+                    {t('media.size')}
                 </TableHead>
                 <TableHead className="h-11 px-4 py-3 text-text-100 first:pl-6">
-                    Date Modified
+                    {t('media.date_modified')}
                 </TableHead>
                 <TableHead className="h-11 px-4 py-3 text-right text-text-100 last:pr-6">
-                    Actions
+                    {t('common.actions')}
                 </TableHead>
             </TableRow>
         </TableHeader>

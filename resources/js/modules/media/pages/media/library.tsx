@@ -36,6 +36,8 @@ import {
 import { Pagination } from '@/components/tailgrids/core/pagination';
 import { useAbility } from '@/hooks/use-ability';
 import { useSelection } from '@/hooks/use-selection';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import {
     batchDownloadUrl,
     folderDownloadUrl,
@@ -116,16 +118,20 @@ function visibleFolderRows(
     return childFolders(folders, query.folder);
 }
 
+/** The translation key of the folder dialog title. */
 function folderDialogTitle(dialog: FolderDialog): string {
-    return dialog.mode === 'rename' ? 'Rename folder' : 'New folder';
+    return dialog.mode === 'rename'
+        ? 'media.rename_folder'
+        : 'media.new_folder';
 }
 
 function folderDialogInitialName(dialog: FolderDialog): string {
     return dialog.mode === 'rename' ? dialog.folder.name : '';
 }
 
+/** The translation key of the empty library message. */
 function emptyLibraryMessage(trashed: boolean): string {
-    return trashed ? 'The trash is empty.' : 'Nothing here yet.';
+    return trashed ? 'media.trash_empty' : 'media.library_empty';
 }
 
 function FolderPathNav({
@@ -135,9 +141,11 @@ function FolderPathNav({
     path: MediaFolder[];
     onOpen: (folder: MediaFolderFilter) => void;
 }) {
+    const t = useTranslations();
+
     return (
         <nav
-            aria-label="Folder path"
+            aria-label={t('media.folder_path')}
             className="flex flex-wrap items-center gap-1 text-sm text-text-100"
         >
             <button
@@ -145,7 +153,7 @@ function FolderPathNav({
                 className="font-medium text-title-50 hover:underline"
                 onClick={() => onOpen('root')}
             >
-                Library
+                {t('media.library')}
             </button>
             {path.map((folder) => (
                 <span key={folder.id} className="flex items-center gap-1">
@@ -174,15 +182,18 @@ function FolderDeleteDialog({
     onCancel: () => void;
     onConfirm: () => void;
 }) {
+    const t = useTranslations();
+
     return (
         <Dialog isOpen onOpenChange={(open) => !open && onCancel()}>
             <DialogHeader>
-                <DialogTitle>Delete “{folder.name}”?</DialogTitle>
+                <DialogTitle>
+                    {t('media.delete_folder_title', { name: folder.name })}
+                </DialogTitle>
             </DialogHeader>
             <DialogBody>
                 <p className="text-sm text-text-100">
-                    Only empty folders can be deleted. Move their files and
-                    subfolders first.
+                    {t('media.delete_folder_description')}
                 </p>
                 {error && (
                     <p className="mt-2 text-sm text-error-500">{error}</p>
@@ -194,10 +205,10 @@ function FolderDeleteDialog({
                     appearance="outline"
                     onPress={onCancel}
                 >
-                    Cancel
+                    {t('common.cancel')}
                 </Button>
                 <Button variant="danger" onPress={onConfirm}>
-                    Delete folder
+                    {t('media.delete_folder')}
                 </Button>
             </DialogFooter>
         </Dialog>
@@ -238,6 +249,7 @@ function MediaLibraryContent({
     onPageChange,
     selection,
 }: MediaLibraryContentProps) {
+    const t = useTranslations();
     const hasRows = files
         ? files.data.length > 0 || folderRows.length > 0
         : false;
@@ -264,7 +276,7 @@ function MediaLibraryContent({
                 </div>
             ) : files ? (
                 <p className="rounded-2xl border border-dashed border-base-200 p-10 text-center text-sm text-text-100">
-                    {emptyLibraryMessage(trashed)}
+                    {t(emptyLibraryMessage(trashed))}
                 </p>
             ) : null}
 
@@ -284,6 +296,7 @@ function MediaLibraryContent({
  * lets the user move through folders, like a cloud drive.
  */
 export default function MediaLibrary({ upload }: Props) {
+    const t = useTranslations();
     const ability = useAbility();
     const [initial] = useState(initialQueryFromUrl);
     const library = useMediaLibrary({ ...initial, perPage: 20 });
@@ -351,7 +364,10 @@ export default function MediaLibrary({ upload }: Props) {
             } else {
                 showToast({
                     status: 'success',
-                    message: `${action}: ${report.done} done.`,
+                    message: t('media.batch_done', {
+                        action,
+                        count: report.done,
+                    }),
                 });
             }
         } catch (failure) {
@@ -360,7 +376,7 @@ export default function MediaLibrary({ upload }: Props) {
                 message:
                     failure instanceof MediaApiError
                         ? failure.message
-                        : `${action} could not be completed.`,
+                        : t('media.batch_failed', { action }),
             });
         } finally {
             setBatchBusy(false);
@@ -397,7 +413,7 @@ export default function MediaLibrary({ upload }: Props) {
             setFolderError(
                 failure instanceof MediaApiError
                     ? failure.message
-                    : 'The folder could not be deleted.',
+                    : t('media.delete_folder_failed'),
             );
         }
     }
@@ -420,14 +436,14 @@ export default function MediaLibrary({ upload }: Props) {
     const batchActions = [
         {
             key: 'move',
-            label: 'Move',
+            label: t('media.move'),
             icon: <FolderInput className="size-4" />,
             hidden: trashed || !canMove,
             onAction: () => setMoveOpen(true),
         },
         {
             key: 'download',
-            label: 'Download',
+            label: t('common.download'),
             icon: <Download className="size-4" />,
             hidden: trashed,
             onAction: () => {
@@ -436,20 +452,19 @@ export default function MediaLibrary({ upload }: Props) {
         },
         {
             key: 'trash',
-            label: 'Move to trash',
+            label: t('media.move_to_trash'),
             icon: <Trash2 className="size-4" />,
             tone: 'danger' as const,
             hidden: trashed || !canTrash,
             onAction: () =>
                 setPendingConfirm({
-                    title: 'Move to trash?',
-                    description:
-                        'Checked items move to the trash. Folders are removed with the files inside them.',
-                    confirmLabel: 'Move to trash',
+                    title: t('media.move_to_trash_title'),
+                    description: t('media.move_to_trash_description'),
+                    confirmLabel: t('media.move_to_trash'),
                     icon: <Trash2 className="size-5" />,
                     tone: 'danger',
                     run: ({ onFinish }) => {
-                        void runBatch('Move to trash', () =>
+                        void runBatch(t('media.move_to_trash'), () =>
                             mediaApi.batchTrash(batch),
                         ).finally(onFinish);
                     },
@@ -457,30 +472,29 @@ export default function MediaLibrary({ upload }: Props) {
         },
         {
             key: 'restore',
-            label: 'Restore',
+            label: t('common.restore'),
             icon: <RotateCcw className="size-4" />,
             hidden: !trashed || !ability('media.destroy'),
             onAction: () =>
-                void runBatch('Restore', () =>
+                void runBatch(t('common.restore'), () =>
                     mediaApi.batchRestore(batch.files),
                 ),
         },
         {
             key: 'purge',
-            label: 'Delete permanently',
+            label: t('media.delete_permanently'),
             icon: <Trash className="size-4" />,
             tone: 'danger' as const,
             hidden: !trashed || !ability('media.purge'),
             onAction: () =>
                 setPendingConfirm({
-                    title: 'Delete permanently?',
-                    description:
-                        'Checked files are deleted for good. This cannot be undone.',
-                    confirmLabel: 'Delete permanently',
+                    title: t('media.delete_permanently_title'),
+                    description: t('media.delete_permanently_description'),
+                    confirmLabel: t('media.delete_permanently'),
                     icon: <Trash className="size-5" />,
                     tone: 'danger',
                     run: ({ onFinish }) => {
-                        void runBatch('Delete permanently', () =>
+                        void runBatch(t('media.delete_permanently'), () =>
                             mediaApi.batchPurge(batch.files),
                         ).finally(onFinish);
                     },
@@ -489,9 +503,11 @@ export default function MediaLibrary({ upload }: Props) {
     ];
 
     return (
-        <ResourcePage title="Library">
+        <ResourcePage title={t('media.library')}>
             <div className="space-y-6">
-                <h1 className="text-xl font-semibold text-title-50">Library</h1>
+                <h1 className="text-xl font-semibold text-title-50">
+                    {t('media.library')}
+                </h1>
 
                 {library.error && (
                     <Alert status="error" className="max-w-none">
@@ -596,7 +612,7 @@ export default function MediaLibrary({ upload }: Props) {
 
                 {folderDialog && (
                     <MediaFolderDialog
-                        title={folderDialogTitle(folderDialog)}
+                        title={t(folderDialogTitle(folderDialog))}
                         initialName={folderDialogInitialName(folderDialog)}
                         onSubmit={createOrRenameFolder}
                         onClose={() => setFolderDialog(null)}
@@ -612,7 +628,7 @@ export default function MediaLibrary({ upload }: Props) {
                         onClose={() => setMoveOpen(false)}
                         onSubmit={(folderId) => {
                             setMoveOpen(false);
-                            void runBatch('Move', () =>
+                            void runBatch(t('media.move'), () =>
                                 mediaApi.batchMove(batch, folderId),
                             );
                         }}
@@ -650,17 +666,17 @@ export default function MediaLibrary({ upload }: Props) {
     );
 }
 
-MediaLibrary.layout = {
+MediaLibrary.layout = (page: { translations: Translations }) => ({
     breadcrumbs: [
         {
-            title: 'File Manager',
+            title: translate(page.translations, 'media.file_manager'),
             href: mediaIndex.url(),
             icon: <Images />,
         },
         {
-            title: 'Library',
+            title: translate(page.translations, 'media.library'),
             href: mediaLibrary.url(),
             icon: <FolderPlus />,
         },
     ],
-};
+});

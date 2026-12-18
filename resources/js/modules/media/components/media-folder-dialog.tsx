@@ -8,6 +8,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/tailgrids/core/dialog';
+import { useTranslations } from '@/hooks/use-translations';
 import { MediaTextField } from './media-text-field';
 
 type Props = {
@@ -26,8 +27,9 @@ export function MediaFolderDialog({
     initialName,
     onSubmit,
     onClose,
-    submitLabel = 'Save',
+    submitLabel,
 }: Props) {
+    const t = useTranslations();
     const [name, setName] = useState(initialName);
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
@@ -49,7 +51,7 @@ export function MediaFolderDialog({
                         setError(
                             failure instanceof Error
                                 ? failure.message
-                                : 'The folder could not be saved.',
+                                : t('media.folder_save_failed'),
                         );
                     } finally {
                         setBusy(false);
@@ -58,7 +60,7 @@ export function MediaFolderDialog({
             >
                 <DialogBody>
                     <MediaTextField
-                        label="Folder name"
+                        label={t('media.folder_name')}
                         value={name}
                         onChange={setName}
                         autoFocus
@@ -74,7 +76,7 @@ export function MediaFolderDialog({
                         type="button"
                         onPress={onClose}
                     >
-                        Cancel
+                        {t('common.cancel')}
                     </Button>
                     <Button
                         variant="primary"
@@ -82,7 +84,7 @@ export function MediaFolderDialog({
                         disabled={busy || name.trim() === ''}
                     >
                         <Save className="size-4" />
-                        {submitLabel}
+                        {submitLabel ?? t('common.save')}
                     </Button>
                 </DialogFooter>
             </form>

@@ -6,6 +6,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/tailgrids/core/dialog';
+import { useTranslations } from '@/hooks/use-translations';
 import type { MediaBatchReport } from '../types';
 
 type MediaBatchReportDialogProps = {
@@ -20,14 +21,21 @@ export function MediaBatchReportDialog({
     report,
     onClose,
 }: MediaBatchReportDialogProps) {
+    const t = useTranslations();
+
     return (
         <Dialog isOpen onOpenChange={(open) => !open && onClose()}>
             <DialogHeader>
-                <DialogTitle>{action}: some items were skipped</DialogTitle>
+                <DialogTitle>
+                    {t('media.batch_skipped_title', { action })}
+                </DialogTitle>
             </DialogHeader>
             <DialogBody>
                 <p className="text-sm text-text-100">
-                    {report.done} done. {report.skipped.length} not changed:
+                    {t('media.batch_skipped_summary', {
+                        done: report.done,
+                        skipped: report.skipped.length,
+                    })}
                 </p>
                 <ul className="mt-3 max-h-64 space-y-2 overflow-y-auto text-sm">
                     {report.skipped.map((item) => (
@@ -44,7 +52,7 @@ export function MediaBatchReportDialog({
                 </ul>
             </DialogBody>
             <DialogFooter>
-                <Button onPress={onClose}>Close</Button>
+                <Button onPress={onClose}>{t('common.close')}</Button>
             </DialogFooter>
         </Dialog>
     );

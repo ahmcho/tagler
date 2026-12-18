@@ -5,6 +5,7 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/tailgrids/core/dropdown';
+import { useTranslations } from '@/hooks/use-translations';
 import {
     CATEGORY_TONE,
     formatBytes,
@@ -28,6 +29,8 @@ type Props = {
  * Donut of used space by category, with a legend. Without a quota the subtitle shows no free space.
  */
 export function MediaStorageDonut({ usage, loading, onRefresh }: Props) {
+    const t = useTranslations();
+
     if (loading) {
         return <MediaStorageDonutSkeleton />;
     }
@@ -55,24 +58,26 @@ export function MediaStorageDonut({ usage, loading, onRefresh }: Props) {
             <div className="flex items-start justify-between gap-3 p-6">
                 <div>
                     <h3 className="text-lg font-semibold text-title-50">
-                        Storage Details
+                        {t('media.storage_details')}
                     </h3>
                     <p className="mt-1 text-sm text-text-100">
                         {quota
-                            ? `${formatBytes(Math.max(quota - used, 0))} Free space left`
-                            : 'No storage quota set'}
+                            ? t('media.free_space_left', {
+                                  size: formatBytes(Math.max(quota - used, 0)),
+                              })
+                            : t('media.no_quota')}
                     </p>
                 </div>
                 <DropdownMenu>
                     <DropdownMenuTrigger
-                        aria-label="Storage actions"
+                        aria-label={t('media.storage_actions')}
                         className="flex size-10 items-center justify-center rounded-[10px] text-text-100 hover:bg-background-soft-50"
                     >
                         <MoreHorizontal className="size-5" />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent>
                         <DropdownMenuItem onAction={onRefresh}>
-                            Refresh
+                            {t('common.reload')}
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
@@ -84,7 +89,7 @@ export function MediaStorageDonut({ usage, loading, onRefresh }: Props) {
                         viewBox="0 0 200 200"
                         className="size-full -rotate-90"
                         role="img"
-                        aria-label="Used space by category"
+                        aria-label={t('media.used_by_category')}
                     >
                         <circle
                             cx="100"
@@ -110,7 +115,7 @@ export function MediaStorageDonut({ usage, loading, onRefresh }: Props) {
                                     strokeDasharray={`${segment.length} ${CIRCUMFERENCE}`}
                                     strokeDashoffset={-segment.offset}
                                 >
-                                    <title>{`${segment.category.label}: ${formatBytes(segment.bytes)}`}</title>
+                                    <title>{`${t(segment.category.label)}: ${formatBytes(segment.bytes)}`}</title>
                                 </circle>
                             ) : null,
                         )}
@@ -121,8 +126,8 @@ export function MediaStorageDonut({ usage, loading, onRefresh }: Props) {
                         </span>
                         <span className="text-xs text-text-100">
                             {quota
-                                ? `Used of ${formatBytes(quota)}${percent !== null ? ` (${percent}%)` : ''}`
-                                : 'Used'}
+                                ? `${t('media.used_of', { size: formatBytes(quota) })}${percent !== null ? ` (${percent}%)` : ''}`
+                                : t('media.used')}
                         </span>
                     </div>
                 </div>
@@ -144,7 +149,7 @@ export function MediaStorageDonut({ usage, loading, onRefresh }: Props) {
                                     }}
                                     aria-hidden
                                 />
-                                {segment.category.label}
+                                {t(segment.category.label)}
                             </span>
                             <span className="text-text-100">
                                 {formatBytes(segment.bytes)}
@@ -161,16 +166,18 @@ export function MediaStorageDonut({ usage, loading, onRefresh }: Props) {
  * A chart placeholder: a pulsing ring, two bars under it for the total, and a legend with one row per category.
  */
 export function MediaStorageDonutSkeleton() {
+    const t = useTranslations();
+
     return (
         <div
             className="flex h-full flex-col rounded-2xl border border-base-200 bg-card-background-50"
             aria-busy="true"
-            aria-label="Loading storage details"
+            aria-label={t('media.loading_storage')}
         >
             <div className="flex items-start justify-between gap-3 p-6">
                 <div>
                     <h3 className="text-lg font-semibold text-title-50">
-                        Storage Details
+                        {t('media.storage_details')}
                     </h3>
                     <MediaSkeletonBar className="mt-2 w-40" />
                 </div>

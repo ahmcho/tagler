@@ -38,6 +38,7 @@ import {
 } from '@/components/tailgrids/core/tooltip';
 import { useClipboard } from '@/hooks/use-clipboard';
 import { useDateFormat } from '@/hooks/use-date-format';
+import { useTranslations } from '@/hooks/use-translations';
 import { mediaApi, MediaApiError } from '../api/media-api';
 import { formatBytes } from '../lib/format';
 import { parseLinkLifetime } from '../lib/link-lifetime';
@@ -84,6 +85,8 @@ function folderValue(folderId: number | null): string {
 }
 
 function MediaFileMetadata({ file }: { file: MediaRecord }) {
+    const t = useTranslations();
+
     return (
         <>
             <div className="flex aspect-video items-center justify-center overflow-hidden rounded-lg bg-gray-50">
@@ -95,30 +98,32 @@ function MediaFileMetadata({ file }: { file: MediaRecord }) {
                     />
                 ) : (
                     <span className="text-sm text-text-100">
-                        No preview for this file type.
+                        {t('media.no_preview')}
                     </span>
                 )}
             </div>
 
             <dl className="grid grid-cols-2 gap-3 text-sm">
-                <dt className="text-text-100">Type</dt>
+                <dt className="text-text-100">{t('media.type')}</dt>
                 <dd className="text-text-50">{file.extension.toUpperCase()}</dd>
-                <dt className="text-text-100">Uploaded by</dt>
+                <dt className="text-text-100">{t('media.uploaded_by')}</dt>
                 <dd className="text-text-50">
                     {file.uploaded_by?.name ?? '—'}
                 </dd>
                 {file.dimensions && (
                     <>
-                        <dt className="text-text-100">Dimensions</dt>
+                        <dt className="text-text-100">
+                            {t('media.dimensions')}
+                        </dt>
                         <dd className="text-text-50">
                             {file.dimensions.width} × {file.dimensions.height}
                         </dd>
                     </>
                 )}
-                <dt className="text-text-100">Processing</dt>
+                <dt className="text-text-100">{t('media.processing_label')}</dt>
                 <dd>
                     <Badge color={file.processing_color} size="sm">
-                        {file.processing_status}
+                        {t(`media.processing.${file.processing_status}`)}
                     </Badge>
                 </dd>
             </dl>
@@ -135,12 +140,12 @@ function MediaVisibilityToggle({
     disabled: boolean;
     onChange: (isPublic: boolean) => void;
 }) {
+    const t = useTranslations();
+
     return (
         <Toggle
             label={
-                isPublic
-                    ? 'Public: anyone with the link can open it'
-                    : 'Private: only signed-in staff'
+                isPublic ? t('media.public_label') : t('media.private_label')
             }
             checked={isPublic}
             disabled={disabled}
@@ -189,8 +194,9 @@ function MediaDetailsForm({
     busy,
     onSubmit,
 }: MediaDetailsFormProps) {
+    const t = useTranslations();
     const folderOptions = [
-        { value: ROOT_FOLDER_VALUE, label: 'Library root' },
+        { value: ROOT_FOLDER_VALUE, label: t('media.library_root') },
         ...folders.map((folder) => ({
             value: String(folder.id),
             label: folder.name,
@@ -225,24 +231,24 @@ function MediaDetailsForm({
             {showDetails && (
                 <>
                     <MediaTextField
-                        label="Title"
+                        label={t('common.title')}
                         value={fields.title}
                         onChange={(value) => onFieldChange('title', value)}
                     />
                     <MediaTextField
-                        label="Alt text"
+                        label={t('pages.editor.alt_text')}
                         value={fields.altText}
                         onChange={(value) => onFieldChange('altText', value)}
                     />
                     <MediaTextField
-                        label="Description"
+                        label={t('common.description')}
                         value={fields.description}
                         onChange={(value) =>
                             onFieldChange('description', value)
                         }
                     />
                     <SelectField
-                        label="Folder"
+                        label={t('media.folder')}
                         value={folderValue(folderId)}
                         onChange={onFolderChange}
                         options={folderOptions}
@@ -257,7 +263,7 @@ function MediaDetailsForm({
                     disabled={busy || !canSave}
                 >
                     <Save className="size-4" />
-                    Save
+                    {t('common.save')}
                 </Button>
             </div>
         </form>
@@ -292,6 +298,7 @@ function MediaDetailsBody({
     onRemoved,
     onStructureChanged,
 }: BodyProps) {
+    const t = useTranslations();
     const { formatDate } = useDateFormat();
     const savedLifetime =
         file.link_ttl_minutes === null ? '' : String(file.link_ttl_minutes);
@@ -335,7 +342,7 @@ function MediaDetailsBody({
             setError(
                 failure instanceof MediaApiError
                     ? failure.message
-                    : 'The change could not be saved.',
+                    : t('media.change_failed'),
             );
         } finally {
             setBusy(false);
@@ -360,11 +367,11 @@ function MediaDetailsBody({
         const parsed = lifetimeChanged ? parseLinkLifetime(lifetime) : null;
 
         if (parsed && !parsed.ok) {
-            setLifetimeError(parsed.error);
+            setLifetimeError(t(parsed.error));
 
             // A hidden field shows no error, so the message also goes to the alert.
             if (!lifetimeShown) {
-                setError(parsed.error);
+                setError(t(parsed.error));
             }
 
             return;
@@ -406,7 +413,10 @@ function MediaDetailsBody({
                 onChanged(latest);
             }
 
-            showToast({ status: 'success', message: 'Details saved.' });
+            showToast({
+                status: 'success',
+                message: t('media.details_saved'),
+            });
         });
     }
 
@@ -418,9 +428,12 @@ function MediaDetailsBody({
             );
 
             if (copied) {
-                showToast({ status: 'success', message: 'Link copied.' });
+                showToast({
+                    status: 'success',
+                    message: t('media.link_copied'),
+                });
             } else {
-                setError('The link could not be copied.');
+                setError(t('media.link_copy_failed'));
             }
         });
     }
@@ -496,25 +509,25 @@ function MediaDetailsBody({
 
                 <div
                     role="group"
-                    aria-label="File actions"
+                    aria-label={t('media.file_actions')}
                     className="flex items-center gap-2"
                 >
-                    <ActionTooltip label="Copy link">
+                    <ActionTooltip label={t('media.copy_link')}>
                         <Button
                             variant="primary"
                             appearance="outline"
                             iconOnly
-                            aria-label="Copy link"
+                            aria-label={t('media.copy_link')}
                             onPress={copyLink}
                         >
                             <Copy className="size-4" />
                         </Button>
                     </ActionTooltip>
 
-                    <ActionTooltip label="Download">
+                    <ActionTooltip label={t('common.download')}>
                         <a
                             href={file.download_url}
-                            aria-label="Download"
+                            aria-label={t('common.download')}
                             className="inline-flex size-10 items-center justify-center rounded-lg border border-button-outline-border bg-button-outline-background text-button-outline-text transition outline-none hover:bg-button-outline-hover-background hover:text-button-outline-hover-text focus:ring-3 focus:ring-button-outline-focus-ring"
                         >
                             <Download className="size-4" />
@@ -522,12 +535,12 @@ function MediaDetailsBody({
                     </ActionTooltip>
 
                     {abilities.destroy && !inTrash && (
-                        <ActionTooltip label="Move to trash">
+                        <ActionTooltip label={t('media.move_to_trash')}>
                             <Button
                                 variant="danger"
                                 appearance="outline"
                                 iconOnly
-                                aria-label="Move to trash"
+                                aria-label={t('media.move_to_trash')}
                                 disabled={busy}
                                 onPress={trashFile}
                             >
@@ -537,12 +550,12 @@ function MediaDetailsBody({
                     )}
 
                     {inTrash && abilities.destroy && (
-                        <ActionTooltip label="Restore">
+                        <ActionTooltip label={t('common.restore')}>
                             <Button
                                 variant="primary"
                                 appearance="outline"
                                 iconOnly
-                                aria-label="Restore"
+                                aria-label={t('common.restore')}
                                 disabled={busy}
                                 onPress={restoreFile}
                             >
@@ -555,8 +568,8 @@ function MediaDetailsBody({
                         <ActionTooltip
                             label={
                                 confirmPurge
-                                    ? 'Confirm permanent delete'
-                                    : 'Delete permanently'
+                                    ? t('media.confirm_permanent_delete')
+                                    : t('media.delete_permanently')
                             }
                         >
                             <Button
@@ -565,8 +578,8 @@ function MediaDetailsBody({
                                 iconOnly
                                 aria-label={
                                     confirmPurge
-                                        ? 'Confirm permanent delete'
-                                        : 'Delete permanently'
+                                        ? t('media.confirm_permanent_delete')
+                                        : t('media.delete_permanently')
                                 }
                                 disabled={busy}
                                 onPress={
@@ -592,8 +605,8 @@ function MediaDetailsBody({
                         }
                     >
                         {confirmForce
-                            ? 'Confirm delete anyway'
-                            : 'Delete anyway'}
+                            ? t('media.confirm_delete_anyway')
+                            : t('media.delete_anyway')}
                     </Button>
                 )}
 
@@ -633,6 +646,7 @@ function MediaDetailsBody({
  * stays in view until the next one opens.
  */
 export function MediaDetailsSheet(props: Props) {
+    const t = useTranslations();
     const { file, onClose } = props;
     const [shownFile, setShownFile] = useState(file);
 
@@ -661,11 +675,13 @@ export function MediaDetailsSheet(props: Props) {
                             )}
                             <AriaButton
                                 onPress={close}
-                                aria-label="Close"
+                                aria-label={t('common.close')}
                                 className="absolute top-4 right-4 flex size-7 items-center justify-center rounded-md text-text-100 opacity-70 transition-opacity outline-none hover:opacity-100 focus-visible:ring-2 focus-visible:ring-primary-500 [&>svg]:size-5"
                             >
                                 <Close />
-                                <span className="sr-only">Close</span>
+                                <span className="sr-only">
+                                    {t('common.close')}
+                                </span>
                             </AriaButton>
                         </>
                     )}

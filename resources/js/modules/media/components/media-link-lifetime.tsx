@@ -1,6 +1,7 @@
 import { FieldError, FieldLabel } from '@/components/tailgrids/core/field';
 import { Input } from '@/components/tailgrids/core/input';
 import { TextField } from '@/components/tailgrids/core/text-field';
+import { useTranslations } from '@/hooks/use-translations';
 
 type Props = {
     value: string;
@@ -11,6 +12,8 @@ type Props = {
 
 /** Shown for private files only. An empty value makes the file use the global setting. Saved with the details. */
 export function MediaLinkLifetime({ value, error, disabled, onChange }: Props) {
+    const t = useTranslations();
+
     return (
         <div className="flex flex-col gap-3">
             <TextField
@@ -20,19 +23,18 @@ export function MediaLinkLifetime({ value, error, disabled, onChange }: Props) {
                 invalid={Boolean(error)}
                 className="flex w-full flex-col gap-1.5"
             >
-                <FieldLabel>Link lifetime (minutes)</FieldLabel>
+                <FieldLabel>{t('media.link_lifetime')}</FieldLabel>
                 <Input
                     type="number"
                     min={1}
                     step={1}
-                    placeholder="Global setting"
+                    placeholder={t('media.global_setting')}
                     className="w-full"
                 />
                 <FieldError>{error ?? undefined}</FieldError>
             </TextField>
             <p className="text-xs text-text-100">
-                Signed links to this file expire after this many minutes. Leave
-                the field empty to use the global setting.
+                {t('media.link_lifetime_help')}
             </p>
         </div>
     );

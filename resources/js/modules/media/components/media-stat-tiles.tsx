@@ -7,6 +7,7 @@ import {
     Video,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { useTranslations } from '@/hooks/use-translations';
 import {
     CATEGORY_TONE,
     formatBytes,
@@ -33,13 +34,14 @@ type Props = {
  * Informational tiles, one per category plus the total. They do not filter anything.
  */
 export function MediaStatTiles({ usage }: Props) {
+    const t = useTranslations();
     const totalBytes = usage?.bytes ?? 0;
     const totalFiles = usage?.files ?? 0;
 
     return (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
             <StatTile
-                label="All media"
+                label={t('media.all_media')}
                 icon={LayoutGrid}
                 chipClass={ALL_TONE}
                 files={totalFiles}
@@ -52,7 +54,7 @@ export function MediaStatTiles({ usage }: Props) {
                 return (
                     <StatTile
                         key={category.value}
-                        label={category.label}
+                        label={t(category.label)}
                         icon={CATEGORY_ICONS[category.value]}
                         chipClass={CATEGORY_TONE[category.value].chip}
                         files={usage?.categories[category.value]?.files ?? 0}
@@ -82,6 +84,8 @@ function StatTile({
     bytes,
     percent,
 }: TileProps) {
+    const t = useTranslations();
+
     return (
         <div className="flex items-center justify-between gap-4 rounded-2xl border border-base-100/60 bg-card-background-50 p-4 pr-5">
             <div className="flex min-w-0 items-center gap-4">
@@ -94,12 +98,14 @@ function StatTile({
                     <p className="mb-1 truncate text-sm font-medium text-title-50">
                         {label}
                     </p>
-                    <p className="text-sm text-text-100">{percent}% Used</p>
+                    <p className="text-sm text-text-100">
+                        {t('media.percent_used', { percent })}
+                    </p>
                 </div>
             </div>
             <div className="shrink-0 text-right">
                 <p className="text-sm font-medium text-text-50">
-                    {files} {files === 1 ? 'File' : 'Files'}
+                    {t('media.file_count', { count: files })}
                 </p>
                 <p className="text-sm text-text-100">{formatBytes(bytes)}</p>
             </div>

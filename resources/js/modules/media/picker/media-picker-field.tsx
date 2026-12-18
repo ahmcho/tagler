@@ -5,6 +5,7 @@ import {
     FieldDescription,
     FieldLabel,
 } from '@/components/tailgrids/core/field';
+import { useTranslations } from '@/hooks/use-translations';
 import { mediaApi } from '../api/media-api';
 import type { MediaRecord } from '../types';
 import { MediaLibraryPicker } from './media-library-picker';
@@ -35,6 +36,7 @@ export function MediaPickerField({
     onRecordLoad,
     description,
 }: Props) {
+    const t = useTranslations();
     const [open, setOpen] = useState(false);
     const [preview, setPreview] = useState<{
         uuid: string;
@@ -79,12 +81,12 @@ export function MediaPickerField({
           ? (shown.thumbnail_url ?? shown.url)
           : null;
     const status = !value
-        ? (placeholder?.label ?? 'No file selected')
+        ? (placeholder?.label ?? t('media.no_file_selected'))
         : shown
           ? shown.name
           : preview?.uuid === value
-            ? 'This file is no longer available'
-            : 'Loading…';
+            ? t('media.file_unavailable')
+            : t('common.loading');
 
     return (
         <div className="flex flex-col gap-2">
@@ -110,11 +112,11 @@ export function MediaPickerField({
                         appearance="outline"
                         onPress={() => setOpen(true)}
                     >
-                        Browse
+                        {t('media.browse')}
                     </Button>
                     {value && (
                         <Button variant="ghost" onPress={() => onChange(null)}>
-                            Remove
+                            {t('media.remove')}
                         </Button>
                     )}
                 </div>

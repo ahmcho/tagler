@@ -17,6 +17,7 @@ import {
     TableRow,
 } from '@/components/tailgrids/core/table';
 import { useDateFormat } from '@/hooks/use-date-format';
+import { useTranslations } from '@/hooks/use-translations';
 import { formatBytes, MEDIA_CATEGORIES } from '../lib/format';
 import type { MediaCategory, MediaRecord } from '../types';
 import { MediaSkeletonBar } from './media-skeleton-bar';
@@ -42,6 +43,7 @@ type Props = {
  * File rows for the dashboard's Recent Files table. A row opens the details sheet.
  */
 export function MediaFileTable({ files, onOpen }: Props) {
+    const t = useTranslations();
     const { formatDate } = useDateFormat();
 
     return (
@@ -85,13 +87,15 @@ export function MediaFileTable({ files, onOpen }: Props) {
                                                     : 'warning'
                                             }
                                         >
-                                            {file.processing_status}
+                                            {t(
+                                                `media.processing.${file.processing_status}`,
+                                            )}
                                         </Badge>
                                     )}
                                 </button>
                             </TableCell>
                             <TableCell className="px-4 py-3 text-sm text-text-50">
-                                {CATEGORY_LABEL[file.category]}
+                                {t(CATEGORY_LABEL[file.category])}
                             </TableCell>
                             <TableCell className="px-4 py-3 text-sm text-text-50">
                                 {formatBytes(file.size)}
@@ -106,7 +110,7 @@ export function MediaFileTable({ files, onOpen }: Props) {
                                     rowActions={() => [
                                         {
                                             key: 'details',
-                                            label: 'Details',
+                                            label: t('common.details'),
                                             icon: <Eye className="size-4" />,
                                             tone: 'primary',
                                             onAction: () => onOpen(file),
@@ -124,8 +128,14 @@ export function MediaFileTable({ files, onOpen }: Props) {
 
 /** Placeholder rows in the same table as the loaded rows, with the real column headers. */
 export function MediaFileTableSkeleton({ rows }: { rows: number }) {
+    const t = useTranslations();
+
     return (
-        <TableRoot fullBleed aria-busy="true" aria-label="Loading recent files">
+        <TableRoot
+            fullBleed
+            aria-busy="true"
+            aria-label={t('media.loading_recent_files')}
+        >
             <MediaFileTableHeader />
             <TableBody>
                 {Array.from({ length: rows }, (_, index) => (
@@ -156,23 +166,25 @@ export function MediaFileTableSkeleton({ rows }: { rows: number }) {
 }
 
 function MediaFileTableHeader() {
+    const t = useTranslations();
+
     return (
         <TableHeader>
             <TableRow>
                 <TableHead className="h-11 px-4 py-3 text-text-100 first:pl-6">
-                    File Name
+                    {t('media.file_name')}
                 </TableHead>
                 <TableHead className="h-11 px-4 py-3 text-text-100 first:pl-6">
-                    Category
+                    {t('media.category')}
                 </TableHead>
                 <TableHead className="h-11 px-4 py-3 text-text-100 first:pl-6">
-                    Size
+                    {t('media.size')}
                 </TableHead>
                 <TableHead className="h-11 px-4 py-3 text-text-100 first:pl-6">
-                    Date Modified
+                    {t('media.date_modified')}
                 </TableHead>
                 <TableHead className="h-11 px-4 py-3 text-right text-text-100 last:pr-6">
-                    Actions
+                    {t('common.actions')}
                 </TableHead>
             </TableRow>
         </TableHeader>

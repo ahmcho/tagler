@@ -3,6 +3,7 @@ import { DropZone, FileTrigger } from 'react-aria-components';
 import type { FileDropItem } from 'react-aria-components';
 import { Button } from '@/components/tailgrids/core/button';
 import { Progress } from '@/components/tailgrids/core/progress';
+import { useTranslations } from '@/hooks/use-translations';
 import { cn } from '@/utils/cn';
 
 type Props = {
@@ -19,6 +20,8 @@ export function MediaPickerUploadArea({
     progress,
     onFile,
 }: Props) {
+    const t = useTranslations();
+
     return (
         <DropZone
             isDisabled={progress !== null}
@@ -42,7 +45,10 @@ export function MediaPickerUploadArea({
             {progress ? (
                 <div className="flex w-full flex-col gap-2">
                     <p className="text-sm text-title-50">
-                        Uploading {progress.name} to {folderName}
+                        {t('media.uploading_to', {
+                            name: progress.name,
+                            folder: folderName,
+                        })}
                     </p>
                     <Progress
                         progress={progress.progress}
@@ -53,7 +59,7 @@ export function MediaPickerUploadArea({
             ) : (
                 <>
                     <p className="text-sm text-text-100">
-                        Drop a file here to upload it to{' '}
+                        {t('media.drop_here')}{' '}
                         <span className="font-medium text-title-50">
                             {folderName}
                         </span>
@@ -74,7 +80,7 @@ export function MediaPickerUploadArea({
                     >
                         <Button variant="primary" appearance="outline">
                             <UploadCloud />
-                            Upload file
+                            {t('media.upload_file')}
                         </Button>
                     </FileTrigger>
                 </>

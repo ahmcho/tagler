@@ -16,6 +16,8 @@ import {
     CardTitle,
 } from '@/components/tailgrids/core/card';
 import { useAbility } from '@/hooks/use-ability';
+import { translate, useTranslations } from '@/hooks/use-translations';
+import type { Translations } from '@/hooks/use-translations';
 import { libraryPageUrl } from '@/modules/media/api/media-api';
 import { MediaDetailsSheet } from '@/modules/media/components/media-details-sheet';
 import {
@@ -41,6 +43,7 @@ const RECENT_LIMIT = 6;
  * The file manager dashboard. It shows summaries only. The View All links open the library.
  */
 export default function MediaIndex({ upload }: Props) {
+    const t = useTranslations();
     const ability = useAbility();
     const library = useMediaLibrary({
         folder: 'all',
@@ -64,11 +67,11 @@ export default function MediaIndex({ upload }: Props) {
     };
 
     return (
-        <ResourcePage title="File Manager">
+        <ResourcePage title={t('media.file_manager')}>
             <div className="space-y-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <h1 className="text-xl font-semibold text-title-50">
-                        File Manager
+                        {t('media.file_manager')}
                     </h1>
                     <MediaUploadAction
                         limits={upload}
@@ -91,7 +94,7 @@ export default function MediaIndex({ upload }: Props) {
                     <Card className="gap-0 rounded-2xl border border-base-200 bg-card-background-50 xl:col-span-2">
                         <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-base-100/60 p-6">
                             <CardTitle className="text-lg md:text-lg">
-                                All Folders
+                                {t('media.all_folders')}
                             </CardTitle>
                             <ViewAllLink />
                         </CardHeader>
@@ -118,7 +121,7 @@ export default function MediaIndex({ upload }: Props) {
                 <Card className="gap-0 rounded-2xl border border-base-200 bg-card-background-50">
                     <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-base-100/60 p-6">
                         <CardTitle className="text-lg md:text-lg">
-                            Recent Files
+                            {t('media.recent_files')}
                         </CardTitle>
                         <ViewAllLink />
                     </CardHeader>
@@ -136,7 +139,7 @@ export default function MediaIndex({ upload }: Props) {
                             </div>
                         ) : files ? (
                             <p className="p-6 text-center text-sm text-text-100">
-                                No files yet. Upload files to start.
+                                {t('media.no_files')}
                             </p>
                         ) : null}
                     </CardContent>
@@ -163,23 +166,25 @@ export default function MediaIndex({ upload }: Props) {
 
 /** The design's "View All" link. It opens the library in the current tab. */
 function ViewAllLink() {
+    const t = useTranslations();
+
     return (
         <Link
             href={libraryPageUrl()}
             className="inline-flex items-center gap-2 text-sm font-medium text-text-100 hover:text-title-50"
         >
-            View All
+            {t('media.view_all')}
             <ArrowRight className="size-4" />
         </Link>
     );
 }
 
-MediaIndex.layout = {
+MediaIndex.layout = (page: { translations: Translations }) => ({
     breadcrumbs: [
         {
-            title: 'File Manager',
+            title: translate(page.translations, 'media.file_manager'),
             href: mediaIndex.url(),
             icon: <Images />,
         },
     ],
-};
+});

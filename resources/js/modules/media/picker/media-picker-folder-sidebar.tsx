@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Button } from '@/components/tailgrids/core/button';
 import { Separator } from '@/components/tailgrids/core/separator';
 import { Skeleton } from '@/components/tailgrids/core/skeleton';
+import { useTranslations } from '@/hooks/use-translations';
 import { cn } from '@/utils/cn';
 import type { MediaFolder } from '../types';
 import { childFolders, folderTrail } from './folder-tree';
@@ -25,6 +26,7 @@ export function MediaPickerFolderSidebar({
     activeId,
     onSelect,
 }: Props) {
+    const t = useTranslations();
     const [toggled, setToggled] = useState<number[]>([]);
     const pathIds = folderTrail(folders, activeId).map((folder) => folder.id);
 
@@ -57,7 +59,9 @@ export function MediaPickerFolderSidebar({
                                 variant="ghost"
                                 iconOnly
                                 aria-label={
-                                    open ? 'Collapse folder' : 'Expand folder'
+                                    open
+                                        ? t('media.collapse_folder')
+                                        : t('media.expand_folder')
                                 }
                                 aria-expanded={open}
                                 onPress={() => toggle(folder.id)}
@@ -99,7 +103,7 @@ export function MediaPickerFolderSidebar({
     return (
         <>
             <nav
-                aria-label="Folders"
+                aria-label={t('media.folders')}
                 className="max-h-40 shrink-0 overflow-y-auto md:max-h-none md:w-56"
             >
                 {loading ? (
@@ -124,7 +128,7 @@ export function MediaPickerFolderSidebar({
                                 onPress={() => onSelect(null)}
                             >
                                 <Home className="size-4 shrink-0" />
-                                Media library
+                                {t('media.media_library')}
                             </Button>
                         </li>
                         {renderLevel(null, 0)}

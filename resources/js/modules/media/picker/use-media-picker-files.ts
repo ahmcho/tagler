@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslations } from '@/hooks/use-translations';
 import { mediaApi } from '../api/media-api';
 import type { MediaCategory, MediaFolderFilter, MediaRecord } from '../types';
 
@@ -23,6 +24,7 @@ const PER_PAGE = 40;
  * A reply for an older filter or page is ignored, so a slow request cannot replace a newer one.
  */
 export function useMediaPickerFiles(filters: PickerFilters) {
+    const t = useTranslations();
     const filterKey = JSON.stringify(filters);
     const [pageState, setPageState] = useState({ key: filterKey, page: 1 });
     const [reloads, setReloads] = useState(0);
@@ -70,14 +72,14 @@ export function useMediaPickerFiles(filters: PickerFilters) {
                     error:
                         failure instanceof Error
                             ? failure.message
-                            : 'The files could not be loaded.',
+                            : t('media.files_load_failed'),
                 }));
             });
 
         return () => {
             active = false;
         };
-    }, [filterKey, page, reloads]);
+    }, [filterKey, page, reloads, t]);
 
     const current = loaded?.key === filterKey ? loaded : null;
     const isCurrentPage = current !== null && current.page === page;

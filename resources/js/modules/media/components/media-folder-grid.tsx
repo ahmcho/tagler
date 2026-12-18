@@ -1,6 +1,8 @@
 import { ExternalLink, Folder } from 'lucide-react';
 import { RowActionsMenu } from '@/components/data-table-menu';
 import type { DataTableRowAction } from '@/components/data-table-types';
+import type { TranslateFn } from '@/hooks/use-translations';
+import { useTranslations } from '@/hooks/use-translations';
 import { formatBytes } from '../lib/format';
 import type { MediaFolder } from '../types';
 import { MediaSkeletonBar } from './media-skeleton-bar';
@@ -17,12 +19,14 @@ type Props = {
  * Folder cards for the dashboard. Opening a folder opens the library at that folder.
  */
 export function MediaFolderGrid({ folders, loading, onOpen }: Props) {
+    const t = useTranslations();
+
     if (loading) {
         return <MediaFolderGridSkeleton />;
     }
 
     if (folders.length === 0) {
-        return <p className="text-sm text-text-100">No folders yet.</p>;
+        return <p className="text-sm text-text-100">{t('media.no_folders')}</p>;
     }
 
     return (
@@ -47,8 +51,9 @@ export function MediaFolderGrid({ folders, loading, onOpen }: Props) {
                     </button>
                     <span className="mt-4 flex items-center justify-between text-sm text-text-100">
                         <span>
-                            {folder.files_count}{' '}
-                            {folder.files_count === 1 ? 'File' : 'Files'}
+                            {t('media.file_count', {
+                                count: folder.files_count,
+                            })}
                         </span>
                         <span>{formatBytes(folder.bytes)}</span>
                     </span>
@@ -57,7 +62,9 @@ export function MediaFolderGrid({ folders, loading, onOpen }: Props) {
                         <RowActionsMenu
                             row={folder}
                             rowId={folder.id}
-                            rowActions={(row) => folderRowActions(row, onOpen)}
+                            rowActions={(row) =>
+                                folderRowActions(row, onOpen, t)
+                            }
                         />
                     </div>
                 </li>
@@ -68,11 +75,13 @@ export function MediaFolderGrid({ folders, loading, onOpen }: Props) {
 
 /** Placeholder folder cards in the same grid as the loaded cards. */
 export function MediaFolderGridSkeleton() {
+    const t = useTranslations();
+
     return (
         <ul
             className="grid grid-cols-1 gap-6 sm:grid-cols-2"
             aria-busy="true"
-            aria-label="Loading folders"
+            aria-label={t('media.loading_folders')}
         >
             {Array.from({ length: SKELETON_CARD_COUNT }, (_, index) => (
                 <li
@@ -100,11 +109,12 @@ export function MediaFolderGridSkeleton() {
 function folderRowActions(
     folder: MediaFolder,
     onOpen: (folder: MediaFolder) => void,
+    t: TranslateFn,
 ): DataTableRowAction[] {
     return [
         {
             key: 'open-in-library',
-            label: 'Open in library',
+            label: t('media.open_in_library'),
             icon: <ExternalLink className="size-4" />,
             tone: 'primary',
             onAction: () => onOpen(folder),

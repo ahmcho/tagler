@@ -1,11 +1,12 @@
 import type { MediaCategory, MediaFolder, MediaFolderFilter } from '../types';
 
+/** The categories with the translation keys of their labels. */
 export const MEDIA_CATEGORIES: { value: MediaCategory; label: string }[] = [
-    { value: 'pictures', label: 'Pictures' },
-    { value: 'videos', label: 'Videos' },
-    { value: 'audio', label: 'Audio' },
-    { value: 'documents', label: 'Documents' },
-    { value: 'other', label: 'Other' },
+    { value: 'pictures', label: 'media.categories.pictures' },
+    { value: 'videos', label: 'media.categories.videos' },
+    { value: 'audio', label: 'media.categories.audio' },
+    { value: 'documents', label: 'media.categories.documents' },
+    { value: 'other', label: 'media.categories.other' },
 ];
 
 export function formatBytes(bytes: number): string {
