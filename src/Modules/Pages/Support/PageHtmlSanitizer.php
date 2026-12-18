@@ -50,7 +50,7 @@ final readonly class PageHtmlSanitizer
     }
 
     /**
-     * @param  array{0: string, 1: string, 2: string, 3: string}  $match
+     * @param  array<string>  $match  the whole figure, its attributes, the image and the width
      */
     private function figureWithWidth(array $match): string
     {

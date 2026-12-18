@@ -3,6 +3,7 @@
 namespace Tagler\Modules\Theme\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -83,8 +84,8 @@ class ThemeController extends Controller
                     'action' => ThemeAuditEventEnum::tryFrom((string) $entry->event)?->label() ?? (string) $entry->event,
                     'source' => $entry->properties->get('source'),
                     'version' => (string) $entry->properties->get('version'),
-                    'user' => $entry->causer?->name,
-                    'created_at' => $entry->created_at->format('Y-m-d H:i'),
+                    'user' => $entry->causer instanceof User ? $entry->causer->name : null,
+                    'created_at' => $entry->created_at?->format('Y-m-d H:i'),
                 ])
                 ->values()
                 ->all(),

@@ -67,7 +67,10 @@ class TagService extends BaseCrudService implements TagServiceContract
      */
     private function namesAndSlugs(array $payload): array
     {
-        return collect($payload['translations'])
+        /** @var array<string, array<string, string|null>|null> $translations */
+        $translations = $payload['translations'];
+
+        return collect($translations)
             ->map(fn (?array $translation): array => [
                 'name' => $translation['name'] ?? null,
                 'slug' => $translation['slug'] ?? null,

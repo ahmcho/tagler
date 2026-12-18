@@ -92,8 +92,8 @@ class TagController extends Controller
     {
         return collect(LocaleEnum::codes())
             ->mapWithKeys(fn (string $locale): array => [$locale => [
-                'name' => $tag?->translationFor($locale)?->name ?? '',
-                'slug' => $tag?->translationFor($locale)?->slug ?? '',
+                'name' => $tag?->translationFor($locale)->name ?? '',
+                'slug' => $tag?->translationFor($locale)->slug ?? '',
             ]])
             ->all();
     }

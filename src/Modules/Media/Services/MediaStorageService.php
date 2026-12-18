@@ -29,6 +29,10 @@ class MediaStorageService
 
         $stream = fopen($file->getRealPath(), 'rb');
 
+        if ($stream === false) {
+            throw new RuntimeException("Could not read the upload for [{$path}].");
+        }
+
         try {
             if (! Storage::disk($disk)->writeStream($path, $stream)) {
                 throw new RuntimeException("Could not write [{$path}] to disk [{$disk}].");
@@ -49,7 +53,7 @@ class MediaStorageService
     {
         $conversionPaths = array_column($media->metadata['conversions'] ?? [], 'path');
 
-        return [$media->path, ...array_values($conversionPaths)];
+        return [$media->path, ...$conversionPaths];
     }
 
     /**
@@ -68,6 +72,10 @@ class MediaStorageService
 
         foreach ($this->pathsFor($media) as $path) {
             $stream = Storage::disk($media->disk)->readStream($path);
+
+            if ($stream === null) {
+                throw new RuntimeException("Could not read [{$path}] from disk [{$media->disk}].");
+            }
 
             try {
                 if (! Storage::disk($targetDisk)->writeStream($path, $stream)) {

@@ -62,7 +62,10 @@ class MediaService implements MediaServiceContract
 
     public function update(Media $media, array $payload): Media
     {
-        return $this->repository->update($media, $payload);
+        /** @var Media $updated */
+        $updated = $this->repository->update($media, $payload);
+
+        return $updated;
     }
 
     public function move(Media $media, ?int $folderId): Media

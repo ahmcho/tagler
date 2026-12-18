@@ -66,6 +66,11 @@ final class ThemeRegistry implements ThemeRegistryContract
 
     private function manifest(Theme $theme): ThemeManifest
     {
+        /** @var array<string, array{type: string, label: string, default: string, options: array<string, string>}> $settings */
+        $settings = collect($theme->settings_schema ?? [])
+            ->mapWithKeys(fn (array $definition): array => [$definition['key'] => Arr::except($definition, 'key')])
+            ->all();
+
         return new ThemeManifest(
             slug: $theme->slug,
             name: $theme->name,
@@ -73,15 +78,12 @@ final class ThemeRegistry implements ThemeRegistryContract
             description: $theme->description,
             author: $theme->author,
             isActive: $theme->is_active,
-            settings: collect($theme->settings_schema ?? [])
-                ->mapWithKeys(fn (array $definition): array => [$definition['key'] => Arr::except($definition, 'key')])
-                ->all(),
+            settings: $settings,
             settingsValues: $theme->settings_values ?? [],
-            sources: $theme->sources
+            sources: array_values($theme->sources
                 ->map(fn (ThemeSource $source): string => $source->type->value.'/'.$source->name)
                 ->unique()
-                ->values()
-                ->all(),
+                ->all()),
         );
     }
 }

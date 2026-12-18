@@ -253,7 +253,7 @@ class PageService extends BaseCrudService implements PageServiceContract
         $paths = [];
 
         foreach ($current->availableLocales() as $locale) {
-            $path = $this->pathUnder(null, $locale, (string) $current->translationFor($locale)->slug);
+            $path = $this->pathUnder(null, $locale, (string) $current->translationFor($locale)?->slug);
 
             if ($this->pageRepository->pathIsTaken($locale, $path->value, $current->id)) {
                 throw ValidationException::withMessages([

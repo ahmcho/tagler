@@ -336,9 +336,9 @@ class ThemeService implements ThemeServiceContract
             return new Collection;
         }
 
-        return $this->activityLogs
+        return collect($this->activityLogs
             ->getAllPaginated(['subject_type' => $theme->getMorphClass(), 'subject_id' => $theme->id], self::HISTORY_LIMIT)
-            ->getCollection();
+            ->items());
     }
 
     public function componentFor(string $templateKey, string $fallback): string
@@ -416,10 +416,9 @@ class ThemeService implements ThemeServiceContract
             description: $theme->description,
             author: $theme->author,
             settings: $theme->settings,
-            sources: $this->sourceRows->forThemeSlug($slug)
+            sources: array_values($this->sourceRows->forThemeSlug($slug)
                 ->map(fn (ThemeSource $source): array => ['type' => $source->type, 'name' => $source->name, 'locale' => $source->locale, 'body' => $source->body])
-                ->values()
-                ->all(),
+                ->all()),
             translations: $translations,
         );
     }

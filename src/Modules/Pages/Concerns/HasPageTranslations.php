@@ -166,7 +166,7 @@ trait HasPageTranslations
                 ]);
             }
 
-            $base = $this->pathOf($parentTranslation->path);
+            $base = $this->pathOf((string) $parentTranslation->path);
         }
 
         $path = $base->child($slug, $this->maxDepth());
@@ -230,9 +230,9 @@ trait HasPageTranslations
                     continue;
                 }
 
-                $path = $this->pathUnder($page, $locale, (string) $child->translationFor($locale)->slug)->value;
+                $path = $this->pathUnder($page, $locale, (string) $child->translationFor($locale)?->slug)->value;
 
-                if ($path !== $child->translationFor($locale)->path) {
+                if ($path !== $child->translationFor($locale)?->path) {
                     $paths[$locale] = ['path' => $path];
                 }
             }

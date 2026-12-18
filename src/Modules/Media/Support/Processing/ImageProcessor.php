@@ -31,6 +31,10 @@ class ImageProcessor implements MediaProcessorContract
         $disk = Storage::disk($media->disk);
         $bytes = $disk->get($media->path);
 
+        if ($bytes === null) {
+            throw new RuntimeException('The image could not be read.');
+        }
+
         $info = @getimagesizefromstring($bytes);
         $source = @imagecreatefromstring($bytes);
 
@@ -62,7 +66,13 @@ class ImageProcessor implements MediaProcessorContract
         $target = imagecreatetruecolor($targetWidth, $targetHeight);
         imagealphablending($target, false);
         imagesavealpha($target, true);
-        imagefill($target, 0, 0, imagecolorallocatealpha($target, 0, 0, 0, 127));
+        $transparent = imagecolorallocatealpha($target, 0, 0, 0, 127);
+
+        if ($transparent === false) {
+            throw new RuntimeException('The image could not be converted.');
+        }
+
+        imagefill($target, 0, 0, $transparent);
         imagecopyresampled($target, $source, 0, 0, 0, 0, $targetWidth, $targetHeight, $width, $height);
 
         // GIF is re-encoded as PNG because GD writes only single-frame GIFs.

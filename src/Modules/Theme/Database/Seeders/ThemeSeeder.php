@@ -18,7 +18,7 @@ class ThemeSeeder extends Seeder
      */
     public function run(ThemePackageReader $reader, ThemeRegistryContract $registry, ThemeServiceContract $themes): void
     {
-        if (($registry->find(self::DEFAULT_THEME)?->sources ?? []) === []) {
+        if (($registry->find(self::DEFAULT_THEME)->sources ?? []) === []) {
             $themes->install($reader->read(config('modules.theme.path').'/'.self::DEFAULT_THEME));
         }
 

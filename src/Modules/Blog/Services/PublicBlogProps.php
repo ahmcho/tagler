@@ -135,12 +135,12 @@ class PublicBlogProps
             'link' => $this->absoluteBlogUrl($locale),
             'feed_url' => $this->feedLink($locale)['url'],
             'language' => $locale,
-            'items' => array_map(fn (Post $post): array => [
+            'items' => array_values(array_map(fn (Post $post): array => [
                 'title' => (string) $post->translationFor($locale)?->title,
                 'link' => (string) $post->absoluteUrl($locale),
-                'published_at' => ($post->publishAt() ?? $post->created_at)->toRssString(),
+                'published_at' => ($post->publishAt() ?? $post->created_at ?? LocalDateFormatter::now())->toRssString(),
                 'description' => $post->translationFor($locale)?->excerpt,
-            ], $posts),
+            ], $posts)),
         ];
     }
 
@@ -202,7 +202,7 @@ class PublicBlogProps
                 'og_locale' => PublicPageResource::ogLocaleFor($locale),
                 'feed' => $this->feedLink($locale),
             ],
-            'posts' => array_map(fn (Post $post): array => $this->summary($post, $locale), $paginator->items()),
+            'posts' => array_values(array_map(fn (Post $post): array => $this->summary($post, $locale), $paginator->items())),
             'pagination' => [
                 'current_page' => $paginator->currentPage(),
                 'last_page' => $paginator->lastPage(),
@@ -287,15 +287,17 @@ class PublicBlogProps
             ->filter(fn (Post $part): bool => $part->isLive($now) && $part->translationFor($locale) !== null)
             ->values();
         $number = $parts->search(fn (Post $part): bool => $part->is($post));
+        /** @var string $label */
+        $label = __('blog.public.part_of', ['number' => $number === false ? '?' : $number + 1, 'total' => $parts->count()]);
 
         return [
             'title' => $title,
-            'label' => __('blog.public.part_of', ['number' => $number === false ? '?' : $number + 1, 'total' => $parts->count()]),
-            'parts' => $parts->map(fn (Post $part): array => [
+            'label' => $label,
+            'parts' => array_values($parts->map(fn (Post $part): array => [
                 'title' => (string) $part->translationFor($locale)?->title,
                 'url' => (string) $part->publicUrl($locale),
                 'current' => $part->is($post),
-            ])->all(),
+            ])->all()),
         ];
     }
 
@@ -446,7 +448,7 @@ class PublicBlogProps
             'excerpt' => $translation?->excerpt,
             'url' => (string) $post->publicUrl($locale),
             'cover' => $this->image($post->coverImage(), (string) $translation?->title),
-            'published_at' => LocalDateFormatter::date($post->publishAt() ?? $post->created_at),
+            'published_at' => LocalDateFormatter::date($post->publishAt() ?? $post->created_at ?? LocalDateFormatter::now()),
             'author_name' => $post->author?->name,
         ];
     }
@@ -463,7 +465,7 @@ class PublicBlogProps
      * Links to the categories or tags that exist in this locale, by name.
      *
      * @param  array<int, Category|Tag>  $terms
-     * @return list<array{name: string, url: string}>
+     * @return array<int, array{name: string, url: string}>
      */
     private function termLinks(array $terms, string $locale): array
     {

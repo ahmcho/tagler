@@ -39,7 +39,7 @@ class ThemeSourceService implements ThemeSourceServiceContract
     public function previewPages(string $locale): array
     {
         $now = LocalDateFormatter::now();
-        $latestPost = $this->posts->livePage($locale, $now, 1, 1)->first()?->publicUrl($locale);
+        $latestPost = ($this->posts->livePage($locale, $now, 1, 1)->items()[0] ?? null)?->publicUrl($locale);
         $label = fn (string $key): string => __("translations.themes.preview_pages.{$key}");
 
         $fixed = array_filter([
@@ -248,10 +248,9 @@ class ThemeSourceService implements ThemeSourceServiceContract
             return [];
         }
 
-        return $this->callers($source->theme_id, $source->type, $source->name, $source->id)
+        return array_values($this->callers($source->theme_id, $source->type, $source->name, $source->id)
             ->map(fn (ThemeSource $caller): string => $caller->label())
-            ->values()
-            ->all();
+            ->all());
     }
 
     /**
@@ -286,10 +285,9 @@ class ThemeSourceService implements ThemeSourceServiceContract
      */
     private static function pageTitles(Collection $pages): array
     {
-        return $pages
+        return array_values($pages
             ->map(fn (Page $page): string => (string) ($page->translationFor(app()->getLocale())?->title ?: '#'.$page->id))
-            ->values()
-            ->all();
+            ->all());
     }
 
     /**

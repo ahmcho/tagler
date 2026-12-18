@@ -3,6 +3,7 @@
 namespace Tagler\Modules\Meta\Contracts;
 
 use Tagler\Modules\Media\Models\Media;
+use Tagler\Modules\Meta\Models\SeoMeta;
 
 /**
  * A model that owns search and social meta, for example a page or a post. The resolver reads the content through
@@ -44,4 +45,9 @@ interface SeoMetableContract
      * Called when the owner's meta, or a media row it uses, changes. The owner clears its own cache here.
      */
     public function seoMetaChanged(): void;
+
+    /**
+     * The stored meta of one locale, or null when every value is automatic. `HasSeoMeta` provides it.
+     */
+    public function seoMetaFor(string $locale): ?SeoMeta;
 }

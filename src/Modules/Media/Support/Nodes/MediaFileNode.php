@@ -20,11 +20,14 @@ final class MediaFileNode implements MediaNode
 
     public function addToZip(ZipSink $zip, ?string $directory): void
     {
-        if (! Storage::disk($this->file->disk)->exists($this->file->path)) {
+        $disk = Storage::disk($this->file->disk);
+        $stream = $disk->exists($this->file->path) ? $disk->readStream($this->file->path) : null;
+
+        if ($stream === null) {
             return;
         }
 
-        $zip->addFile($directory, $this->file->original_name, Storage::disk($this->file->disk)->readStream($this->file->path));
+        $zip->addFile($directory, $this->file->original_name, $stream);
     }
 
     public function move(?int $folderId, MediaBatchReport $report): void

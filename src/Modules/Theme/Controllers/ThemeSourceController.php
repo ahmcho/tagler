@@ -186,7 +186,7 @@ class ThemeSourceController extends Controller
     /**
      * One editor file for each locale of a content block, or one file for the other types.
      *
-     * @return list<array{locale: string|null, body: string, exists: bool, warnings: list<string>, revisions: list<array{id: int, user: string|null, created_at: string}>}>
+     * @return list<array{locale: string|null, body: string, exists: bool, warnings: list<string>, revisions: array<int, array{id: int, user: string|null, created_at: string}>}>
      */
     private function files(string $slug, ThemeSourceTypeEnum $type, string $name): array
     {
@@ -217,13 +217,16 @@ class ThemeSourceController extends Controller
      */
     private function localeOptions(): array
     {
+        /** @var list<array{code: string, name: string}> $locales */
+        $locales = config('app.supported_locales', []);
+
         return array_map(
             fn (array $locale): array => [
                 'code' => $locale['code'],
                 'name' => $locale['name'],
                 'country' => config("modules.pages.locale_countries.{$locale['code']}"),
             ],
-            config('app.supported_locales', []),
+            $locales,
         );
     }
 }

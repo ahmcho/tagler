@@ -35,7 +35,7 @@ trait HasTranslations
      */
     public static function bootHasTranslations(): void
     {
-        static::deleted(fn (Model $model) => $model->translations()->delete());
+        static::deleted(fn (self $model) => $model->translations()->delete());
     }
 
     /**
@@ -63,7 +63,7 @@ trait HasTranslations
     /**
      * The locales that exist in the loaded translations.
      *
-     * @return array<int, string>
+     * @return list<string>
      */
     public function availableLocales(): array
     {

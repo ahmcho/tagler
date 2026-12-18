@@ -19,6 +19,6 @@ class SeriesSearchResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return ['id' => $this->id, 'name' => $this->translationFor(LocaleEnum::default())?->title ?? '#'.$this->id];
+        return ['id' => $this->id, 'name' => $this->translationFor(LocaleEnum::default())->title ?? '#'.$this->id];
     }
 }

@@ -149,15 +149,14 @@ final class ThemeTwigExtension extends AbstractExtension
             ->groupBy(fn (Page $page): int => $page->parent_id ?? 0);
 
         $build = function (int $parentId) use (&$build, $byParent): array {
-            return collect($byParent->get($parentId, []))
+            return array_values(collect($byParent->get($parentId, []))
                 ->sortBy(fn (Page $page): string => (string) $page->translationFor($this->locale)?->title, SORT_NATURAL | SORT_FLAG_CASE)
                 ->map(fn (Page $page): array => [
                     'title' => (string) $page->translationFor($this->locale)?->title,
                     'url' => (string) $page->publicUrl($this->locale),
                     'children' => $build($page->id),
                 ])
-                ->values()
-                ->all();
+                ->all());
         };
 
         return $this->pageTree = $build(0);

@@ -26,7 +26,7 @@ trait HasPageFormValues
     {
         return [
             'parent_id' => $page?->parent_id,
-            'status' => $page?->status ?? PageStatusEnum::Draft,
+            'status' => $page->status ?? PageStatusEnum::Draft,
             'publish_date' => $page?->publish_date?->format('Y-m-d'),
             'publish_time' => $page?->publish_time,
             'layout' => $page->layout ?? '',
@@ -184,8 +184,8 @@ trait HasPageFormValues
             ->get()
             ->map(fn (Page $candidate): array => [
                 'id' => $candidate->id,
-                'title' => $candidate->translationFor($defaultLocale)?->title ?? '#'.$candidate->id,
-                'path' => $candidate->translationFor($defaultLocale)?->path ?? '',
+                'title' => $candidate->translationFor($defaultLocale)->title ?? '#'.$candidate->id,
+                'path' => $candidate->translationFor($defaultLocale)->path ?? '',
             ])
             ->values()
             ->all();

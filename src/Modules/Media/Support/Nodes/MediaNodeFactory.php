@@ -49,7 +49,9 @@ class MediaNodeFactory
 
         $nodes = [];
         foreach ($rootIds as $rootId) {
-            $nodes[] = $this->folderNode($foldersById[$rootId], $childFolders, $filesByFolder);
+            /** @var MediaFolder $folder Every root id is a key of $foldersById. */
+            $folder = $foldersById[$rootId];
+            $nodes[] = $this->folderNode($folder, $childFolders, $filesByFolder);
         }
 
         $subtreeSet = array_flip($subtreeIds);
@@ -65,10 +67,11 @@ class MediaNodeFactory
 
     /**
      * @param  array<int, int>  $selectedFolderIds  Ids as keys.
+     * @param  Collection<int, MediaFolder>  $foldersById
      */
     private function hasSelectedAncestor(int $folderId, array $selectedFolderIds, Collection $foldersById): bool
     {
-        $parentId = $foldersById[$folderId]->parent_id;
+        $parentId = $foldersById[$folderId]?->parent_id;
 
         while ($parentId !== null) {
             if (isset($selectedFolderIds[$parentId])) {

@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -31,7 +32,9 @@ return new class extends Migration
         $activityLog = DB::connection('mongodb')->table('activity_log');
 
         foreach (['causer_type', 'subject_type'] as $field) {
-            $classNames = (clone $activityLog)->distinct($field)->get()->filter(
+            /** @var Collection<int, mixed> $distinctValues MongoDB distinct() returns the field values, not rows. */
+            $distinctValues = (clone $activityLog)->distinct($field)->get();
+            $classNames = $distinctValues->filter(
                 fn (mixed $className): bool => is_string($className) && str_starts_with($className, $from),
             );
 

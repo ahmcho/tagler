@@ -24,18 +24,24 @@ class MediaFolderService implements MediaFolderServiceContract
     {
         $this->assertNameAvailable($name, $parentId);
 
-        return $this->repository->create([
+        /** @var MediaFolder $folder */
+        $folder = $this->repository->create([
             'name' => $name,
             'parent_id' => $parentId,
             'created_by' => $creator->getKey(),
         ]);
+
+        return $folder;
     }
 
     public function rename(MediaFolder $folder, string $name): MediaFolder
     {
         $this->assertNameAvailable($name, $folder->parent_id, $folder->getKey());
 
-        return $this->repository->update($folder, ['name' => $name]);
+        /** @var MediaFolder $renamed */
+        $renamed = $this->repository->update($folder, ['name' => $name]);
+
+        return $renamed;
     }
 
     public function move(MediaFolder $folder, ?int $parentId): MediaFolder
@@ -50,7 +56,10 @@ class MediaFolderService implements MediaFolderServiceContract
 
         $this->assertNameAvailable($folder->name, $parentId, $folder->getKey());
 
-        return $this->repository->update($folder, ['parent_id' => $parentId]);
+        /** @var MediaFolder $moved */
+        $moved = $this->repository->update($folder, ['parent_id' => $parentId]);
+
+        return $moved;
     }
 
     public function delete(MediaFolder $folder): void
@@ -86,7 +95,9 @@ class MediaFolderService implements MediaFolderServiceContract
                 $this->fail('parent_id', __('media.errors.folder_into_descendant'));
             }
 
-            $ancestorId = $this->repository->findById($ancestorId)->parent_id;
+            /** @var MediaFolder $ancestor */
+            $ancestor = $this->repository->findById($ancestorId);
+            $ancestorId = $ancestor->parent_id;
         }
     }
 

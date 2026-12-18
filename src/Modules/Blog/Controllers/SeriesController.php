@@ -69,11 +69,11 @@ class SeriesController extends Controller
             'parts' => $this->service->parts($series)
                 ->map(fn (Post $post): array => [
                     'id' => $post->id,
-                    'title' => $post->translationFor(LocaleEnum::default())?->title ?? '#'.$post->id,
+                    'title' => $post->translationFor(LocaleEnum::default())->title ?? '#'.$post->id,
                     'position' => $post->series_position,
                     'status' => $post->status,
                     'is_live' => $post->isLive($now),
-                    'publish_date' => $post->publish_date ? LocalDateFormatter::dateTime($post->publishAt()) : null,
+                    'publish_date' => transform($post->publishAt(), LocalDateFormatter::dateTime(...)),
                 ])
                 ->values()
                 ->all(),
@@ -101,7 +101,7 @@ class SeriesController extends Controller
      */
     public function reorder(SeriesReorderRequest $request, Series $series): RedirectResponse
     {
-        $this->service->reorder($series, array_map(intval(...), $request->validated('ids')));
+        $this->service->reorder($series, array_values(array_map(intval(...), $request->validated('ids'))));
 
         return back()->with('status', __('blog.messages.series_reordered'));
     }
@@ -122,7 +122,7 @@ class SeriesController extends Controller
     private function titles(?Series $series): array
     {
         return collect(LocaleEnum::codes())
-            ->mapWithKeys(fn (string $locale): array => [$locale => ['title' => $series?->translationFor($locale)?->title ?? '']])
+            ->mapWithKeys(fn (string $locale): array => [$locale => ['title' => $series?->translationFor($locale)->title ?? '']])
             ->all();
     }
 

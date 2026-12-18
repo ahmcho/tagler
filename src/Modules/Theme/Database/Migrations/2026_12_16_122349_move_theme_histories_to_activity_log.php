@@ -31,8 +31,10 @@ return new class extends Migration
                 ->withProperties(['version' => $row->version, 'theme_slug' => $row->theme_slug, 'migrated_from' => self::MARKER])
                 ->createdAt(CarbonImmutable::parse($row->created_at));
 
-            if ($themes->has($row->theme_slug)) {
-                $logger->performedOn($themes->get($row->theme_slug));
+            $theme = $themes->get($row->theme_slug);
+
+            if ($theme !== null) {
+                $logger->performedOn($theme);
             }
 
             $logger->log($row->action);

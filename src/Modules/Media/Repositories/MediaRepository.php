@@ -13,6 +13,9 @@ use Tagler\Modules\Media\Repositories\Contracts\MediaRepositoryContract;
 
 class MediaRepository extends EloquentRepository implements MediaRepositoryContract
 {
+    /** @var Media */
+    protected $model;
+
     public function __construct(Media $model)
     {
         parent::__construct($model);
@@ -34,17 +37,20 @@ class MediaRepository extends EloquentRepository implements MediaRepositoryContr
 
     public function usageByCategory(): Collection
     {
-        return $this->model->newQuery()
+        /** @var Collection<int, object{category: string, files: int, bytes: int}> $usage */
+        $usage = $this->model->newQuery()
             ->select(['mime_type', DB::raw('COUNT(*) as files'), DB::raw('COALESCE(SUM(size), 0) as bytes')])
             ->groupBy('mime_type')
             ->get()
-            ->groupBy(fn (object $row): string => MediaCategoryEnum::fromMimeType($row->mime_type)->value)
+            ->groupBy(fn (Media $row): string => MediaCategoryEnum::fromMimeType($row->mime_type)->value)
             ->map(fn (Collection $rows, string $category): object => (object) [
                 'category' => $category,
                 'files' => (int) $rows->sum('files'),
                 'bytes' => (int) $rows->sum('bytes'),
             ])
             ->values();
+
+        return $usage;
     }
 
     public function findByUuid(string $uuid): ?Media
@@ -59,12 +65,15 @@ class MediaRepository extends EloquentRepository implements MediaRepositoryContr
 
     public function attachments(Media $media): Collection
     {
-        return DB::table('mediables')
+        /** @var Collection<int, object{mediable_type: string, mediable_id: int, collection: string, position: int}> $attachments */
+        $attachments = DB::table('mediables')
             ->where('media_id', $media->getKey())
             ->orderBy('mediable_type')
             ->orderBy('mediable_id')
             ->orderBy('position')
             ->get(['mediable_type', 'mediable_id', 'collection', 'position']);
+
+        return $attachments;
     }
 
     public function createFromUpload(array $attributes): Media
@@ -113,6 +122,7 @@ class MediaRepository extends EloquentRepository implements MediaRepositoryContr
     }
 
     /**
+     * @param  Builder<Media>  $query
      * @param  array<string, mixed>  $filters
      */
     private function applyLibraryFilters(Builder $query, array $filters): void
@@ -126,6 +136,7 @@ class MediaRepository extends EloquentRepository implements MediaRepositoryContr
     }
 
     /**
+     * @param  Builder<Media>  $query
      * @param  array<string, mixed>  $filters
      */
     private function applyCategoryFilter(Builder $query, array $filters): void
@@ -138,6 +149,7 @@ class MediaRepository extends EloquentRepository implements MediaRepositoryContr
     /**
      * Matches the term in the original name or the title, ignoring case.
      *
+     * @param  Builder<Media>  $query
      * @param  array<string, mixed>  $filters
      */
     private function applySearchFilter(Builder $query, array $filters): void
@@ -156,6 +168,7 @@ class MediaRepository extends EloquentRepository implements MediaRepositoryContr
     /**
      * A folder key with a null value means the root folder, which is stored as a null folder_id.
      *
+     * @param  Builder<Media>  $query
      * @param  array<string, mixed>  $filters
      */
     private function applyFolderFilter(Builder $query, array $filters): void
@@ -174,6 +187,7 @@ class MediaRepository extends EloquentRepository implements MediaRepositoryContr
     }
 
     /**
+     * @param  Builder<Media>  $query
      * @param  array<string, mixed>  $filters
      */
     private function applyVisibilityFilter(Builder $query, array $filters): void
@@ -184,6 +198,7 @@ class MediaRepository extends EloquentRepository implements MediaRepositoryContr
     }
 
     /**
+     * @param  Builder<Media>  $query
      * @param  array<string, mixed>  $filters
      */
     private function applyUploaderFilter(Builder $query, array $filters): void
@@ -194,6 +209,7 @@ class MediaRepository extends EloquentRepository implements MediaRepositoryContr
     }
 
     /**
+     * @param  Builder<Media>  $query
      * @param  array<string, mixed>  $filters
      */
     private function applyCreatedDateFilters(Builder $query, array $filters): void
@@ -207,6 +223,9 @@ class MediaRepository extends EloquentRepository implements MediaRepositoryContr
         }
     }
 
+    /**
+     * @param  Builder<Media>  $query
+     */
     private function applyCategory(Builder $query, MediaCategoryEnum $category): void
     {
         match ($category) {
@@ -222,6 +241,9 @@ class MediaRepository extends EloquentRepository implements MediaRepositoryContr
         };
     }
 
+    /**
+     * @param  Builder<Media>  $query
+     */
     private function applyLibrarySort(Builder $query, string $sort): void
     {
         match ($sort) {

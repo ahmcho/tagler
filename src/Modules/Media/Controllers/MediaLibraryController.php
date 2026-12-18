@@ -46,7 +46,9 @@ class MediaLibraryController extends Controller
      */
     private function acceptedMimeTypes(): array
     {
-        $mimeTypes = array_keys(config('modules.media.allowed_mime_types', []));
+        /** @var array<string, mixed> $allowedMimeTypes */
+        $allowedMimeTypes = config('modules.media.allowed_mime_types', []);
+        $mimeTypes = array_map(strval(...), array_keys($allowedMimeTypes));
 
         if (config('modules.media.allow_svg')) {
             $mimeTypes[] = 'image/svg+xml';

@@ -82,7 +82,7 @@ class PostRepository extends EloquentRepository implements PostRepositoryContrac
             ->tap(fn (Builder $query) => $this->whereLiveIn($query, $locale, $now))
             ->when($term !== null, fn (Builder $query) => $query->whereHas(
                 $term instanceof Category ? 'categories' : 'tags',
-                fn (Builder $terms) => $terms->whereKey($term->id),
+                fn (Builder $terms) => $terms->whereKey($term?->id),
             ))
             ->with(self::SUMMARY_RELATIONS)
             ->orderByRaw(self::PUBLISHED_MOMENT.' DESC')

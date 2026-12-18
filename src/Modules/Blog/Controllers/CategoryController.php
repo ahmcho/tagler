@@ -92,8 +92,8 @@ class CategoryController extends Controller
     {
         return collect(LocaleEnum::codes())
             ->mapWithKeys(fn (string $locale): array => [$locale => [
-                'name' => $category?->translationFor($locale)?->name ?? '',
-                'slug' => $category?->translationFor($locale)?->slug ?? '',
+                'name' => $category?->translationFor($locale)->name ?? '',
+                'slug' => $category?->translationFor($locale)->slug ?? '',
             ]])
             ->all();
     }

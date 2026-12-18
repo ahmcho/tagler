@@ -14,6 +14,9 @@ use Illuminate\Database\Eloquent\Model;
  * @property-read string|null $path
  * @property-read string|null $body
  * @property-read string|null $body_format
+ * @property-read string|null $excerpt
+ * @property-read string|null $name
+ * @property-read string|null $bio
  */
 final readonly class LocalizedRecord
 {

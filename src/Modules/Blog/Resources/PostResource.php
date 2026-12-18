@@ -33,7 +33,7 @@ class PostResource extends JsonResource
             'series' => $this->series?->translationFor($defaultLocale)?->title,
             'series_position' => $this->series_position,
             'view_count' => $this->view_count,
-            'publish_date' => $this->publish_date ? LocalDateFormatter::dateTime($this->publishAt()) : null,
+            'publish_date' => transform($this->publishAt(), LocalDateFormatter::dateTime(...)),
             'updated_at' => $this->updated_at ? LocalDateFormatter::dateTime($this->updated_at) : null,
             'can' => [
                 'update' => $request->user()?->can('update', $this->resource) ?? false,

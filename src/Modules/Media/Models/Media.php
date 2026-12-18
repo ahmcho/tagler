@@ -3,6 +3,7 @@
 namespace Tagler\Modules\Media\Models;
 
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -41,6 +42,9 @@ use Tagler\Modules\Media\Enums\MediaVisibilityEnum;
  * @property MediaProcessingStatusEnum $processing_status
  * @property string|null $processing_error
  * @property int|null $uploaded_by
+ * @property CarbonInterface|null $created_at
+ * @property CarbonInterface|null $updated_at
+ * @property CarbonInterface|null $deleted_at
  */
 #[Table(name: 'media')]
 #[UseFactory(MediaFactory::class)]

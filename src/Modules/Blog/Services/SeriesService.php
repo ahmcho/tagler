@@ -91,7 +91,10 @@ class SeriesService extends BaseCrudService implements SeriesServiceContract
      */
     private function titles(array $payload): array
     {
-        return collect($payload['translations'])
+        /** @var array<string, array<string, string|null>|null> $translations */
+        $translations = $payload['translations'];
+
+        return collect($translations)
             ->map(fn (?array $translation): array => ['title' => $translation['title'] ?? null])
             ->all();
     }

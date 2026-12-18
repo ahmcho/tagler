@@ -16,12 +16,14 @@ final class PublicPostCache
     private const string VERSION_KEY = 'blog.public.version';
 
     /**
-     * @param  Closure(): array<string, mixed>  $callback
-     * @return array<string, mixed>
+     * @template TProps of array<string, mixed>
+     *
+     * @param  Closure(): TProps  $callback
+     * @return TProps
      */
     public function remember(int $postId, string $locale, Closure $callback): array
     {
-        /** @var array<string, mixed> $props */
+        /** @var TProps $props */
         $props = Cache::rememberForever($this->key($postId, $locale), $callback);
 
         return $props;

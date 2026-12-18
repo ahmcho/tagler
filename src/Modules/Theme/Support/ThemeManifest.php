@@ -83,7 +83,17 @@ final readonly class ThemeManifest
      */
     public function toArray(): array
     {
-        return get_object_vars($this);
+        return [
+            'slug' => $this->slug,
+            'name' => $this->name,
+            'version' => $this->version,
+            'description' => $this->description,
+            'author' => $this->author,
+            'isActive' => $this->isActive,
+            'settings' => $this->settings,
+            'settingsValues' => $this->settingsValues,
+            'sources' => $this->sources,
+        ];
     }
 
     /**

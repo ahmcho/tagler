@@ -4,8 +4,8 @@ namespace Tagler\Modules\Theme\Support;
 
 use JsonException;
 use Opis\JsonSchema\Validator;
-use SplFileInfo;
 use Symfony\Component\Finder\Finder;
+use Symfony\Component\Finder\SplFileInfo;
 use Tagler\Modules\Pages\Enums\LocaleEnum;
 use Tagler\Modules\Theme\Enums\ThemeFontEnum;
 use Tagler\Modules\Theme\Enums\ThemeSourceTypeEnum;

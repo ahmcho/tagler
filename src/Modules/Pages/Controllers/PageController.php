@@ -160,7 +160,7 @@ class PageController extends Controller
         abort_if($translation === null, HttpResponse::HTTP_NOT_FOUND);
 
         if ($page->isLive(now())) {
-            return redirect()->to($page->publicUrl(LocaleEnum::default()));
+            return redirect()->to((string) $page->publicUrl(LocaleEnum::default()));
         }
 
         return $this->preview($page, LocaleEnum::default());

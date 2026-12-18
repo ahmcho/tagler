@@ -157,7 +157,7 @@ class PageRequest extends AppFormRequest
     {
         $parsed = Carbon::createFromFormat('!Y-m-d', $date);
 
-        return $parsed !== false && $parsed->format('Y-m-d') === $date;
+        return $parsed?->format('Y-m-d') === $date;
     }
 
     /**

@@ -76,11 +76,11 @@ class PublicPageResource extends JsonResource
 
         $alternates = array_map(fn (string $locale): array => [
             'hreflang' => $locale,
-            'url' => $this->owner->absoluteUrl($locale),
+            'url' => (string) $this->owner->absoluteUrl($locale),
         ], $locales);
 
         if (in_array(LocaleEnum::default(), $locales, true)) {
-            $alternates[] = ['hreflang' => 'x-default', 'url' => $this->owner->absoluteUrl(LocaleEnum::default())];
+            $alternates[] = ['hreflang' => 'x-default', 'url' => (string) $this->owner->absoluteUrl(LocaleEnum::default())];
         }
 
         return $alternates;

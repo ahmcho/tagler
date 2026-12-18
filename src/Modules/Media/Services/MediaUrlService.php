@@ -69,7 +69,7 @@ class MediaUrlService
     public function temporaryUrl(Media $media): string
     {
         if ($media->visibility === MediaVisibilityEnum::Public) {
-            return $this->publicUrl($media);
+            return (string) $this->publicUrl($media);
         }
 
         return URL::temporarySignedRoute(

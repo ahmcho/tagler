@@ -45,6 +45,7 @@ class ActivityLogRepository implements ActivityLogRepositoryContract
     /**
      * A filter with a falsy value adds no condition.
      *
+     * @param  Builder<ActivityLog>  $query
      * @param  array<string, mixed>  $filters
      */
     private function applyFilters(Builder $query, array $filters): void
@@ -59,6 +60,7 @@ class ActivityLogRepository implements ActivityLogRepositoryContract
     /**
      * Sorts by created_at descending unless the request names a column and direction.
      *
+     * @param  Builder<ActivityLog>  $query
      * @param  array<string, mixed>  $filters
      */
     private function applySort(Builder $query, array $filters): void

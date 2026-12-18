@@ -68,7 +68,7 @@ class SeoMetaResolver
                 'width' => isset($ogImage->metadata['width']) ? (int) $ogImage->metadata['width'] : null,
                 'height' => isset($ogImage->metadata['height']) ? (int) $ogImage->metadata['height'] : null,
             ],
-            'twitter_card' => ($stored?->twitter_card ?? $this->automaticCard($twitterImage))->value,
+            'twitter_card' => ($stored->twitter_card ?? $this->automaticCard($twitterImage))->value,
             'twitter_title' => $stored->twitter_title ?? $ogTitle,
             'twitter_description' => $stored->twitter_description ?? $ogDescription,
             'twitter_image' => $twitterImage === null ? null : $this->imageUrl($twitterImage),

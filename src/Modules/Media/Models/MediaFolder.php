@@ -3,6 +3,7 @@
 namespace Tagler\Modules\Media\Models;
 
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -20,6 +21,8 @@ use Tagler\Modules\Media\Database\Factories\MediaFolderFactory;
  * @property int|null $parent_id
  * @property string $name
  * @property int|null $created_by
+ * @property CarbonInterface|null $created_at
+ * @property CarbonInterface|null $updated_at
  */
 #[Table(name: 'media_folders')]
 #[UseFactory(MediaFolderFactory::class)]

@@ -19,9 +19,9 @@ class MediaBatchMoveRequest extends MediaBatchRequest
      */
     protected function requiredPermissions(): array
     {
-        return array_filter([
+        return array_values(array_filter([
             $this->filled('files') ? 'media.update' : null,
             $this->filled('folders') ? 'media.folders' : null,
-        ]);
+        ]));
     }
 }

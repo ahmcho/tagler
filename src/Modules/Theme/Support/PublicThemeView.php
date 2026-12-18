@@ -116,10 +116,10 @@ final class PublicThemeView
 
         return [
             'theme' => $theme,
-            'sources' => array_map(
+            'sources' => array_values(array_map(
                 fn (array $source): ThemeSource => new ThemeSource([...$source, 'type' => ThemeSourceTypeEnum::from($source['type'])]),
                 $state['sources'] ?? [],
-            ),
+            )),
         ];
     }
 

@@ -34,7 +34,7 @@ trait HasPostFormValues
     private function postValues(?Post $post): array
     {
         return [
-            'status' => $post?->status ?? PostStatusEnum::Draft,
+            'status' => $post->status ?? PostStatusEnum::Draft,
             'publish_date' => $post?->publish_date?->format('Y-m-d'),
             'publish_time' => $post?->publish_time,
             'author_id' => $post === null ? auth()->id() : $post->author_id,
@@ -187,7 +187,7 @@ trait HasPostFormValues
      * The picked categories that still exist, named in the default locale. A revision may name a deleted one.
      *
      * @param  array<int, mixed>  $categoryIds
-     * @return list<array{value: int, label: string}>
+     * @return array<int, array{value: int, label: string}>
      */
     private function categoryOptions(array $categoryIds): array
     {
@@ -196,7 +196,7 @@ trait HasPostFormValues
         return $ids === [] ? [] : Category::query()->with('translations')->findMany($ids)
             ->map(fn (Category $category): array => [
                 'value' => $category->id,
-                'label' => $category->translationFor(LocaleEnum::default())?->name ?? '#'.$category->id,
+                'label' => $category->translationFor(LocaleEnum::default())->name ?? '#'.$category->id,
             ])
             ->values()
             ->all();
@@ -206,7 +206,7 @@ trait HasPostFormValues
      * The picked tags that still exist, named in the default locale. A revision may name a deleted one.
      *
      * @param  array<int, mixed>  $tagIds
-     * @return list<array{value: int, label: string}>
+     * @return array<int, array{value: int, label: string}>
      */
     private function tagOptions(array $tagIds): array
     {
@@ -215,7 +215,7 @@ trait HasPostFormValues
         return $ids === [] ? [] : Tag::query()->with('translations')->findMany($ids)
             ->map(fn (Tag $tag): array => [
                 'value' => $tag->id,
-                'label' => $tag->translationFor(LocaleEnum::default())?->name ?? '#'.$tag->id,
+                'label' => $tag->translationFor(LocaleEnum::default())->name ?? '#'.$tag->id,
             ])
             ->values()
             ->all();
@@ -226,6 +226,6 @@ trait HasPostFormValues
      */
     private static function seriesLabel(Series $series): string
     {
-        return $series->translationFor(LocaleEnum::default())?->title ?? '#'.$series->id;
+        return $series->translationFor(LocaleEnum::default())->title ?? '#'.$series->id;
     }
 }

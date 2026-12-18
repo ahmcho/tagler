@@ -28,6 +28,7 @@ class CategoryFactory extends Factory
     {
         return $this->afterCreating(function (Category $category) use ($locale, $name, $slug): void {
             $name ??= fake()->unique()->words(2, true);
+            assert(is_string($name));
 
             $category->syncTranslations([
                 $locale ?? config('app.locale') => ['name' => $name, 'slug' => $slug ?? Str::slug($name)],

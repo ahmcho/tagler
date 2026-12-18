@@ -28,6 +28,7 @@ class TagFactory extends Factory
     {
         return $this->afterCreating(function (Tag $tag) use ($locale, $name, $slug): void {
             $name ??= fake()->unique()->words(2, true);
+            assert(is_string($name));
 
             $tag->syncTranslations([
                 $locale ?? config('app.locale') => ['name' => $name, 'slug' => $slug ?? Str::slug($name)],
