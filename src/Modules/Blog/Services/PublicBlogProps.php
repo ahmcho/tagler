@@ -32,12 +32,6 @@ use Tagler\Modules\Settings\Support\LocalDateFormatter;
  */
 class PublicBlogProps
 {
-    /** The most related posts a post shows. */
-    private const int RELATED_LIMIT = 3;
-
-    /** The most posts the RSS feed lists. */
-    private const int FEED_LIMIT = 20;
-
     public function __construct(
         private readonly PostRepositoryContract $posts,
         private readonly CategoryRepositoryContract $categories,
@@ -68,7 +62,7 @@ class PublicBlogProps
             'series' => $this->series($post, $locale, $now),
             'categories' => $this->termLinks($post->categories()->with('translations')->get()->all(), $locale),
             'tags' => $this->termLinks($post->tags()->with('translations')->get()->all(), $locale),
-            'related' => $this->posts->relatedLive($post, $locale, $now, self::RELATED_LIMIT)
+            'related' => $this->posts->relatedLive($post, $locale, $now, (int) config('modules.blog.public.related_limit'))
                 ->map(fn (Post $related): array => $this->summary($related, $locale))
                 ->all(),
             'previous' => $this->postLink($this->posts->adjacentLive($post, $locale, $now, newer: false), $locale),
@@ -128,7 +122,7 @@ class PublicBlogProps
      */
     public function forFeed(string $locale): array
     {
-        $posts = $this->posts->livePage($locale, LocalDateFormatter::now(), self::FEED_LIMIT, 1)->items();
+        $posts = $this->posts->livePage($locale, LocalDateFormatter::now(), (int) config('modules.blog.public.feed_limit'), 1)->items();
 
         return [
             'title' => $this->feedTitle(),

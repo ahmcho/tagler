@@ -2,9 +2,9 @@
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Route;
-use Tagler\Modules\Auth\Controllers\LocaleController;
-use Tagler\Modules\Auth\Controllers\ProfileController;
-use Tagler\Modules\Auth\Controllers\SecurityController;
+use Tagler\Modules\Auth\Controllers\Admin\LocaleController;
+use Tagler\Modules\Auth\Controllers\Admin\ProfileController;
+use Tagler\Modules\Auth\Controllers\Admin\SecurityController;
 
 // Guests can switch too, so the login pages follow the choice.
 Route::put('admin/locale', [LocaleController::class, 'update'])->name('locale.update');

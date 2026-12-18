@@ -31,6 +31,7 @@ use Tagler\Modules\Pages\Support\PublicPageCache;
 use Tagler\Modules\Settings\Concerns\HasLocalDates;
 use Tagler\Modules\Settings\Support\LocalDateFormatter;
 use Tagler\Modules\Translation\Concerns\HasTranslations;
+use Tagler\Modules\Translation\Contracts\TranslatableContract;
 use Tagler\Modules\Translation\Models\ModelTranslation;
 
 /**
@@ -76,10 +77,24 @@ use Tagler\Modules\Translation\Models\ModelTranslation;
 #[UseFactory(PageFactory::class)]
 #[Fillable(['parent_id', 'status', 'layout', 'publish_date', 'publish_time'])]
 #[ObservedBy([PageObserver::class])]
-class Page extends Model implements SeoMetableContract
+class Page extends Model implements SeoMetableContract, TranslatableContract
 {
     /** @use HasFactory<PageFactory> */
     use HasActivityLogs, HasFactory, HasLocalDates, HasSeoMeta, HasTranslations;
+
+    /**
+     * The field names this model stores translations for.
+     *
+     * @var list<string>
+     */
+    protected static array $translatableFields = ['title', 'subtitle', 'slug', 'path', 'body', 'body_format'];
+
+    /**
+     * The fields that mark a locale as present.
+     *
+     * @var list<string>
+     */
+    protected static array $requiredLocaleFields = ['title', 'slug'];
 
     /**
      * The moment the page goes live, from its date and time. Null when the page
@@ -107,22 +122,6 @@ class Page extends Model implements SeoMetableContract
         $publishAt = $this->publishAt();
 
         return $publishAt === null || $publishAt->lessThanOrEqualTo($now);
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    public static function translatableFields(): array
-    {
-        return ['title', 'subtitle', 'slug', 'path', 'body', 'body_format'];
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    public static function requiredLocaleFields(): array
-    {
-        return ['title', 'slug'];
     }
 
     /**

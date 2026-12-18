@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Tagler\Crud\Services\BaseCrudService;
+use Tagler\Modules\Auth\Enums\MediaCollectionEnum;
 use Tagler\Modules\Auth\Repositories\Contracts\UserRepositoryContract;
 use Tagler\Modules\Blog\Enums\PostStatusEnum;
 use Tagler\Modules\Blog\Models\Post;
@@ -240,9 +241,9 @@ class PostService extends BaseCrudService implements PostServiceContract
         $media = filled($uuid) ? $this->mediaRepository->findByUuid($uuid) : null;
 
         if ($media === null) {
-            $post->detachCollection(Post::COVER_COLLECTION);
+            $post->detachCollection(MediaCollectionEnum::CoverCollection->value);
         } elseif ($post->coverImage()?->isNot($media) ?? true) {
-            $post->attachSingle(Post::COVER_COLLECTION, $media);
+            $post->attachSingle(MediaCollectionEnum::CoverCollection->value, $media);
         }
 
         $post->unsetRelation('cover');

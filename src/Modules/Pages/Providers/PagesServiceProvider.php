@@ -75,13 +75,13 @@ class PagesServiceProvider extends ModuleServiceProvider
     private function registerPermissions(): void
     {
         app(PermissionRegistry::class)->register([
-            ['name' => 'pages.index', 'description' => 'View the page list'],
-            ['name' => 'pages.store', 'description' => 'Create pages'],
-            ['name' => 'pages.update', 'description' => 'Edit pages'],
-            ['name' => 'pages.destroy', 'description' => 'Delete pages'],
-            ['name' => 'pages.publish', 'description' => 'Publish and unpublish pages'],
-            ['name' => 'pages.homepage', 'description' => 'Assign the homepage'],
-            ['name' => 'pages.clear-cache', 'description' => 'Clear the public page cache'],
+            ['name' => 'pages.index', 'description' => 'permissions.descriptions.pages_index'],
+            ['name' => 'pages.store', 'description' => 'permissions.descriptions.pages_store'],
+            ['name' => 'pages.update', 'description' => 'permissions.descriptions.pages_update'],
+            ['name' => 'pages.destroy', 'description' => 'permissions.descriptions.pages_destroy'],
+            ['name' => 'pages.publish', 'description' => 'permissions.descriptions.pages_publish'],
+            ['name' => 'pages.homepage', 'description' => 'permissions.descriptions.pages_homepage'],
+            ['name' => 'pages.clear-cache', 'description' => 'permissions.descriptions.pages_clear_cache'],
         ]);
     }
 

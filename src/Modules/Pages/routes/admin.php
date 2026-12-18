@@ -1,8 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Tagler\Modules\Pages\Controllers\PageController;
-use Tagler\Modules\Pages\Controllers\PublicPageCacheController;
+use Tagler\Modules\Pages\Controllers\Admin\PageController;
+use Tagler\Modules\Pages\Controllers\Admin\PublicPageCacheController;
 use Tagler\Modules\Pages\Enums\LocaleEnum;
 
 Route::prefix('admin')->middleware(['auth', 'verified'])->group(function (): void {

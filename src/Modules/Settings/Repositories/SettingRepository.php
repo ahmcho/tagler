@@ -9,17 +9,19 @@ use Tagler\Modules\Settings\Repositories\Contracts\SettingRepositoryContract;
 
 class SettingRepository implements SettingRepositoryContract
 {
+    public function __construct(private readonly Setting $model) {}
+
     /**
      * @return Collection<string, Setting>
      */
     public function allKeyed(): Collection
     {
-        return Setting::query()->get()->keyBy('key');
+        return $this->model->newQuery()->get()->keyBy('key');
     }
 
     public function updateOrCreate(string $key, InputValueTypeEnum $type, ?string $value): Setting
     {
-        return Setting::query()->updateOrCreate(
+        return $this->model->newQuery()->updateOrCreate(
             ['key' => $key],
             ['type' => $type, 'value' => $value],
         );

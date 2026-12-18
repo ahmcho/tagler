@@ -18,6 +18,17 @@ export enum BodyFormatEnum {
     Html = 'html',
     Markdown = 'markdown',
 }
+export enum CacheControlEnum {
+    PublicHour = 'public, max-age=3600',
+    PublicImmutableYear = 'public, max-age=31536000, immutable',
+    PrivateFiveMinutes = 'private, max-age=300',
+    PrivateNoStore = 'private, no-store',
+    NoStorePrivate = 'no-store, private',
+}
+export enum ContentDispositionEnum {
+    Inline = 'inline',
+    Attachment = 'attachment',
+}
 export enum DateFormatVariantEnum {
     DayMonthYearDot = 'd.m.Y',
     YearMonthDayDash = 'Y-m-d',
@@ -57,6 +68,18 @@ export enum ForbiddenMimeTypesEnum {
     SharedLibrary = 'application/x-sharedlib',
     MachOBinary = 'application/x-mach-binary',
 }
+export enum HttpHeaderEnum {
+    ContentType = 'Content-Type',
+    CacheControl = 'Cache-Control',
+    XContentTypeOptions = 'X-Content-Type-Options',
+    ContentSecurityPolicy = 'Content-Security-Policy',
+    XRobotsTag = 'X-Robots-Tag',
+}
+export enum HttpHeaderValueEnum {
+    NoSniff = 'nosniff',
+    SandboxCsp = "default-src 'none'; sandbox",
+    NoIndexNoFollow = 'noindex, nofollow',
+}
 export enum ImagePreviewEnum {
     None = 'none',
     Standard = 'standard',
@@ -83,6 +106,7 @@ export enum MediaCategoryEnum {
 }
 export enum MediaCollectionEnum {
     AvatarCollection = 'avatar',
+    CoverCollection = 'cover',
 }
 export enum MediaConversionEnum {
     Thumbnail = 'thumbnail',
@@ -112,6 +136,11 @@ export enum PostStatusEnum {
     Draft = 'draft',
     Published = 'published',
     Scheduled = 'scheduled',
+}
+export enum PostViewKeyEnum {
+    PostAttribute = 'blog.viewed_post_id',
+    SessionKey = 'blog.viewed_posts',
+    CountAttribute = 'blog.count_view',
 }
 export enum SettingInputEnum {
     Text = 'text',
@@ -149,6 +178,10 @@ export enum ThemeAuditEventEnum {
     Duplicated = 'duplicated',
     Installed = 'installed',
     Updated = 'updated',
+}
+export enum ThemeContentTypeEnum {
+    Css = 'css',
+    Js = 'js',
 }
 export enum ThemeFontEnum {
     System = 'system',

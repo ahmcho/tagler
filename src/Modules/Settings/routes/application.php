@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Tagler\Modules\Settings\Controllers\SettingController;
+use Tagler\Modules\Settings\Controllers\Admin\SettingController;
 
 Route::prefix('admin')->middleware(['auth', 'verified'])->group(function (): void {
     Route::get('settings/application', [SettingController::class, 'index'])->name('settings.index');

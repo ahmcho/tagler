@@ -5,6 +5,7 @@ namespace Tagler\Modules\Auth\Repositories\Contracts;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Tagler\Crud\Repositories\Contracts\EloquentRepositoryContract;
+use Tagler\Modules\Media\Models\Media;
 
 interface UserRepositoryContract extends EloquentRepositoryContract
 {
@@ -24,4 +25,9 @@ interface UserRepositoryContract extends EloquentRepositoryContract
      * @return LengthAwarePaginator<int, User>
      */
     public function search(string $term): LengthAwarePaginator;
+
+    /**
+     * Attaches the avatar to the user, or detaches the current one when null.
+     */
+    public function syncAvatar(User $user, ?Media $avatar): void;
 }

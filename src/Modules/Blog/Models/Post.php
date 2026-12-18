@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Support\Carbon;
 use Tagler\Modules\Auth\Concerns\HasActivityLogs;
+use Tagler\Modules\Auth\Enums\MediaCollectionEnum;
 use Tagler\Modules\Auth\Models\ActivityLog;
 use Tagler\Modules\Blog\Database\Factories\PostFactory;
 use Tagler\Modules\Blog\Enums\PostStatusEnum;
@@ -32,6 +33,7 @@ use Tagler\Modules\Pages\Support\MarkdownRenderer;
 use Tagler\Modules\Settings\Concerns\HasLocalDates;
 use Tagler\Modules\Settings\Support\LocalDateFormatter;
 use Tagler\Modules\Translation\Concerns\HasTranslations;
+use Tagler\Modules\Translation\Contracts\TranslatableContract;
 use Tagler\Modules\Translation\Models\ModelTranslation;
 
 /**
@@ -84,12 +86,24 @@ use Tagler\Modules\Translation\Models\ModelTranslation;
 #[UseFactory(PostFactory::class)]
 #[Fillable(['status', 'publish_date', 'publish_time', 'author_id', 'series_id', 'series_position'])]
 #[ObservedBy([PostObserver::class])]
-class Post extends Model implements SeoMetableContract
+class Post extends Model implements SeoMetableContract, TranslatableContract
 {
     /** @use HasFactory<PostFactory> */
     use HasActivityLogs, HasFactory, HasLocalDates, HasMedia, HasSeoMeta, HasTranslations;
 
-    public const string COVER_COLLECTION = 'cover';
+    /**
+     * The field names this model stores translations for.
+     *
+     * @var list<string>
+     */
+    protected static array $translatableFields = ['title', 'subtitle', 'slug', 'excerpt', 'body', 'body_format'];
+
+    /**
+     * The fields that mark a locale as present.
+     *
+     * @var list<string>
+     */
+    protected static array $requiredLocaleFields = ['title', 'slug'];
 
     /**
      * The moment the post goes live, from its date and time. Null when the post has no publish date, which means it
@@ -117,22 +131,6 @@ class Post extends Model implements SeoMetableContract
         $publishAt = $this->publishAt();
 
         return $publishAt === null || $publishAt->lessThanOrEqualTo($now);
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    public static function translatableFields(): array
-    {
-        return ['title', 'subtitle', 'slug', 'excerpt', 'body', 'body_format'];
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    public static function requiredLocaleFields(): array
-    {
-        return ['title', 'slug'];
     }
 
     /**
@@ -225,7 +223,7 @@ class Post extends Model implements SeoMetableContract
      */
     public function cover(): MorphToMany
     {
-        return $this->media(self::COVER_COLLECTION);
+        return $this->media(MediaCollectionEnum::CoverCollection->value);
     }
 
     /**

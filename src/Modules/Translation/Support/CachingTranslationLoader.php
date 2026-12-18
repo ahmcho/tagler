@@ -2,6 +2,7 @@
 
 namespace Tagler\Modules\Translation\Support;
 
+use App\Enums\CacheKeyEnum;
 use Illuminate\Contracts\Translation\Loader;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Cache;
@@ -15,9 +16,6 @@ use Tagler\Modules\Translation\Enums\TranslationGroupEnum;
  */
 class CachingTranslationLoader implements Loader
 {
-    // a token that changes after every write, so long-lived processes (Octane, queue:work) notice it
-    private const string VERSION_KEY = 'translations:version';
-
     private ?string $seenVersion = null;
 
     public function __construct(
@@ -69,7 +67,7 @@ class CachingTranslationLoader implements Loader
      */
     public function refreshIfChanged(): void
     {
-        $version = (string) Cache::get(self::VERSION_KEY, '');
+        $version = (string) Cache::get(CacheKeyEnum::TranslationsVersion, '');
 
         if ($version === $this->seenVersion) {
             return;
@@ -105,7 +103,7 @@ class CachingTranslationLoader implements Loader
 
     private function renewVersion(): void
     {
-        Cache::forever(self::VERSION_KEY, Str::uuid()->toString());
+        Cache::forever(CacheKeyEnum::TranslationsVersion, Str::uuid()->toString());
     }
 
     /**
@@ -114,6 +112,6 @@ class CachingTranslationLoader implements Loader
      */
     private function cacheKey(string $locale, string $group, ?string $namespace): string
     {
-        return "translations:loaded:{$locale}:{$group}:".($namespace ?? '*');
+        return CacheKeyEnum::TranslationsLoaded->value.":{$locale}:{$group}:".($namespace ?? '*');
     }
 }

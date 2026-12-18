@@ -6,7 +6,9 @@ use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Tagler\Crud\Repositories\EloquentRepository;
+use Tagler\Modules\Auth\Enums\MediaCollectionEnum;
 use Tagler\Modules\Auth\Repositories\Contracts\UserRepositoryContract;
+use Tagler\Modules\Media\Models\Media;
 
 class UserRepository extends EloquentRepository implements UserRepositoryContract
 {
@@ -36,6 +38,17 @@ class UserRepository extends EloquentRepository implements UserRepositoryContrac
             ->orderBy('name')
             ->orderBy('id')
             ->paginate(20);
+    }
+
+    public function syncAvatar(User $user, ?Media $avatar): void
+    {
+        if ($avatar === null) {
+            $user->detachCollection(MediaCollectionEnum::AvatarCollection->value);
+
+            return;
+        }
+
+        $user->attachSingle(MediaCollectionEnum::AvatarCollection->value, $avatar);
     }
 
     /**

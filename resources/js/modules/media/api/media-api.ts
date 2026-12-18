@@ -1,5 +1,5 @@
-import * as mediaFiles from '@/actions/Tagler/Modules/Media/Controllers/MediaController';
-import * as mediaFolders from '@/actions/Tagler/Modules/Media/Controllers/MediaFolderController';
+import * as mediaFiles from '@/actions/Tagler/Modules/Media/Controllers/Admin/MediaController';
+import * as mediaFolders from '@/actions/Tagler/Modules/Media/Controllers/Admin/MediaFolderController';
 import { library as mediaLibrary } from '@/routes/media';
 import * as mediaBatch from '@/routes/media/batch';
 import type {

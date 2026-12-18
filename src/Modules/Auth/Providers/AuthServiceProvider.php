@@ -170,19 +170,19 @@ class AuthServiceProvider extends ModuleServiceProvider
     private function registerPermissions(): void
     {
         app(PermissionRegistry::class)->register([
-            ['name' => 'roles.index', 'description' => 'View the role list'],
-            ['name' => 'roles.show', 'description' => 'View a role'],
-            ['name' => 'roles.store', 'description' => 'Create roles'],
-            ['name' => 'roles.update', 'description' => 'Edit roles'],
-            ['name' => 'roles.destroy', 'description' => 'Delete roles'],
-            ['name' => 'permissions.index', 'description' => 'View the permission list'],
-            ['name' => 'permissions.show', 'description' => 'View a permission'],
-            ['name' => 'users.index', 'description' => 'View the user list'],
-            ['name' => 'users.show', 'description' => 'View a user'],
-            ['name' => 'users.store', 'description' => 'Create users'],
-            ['name' => 'users.update', 'description' => 'Edit users'],
-            ['name' => 'users.destroy', 'description' => 'Delete users'],
-            ['name' => 'activity-logs.index', 'description' => 'View the activity log'],
+            ['name' => 'roles.index', 'description' => 'permissions.descriptions.roles_index'],
+            ['name' => 'roles.show', 'description' => 'permissions.descriptions.roles_show'],
+            ['name' => 'roles.store', 'description' => 'permissions.descriptions.roles_store'],
+            ['name' => 'roles.update', 'description' => 'permissions.descriptions.roles_update'],
+            ['name' => 'roles.destroy', 'description' => 'permissions.descriptions.roles_destroy'],
+            ['name' => 'permissions.index', 'description' => 'permissions.descriptions.permissions_index'],
+            ['name' => 'permissions.show', 'description' => 'permissions.descriptions.permissions_show'],
+            ['name' => 'users.index', 'description' => 'permissions.descriptions.users_index'],
+            ['name' => 'users.show', 'description' => 'permissions.descriptions.users_show'],
+            ['name' => 'users.store', 'description' => 'permissions.descriptions.users_store'],
+            ['name' => 'users.update', 'description' => 'permissions.descriptions.users_update'],
+            ['name' => 'users.destroy', 'description' => 'permissions.descriptions.users_destroy'],
+            ['name' => 'activity-logs.index', 'description' => 'permissions.descriptions.activity_logs_index'],
         ]);
     }
 

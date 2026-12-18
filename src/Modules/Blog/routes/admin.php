@@ -1,10 +1,10 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Tagler\Modules\Blog\Controllers\CategoryController;
-use Tagler\Modules\Blog\Controllers\PostController;
-use Tagler\Modules\Blog\Controllers\SeriesController;
-use Tagler\Modules\Blog\Controllers\TagController;
+use Tagler\Modules\Blog\Controllers\Admin\CategoryController;
+use Tagler\Modules\Blog\Controllers\Admin\PostController;
+use Tagler\Modules\Blog\Controllers\Admin\SeriesController;
+use Tagler\Modules\Blog\Controllers\Admin\TagController;
 use Tagler\Modules\Pages\Enums\LocaleEnum;
 
 Route::prefix('admin')->middleware(['auth', 'verified'])->group(function (): void {

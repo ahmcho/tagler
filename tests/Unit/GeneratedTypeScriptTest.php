@@ -33,7 +33,8 @@ it('generates every module enum with all its cases', /** @param  class-string<Ba
     expect($typeScript)->toContain("export enum {$name} {");
 
     foreach ($enum::cases() as $case) {
-        $value = is_int($case->value) ? $case->value : "'{$case->value}'";
+        $quote = is_string($case->value) && str_contains($case->value, "'") ? '"' : "'";
+        $value = is_int($case->value) ? $case->value : $quote.$case->value.$quote;
 
         expect($typeScript)->toContain("{$case->name} = {$value},");
     }

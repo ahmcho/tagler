@@ -13,9 +13,6 @@ class CategoryRequest extends AppFormRequest
 {
     use FiltersQuery;
 
-    /** Lowercase letters and digits in groups joined by single hyphens. */
-    private const string SLUG_PATTERN = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/';
-
     protected ?string $sortBy = 'updated_at';
 
     /** @var array<int, string> */
@@ -36,7 +33,7 @@ class CategoryRequest extends AppFormRequest
             $required = $locale === LocaleEnum::default() ? 'required' : 'nullable';
 
             $rules["translations.{$locale}.name"] = [$required, 'string', 'max:255'];
-            $rules["translations.{$locale}.slug"] = [$required, 'string', 'max:255', 'regex:'.self::SLUG_PATTERN];
+            $rules["translations.{$locale}.slug"] = [$required, 'string', 'max:255', 'regex:'.config('modules.blog.slug_pattern')];
         }
 
         return $rules;

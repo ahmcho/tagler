@@ -134,7 +134,7 @@ test('a post shows its cover and its author box with the avatar and the bio of t
     $author->syncTranslations([$this->locale => ['bio' => 'Writes code.']]);
     $author->attachSingle(MediaCollectionEnum::AvatarCollection->value, Media::factory()->public()->create(['mime_type' => 'image/png', 'alt_text' => '']));
     $post = Post::factory()->withTranslation($this->locale, ['title' => 'Hello', 'slug' => 'hello'])->create(['author_id' => $author->id]);
-    $post->attachSingle(Post::COVER_COLLECTION, Media::factory()->public()->create(['mime_type' => 'image/png', 'alt_text' => 'A green field']));
+    $post->attachSingle(MediaCollectionEnum::CoverCollection->value, Media::factory()->public()->create(['mime_type' => 'image/png', 'alt_text' => 'A green field']));
 
     $post = blogContext("/{$this->locale}/blog/hello")['post'];
 

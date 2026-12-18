@@ -19,4 +19,22 @@ return [
     'preview' => [
         'minutes' => (int) env('BLOG_PREVIEW_MINUTES', 30),
     ],
+
+    /*
+     * Lowercase letters and digits in groups joined by single hyphens. Category, tag and post slugs must match.
+     */
+    'slug_pattern' => '/^[a-z0-9]+(?:-[a-z0-9]+)*$/',
+
+    /*
+     * The most characters a post excerpt may have.
+     */
+    'excerpt_max_length' => (int) env('BLOG_EXCERPT_MAX_LENGTH', 500),
+
+    /*
+     * The most related posts a post shows, and the most posts the RSS feed lists.
+     */
+    'public' => [
+        'related_limit' => (int) env('BLOG_RELATED_LIMIT', 3),
+        'feed_limit' => (int) env('BLOG_FEED_LIMIT', 20),
+    ],
 ];

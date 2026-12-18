@@ -1,9 +1,9 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Tagler\Modules\Pages\Controllers\PagePreviewController;
-use Tagler\Modules\Pages\Controllers\PublicNotFoundController;
-use Tagler\Modules\Pages\Controllers\PublicPageController;
+use Tagler\Modules\Pages\Controllers\Public\PagePreviewController;
+use Tagler\Modules\Pages\Controllers\Public\PublicNotFoundController;
+use Tagler\Modules\Pages\Controllers\Public\PublicPageController;
 use Tagler\Modules\Pages\Enums\LocaleEnum;
 
 $localeCodes = implode('|', LocaleEnum::codes());

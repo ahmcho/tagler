@@ -38,7 +38,8 @@ test('the seeder creates the Admin and User roles and every registered and file 
 test('the seeder stores the description of each permission', function (): void {
     $this->seed(RolesAndPermissionsSeeder::class);
 
-    expect(Permission::findByName('translations.update', 'web')->description)->toBe('Edit translations');
+    expect(Permission::findByName('translations.update', 'web')->description)->toBe('permissions.descriptions.translations_update')
+        ->and(__(Permission::findByName('translations.update', 'web')->description))->toBe('Edit translations');
 });
 
 test('running the seeder twice does not duplicate roles or permissions', function (): void {

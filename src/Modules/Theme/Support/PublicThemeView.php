@@ -5,6 +5,9 @@ namespace Tagler\Modules\Theme\Support;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
+use Tagler\Modules\Media\Enums\CacheControlEnum;
+use Tagler\Modules\Media\Enums\HttpHeaderEnum;
+use Tagler\Modules\Media\Enums\HttpHeaderValueEnum;
 use Tagler\Modules\Pages\Enums\LocaleEnum;
 use Tagler\Modules\Theme\Contracts\ThemeRegistryContract;
 use Tagler\Modules\Theme\Contracts\ThemeServiceContract;
@@ -80,7 +83,7 @@ final readonly class PublicThemeView
         if ($preview === null) {
             $html = $this->renderer->render($theme, ThemeRenderer::templateName($type, $name), $locale, $context);
 
-            return response($html, $status, ['Content-Type' => 'text/html; charset=UTF-8']);
+            return response($html, $status, [HttpHeaderEnum::ContentType->value => 'text/html; charset=UTF-8']);
         }
 
         $bar = view('theme.preview-bar', ['theme' => $theme, 'sources' => $preview['sources']])->render();
@@ -96,7 +99,7 @@ final readonly class PublicThemeView
         $end = strripos($html, '</body>');
         $html = $end === false ? $html.$bar : substr_replace($html, $bar, $end, 0);
 
-        return $this->asPreview(response($html, $status, ['Content-Type' => 'text/html; charset=UTF-8']));
+        return $this->asPreview(response($html, $status, [HttpHeaderEnum::ContentType->value => 'text/html; charset=UTF-8']));
     }
 
     /**
@@ -108,7 +111,7 @@ final readonly class PublicThemeView
     private function preview(Request $request): ?array
     {
         $state = $request->hasSession() ? $request->session()->get(self::PREVIEW_SESSION_KEY) : null;
-        $theme = is_array($state) && $request->user() !== null ? $this->registry->find((string) ($state['slug'] ?? '')) : null;
+        $theme = is_array($state) && auth()->check() ? $this->registry->find((string) ($state['slug'] ?? '')) : null;
 
         if ($theme === null) {
             return null;
@@ -128,8 +131,8 @@ final readonly class PublicThemeView
      */
     private function asPreview(Response $response): Response
     {
-        $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
-        $response->headers->set('Cache-Control', 'no-store, private');
+        $response->headers->set(HttpHeaderEnum::XRobotsTag->value, HttpHeaderValueEnum::NoIndexNoFollow->value);
+        $response->headers->set(HttpHeaderEnum::CacheControl->value, CacheControlEnum::NoStorePrivate->value);
 
         return $response;
     }

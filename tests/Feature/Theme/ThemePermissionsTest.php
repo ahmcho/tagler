@@ -15,7 +15,7 @@ test('the seeder creates the theme permissions and gives them to the Admin role'
     $admin = Role::query()->where('name', config('modules.auth.admin_role_name'))->firstOrFail();
 
     expect(Permission::query()->whereIn('name', $names)->count())->toBe(count($names))
-        ->and(Permission::query()->where('name', 'themes.partials')->value('description'))->toBe('Edit and delete theme partials')
+        ->and(Permission::query()->where('name', 'themes.partials')->value('description'))->toBe('permissions.descriptions.themes_partials')
         ->and($admin->getAllPermissions()->pluck('name')->intersect($names)->count())->toBe(count($names));
 });
 

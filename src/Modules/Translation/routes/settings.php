@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Tagler\Modules\Translation\Controllers\TranslationController;
+use Tagler\Modules\Translation\Controllers\Admin\TranslationController;
 
 Route::prefix('admin')->middleware(['auth', 'verified'])->group(function (): void {
     Route::get('translations', [TranslationController::class, 'index'])->name('translations.index');

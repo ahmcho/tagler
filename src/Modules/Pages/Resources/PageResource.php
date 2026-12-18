@@ -38,10 +38,10 @@ class PageResource extends JsonResource
             'publish_time' => $this->publish_time,
             'updated_at' => $this->updated_at ? LocalDateFormatter::dateTime($this->updated_at) : null,
             'can' => [
-                'update' => $request->user()?->can('update', $this->resource) ?? false,
-                'delete' => $request->user()?->can('delete', $this->resource) ?? false,
-                'publish' => $request->user()?->can('publish', $this->resource) ?? false,
-                'setHomepage' => ($request->user()?->can('setHomepage', $this->resource) ?? false) && $isLive,
+                'update' => auth()->user()?->can('update', $this->resource) ?? false,
+                'delete' => auth()->user()?->can('delete', $this->resource) ?? false,
+                'publish' => auth()->user()?->can('publish', $this->resource) ?? false,
+                'setHomepage' => (auth()->user()?->can('setHomepage', $this->resource) ?? false) && $isLive,
             ],
         ];
     }

@@ -1,10 +1,10 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Tagler\Modules\Media\Controllers\MediaBatchController;
-use Tagler\Modules\Media\Controllers\MediaController;
-use Tagler\Modules\Media\Controllers\MediaFolderController;
-use Tagler\Modules\Media\Controllers\MediaLibraryController;
+use Tagler\Modules\Media\Controllers\Admin\MediaBatchController;
+use Tagler\Modules\Media\Controllers\Admin\MediaController;
+use Tagler\Modules\Media\Controllers\Admin\MediaFolderController;
+use Tagler\Modules\Media\Controllers\Admin\MediaLibraryController;
 use Tagler\Modules\Media\Enums\MediaConversionEnum;
 use Tagler\Modules\Media\Models\Media;
 

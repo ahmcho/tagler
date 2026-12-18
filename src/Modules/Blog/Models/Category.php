@@ -11,9 +11,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Tagler\Modules\Auth\Concerns\HasActivityLogs;
 use Tagler\Modules\Auth\Models\ActivityLog;
+use Tagler\Modules\Blog\Concerns\HasPublicPostTranslations;
 use Tagler\Modules\Blog\Database\Factories\CategoryFactory;
-use Tagler\Modules\Blog\Support\PublicPostCache;
-use Tagler\Modules\Translation\Concerns\HasTranslations;
+use Tagler\Modules\Translation\Contracts\TranslatableContract;
 use Tagler\Modules\Translation\Models\ModelTranslation;
 
 /**
@@ -42,26 +42,24 @@ use Tagler\Modules\Translation\Models\ModelTranslation;
  */
 #[Table(name: 'categories')]
 #[UseFactory(CategoryFactory::class)]
-class Category extends Model
+class Category extends Model implements TranslatableContract
 {
     /** @use HasFactory<CategoryFactory> */
-    use HasActivityLogs, HasFactory, HasTranslations;
+    use HasActivityLogs, HasFactory, HasPublicPostTranslations;
 
     /**
-     * @return array<int, string>
+     * The field names this model stores translations for.
+     *
+     * @var list<string>
      */
-    public static function translatableFields(): array
-    {
-        return ['name', 'slug'];
-    }
+    protected static array $translatableFields = ['name', 'slug'];
 
     /**
-     * @return array<int, string>
+     * The fields that mark a locale as present.
+     *
+     * @var list<string>
      */
-    public static function requiredLocaleFields(): array
-    {
-        return ['name', 'slug'];
-    }
+    protected static array $requiredLocaleFields = ['name', 'slug'];
 
     /**
      * The address a visitor uses in one locale. Null when the category does not exist in that locale.
@@ -79,13 +77,5 @@ class Category extends Model
     public function posts(): BelongsToMany
     {
         return $this->belongsToMany(Post::class);
-    }
-
-    /**
-     * The name shows on every post that has the category.
-     */
-    protected function translationsChanged(): void
-    {
-        app(PublicPostCache::class)->flushAll();
     }
 }

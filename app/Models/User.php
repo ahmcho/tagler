@@ -23,6 +23,7 @@ use Tagler\Modules\Auth\Models\Role;
 use Tagler\Modules\Media\Concerns\HasMedia;
 use Tagler\Modules\Settings\Concerns\HasLocalDates;
 use Tagler\Modules\Translation\Concerns\HasTranslations;
+use Tagler\Modules\Translation\Contracts\TranslatableContract;
 use Tagler\Modules\Translation\Models\ModelTranslation;
 
 /**
@@ -82,10 +83,24 @@ use Tagler\Modules\Translation\Models\ModelTranslation;
  */
 #[Fillable(['name', 'email', 'password', 'status', 'locale'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements TranslatableContract
 {
     /** @use HasFactory<UserFactory> */
     use HasActivityLogs, HasFactory, HasLocalDates, HasMedia, HasRoles, HasTranslations, Notifiable, TwoFactorAuthenticatable;
+
+    /**
+     * The field names this model stores translations for.
+     *
+     * @var list<string>
+     */
+    protected static array $translatableFields = ['bio'];
+
+    /**
+     * The fields that mark a locale as present.
+     *
+     * @var list<string>
+     */
+    protected static array $requiredLocaleFields = ['bio'];
 
     /**
      * @var array<string, mixed>
@@ -93,22 +108,6 @@ class User extends Authenticatable
     protected $attributes = [
         'status' => ModelStatusEnum::Active,
     ];
-
-    /**
-     * @return array<int, string>
-     */
-    public static function translatableFields(): array
-    {
-        return ['bio'];
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    public static function requiredLocaleFields(): array
-    {
-        return ['bio'];
-    }
 
     /**
      * Get the attributes that should be cast.

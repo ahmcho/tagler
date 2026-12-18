@@ -1,10 +1,10 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Tagler\Modules\Auth\Controllers\ActivityLogController;
-use Tagler\Modules\Auth\Controllers\PermissionController;
-use Tagler\Modules\Auth\Controllers\RoleController;
-use Tagler\Modules\Auth\Controllers\UserController;
+use Tagler\Modules\Auth\Controllers\Admin\ActivityLogController;
+use Tagler\Modules\Auth\Controllers\Admin\PermissionController;
+use Tagler\Modules\Auth\Controllers\Admin\RoleController;
+use Tagler\Modules\Auth\Controllers\Admin\UserController;
 
 Route::prefix('admin')->middleware(['auth'])->group(function (): void {
     Route::resource('roles', RoleController::class)

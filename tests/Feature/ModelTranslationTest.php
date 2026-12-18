@@ -16,15 +16,11 @@ function translatableUser(): Model
     {
         use HasTranslations;
 
-        public static function translatableFields(): array
-        {
-            return ['name', 'bio'];
-        }
+        /** @var list<string> */
+        protected static array $translatableFields = ['name', 'bio'];
 
-        public static function requiredLocaleFields(): array
-        {
-            return ['name'];
-        }
+        /** @var list<string> */
+        protected static array $requiredLocaleFields = ['name'];
     };
 
     return $owner->newFromBuilder(['id' => User::factory()->create()->id]);

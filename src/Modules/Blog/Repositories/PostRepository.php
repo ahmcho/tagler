@@ -17,14 +17,6 @@ use Tagler\Modules\Settings\Support\LocalDateFormatter;
 
 class PostRepository extends EloquentRepository implements PostRepositoryContract
 {
-    /**
-     * The moment a live post went live, as the list sorts it. A post without a publish date sorts as the oldest.
-     */
-    private const string PUBLISHED_MOMENT = "COALESCE(posts.publish_date + COALESCE(posts.publish_time, time '00:00'), '-infinity'::timestamp)";
-
-    /** The relations a post summary in a public list reads. */
-    private const array SUMMARY_RELATIONS = ['translations', 'cover', 'author:id,name'];
-
     public function __construct(Post $model)
     {
         parent::__construct($model);
@@ -84,8 +76,8 @@ class PostRepository extends EloquentRepository implements PostRepositoryContrac
                 $term instanceof Category ? 'categories' : 'tags',
                 fn (Builder $terms) => $terms->whereKey($term?->id),
             ))
-            ->with(self::SUMMARY_RELATIONS)
-            ->orderByRaw(self::PUBLISHED_MOMENT.' DESC')
+            ->with(['translations', 'cover', 'author:id,name'])
+            ->orderByRaw("COALESCE(posts.publish_date + COALESCE(posts.publish_time, time '00:00'), '-infinity'::timestamp) DESC")
             ->orderByDesc('posts.id')
             ->paginate($perPage, ['posts.*'], 'page', $page);
     }
@@ -107,10 +99,10 @@ class PostRepository extends EloquentRepository implements PostRepositoryContrac
             ->selectRaw($shared('category_post', 'category_id').' as shared_categories', [$post->id])
             ->tap(fn (Builder $query) => $this->whereLiveIn($query, $locale, $now))
             ->whereKeyNot($post->id)
-            ->with(self::SUMMARY_RELATIONS)
+            ->with(['translations', 'cover', 'author:id,name'])
             ->orderByDesc('shared_tags')
             ->orderByDesc('shared_categories')
-            ->orderByRaw(self::PUBLISHED_MOMENT.' DESC')
+            ->orderByRaw("COALESCE(posts.publish_date + COALESCE(posts.publish_time, time '00:00'), '-infinity'::timestamp) DESC")
             ->orderByDesc('posts.id')
             ->limit($limit)
             ->get();
@@ -126,12 +118,12 @@ class PostRepository extends EloquentRepository implements PostRepositoryContrac
         return $this->model->newQuery()
             ->tap(fn (Builder $query) => $this->whereLiveIn($query, $locale, $now))
             ->whereRaw(
-                '('.self::PUBLISHED_MOMENT.', posts.id) '.($newer ? '>' : '<')
-                .' (select '.self::PUBLISHED_MOMENT.', posts.id from posts where posts.id = ?)',
+                "(COALESCE(posts.publish_date + COALESCE(posts.publish_time, time '00:00'), '-infinity'::timestamp), posts.id) ".($newer ? '>' : '<')
+                ." (select COALESCE(posts.publish_date + COALESCE(posts.publish_time, time '00:00'), '-infinity'::timestamp), posts.id from posts where posts.id = ?)",
                 [$post->id],
             )
             ->with('translations')
-            ->orderByRaw(self::PUBLISHED_MOMENT.' '.$direction)
+            ->orderByRaw("COALESCE(posts.publish_date + COALESCE(posts.publish_time, time '00:00'), '-infinity'::timestamp) ".$direction)
             ->orderBy('posts.id', $direction)
             ->first();
     }

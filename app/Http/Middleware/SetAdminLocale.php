@@ -18,7 +18,7 @@ class SetAdminLocale
     public function handle(Request $request, Closure $next): Response
     {
         if (self::isAdminRequest($request)) {
-            $locale = $request->user()->locale ?? $request->session()->get('locale');
+            $locale = auth()->user()->locale ?? $request->session()->get('locale');
 
             if (is_string($locale) && LocaleEnum::isSupported($locale)) {
                 app()->setLocale($locale);

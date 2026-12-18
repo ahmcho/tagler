@@ -5,6 +5,7 @@ namespace Tagler\Modules\Blog\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Tagler\Modules\Blog\Enums\PostViewKeyEnum;
 use Tagler\Modules\Blog\Repositories\Contracts\PostRepositoryContract;
 
 /**
@@ -14,13 +15,6 @@ use Tagler\Modules\Blog\Repositories\Contracts\PostRepositoryContract;
  */
 class CountPostView
 {
-    /** The controller puts the id of the post it served here. */
-    public const string POST_ATTRIBUTE = 'blog.viewed_post_id';
-
-    private const string SESSION_KEY = 'blog.viewed_posts';
-
-    private const string COUNT_ATTRIBUTE = 'blog.count_view';
-
     /** ponytail: a user-agent pattern only; a bot that hides its name still counts. */
     private const string BOT_PATTERN = '/bot|crawl|spider|slurp|facebookexternalhit|embedly|preview|headless|lighthouse|curl|wget|python|http-client/i';
 
@@ -29,17 +23,17 @@ class CountPostView
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);
-        $postId = $request->attributes->get(self::POST_ATTRIBUTE);
+        $postId = $request->attributes->get(PostViewKeyEnum::PostAttribute->value);
 
         if (! is_int($postId) || ! $response->isSuccessful() || ! $this->countsAsVisitor($request)) {
             return $response;
         }
 
-        $viewed = (array) $request->session()->get(self::SESSION_KEY, []);
+        $viewed = (array) $request->session()->get(PostViewKeyEnum::SessionKey->value, []);
 
         if (! in_array($postId, $viewed, true)) {
-            $request->session()->put(self::SESSION_KEY, [...$viewed, $postId]);
-            $request->attributes->set(self::COUNT_ATTRIBUTE, true);
+            $request->session()->put(PostViewKeyEnum::SessionKey->value, [...$viewed, $postId]);
+            $request->attributes->set(PostViewKeyEnum::CountAttribute->value, true);
         }
 
         return $response;
@@ -47,8 +41,8 @@ class CountPostView
 
     public function terminate(Request $request, Response $response): void
     {
-        if ($request->attributes->get(self::COUNT_ATTRIBUTE) === true) {
-            $this->posts->incrementViews((int) $request->attributes->get(self::POST_ATTRIBUTE));
+        if ($request->attributes->get(PostViewKeyEnum::CountAttribute->value) === true) {
+            $this->posts->incrementViews((int) $request->attributes->get(PostViewKeyEnum::PostAttribute->value));
         }
     }
 
@@ -56,7 +50,7 @@ class CountPostView
     {
         $userAgent = (string) $request->userAgent();
 
-        return $request->user() === null
+        return auth()->guest()
             && $request->hasSession()
             && $userAgent !== ''
             && preg_match(self::BOT_PATTERN, $userAgent) !== 1;

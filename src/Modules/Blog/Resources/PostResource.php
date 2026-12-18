@@ -36,9 +36,9 @@ class PostResource extends JsonResource
             'publish_date' => transform($this->publishAt(), LocalDateFormatter::dateTime(...)),
             'updated_at' => $this->updated_at ? LocalDateFormatter::dateTime($this->updated_at) : null,
             'can' => [
-                'update' => $request->user()?->can('update', $this->resource) ?? false,
-                'delete' => $request->user()?->can('delete', $this->resource) ?? false,
-                'publish' => $request->user()?->can('publish', $this->resource) ?? false,
+                'update' => auth()->user()?->can('update', $this->resource) ?? false,
+                'delete' => auth()->user()?->can('delete', $this->resource) ?? false,
+                'publish' => auth()->user()?->can('publish', $this->resource) ?? false,
             ],
         ];
     }

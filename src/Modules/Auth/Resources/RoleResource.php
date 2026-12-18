@@ -28,8 +28,8 @@ class RoleResource extends JsonResource
             ])->values()),
             'created_at' => $this->created_at ? LocalDateFormatter::dateTime($this->created_at) : null,
             'can' => [
-                'update' => $request->user()?->can('update', $this->resource) ?? false,
-                'delete' => $request->user()?->can('delete', $this->resource) ?? false,
+                'update' => auth()->user()?->can('update', $this->resource) ?? false,
+                'delete' => auth()->user()?->can('delete', $this->resource) ?? false,
             ],
         ];
     }

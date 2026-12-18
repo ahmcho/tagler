@@ -33,7 +33,7 @@ test('the seeder still creates the permissions that the modules register', funct
 test('a module registration replaces a file entry with the same name', function (): void {
     new RolesAndPermissionsSeeder([base_path('tests/Fixtures/permissions/root')])->run();
 
-    expect(Permission::query()->where('name', 'users.index')->value('description'))->toBe('View the user list');
+    expect(Permission::query()->where('name', 'users.index')->value('description'))->toBe('permissions.descriptions.users_index');
 });
 
 test('running the seeder twice does not duplicate file permissions', function (): void {

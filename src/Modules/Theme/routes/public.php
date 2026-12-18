@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Tagler\Modules\Theme\Controllers\ThemeAssetController;
+use Tagler\Modules\Theme\Controllers\Public\ThemeAssetController;
 
 /*
  * A static file with a year-long public cache: no session, cookie or CSRF middleware, so no Set-Cookie header.

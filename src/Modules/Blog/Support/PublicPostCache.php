@@ -2,6 +2,7 @@
 
 namespace Tagler\Modules\Blog\Support;
 
+use App\Enums\CacheKeyEnum;
 use Closure;
 use Illuminate\Support\Facades\Cache;
 use Tagler\Modules\Pages\Enums\LocaleEnum;
@@ -13,8 +14,6 @@ use Tagler\Modules\Pages\Enums\LocaleEnum;
  */
 final class PublicPostCache
 {
-    private const string VERSION_KEY = 'blog.public.version';
-
     /**
      * @template TProps of array<string, mixed>
      *
@@ -44,16 +43,16 @@ final class PublicPostCache
      */
     public function flushAll(): void
     {
-        Cache::forever(self::VERSION_KEY, $this->version() + 1);
+        Cache::forever(CacheKeyEnum::BlogPublicVersion, $this->version() + 1);
     }
 
     private function key(int $postId, string $locale): string
     {
-        return "blog.public.{$this->version()}.{$postId}.{$locale}";
+        return CacheKeyEnum::BlogPublic->value.".{$this->version()}.{$postId}.{$locale}";
     }
 
     private function version(): int
     {
-        return (int) Cache::rememberForever(self::VERSION_KEY, fn (): int => 1);
+        return (int) Cache::rememberForever(CacheKeyEnum::BlogPublicVersion, fn (): int => 1);
     }
 }

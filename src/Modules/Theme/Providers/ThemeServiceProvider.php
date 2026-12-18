@@ -118,18 +118,18 @@ class ThemeServiceProvider extends ModuleServiceProvider
     private function registerPermissions(): void
     {
         app(PermissionRegistry::class)->register([
-            ['name' => 'themes.index', 'description' => 'View the theme list and preview themes'],
-            ['name' => 'themes.activate', 'description' => 'Activate a theme'],
-            ['name' => 'themes.update', 'description' => 'Change theme settings'],
-            ['name' => 'themes.layouts', 'description' => 'Edit and delete theme layouts'],
-            ['name' => 'themes.partials', 'description' => 'Edit and delete theme partials'],
-            ['name' => 'themes.templates', 'description' => 'Edit and delete theme templates'],
-            ['name' => 'themes.content', 'description' => 'Edit and delete theme content blocks'],
-            ['name' => 'themes.assets', 'description' => 'Edit and delete theme CSS and JS assets'],
-            ['name' => 'themes.import', 'description' => 'Import a theme package'],
-            ['name' => 'themes.export', 'description' => 'Export a theme package'],
-            ['name' => 'themes.duplicate', 'description' => 'Duplicate a theme'],
-            ['name' => 'themes.delete', 'description' => 'Delete an inactive theme'],
+            ['name' => 'themes.index', 'description' => 'permissions.descriptions.themes_index'],
+            ['name' => 'themes.activate', 'description' => 'permissions.descriptions.themes_activate'],
+            ['name' => 'themes.update', 'description' => 'permissions.descriptions.themes_update'],
+            ['name' => 'themes.layouts', 'description' => 'permissions.descriptions.themes_layouts'],
+            ['name' => 'themes.partials', 'description' => 'permissions.descriptions.themes_partials'],
+            ['name' => 'themes.templates', 'description' => 'permissions.descriptions.themes_templates'],
+            ['name' => 'themes.content', 'description' => 'permissions.descriptions.themes_content'],
+            ['name' => 'themes.assets', 'description' => 'permissions.descriptions.themes_assets'],
+            ['name' => 'themes.import', 'description' => 'permissions.descriptions.themes_import'],
+            ['name' => 'themes.export', 'description' => 'permissions.descriptions.themes_export'],
+            ['name' => 'themes.duplicate', 'description' => 'permissions.descriptions.themes_duplicate'],
+            ['name' => 'themes.delete', 'description' => 'permissions.descriptions.themes_delete'],
         ]);
     }
 }

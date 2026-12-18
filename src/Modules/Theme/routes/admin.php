@@ -1,9 +1,9 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Tagler\Modules\Theme\Controllers\ThemeController;
-use Tagler\Modules\Theme\Controllers\ThemePreviewController;
-use Tagler\Modules\Theme\Controllers\ThemeSourceController;
+use Tagler\Modules\Theme\Controllers\Admin\ThemeController;
+use Tagler\Modules\Theme\Controllers\Admin\ThemePreviewController;
+use Tagler\Modules\Theme\Controllers\Admin\ThemeSourceController;
 use Tagler\Modules\Theme\Support\ThemePackageReader;
 
 Route::prefix('admin')->middleware(['auth', 'verified'])->group(function (): void {

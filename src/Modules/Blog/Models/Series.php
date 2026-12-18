@@ -11,9 +11,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Tagler\Modules\Auth\Concerns\HasActivityLogs;
 use Tagler\Modules\Auth\Models\ActivityLog;
+use Tagler\Modules\Blog\Concerns\HasPublicPostTranslations;
 use Tagler\Modules\Blog\Database\Factories\SeriesFactory;
-use Tagler\Modules\Blog\Support\PublicPostCache;
-use Tagler\Modules\Translation\Concerns\HasTranslations;
+use Tagler\Modules\Translation\Contracts\TranslatableContract;
 use Tagler\Modules\Translation\Models\ModelTranslation;
 
 /**
@@ -41,26 +41,24 @@ use Tagler\Modules\Translation\Models\ModelTranslation;
  */
 #[Table(name: 'series')]
 #[UseFactory(SeriesFactory::class)]
-class Series extends Model
+class Series extends Model implements TranslatableContract
 {
     /** @use HasFactory<SeriesFactory> */
-    use HasActivityLogs, HasFactory, HasTranslations;
+    use HasActivityLogs, HasFactory, HasPublicPostTranslations;
 
     /**
-     * @return array<int, string>
+     * The field names this model stores translations for.
+     *
+     * @var list<string>
      */
-    public static function translatableFields(): array
-    {
-        return ['title'];
-    }
+    protected static array $translatableFields = ['title'];
 
     /**
-     * @return array<int, string>
+     * The fields that mark a locale as present.
+     *
+     * @var list<string>
      */
-    public static function requiredLocaleFields(): array
-    {
-        return ['title'];
-    }
+    protected static array $requiredLocaleFields = ['title'];
 
     /**
      * The parts in reading order.
@@ -70,13 +68,5 @@ class Series extends Model
     public function posts(): HasMany
     {
         return $this->hasMany(Post::class)->orderBy('series_position')->orderBy('id');
-    }
-
-    /**
-     * The series title shows in the series box of every part.
-     */
-    protected function translationsChanged(): void
-    {
-        app(PublicPostCache::class)->flushAll();
     }
 }

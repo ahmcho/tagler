@@ -11,7 +11,7 @@ class EnsureUserIsActive
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $user = $request->user();
+        $user = auth()->user();
 
         if ($user !== null && $user->status !== ModelStatusEnum::Active) {
             auth('web')->logout();

@@ -16,6 +16,6 @@ class PermissionSearchResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return ['id' => $this->id, 'name' => $this->name, 'description' => $this->description];
+        return ['id' => $this->id, 'name' => $this->name, 'description' => $this->description === null ? null : __($this->description)];
     }
 }

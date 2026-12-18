@@ -1,8 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Tagler\Modules\Blog\Controllers\PostPreviewController;
-use Tagler\Modules\Blog\Controllers\PublicBlogController;
+use Tagler\Modules\Blog\Controllers\Public\PostPreviewController;
+use Tagler\Modules\Blog\Controllers\Public\PublicBlogController;
 use Tagler\Modules\Blog\Middleware\CountPostView;
 use Tagler\Modules\Pages\Enums\LocaleEnum;
 

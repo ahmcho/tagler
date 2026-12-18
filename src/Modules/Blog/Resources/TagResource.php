@@ -30,8 +30,8 @@ class TagResource extends JsonResource
             'posts_count' => $this->posts_count,
             'updated_at' => $this->updated_at ? LocalDateFormatter::dateTime($this->updated_at) : null,
             'can' => [
-                'update' => $request->user()?->can('update', $this->resource) ?? false,
-                'delete' => $request->user()?->can('delete', $this->resource) ?? false,
+                'update' => auth()->user()?->can('update', $this->resource) ?? false,
+                'delete' => auth()->user()?->can('delete', $this->resource) ?? false,
             ],
         ];
     }

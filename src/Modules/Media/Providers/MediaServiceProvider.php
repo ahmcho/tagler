@@ -44,7 +44,7 @@ class MediaServiceProvider extends ModuleServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../config/media.php', 'modules.media');
 
         RateLimiter::for('media-uploads', fn ($request): Limit => Limit::perMinute(60)
-            ->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
+            ->by((string) (auth()->id() ?? $request->ip())));
 
         app(AbilityRegistry::class)->register([
             'media.index' => [Media::class, 'viewAny'],
@@ -57,13 +57,13 @@ class MediaServiceProvider extends ModuleServiceProvider
         ]);
 
         app(PermissionRegistry::class)->register([
-            ['name' => 'media.index', 'description' => 'View the media library'],
-            ['name' => 'media.store', 'description' => 'Upload media files'],
-            ['name' => 'media.update', 'description' => 'Edit media details and move files'],
-            ['name' => 'media.visibility', 'description' => 'Change media visibility'],
-            ['name' => 'media.destroy', 'description' => 'Move media to the trash, restore it'],
-            ['name' => 'media.purge', 'description' => 'Permanently delete media'],
-            ['name' => 'media.folders', 'description' => 'Create, rename, move and delete media folders'],
+            ['name' => 'media.index', 'description' => 'permissions.descriptions.media_index'],
+            ['name' => 'media.store', 'description' => 'permissions.descriptions.media_store'],
+            ['name' => 'media.update', 'description' => 'permissions.descriptions.media_update'],
+            ['name' => 'media.visibility', 'description' => 'permissions.descriptions.media_visibility'],
+            ['name' => 'media.destroy', 'description' => 'permissions.descriptions.media_destroy'],
+            ['name' => 'media.purge', 'description' => 'permissions.descriptions.media_purge'],
+            ['name' => 'media.folders', 'description' => 'permissions.descriptions.media_folders'],
         ]);
     }
 }

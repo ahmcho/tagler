@@ -2,6 +2,7 @@
 
 namespace Tagler\Modules\Theme\Support;
 
+use App\Enums\CacheKeyEnum;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Tagler\Modules\Blog\Support\PublicPostCache;
@@ -17,9 +18,6 @@ use Tagler\Modules\Theme\Repositories\Contracts\ThemeRepositoryContract;
  */
 final readonly class ThemeRegistry implements ThemeRegistryContract
 {
-    /** Versioned, so a cache written by an older class shape is never read. */
-    private const string CACHE_KEY = 'theme.registry.v4';
-
     public function __construct(
         private ThemeRepositoryContract $themes,
         private PublicPageCache $pageCache,
@@ -31,7 +29,7 @@ final readonly class ThemeRegistry implements ThemeRegistryContract
      */
     public function all(): array
     {
-        $cached = Cache::rememberForever(self::CACHE_KEY, fn (): array => $this->themes->allWithSourceNames()
+        $cached = Cache::rememberForever(CacheKeyEnum::ThemeRegistry, fn (): array => $this->themes->allWithSourceNames()
             ->mapWithKeys(fn (Theme $theme): array => [$theme->slug => $this->manifest($theme)->toArray()])
             ->all());
 
@@ -59,7 +57,7 @@ final readonly class ThemeRegistry implements ThemeRegistryContract
      */
     public function forget(): void
     {
-        Cache::forget(self::CACHE_KEY);
+        Cache::forget(CacheKeyEnum::ThemeRegistry);
         $this->pageCache->flushAll();
         $this->postCache->flushAll();
     }

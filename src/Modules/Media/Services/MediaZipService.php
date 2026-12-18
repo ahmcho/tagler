@@ -4,6 +4,9 @@ namespace Tagler\Modules\Media\Services;
 
 use Illuminate\Support\Carbon;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Tagler\Modules\Media\Enums\CacheControlEnum;
+use Tagler\Modules\Media\Enums\HttpHeaderEnum;
+use Tagler\Modules\Media\Enums\HttpHeaderValueEnum;
 use Tagler\Modules\Media\Support\Nodes\MediaNode;
 use Tagler\Modules\Media\Support\Zip\ZipSink;
 
@@ -27,9 +30,9 @@ class MediaZipService
 
             $zip->finish();
         }, $this->archiveName($nodes), [
-            'Content-Type' => 'application/zip',
-            'Cache-Control' => 'private, no-store',
-            'X-Content-Type-Options' => 'nosniff',
+            HttpHeaderEnum::ContentType->value => 'application/zip',
+            HttpHeaderEnum::CacheControl->value => CacheControlEnum::PrivateNoStore->value,
+            HttpHeaderEnum::XContentTypeOptions->value => HttpHeaderValueEnum::NoSniff->value,
         ]);
     }
 

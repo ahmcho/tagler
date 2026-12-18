@@ -2,6 +2,7 @@
 
 namespace Tagler\Modules\Settings\Services;
 
+use App\Enums\CacheKeyEnum;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
@@ -15,8 +16,6 @@ use Tagler\Modules\Settings\Services\Contracts\SettingServiceContract;
 
 class SettingService implements SettingServiceContract
 {
-    private const string CACHE_KEY = 'settings:all';
-
     private const int ICON_SIZE = 32;
 
     public function __construct(private readonly SettingRepositoryContract $settingRepository) {}
@@ -27,7 +26,7 @@ class SettingService implements SettingServiceContract
     public function all(): array
     {
         return Cache::memo()->rememberForever(
-            self::CACHE_KEY,
+            CacheKeyEnum::SettingsAll,
             fn () => $this->settingRepository->allKeyed()
                 ->map(fn (Setting $setting) => $setting->typedValue())
                 ->all(),
@@ -168,7 +167,7 @@ class SettingService implements SettingServiceContract
 
     public function forgetCache(): void
     {
-        Cache::memo()->forget(self::CACHE_KEY);
+        Cache::memo()->forget(CacheKeyEnum::SettingsAll);
     }
 
     private function replaceFile(SettingKeyEnum $key, UploadedFile $file): string

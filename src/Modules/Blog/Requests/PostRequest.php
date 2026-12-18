@@ -20,11 +20,6 @@ class PostRequest extends AppFormRequest
 {
     use FiltersQuery, HasSeoMetaRules;
 
-    public const int EXCERPT_MAX_LENGTH = 500;
-
-    /** Lowercase letters and digits in groups joined by single hyphens. */
-    private const string SLUG_PATTERN = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/';
-
     protected ?string $sortBy = 'updated_at';
 
     /**
@@ -164,8 +159,8 @@ class PostRequest extends AppFormRequest
 
             $rules["translations.{$locale}.title"] = [$required, 'string', 'max:255'];
             $rules["translations.{$locale}.subtitle"] = ['nullable', 'string', 'max:255'];
-            $rules["translations.{$locale}.slug"] = [$required, 'string', 'max:255', 'regex:'.self::SLUG_PATTERN];
-            $rules["translations.{$locale}.excerpt"] = ['nullable', 'string', 'max:'.self::EXCERPT_MAX_LENGTH];
+            $rules["translations.{$locale}.slug"] = [$required, 'string', 'max:255', 'regex:'.config('modules.blog.slug_pattern')];
+            $rules["translations.{$locale}.excerpt"] = ['nullable', 'string', 'max:'.config('modules.blog.excerpt_max_length')];
             $rules["translations.{$locale}.body"] = ['nullable', 'string'];
             $rules["translations.{$locale}.body_format"] = ['nullable', Rule::enum(BodyFormatEnum::class)];
             $rules = [...$rules, ...$this->seoMetaRules("translations.{$locale}.meta")];

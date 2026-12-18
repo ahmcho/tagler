@@ -12,24 +12,15 @@ use Tagler\Modules\Translation\Support\LocalizedRecord;
 /**
  * Backs a model with per-locale field values stored in the shared model_translations table, one row per field.
  * Readers use the loaded `translations` relation and never query on their own, so lists stay N+1-free. A locale
- * exists only when every field of `requiredLocaleFields()` has a row. There is no fallback to another locale.
+ * exists only when every field of `$requiredLocaleFields` has a row. There is no fallback to another locale.
+ *
+ * The using model declares `protected static array $translatableFields` (the field names it stores translations
+ * for) and `protected static array $requiredLocaleFields` (the fields that mark a locale as present; saving one of
+ * them blank removes the whole locale). The trait does not declare them, because a class may not redeclare a trait
+ * property with another default.
  */
 trait HasTranslations
 {
-    /**
-     * The field names this model stores translations for.
-     *
-     * @return array<int, string>
-     */
-    abstract public static function translatableFields(): array;
-
-    /**
-     * The fields that mark a locale as present. Saving one of them blank removes the whole locale.
-     *
-     * @return array<int, string>
-     */
-    abstract public static function requiredLocaleFields(): array;
-
     /**
      * Removes the owner's rows with the owner, because model_translations has no foreign key.
      */
@@ -98,7 +89,7 @@ trait HasTranslations
         $before = $this->load('translations')->translationsMap();
 
         foreach ($byLocale as $locale => $values) {
-            $this->writeLocale((string) $locale, Arr::only($values, static::translatableFields()));
+            $this->writeLocale((string) $locale, Arr::only($values, static::$translatableFields));
         }
 
         $this->finishTranslationChange($before);
@@ -126,7 +117,7 @@ trait HasTranslations
      */
     private function writeLocale(string $locale, array $values): void
     {
-        $required = Arr::only($values, static::requiredLocaleFields());
+        $required = Arr::only($values, static::$requiredLocaleFields);
 
         if (array_filter($required, fn (mixed $value): bool => ! filled($value)) !== []) {
             $this->translations()->where('locale', $locale)->delete();
@@ -166,7 +157,7 @@ trait HasTranslations
      */
     private function hasRequiredFields(array $values): bool
     {
-        return array_all(static::requiredLocaleFields(), fn ($field) => filled($values[$field] ?? null));
+        return array_all(static::$requiredLocaleFields, fn ($field) => filled($values[$field] ?? null));
     }
 
     /**

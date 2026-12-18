@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Tagler\Modules\Media\Controllers\MediaPublicController;
+use Tagler\Modules\Media\Controllers\Public\MediaPublicController;
 use Tagler\Modules\Media\Enums\MediaConversionEnum;
 
 Route::get('media/{file}', [MediaPublicController::class, 'show'])->name('media.public');

@@ -39,7 +39,7 @@ class ProcessMedia implements ShouldQueue
 
     public function failed(Throwable $exception): void
     {
-        Log::error('Media processing failed.', ['media_id' => $this->mediaId, 'error' => $exception->getMessage()]);
+        Log::channel('media')->error('Media processing failed.', ['media_id' => $this->mediaId, 'error' => $exception->getMessage()]);
 
         $repository = app(MediaRepositoryContract::class);
         $media = $repository->findIncludingTrashed($this->mediaId);

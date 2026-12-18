@@ -1,7 +1,7 @@
 import { Form } from '@inertiajs/react';
 import { Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
-import ProfileController from '@/actions/Tagler/Modules/Auth/Controllers/ProfileController';
+import ProfileController from '@/actions/Tagler/Modules/Auth/Controllers/Admin/ProfileController';
 import { PasswordField } from '@/components/password-field';
 import {
     Alert,

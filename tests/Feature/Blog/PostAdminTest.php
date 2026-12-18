@@ -4,6 +4,7 @@ use App\Models\User;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Auth\Enums\MediaCollectionEnum;
 use Tagler\Modules\Auth\Models\Role;
 use Tagler\Modules\Blog\Enums\PostStatusEnum;
 use Tagler\Modules\Blog\Models\Category;
@@ -182,7 +183,7 @@ describe('store and update', function (): void {
 
     test('clearing a locale removes its translation and its meta, and an empty cover removes the cover', function (): void {
         $post = Post::factory()->withTranslation($this->locale, ['slug' => 'hello'])->withTranslation('az', ['slug' => 'salam'])->create();
-        $post->attachSingle(Post::COVER_COLLECTION, shareableImage());
+        $post->attachSingle(MediaCollectionEnum::CoverCollection->value, shareableImage());
         SeoMeta::factory()->for($post, 'metable')->create(['locale' => 'az']);
 
         $this->actingAs(blogAdmin())
@@ -370,7 +371,7 @@ describe('pages', function (): void {
 
     test('a cover that can no longer be shared is left out of the edit form', function (): void {
         $post = Post::factory()->withTranslation()->create();
-        $post->attachSingle(Post::COVER_COLLECTION, Media::factory()->create(['mime_type' => 'image/png']));
+        $post->attachSingle(MediaCollectionEnum::CoverCollection->value, Media::factory()->create(['mime_type' => 'image/png']));
 
         $this->actingAs(blogEditor(['blog.update']))
             ->get(route('posts.edit', $post))

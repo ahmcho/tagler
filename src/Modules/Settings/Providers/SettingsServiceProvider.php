@@ -44,8 +44,8 @@ class SettingsServiceProvider extends ModuleServiceProvider
     private function registerPermissions(): void
     {
         app(PermissionRegistry::class)->register([
-            ['name' => 'settings.index', 'description' => 'View the application settings'],
-            ['name' => 'settings.update', 'description' => 'Edit the application settings'],
+            ['name' => 'settings.index', 'description' => 'permissions.descriptions.settings_index'],
+            ['name' => 'settings.update', 'description' => 'permissions.descriptions.settings_update'],
         ]);
     }
 

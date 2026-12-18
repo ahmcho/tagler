@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Database\QueryException;
+use Tagler\Modules\Auth\Enums\MediaCollectionEnum;
 use Tagler\Modules\Blog\Models\Post;
 use Tagler\Modules\Blog\Models\Series;
 use Tagler\Modules\Media\Models\Media;
@@ -48,7 +49,7 @@ test('the automatic description comes from the excerpt, else from the body', fun
 test('the cover is the automatic sharing image and the type is article', function (): void {
     $cover = Media::factory()->public()->create(['mime_type' => 'image/png', 'size' => 1000]);
     $post = Post::factory()->withTranslation('en')->create();
-    $post->attachSingle(Post::COVER_COLLECTION, $cover);
+    $post->attachSingle(MediaCollectionEnum::CoverCollection->value, $cover);
 
     $seo = app(SeoMetaResolver::class)->resolve($post->fresh()->load('translations'), 'en');
 
@@ -66,7 +67,7 @@ test('two posts cannot share a slug in one locale, but may in different locales'
 
 test('deleting a post removes its translations, meta and cover link', function (): void {
     $post = Post::factory()->withTranslation('en')->create();
-    $post->attachSingle(Post::COVER_COLLECTION, Media::factory()->public()->create());
+    $post->attachSingle(MediaCollectionEnum::CoverCollection->value, Media::factory()->public()->create());
     SeoMeta::factory()->for($post, 'metable')->create(['locale' => 'en']);
 
     $post->delete();

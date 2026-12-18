@@ -20,7 +20,7 @@ class PermissionResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'description' => $this->description,
+            'description' => $this->description === null ? null : __($this->description),
             'guard_name' => $this->guard_name,
             'roles' => $this->whenLoaded('roles', fn () => $this->roles->map(fn ($role): array => [
                 'id' => $role->id,

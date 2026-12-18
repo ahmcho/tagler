@@ -10,8 +10,8 @@ use Tagler\Modules\Translation\Policies\TranslationPolicy;
 test('the seeder creates the translation permissions from the module permission file', function (): void {
     $this->seed(RolesAndPermissionsSeeder::class);
 
-    expect(Permission::query()->where('name', 'translations.index')->value('description'))->toBe('View the translation list')
-        ->and(Permission::query()->where('name', 'translations.update')->value('description'))->toBe('Edit translations');
+    expect(Permission::query()->where('name', 'translations.index')->value('description'))->toBe('permissions.descriptions.translations_index')
+        ->and(Permission::query()->where('name', 'translations.update')->value('description'))->toBe('permissions.descriptions.translations_update');
 });
 
 test('the Admin role receives the translation permissions', function (): void {

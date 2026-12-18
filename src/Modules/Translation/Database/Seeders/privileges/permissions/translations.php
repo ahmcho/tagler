@@ -1,6 +1,6 @@
 <?php
 
 return [
-    ['name' => 'translations.index', 'description' => 'View the translation list'],
-    ['name' => 'translations.update', 'description' => 'Edit translations'],
+    ['name' => 'translations.index', 'description' => 'permissions.descriptions.translations_index'],
+    ['name' => 'translations.update', 'description' => 'permissions.descriptions.translations_update'],
 ];

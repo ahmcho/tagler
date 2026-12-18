@@ -2,6 +2,7 @@
 
 namespace Tagler\Modules\Pages\Support;
 
+use App\Enums\CacheKeyEnum;
 use Closure;
 use Illuminate\Support\Facades\Cache;
 use Tagler\Modules\Pages\Enums\LocaleEnum;
@@ -13,8 +14,6 @@ use Tagler\Modules\Pages\Enums\LocaleEnum;
  */
 final class PublicPageCache
 {
-    private const string VERSION_KEY = 'pages.public.version';
-
     /**
      * @param  Closure(): array<string, mixed>  $callback
      * @return array<string, mixed>
@@ -42,16 +41,16 @@ final class PublicPageCache
      */
     public function flushAll(): void
     {
-        Cache::forever(self::VERSION_KEY, $this->version() + 1);
+        Cache::forever(CacheKeyEnum::PagesPublicVersion, $this->version() + 1);
     }
 
     private function key(int $pageId, string $locale): string
     {
-        return "pages.public.{$this->version()}.{$pageId}.{$locale}";
+        return CacheKeyEnum::PagesPublic->value.".{$this->version()}.{$pageId}.{$locale}";
     }
 
     private function version(): int
     {
-        return (int) Cache::rememberForever(self::VERSION_KEY, fn (): int => 1);
+        return (int) Cache::rememberForever(CacheKeyEnum::PagesPublicVersion, fn (): int => 1);
     }
 }

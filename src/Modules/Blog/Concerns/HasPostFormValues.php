@@ -9,6 +9,7 @@ use Tagler\Modules\Blog\Models\Category;
 use Tagler\Modules\Blog\Models\Post;
 use Tagler\Modules\Blog\Models\Series;
 use Tagler\Modules\Blog\Models\Tag;
+use Tagler\Modules\Blog\Resources\TermOptionResource;
 use Tagler\Modules\Media\Repositories\Contracts\MediaRepositoryContract;
 use Tagler\Modules\Meta\Resources\SeoMetaFormResource;
 use Tagler\Modules\Meta\Rules\SocialImageRule;
@@ -108,21 +109,6 @@ trait HasPostFormValues
     }
 
     /**
-     * @return array<int, array{code: string, name: string, country: string|null}>
-     */
-    private function localeOptions(): array
-    {
-        return array_map(
-            fn (array $locale): array => [
-                'code' => $locale['code'],
-                'name' => $locale['name'],
-                'country' => config("modules.pages.locale_countries.{$locale['code']}"),
-            ],
-            config('app.supported_locales', []),
-        );
-    }
-
-    /**
      * @return array<string, mixed>
      */
     private function blankTranslationFields(): array
@@ -187,17 +173,14 @@ trait HasPostFormValues
      * The picked categories that still exist, named in the default locale. A revision may name a deleted one.
      *
      * @param  array<int, mixed>  $categoryIds
-     * @return array<int, array{value: int, label: string}>
+     * @return array<int, array<string, mixed>> the shape of `TermOptionResource`
      */
     private function categoryOptions(array $categoryIds): array
     {
         $ids = array_map(intval(...), array_filter($categoryIds, filled(...)));
 
         return $ids === [] ? [] : Category::query()->with('translations')->findMany($ids)
-            ->map(fn (Category $category): array => [
-                'value' => $category->id,
-                'label' => $category->translationFor(LocaleEnum::default())->name ?? '#'.$category->id,
-            ])
+            ->map(fn (Category $category): array => TermOptionResource::make($category)->resolve())
             ->values()
             ->all();
     }
@@ -206,17 +189,14 @@ trait HasPostFormValues
      * The picked tags that still exist, named in the default locale. A revision may name a deleted one.
      *
      * @param  array<int, mixed>  $tagIds
-     * @return array<int, array{value: int, label: string}>
+     * @return array<int, array<string, mixed>> the shape of `TermOptionResource`
      */
     private function tagOptions(array $tagIds): array
     {
         $ids = array_map(intval(...), array_filter($tagIds, filled(...)));
 
         return $ids === [] ? [] : Tag::query()->with('translations')->findMany($ids)
-            ->map(fn (Tag $tag): array => [
-                'value' => $tag->id,
-                'label' => $tag->translationFor(LocaleEnum::default())->name ?? '#'.$tag->id,
-            ])
+            ->map(fn (Tag $tag): array => TermOptionResource::make($tag)->resolve())
             ->values()
             ->all();
     }
