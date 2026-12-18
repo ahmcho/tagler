@@ -49,7 +49,7 @@ export default function Edit({
 
     return (
         <ResourceEditContent
-            pageTitle={`Edit ${group}.${translationKey}`}
+            pageTitle={`${t('translations.edit_title')}: ${group}.${translationKey}`}
             model={model}
             form={form}
             storeUrl={null}

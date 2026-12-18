@@ -225,6 +225,8 @@ function DataTableRow<Row>({
     rowActions?: (row: Row) => DataTableRowAction[];
     can?: (permission: string) => boolean;
 }) {
+    const t = useTranslations();
+
     return (
         <TableRow
             className={cn(
@@ -235,7 +237,9 @@ function DataTableRow<Row>({
             {selection && (
                 <TableCell>
                     <Checkbox
-                        aria-label={`Select row ${String(rowId)}`}
+                        aria-label={t('common.select_row', {
+                            id: String(rowId),
+                        })}
                         checked={selection.selectedIds.has(rowId)}
                         disabled={selection.isRowDisabled?.(row)}
                         onChange={(event) =>

@@ -191,6 +191,7 @@ return [
         'publish' => 'Publish',
         'unpublish' => 'Unpublish',
         'breadcrumb' => 'Breadcrumb',
+        'select_row' => 'Select row :id',
     ],
 
     'translations' => [

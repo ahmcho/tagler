@@ -191,6 +191,7 @@ return [
         'publish' => 'Dərc et',
         'unpublish' => 'Dərcdən çıxar',
         'breadcrumb' => 'Naviqasiya zənciri',
+        'select_row' => ':id sətrini seç',
     ],
 
     'translations' => [

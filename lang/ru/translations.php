@@ -191,6 +191,7 @@ return [
         'publish' => 'Опубликовать',
         'unpublish' => 'Снять с публикации',
         'breadcrumb' => 'Навигационная цепочка',
+        'select_row' => 'Выбрать строку :id',
     ],
 
     'translations' => [
