@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Tagler\Modules\Auth\Concerns\HasActivityLogs;
+use Tagler\Modules\Auth\Models\ActivityLog;
 use Tagler\Modules\Blog\Database\Factories\SeriesFactory;
 use Tagler\Modules\Blog\Support\PublicPostCache;
 use Tagler\Modules\Translation\Concerns\HasTranslations;
@@ -23,6 +24,20 @@ use Tagler\Modules\Translation\Models\ModelTranslation;
  * @property CarbonInterface|null $updated_at
  * @property-read Collection<int, ModelTranslation> $translations
  * @property-read Collection<int, Post> $posts
+ * @property-read Collection<int, ActivityLog> $activities
+ * @property-read int|null $activities_count
+ * @property-read int|null $posts_count
+ * @property-read int|null $translations_count
+ *
+ * @method static \Tagler\Modules\Blog\Database\Factories\SeriesFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Series newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Series newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Series query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Series whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Series whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Series whereUpdatedAt($value)
+ *
+ * @mixin \Eloquent
  */
 #[Table(name: 'series')]
 #[UseFactory(SeriesFactory::class)]

@@ -15,9 +15,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Tagler\Modules\Auth\Concerns\HasActivityLogs;
+use Tagler\Modules\Auth\Models\ActivityLog;
 use Tagler\Modules\Media\Models\Media;
 use Tagler\Modules\Meta\Concerns\HasSeoMeta;
 use Tagler\Modules\Meta\Contracts\SeoMetableContract;
+use Tagler\Modules\Meta\Models\SeoMeta;
 use Tagler\Modules\Pages\Database\Factories\PageFactory;
 use Tagler\Modules\Pages\Enums\BodyFormatEnum;
 use Tagler\Modules\Pages\Enums\LocaleEnum;
@@ -45,6 +47,30 @@ use Tagler\Modules\Translation\Models\ModelTranslation;
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at
  * @property-read Collection<int, ModelTranslation> $translations
+ * @property-read Collection<int, ActivityLog> $activities
+ * @property-read int|null $activities_count
+ * @property-read Collection<int, Page> $children
+ * @property-read int|null $children_count
+ * @property-read Page|null $parent
+ * @property-read Collection<int, SeoMeta> $seoMeta
+ * @property-read int|null $seo_meta_count
+ * @property-read int|null $translations_count
+ *
+ * @method static \Tagler\Modules\Pages\Database\Factories\PageFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Page newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Page newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Page query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Page whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Page whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Page whereIsHomepage($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Page whereLayout($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Page whereParentId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Page wherePublishDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Page wherePublishTime($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Page whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Page whereUpdatedAt($value)
+ *
+ * @mixin \Eloquent
  */
 #[Table(name: 'pages')]
 #[UseFactory(PageFactory::class)]

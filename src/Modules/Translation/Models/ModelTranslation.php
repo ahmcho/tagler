@@ -18,6 +18,20 @@ use Tagler\Modules\Settings\Concerns\HasLocalDates;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Model $translatable
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ModelTranslation newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ModelTranslation newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ModelTranslation query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ModelTranslation whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ModelTranslation whereField($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ModelTranslation whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ModelTranslation whereLocale($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ModelTranslation whereTranslatableId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ModelTranslation whereTranslatableType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ModelTranslation whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ModelTranslation whereValue($value)
+ *
+ * @mixin \Eloquent
  */
 #[Fillable(['translatable_type', 'translatable_id', 'locale', 'field', 'value'])]
 class ModelTranslation extends Model

@@ -7,6 +7,7 @@ use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\DatabaseNotification;
@@ -16,9 +17,13 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 use Spatie\Permission\Traits\HasRoles;
 use Tagler\Modules\Auth\Concerns\HasActivityLogs;
 use Tagler\Modules\Auth\Enums\ModelStatusEnum;
+use Tagler\Modules\Auth\Models\ActivityLog;
+use Tagler\Modules\Auth\Models\Permission;
+use Tagler\Modules\Auth\Models\Role;
 use Tagler\Modules\Media\Concerns\HasMedia;
 use Tagler\Modules\Settings\Concerns\HasLocalDates;
 use Tagler\Modules\Translation\Concerns\HasTranslations;
+use Tagler\Modules\Translation\Models\ModelTranslation;
 
 /**
  * @property int $id
@@ -52,6 +57,26 @@ use Tagler\Modules\Translation\Concerns\HasTranslations;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereTwoFactorRecoveryCodes($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereTwoFactorSecret($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereUpdatedAt($value)
+ *
+ * @property-read Collection<int, ActivityLog> $activities
+ * @property-read int|null $activities_count
+ * @property-read Collection<int, Permission> $permissions
+ * @property-read int|null $permissions_count
+ * @property-read Collection<int, Role> $roles
+ * @property-read int|null $roles_count
+ * @property-read Collection<int, Permission> $teams
+ * @property-read int|null $teams_count
+ * @property-read Collection<int, ModelTranslation> $translations
+ * @property-read int|null $translations_count
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User permission($permissions, bool $without = false)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User role($roles, ?string $guard = null, bool $without = false)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User team($teams, bool $without = false)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereLocale($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User withoutPermission($permissions)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User withoutRole($roles, ?string $guard = null)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User withoutTeam($teams)
  *
  * @mixin \Eloquent
  */

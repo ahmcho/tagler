@@ -17,6 +17,20 @@ use Tagler\Modules\Settings\Concerns\HasLocalDates;
  * @property string|null $value
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Translation newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Translation newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Translation query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Translation whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Translation whereGroup($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Translation whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Translation whereKey($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Translation whereLang($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Translation whereTable($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Translation whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Translation whereValue($value)
+ *
+ * @mixin \Eloquent
  */
 #[Fillable(['lang', 'group', 'table', 'key', 'value'])]
 class Translation extends Model

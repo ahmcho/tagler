@@ -22,6 +22,19 @@ use Tagler\Modules\Theme\Database\Factories\ThemeRevisionFactory;
  * @property array{name: string, version: string, description: string|null, author: string|null, settings_schema: list<array<string, mixed>>|null, translations: array<string, array<string, string|null>>, sources: list<array{type: string, name: string, locale: string|null, body: string}>} $snapshot
  * @property CarbonInterface $created_at
  * @property-read User|null $user
+ * @property-read Theme $theme
+ *
+ * @method static \Tagler\Modules\Theme\Database\Factories\ThemeRevisionFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ThemeRevision newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ThemeRevision newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ThemeRevision query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ThemeRevision whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ThemeRevision whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ThemeRevision whereSnapshot($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ThemeRevision whereThemeId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ThemeRevision whereUserId($value)
+ *
+ * @mixin \Eloquent
  */
 #[Table(name: 'theme_revisions')]
 #[UseFactory(ThemeRevisionFactory::class)]

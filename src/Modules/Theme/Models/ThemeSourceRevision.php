@@ -20,6 +20,20 @@ use Tagler\Modules\Theme\Database\Factories\ThemeSourceRevisionFactory;
  * @property int|null $user_id
  * @property array{body: string} $snapshot
  * @property CarbonInterface $created_at
+ * @property-read ThemeSource $source
+ * @property-read User|null $user
+ *
+ * @method static \Tagler\Modules\Theme\Database\Factories\ThemeSourceRevisionFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ThemeSourceRevision newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ThemeSourceRevision newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ThemeSourceRevision query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ThemeSourceRevision whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ThemeSourceRevision whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ThemeSourceRevision whereSnapshot($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ThemeSourceRevision whereThemeSourceId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ThemeSourceRevision whereUserId($value)
+ *
+ * @mixin \Eloquent
  */
 #[Table(name: 'theme_source_revisions')]
 #[UseFactory(ThemeSourceRevisionFactory::class)]

@@ -7,11 +7,13 @@ use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Tagler\Modules\Auth\Concerns\HasActivityLogs;
+use Tagler\Modules\Auth\Models\ActivityLog;
 use Tagler\Modules\Media\Database\Factories\MediaFolderFactory;
 
 /**
@@ -23,6 +25,27 @@ use Tagler\Modules\Media\Database\Factories\MediaFolderFactory;
  * @property int|null $created_by
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at
+ * @property-read Collection<int, ActivityLog> $activities
+ * @property-read int|null $activities_count
+ * @property-read Collection<int, MediaFolder> $children
+ * @property-read int|null $children_count
+ * @property-read User|null $creator
+ * @property-read Collection<int, Media> $files
+ * @property-read int|null $files_count
+ * @property-read MediaFolder|null $parent
+ *
+ * @method static \Tagler\Modules\Media\Database\Factories\MediaFolderFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MediaFolder newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MediaFolder newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MediaFolder query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MediaFolder whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MediaFolder whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MediaFolder whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MediaFolder whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MediaFolder whereParentId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MediaFolder whereUpdatedAt($value)
+ *
+ * @mixin \Eloquent
  */
 #[Table(name: 'media_folders')]
 #[UseFactory(MediaFolderFactory::class)]

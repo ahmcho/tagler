@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Support\Carbon;
 use Tagler\Modules\Auth\Concerns\HasActivityLogs;
+use Tagler\Modules\Auth\Models\ActivityLog;
 use Tagler\Modules\Blog\Database\Factories\PostFactory;
 use Tagler\Modules\Blog\Enums\PostStatusEnum;
 use Tagler\Modules\Blog\Observers\PostObserver;
@@ -25,6 +26,7 @@ use Tagler\Modules\Media\Concerns\HasMedia;
 use Tagler\Modules\Media\Models\Media;
 use Tagler\Modules\Meta\Concerns\HasSeoMeta;
 use Tagler\Modules\Meta\Contracts\SeoMetableContract;
+use Tagler\Modules\Meta\Models\SeoMeta;
 use Tagler\Modules\Pages\Enums\BodyFormatEnum;
 use Tagler\Modules\Pages\Support\MarkdownRenderer;
 use Tagler\Modules\Settings\Concerns\HasLocalDates;
@@ -52,6 +54,31 @@ use Tagler\Modules\Translation\Models\ModelTranslation;
  * @property-read Series|null $series
  * @property-read Collection<int, Category> $categories
  * @property-read Collection<int, Tag> $tags
+ * @property-read Collection<int, ActivityLog> $activities
+ * @property-read int|null $activities_count
+ * @property-read int|null $categories_count
+ * @property-read int|null $cover_count
+ * @property-read Collection<int, SeoMeta> $seoMeta
+ * @property-read int|null $seo_meta_count
+ * @property-read int|null $tags_count
+ * @property-read int|null $translations_count
+ *
+ * @method static \Tagler\Modules\Blog\Database\Factories\PostFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Post newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Post newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Post query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Post whereAuthorId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Post whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Post whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Post wherePublishDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Post wherePublishTime($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Post whereSeriesId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Post whereSeriesPosition($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Post whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Post whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Post whereViewCount($value)
+ *
+ * @mixin \Eloquent
  */
 #[Table(name: 'posts')]
 #[UseFactory(PostFactory::class)]

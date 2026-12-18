@@ -20,6 +20,20 @@ use Tagler\Modules\Pages\Database\Factories\PageRevisionFactory;
  * @property int|null $user_id
  * @property array<string, mixed> $snapshot
  * @property CarbonInterface $created_at
+ * @property-read Page $page
+ * @property-read User|null $user
+ *
+ * @method static \Tagler\Modules\Pages\Database\Factories\PageRevisionFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PageRevision newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PageRevision newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PageRevision query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PageRevision whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PageRevision whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PageRevision wherePageId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PageRevision whereSnapshot($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PageRevision whereUserId($value)
+ *
+ * @mixin \Eloquent
  */
 #[Table(name: 'page_revisions')]
 #[UseFactory(PageRevisionFactory::class)]
