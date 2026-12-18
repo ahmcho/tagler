@@ -43,6 +43,8 @@ class PostController extends Controller
             relations: ['translations', 'author:id,name', 'series.translations'],
         );
 
+        $payload = $request->validated();
+
         return Inertia::render('posts/index', [
             'posts' => [
                 'data' => PostResource::collection($paginator->items())->resolve(),
@@ -52,10 +54,10 @@ class PostController extends Controller
             ],
             'filters' => (object) [...$request->filters(), ...$request->only(['sort', 'direction'])],
             'locales' => $this->localeOptions(),
-            'selectedAuthor' => $this->authorOption($request->validated('author_id')),
-            'selectedSeries' => $this->seriesOption($request->validated('series_id')),
-            'selectedCategory' => $this->categoryOptions([$request->validated('category_id')])[0] ?? null,
-            'selectedTag' => $this->tagOptions([$request->validated('tag_id')])[0] ?? null,
+            'selectedAuthor' => $this->authorOption($payload['author_id'] ?? null),
+            'selectedSeries' => $this->seriesOption($payload['series_id'] ?? null),
+            'selectedCategory' => $this->categoryOptions([$payload['category_id'] ?? null])[0] ?? null,
+            'selectedTag' => $this->tagOptions([$payload['tag_id'] ?? null])[0] ?? null,
         ]);
     }
 

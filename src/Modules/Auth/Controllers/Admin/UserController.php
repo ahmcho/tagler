@@ -35,10 +35,12 @@ class UserController extends Controller
             relations: ['roles'],
         );
 
+        $payload = $request->validated();
+
         return Inertia::render('users/index', [
             'users' => $this->paginatedRecords($paginator, UserResource::class),
             'filters' => (object) $request->filters(),
-            'selectedRole' => $this->selectedRole($request->validated('role')),
+            'selectedRole' => $this->selectedRole($payload['role'] ?? null),
             'status' => session('status'),
         ]);
     }

@@ -47,7 +47,9 @@ class MediaBatchController extends Controller
 
     public function restore(MediaBatchRestoreRequest $request): JsonResponse
     {
-        return response()->json($this->service->restore($request->validated('files'))->toArray());
+        $payload = $request->validated();
+
+        return response()->json($this->service->restore($payload['files'])->toArray());
     }
 
     public function purge(MediaBatchPurgeRequest $request): JsonResponse

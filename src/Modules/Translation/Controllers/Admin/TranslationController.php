@@ -65,7 +65,9 @@ class TranslationController extends Controller
 
     public function reset(ResetTranslationsRequest $request): RedirectResponse
     {
-        $counts = $this->service->resetToFileDefaults(ids: $request->validated('ids'));
+        $payload = $request->validated();
+
+        $counts = $this->service->resetToFileDefaults(ids: $payload['ids']);
 
         return Redirect::back()->with('status', __('translations.translation.reset_result', $counts));
     }

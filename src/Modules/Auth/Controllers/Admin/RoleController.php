@@ -38,11 +38,13 @@ class RoleController extends Controller
             relations: ['permissions'],
         );
 
+        $payload = $request->validated();
+
         return Inertia::render('roles/index', [
             'roles' => $this->paginatedRecords($paginator, RoleResource::class),
             'filters' => (object) $request->filters(),
             'selectedPermission' => $this->selectedOption(
-                id: $request->validated('permission'),
+                id: $payload['permission'] ?? null,
                 resolve: fn (int $id) => PermissionSearchResource::make($this->permissionService->findById($id, columns: ['id', 'name', 'description'])),
             ),
             'status' => session('status'),

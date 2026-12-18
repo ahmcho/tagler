@@ -37,7 +37,9 @@ class SettingController extends Controller
     {
         $this->authorize('update', Setting::class);
 
-        $this->settingService->setMany($request->validated('settings'));
+        $payload = $request->validated();
+
+        $this->settingService->setMany($payload['settings']);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('translations.common.operation_success')]);
 

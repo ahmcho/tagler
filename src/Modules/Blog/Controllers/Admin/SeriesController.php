@@ -98,7 +98,9 @@ class SeriesController extends Controller
      */
     public function reorder(SeriesReorderRequest $request, Series $series): RedirectResponse
     {
-        $this->service->reorder($series, array_values(array_map(intval(...), $request->validated('ids'))));
+        $payload = $request->validated();
+
+        $this->service->reorder($series, array_values(array_map(intval(...), $payload['ids'])));
 
         return back()->with('status', __('blog.messages.series_reordered'));
     }
