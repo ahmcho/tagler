@@ -11,11 +11,11 @@ use Tagler\Modules\Media\Support\Zip\ZipSink;
 /**
  * A single stored file. It is the leaf of the node tree.
  */
-final class MediaFileNode implements MediaNode
+final readonly class MediaFileNode implements MediaNode
 {
     public function __construct(
-        private readonly Media $file,
-        private readonly MediaServiceContract $files,
+        private Media $file,
+        private MediaServiceContract $files,
     ) {}
 
     public function addToZip(ZipSink $zip, ?string $directory): void

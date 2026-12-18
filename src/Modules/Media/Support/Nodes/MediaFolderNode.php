@@ -12,16 +12,16 @@ use Tagler\Modules\Media\Support\Zip\ZipSink;
  * A folder and the nodes inside it. Moving a folder moves its contents with it, so `move()` does
  * not recurse. Trashing recurses, then deletes the folder only when nothing is left in it.
  */
-final class MediaFolderNode implements MediaNode
+final readonly class MediaFolderNode implements MediaNode
 {
     /**
      * @param  list<MediaNode>  $children
      */
     public function __construct(
-        private readonly MediaFolder $folder,
-        private readonly array $children,
-        private readonly MediaFolderServiceContract $folders,
-        private readonly MediaRepositoryContract $files,
+        private MediaFolder $folder,
+        private array $children,
+        private MediaFolderServiceContract $folders,
+        private MediaRepositoryContract $files,
     ) {}
 
     public function addToZip(ZipSink $zip, ?string $directory): void

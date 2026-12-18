@@ -15,15 +15,15 @@ use Tagler\Modules\Theme\Repositories\Contracts\ThemeRepositoryContract;
  * The installed themes, read from the database and cached, so a public request does not query the theme tables.
  * Every write to a theme or its sources calls forget().
  */
-final class ThemeRegistry implements ThemeRegistryContract
+final readonly class ThemeRegistry implements ThemeRegistryContract
 {
     /** Versioned, so a cache written by an older class shape is never read. */
     private const string CACHE_KEY = 'theme.registry.v4';
 
     public function __construct(
-        private readonly ThemeRepositoryContract $themes,
-        private readonly PublicPageCache $pageCache,
-        private readonly PublicPostCache $postCache,
+        private ThemeRepositoryContract $themes,
+        private PublicPageCache $pageCache,
+        private PublicPostCache $postCache,
     ) {}
 
     /**
@@ -35,7 +35,7 @@ final class ThemeRegistry implements ThemeRegistryContract
             ->mapWithKeys(fn (Theme $theme): array => [$theme->slug => $this->manifest($theme)->toArray()])
             ->all());
 
-        return array_map(fn (array $theme): ThemeManifest => ThemeManifest::fromArray($theme), $cached);
+        return array_map(ThemeManifest::fromArray(...), $cached);
     }
 
     public function find(string $slug): ?ThemeManifest

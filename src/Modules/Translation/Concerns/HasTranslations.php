@@ -134,7 +134,7 @@ trait HasTranslations
             return;
         }
 
-        $filled = array_filter(array_map($this->translationValue(...), $values), fn (?string $value): bool => filled($value));
+        $filled = array_filter(array_map($this->translationValue(...), $values), filled(...));
         $blank = array_keys(array_diff_key($values, $filled));
 
         if ($filled !== []) {
@@ -166,13 +166,7 @@ trait HasTranslations
      */
     private function hasRequiredFields(array $values): bool
     {
-        foreach (static::requiredLocaleFields() as $field) {
-            if (! filled($values[$field] ?? null)) {
-                return false;
-            }
-        }
-
-        return true;
+        return array_all(static::requiredLocaleFields(), fn ($field) => filled($values[$field] ?? null));
     }
 
     /**

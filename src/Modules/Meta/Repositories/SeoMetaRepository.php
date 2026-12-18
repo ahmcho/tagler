@@ -56,12 +56,6 @@ class SeoMetaRepository extends EloquentRepository implements SeoMetaRepositoryC
      */
     private function hasCustomValue(array $attributes): bool
     {
-        foreach ($attributes as $value) {
-            if ($value !== null && $value !== false && $value !== '') {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($attributes, fn ($value) => $value !== null && $value !== false && $value !== '');
     }
 }

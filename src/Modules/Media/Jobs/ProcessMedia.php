@@ -2,11 +2,8 @@
 
 namespace Tagler\Modules\Media\Jobs;
 
-use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Foundation\Bus\Dispatchable;
-use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Queue\SerializesModels;
+use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
 use Tagler\Modules\Media\Enums\MediaProcessingStatusEnum;
 use Tagler\Modules\Media\Repositories\Contracts\MediaRepositoryContract;
@@ -18,7 +15,7 @@ use Throwable;
  */
 class ProcessMedia implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Queueable;
 
     public int $tries = 3;
 

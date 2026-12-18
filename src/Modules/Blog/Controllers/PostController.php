@@ -82,7 +82,7 @@ class PostController extends Controller
 
         return Inertia::render('posts/edit', [
             ...$this->formProps($post),
-            'model' => $this->formModel($post, $revision === null ? $this->postValues($post) : $revision->snapshot),
+            'model' => $this->formModel($post, $revision->snapshot ?? $this->postValues($post)),
             'revisions' => $this->service->revisions($post)
                 ->map(fn (PostRevision $revision): array => [
                     'id' => $revision->id,

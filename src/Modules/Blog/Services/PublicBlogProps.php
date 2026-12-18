@@ -198,7 +198,7 @@ class PublicBlogProps
                 'layout' => null,
                 'seo' => Arr::except($this->seo->fallback($title), 'canonical_url'),
                 'canonical_url' => $absoluteUrl($locale, $pageNumber),
-                'alternates' => $pageNumber > 1 ? [] : $this->listAlternates($term === null ? LocaleEnum::codes() : $term->availableLocales(), $absoluteUrl),
+                'alternates' => $pageNumber > 1 ? [] : $this->listAlternates($term?->availableLocales() ?? LocaleEnum::codes(), $absoluteUrl),
                 'og_locale' => PublicPageResource::ogLocaleFor($locale),
                 'feed' => $this->feedLink($locale),
             ],
@@ -430,7 +430,7 @@ class PublicBlogProps
             'inLanguage' => $pageProps['locale'],
             'articleSection' => $article['section'],
             'keywords' => $article['tags'] === [] ? null : implode(', ', $article['tags']),
-        ], fn (mixed $value): bool => filled($value));
+        ], filled(...));
     }
 
     /**

@@ -22,7 +22,7 @@ use Twig\Error\Error;
  * Template keys: `page` renders the page's layout (`default` when the theme lacks it); `home`, `blog-index`,
  * `blog-post` and `404` render the template of that name, which extends the `layout` variable.
  */
-final class PublicThemeView
+final readonly class PublicThemeView
 {
     public const string DEFAULT_LAYOUT = 'default';
 
@@ -33,9 +33,9 @@ final class PublicThemeView
     public const string PREVIEW_SESSION_KEY = 'theme_preview';
 
     public function __construct(
-        private readonly ThemeServiceContract $themes,
-        private readonly ThemeRegistryContract $registry,
-        private readonly ThemeRenderer $renderer,
+        private ThemeServiceContract $themes,
+        private ThemeRegistryContract $registry,
+        private ThemeRenderer $renderer,
     ) {}
 
     /**

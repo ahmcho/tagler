@@ -51,9 +51,7 @@ it('routes a custom sort key to customSorting', function (): void {
 });
 
 it('builds LIKE filters for string rules, exact filters for other values and skips custom filters', function (): void {
-    Route::get('/crud-test/auto-filters', function (CrudAutoFilterRequest $request) {
-        return response()->json($request->parser()->getAutoFilters());
-    });
+    Route::get('/crud-test/auto-filters', fn (CrudAutoFilterRequest $request) => response()->json($request->parser()->getAutoFilters()));
 
     $response = $this->getJson('/crud-test/auto-filters?name=Al&title=Bo&status=0&code=Z');
 
@@ -66,9 +64,7 @@ it('builds LIKE filters for string rules, exact filters for other values and ski
 });
 
 it('treats a string rule with the value 0 as an exact filter', function (): void {
-    Route::get('/crud-test/auto-filters-zero', function (CrudAutoFilterRequest $request) {
-        return response()->json($request->parser()->getAutoFilters());
-    });
+    Route::get('/crud-test/auto-filters-zero', fn (CrudAutoFilterRequest $request) => response()->json($request->parser()->getAutoFilters()));
 
     $response = $this->getJson('/crud-test/auto-filters-zero?title=0');
 

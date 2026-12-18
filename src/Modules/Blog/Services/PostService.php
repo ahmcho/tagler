@@ -237,7 +237,7 @@ class PostService extends BaseCrudService implements PostServiceContract
 
     private function syncCover(Post $post, ?string $uuid): void
     {
-        $media = filled($uuid) ? $this->mediaRepository->findByUuid((string) $uuid) : null;
+        $media = filled($uuid) ? $this->mediaRepository->findByUuid($uuid) : null;
 
         if ($media === null) {
             $post->detachCollection(Post::COVER_COLLECTION);

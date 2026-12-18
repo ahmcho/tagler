@@ -60,7 +60,7 @@ test('a link whose signature was changed is forbidden', function (): void {
     $page = PageFixtures::create(['status' => 'draft', 'publish_date' => null, 'publish_time' => null], ['locale' => config('app.locale'), 'title' => 'Tamper', 'slug' => 'tamper-preview', 'path' => 'tamper-preview']);
 
     $url = signedPreviewUrl($page, config('app.locale'));
-    $tampered = substr($url, 0, -1).(substr($url, -1) === '0' ? '1' : '0');
+    $tampered = substr($url, 0, -1).(str_ends_with($url, '0') ? '1' : '0');
 
     $this->get($tampered)->assertForbidden();
 });

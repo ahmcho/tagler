@@ -4,7 +4,7 @@ use App\Providers\AppServiceProvider;
 use Fruitcake\LaravelDebugbar\ServiceProvider as DebugbarServiceProvider;
 use Laravel\Telescope\TelescopeServiceProvider;
 
-it('registers debugbar and telescope only in the local environment', function (string $environment, bool $isRegistered) {
+it('registers debugbar and telescope only in the local environment', function (string $environment, bool $isRegistered): void {
     app()->detectEnvironment(fn (): string => $environment);
 
     app()->register(AppServiceProvider::class, force: true);

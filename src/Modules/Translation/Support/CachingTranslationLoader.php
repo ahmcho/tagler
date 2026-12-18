@@ -16,7 +16,7 @@ use Tagler\Modules\Translation\Enums\TranslationGroupEnum;
 class CachingTranslationLoader implements Loader
 {
     // a token that changes after every write, so long-lived processes (Octane, queue:work) notice it
-    private const VERSION_KEY = 'translations:version';
+    private const string VERSION_KEY = 'translations:version';
 
     private ?string $seenVersion = null;
 

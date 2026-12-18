@@ -95,7 +95,7 @@ test('processing a ready file again changes nothing', function (): void {
         'processing_status' => MediaProcessingStatusEnum::Ready,
     ]);
 
-    (new ProcessMedia($media->id))->handle(app(MediaRepositoryContract::class), app(MediaProcessingService::class));
+    new ProcessMedia($media->id)->handle(app(MediaRepositoryContract::class), app(MediaProcessingService::class));
 
     expect($media->fresh()->metadata)->toBe(['width' => 10, 'height' => 10]);
 });
@@ -131,7 +131,7 @@ test('a trashed file is skipped by the processing job', function (): void {
     $media = Media::factory()->create(['processing_status' => MediaProcessingStatusEnum::Pending]);
     $media->delete();
 
-    (new ProcessMedia($media->id))->handle(app(MediaRepositoryContract::class), app(MediaProcessingService::class));
+    new ProcessMedia($media->id)->handle(app(MediaRepositoryContract::class), app(MediaProcessingService::class));
 
     expect($media->fresh()->processing_status)->toBe(MediaProcessingStatusEnum::Pending);
 });

@@ -20,7 +20,7 @@ use Twig\Sandbox\SecurityPolicy;
  * so no request data survives in an Octane worker. The loader's cache key includes the body, so an edited source
  * compiles to a new class and shows on the next request. Compiled classes stay in memory; nothing is written to disk.
  */
-final class ThemeRenderer
+final readonly class ThemeRenderer
 {
     /** The tags a theme may use. */
     private const array TAGS = ['extends', 'block', 'if', 'for', 'set', 'apply', 'partial'];
@@ -39,8 +39,8 @@ final class ThemeRenderer
     private const array FUNCTIONS = ['cms_head', 'content', 'asset', 'media', 'url', 'pages', 'parent', 'block', 'range'];
 
     public function __construct(
-        private readonly ThemeSourceRepositoryContract $sources,
-        private readonly ThemeServiceContract $themes,
+        private ThemeSourceRepositoryContract $sources,
+        private ThemeServiceContract $themes,
     ) {}
 
     /**

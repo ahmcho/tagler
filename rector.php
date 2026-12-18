@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
+use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
+use Rector\Php74\Rector\Closure\ClosureToArrowFunctionRector;
 use Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector;
 
 return RectorConfig::configure()
@@ -26,10 +28,18 @@ return RectorConfig::configure()
         // Ability providers register [class, method] pairs as data; the
         // rule would rewrite them into first-class callables.
         ArrayToFirstClassCallableRector::class => [
-            __DIR__.'/src/Modules/Auth/Providers/AuthServiceProvider.php',
-            __DIR__.'/src/Modules/Pages/Providers/PagesServiceProvider.php',
-            __DIR__.'/src/Modules/Settings/Providers/SettingsServiceProvider.php',
-            __DIR__.'/src/Modules/Translation/Providers/TranslationServiceProvider.php',
+            __DIR__.'/src/Modules/*/Providers/*ServiceProvider.php',
+        ],
+        // The page tree closure calls itself through a by-reference use. An
+        // arrow function captures by value, so the recursion would break.
+        ClosureToArrowFunctionRector::class => [
+            __DIR__.'/src/Modules/Theme/Support/Twig/ThemeTwigExtension.php',
+        ],
+        // Class names stored in the database are data. A migration must keep
+        // the literal string, even if the class moves or is renamed later.
+        StringClassNameToClassConstantRector::class => [
+            __DIR__.'/src/Modules/*/Database/Migrations/*',
+            __DIR__.'/tests/Feature/Auth/RenameModuleNamespaceInActivityLogMigrationTest.php',
         ],
     ])
     ->withPhpSets(php84: true)

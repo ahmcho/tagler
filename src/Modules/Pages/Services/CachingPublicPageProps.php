@@ -11,11 +11,11 @@ use Tagler\Modules\Translation\Support\LocalizedRecord;
  * requests read them from the cache. Liveness, the component choice and child pages are never cached: the
  * controller checks them on every request.
  */
-final class CachingPublicPageProps implements PublicPagePropsContract
+final readonly class CachingPublicPageProps implements PublicPagePropsContract
 {
     public function __construct(
-        private readonly PublicPagePropsContract $inner,
-        private readonly PublicPageCache $cache,
+        private PublicPagePropsContract $inner,
+        private PublicPageCache $cache,
     ) {}
 
     public function forTranslation(LocalizedRecord $translation): array

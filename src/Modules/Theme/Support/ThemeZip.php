@@ -12,7 +12,7 @@ use ZipArchive;
  * Reads a theme package from a zip and writes one to a zip, in the layout ThemePackageReader reads. The zip holds
  * the package files at its root, with no wrapper folder.
  */
-final class ThemeZip
+final readonly class ThemeZip
 {
     private const int MAX_ENTRIES = 1000;
 
@@ -22,7 +22,7 @@ final class ThemeZip
     /** The paths a zip may hold. ThemePackageReader checks each file name inside these folders. */
     private const string ENTRY_PATTERN = '#^(theme\.json|lang/[^/]+|(layouts|partials|templates|content|assets)/.+)$#';
 
-    public function __construct(private readonly ThemePackageReader $reader) {}
+    public function __construct(private ThemePackageReader $reader) {}
 
     /**
      * Checks every entry name and size before it unpacks anything, then reads the package from a temporary folder.

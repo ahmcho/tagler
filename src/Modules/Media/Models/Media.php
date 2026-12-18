@@ -5,6 +5,7 @@ namespace Tagler\Modules\Media\Models;
 use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\RouteKey;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -49,15 +50,11 @@ use Tagler\Modules\Media\Enums\MediaVisibilityEnum;
 #[Table(name: 'media')]
 #[UseFactory(MediaFactory::class)]
 #[Fillable(['title', 'alt_text', 'description', 'folder_id', 'visibility', 'link_ttl_minutes'])]
+#[RouteKey('uuid')]
 class Media extends Model
 {
     /** @use HasFactory<MediaFactory> */
     use HasActivityLogs, HasFactory, HasSoftDeletes;
-
-    public function getRouteKeyName(): string
-    {
-        return 'uuid';
-    }
 
     /**
      * @return BelongsTo<MediaFolder, $this>
