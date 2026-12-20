@@ -24,6 +24,7 @@ use Tagler\Modules\Pages\Resources\PageParentOptionResource;
 use Tagler\Modules\Pages\Resources\PageResource;
 use Tagler\Modules\Pages\Resources\PageRevisionResource;
 use Tagler\Modules\Pages\Services\Contracts\PageServiceContract;
+use Tagler\Modules\Pages\Support\PageCode\PageCodeRunner;
 use Tagler\Modules\Theme\Contracts\ThemeServiceContract;
 use Tagler\Modules\Theme\Enums\ThemeSourceTypeEnum;
 use Tagler\Modules\Theme\Support\PublicThemeView;
@@ -71,6 +72,7 @@ class PageController extends Controller
             'model' => $this->formModel(null, $this->pageValues(null)),
             'parents' => $this->parentOptions(null),
             'layoutField' => $this->layoutField(),
+            'codeField' => $this->codeField(),
             'metaAutomatic' => $this->metaAutomatic(null),
             'metaStrings' => __('meta.form'),
             'locales' => $this->localeOptions(),
@@ -100,6 +102,7 @@ class PageController extends Controller
                 : $this->snapshotValues($revision->snapshot)),
             'parents' => $this->parentOptions($page),
             'layoutField' => $this->layoutField(),
+            'codeField' => $this->codeField(),
             'metaAutomatic' => $this->metaAutomatic($page),
             'metaStrings' => __('meta.form'),
             'locales' => $this->localeOptions(),
@@ -219,6 +222,23 @@ class PageController extends Controller
         ];
     }
 
+    /**
+     * The code section editor, or null when code sections are off or the user may not edit them.
+     *
+     * @return array{label: string, help: string}|null
+     */
+    private function codeField(): ?array
+    {
+        if (! PageCodeRunner::isEnabled() || ! (bool) auth()->user()?->can('editCode', Page::class)) {
+            return null;
+        }
+
+        return [
+            'label' => __('pages.form.code'),
+            'help' => __('pages.form.code_help'),
+        ];
+    }
+
     private function requestedRevision(Request $request, Page $page): ?PageRevision
     {
         if (! $request->filled('revision')) {
@@ -243,7 +263,7 @@ class PageController extends Controller
     /**
      * The form values of a saved page.
      *
-     * @return array{parent_id: int|null, status: PageStatusEnum, publish_date: string|null, publish_time: string|null, layout: string, translations: array<string, array<string, mixed>|null>}
+     * @return array{parent_id: int|null, status: PageStatusEnum, publish_date: string|null, publish_time: string|null, layout: string, code: string, translations: array<string, array<string, mixed>|null>}
      */
     private function pageValues(?Page $page): array
     {
@@ -253,6 +273,7 @@ class PageController extends Controller
             'publish_date' => $page?->publish_date?->format('Y-m-d'),
             'publish_time' => $page?->publish_time,
             'layout' => $page->layout ?? '',
+            'code' => $page->code ?? '',
             'translations' => collect(LocaleEnum::codes())
                 ->mapWithKeys(fn (string $locale): array => [$locale => $page?->translationFor($locale) === null ? null : Arr::only($page->translationFor($locale)->values, self::TRANSLATION_FIELDS)])
                 ->all(),
@@ -263,7 +284,7 @@ class PageController extends Controller
      * The form values stored in a revision, in the same shape as `pageValues()`.
      *
      * @param  array<string, mixed>  $snapshot
-     * @return array{parent_id: int|null, status: PageStatusEnum, publish_date: string|null, publish_time: string|null, layout: string, translations: array<string, array<string, mixed>|null>}
+     * @return array{parent_id: int|null, status: PageStatusEnum, publish_date: string|null, publish_time: string|null, layout: string, code: string, translations: array<string, array<string, mixed>|null>}
      */
     private function snapshotValues(array $snapshot): array
     {
@@ -274,6 +295,7 @@ class PageController extends Controller
             'publish_time' => $snapshot['publish_time'] ?? null,
             // Revisions saved before the theme_layout toggle was removed: "off" is now the `blank` layout.
             'layout' => ($snapshot['theme_layout'] ?? true) === false ? 'blank' : (string) ($snapshot['layout'] ?? ''),
+            'code' => (string) ($snapshot['code'] ?? ''),
             'translations' => $snapshot['translations'] ?? [],
         ];
     }
@@ -282,7 +304,7 @@ class PageController extends Controller
      * The form model. Every supported locale gets an entry, blank when the page has no translation there. Meta comes
      * from the revision when it holds meta, else it is the saved meta. Older revisions hold no meta.
      *
-     * @param  array{parent_id: int|null, status: PageStatusEnum, publish_date: string|null, publish_time: string|null, layout: string, translations: array<string, array<string, mixed>|null>}  $values
+     * @param  array{parent_id: int|null, status: PageStatusEnum, publish_date: string|null, publish_time: string|null, layout: string, code: string, translations: array<string, array<string, mixed>|null>}  $values
      * @return array<string, mixed>
      */
     private function formModel(?Page $page, array $values): array
@@ -305,6 +327,8 @@ class PageController extends Controller
             'publish_date' => $values['publish_date'],
             'publish_time' => $values['publish_time'],
             'layout' => $values['layout'],
+            // The code may hold secrets, so only a user who may edit it receives it.
+            'code' => $this->codeField() === null ? null : $values['code'],
             'translations' => $translations,
         ];
     }
@@ -380,7 +404,7 @@ class PageController extends Controller
     /**
      * Pages that can be chosen as a parent, named by their default-locale title. A page never lists itself.
      *
-     * @return array<int, array<string, mixed>>  the shape of `PageParentOptionResource`
+     * @return array<int, array<string, mixed>> the shape of `PageParentOptionResource`
      */
     private function parentOptions(?Page $page): array
     {

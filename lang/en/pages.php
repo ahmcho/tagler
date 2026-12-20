@@ -18,6 +18,8 @@ return [
         'invalid_slug' => 'Use lowercase letters, numbers and single hyphens. Keep the path within the allowed depth.',
         'reserved_path' => 'The path :path is reserved by the system.',
         'path_taken' => 'The path :path is already used by another page.',
+        'code_syntax' => 'The code has a syntax error on line :line: :message',
+        'code_runtime' => 'The page code failed on line :line: :message',
     ],
     'messages' => [
         'created' => 'Page created.',
@@ -31,5 +33,7 @@ return [
     'form' => [
         'layout' => 'Layout',
         'layout_default' => 'Theme default (:layout)',
+        'code' => 'Code (PHP)',
+        'code_help' => 'Runs on the server before the page renders. Define onInit(), onStart() or onEnd(), and set Twig variables with $this[\'name\'] = $value. A method that returns a response, such as redirect(), replaces the page.',
     ],
 ];

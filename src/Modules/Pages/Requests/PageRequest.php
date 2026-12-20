@@ -12,7 +12,9 @@ use Tagler\Modules\Pages\Enums\BodyFormatEnum;
 use Tagler\Modules\Pages\Enums\LocaleEnum;
 use Tagler\Modules\Pages\Enums\PageStatusEnum;
 use Tagler\Modules\Pages\Models\Page;
+use Tagler\Modules\Pages\Rules\PageCodeRule;
 use Tagler\Modules\Pages\Services\Contracts\PageServiceContract;
+use Tagler\Modules\Pages\Support\PageCode\PageCodeRunner;
 use Tagler\Modules\Settings\Support\LocalDateFormatter;
 
 class PageRequest extends AppFormRequest
@@ -43,6 +45,7 @@ class PageRequest extends AppFormRequest
                 'publish_date' => ['nullable', 'date_format:Y-m-d', Rule::requiredIf(fn (): bool => $this->enum('status', PageStatusEnum::class) === PageStatusEnum::Scheduled)],
                 'publish_time' => ['nullable', 'date_format:H:i', Rule::requiredIf(fn (): bool => $this->enum('status', PageStatusEnum::class) === PageStatusEnum::Scheduled)],
                 'layout' => ['nullable', 'string', 'max:64'],
+                ...($this->canEditCode() ? ['code' => ['nullable', 'string', new PageCodeRule]] : []),
                 'translations' => ['required', 'array'],
                 ...$this->translationRules(),
             ],
@@ -79,6 +82,15 @@ class PageRequest extends AppFormRequest
         }
 
         return $payload;
+    }
+
+    /**
+     * Whether this request may save the code section: code sections are enabled and the user may edit them. For any
+     * other user the field is not validated and not saved, so the stored code stays as it is.
+     */
+    public function canEditCode(): bool
+    {
+        return PageCodeRunner::isEnabled() && (bool) auth()->user()?->can('editCode', Page::class);
     }
 
     /**

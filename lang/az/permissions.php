@@ -20,6 +20,7 @@ return [
         'media_update' => 'Media məlumatlarını redaktə etmək və faylları köçürmək',
         'media_visibility' => 'Medianın görünüşünü dəyişmək',
         'pages_clear_cache' => 'Açıq səhifə keşini təmizləmək',
+        'pages_code' => 'Səhifələrin PHP kod bölməsini redaktə etmək',
         'pages_destroy' => 'Səhifələri silmək',
         'pages_homepage' => 'Ana səhifəni təyin etmək',
         'pages_index' => 'Səhifələrin siyahısına baxmaq',

@@ -2,6 +2,7 @@ import type { InertiaFormProps } from '@inertiajs/react';
 import { usePage } from '@inertiajs/react';
 import { today } from '@internationalized/date';
 import { useState } from 'react';
+import { CodeEditor } from '@/components/code-editor';
 import {
     DatePickerField,
     toCalendarDate,
@@ -86,6 +87,8 @@ export type PageFormData = {
     publish_time: string;
     /** A layout of the active theme, or empty for the theme's default layout. */
     layout: string;
+    /** The PHP code section. The server sends null to users who may not edit it. */
+    code: string | null;
     translations: Record<string, PageTranslationFormData>;
 };
 
@@ -97,10 +100,18 @@ export type PageLayoutField = {
     options: string[];
 };
 
+/** The code section editor, built by the server with translated labels. */
+export type PageCodeField = {
+    label: string;
+    help: string;
+};
+
 type Props = {
     form: InertiaFormProps<PageFormData>;
     parents: PageParentOption[];
     layoutField: PageLayoutField;
+    /** Null when code sections are off or the user may not edit them. */
+    codeField: PageCodeField | null;
     locales: PageLocaleOption[];
     defaultLocale: string;
 };
@@ -159,6 +170,7 @@ export function PageFields({
     form,
     parents,
     layoutField,
+    codeField,
     locales,
     defaultLocale,
 }: Props) {
@@ -258,6 +270,21 @@ export function PageFields({
                         </div>
                     ))}
             </div>
+
+            {codeField && (
+                <div className="flex flex-col gap-3">
+                    <FieldLabel>{codeField.label}</FieldLabel>
+                    <p className="text-sm text-title-50">{codeField.help}</p>
+                    <CodeEditor
+                        value={form.data.code ?? ''}
+                        onChange={(code) => form.setData('code', code)}
+                        mode="php"
+                        label={codeField.label}
+                        hasError={Boolean(form.errors.code)}
+                    />
+                    <ErrorMessage message={form.errors.code} />
+                </div>
+            )}
         </>
     );
 }

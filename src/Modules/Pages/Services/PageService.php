@@ -220,6 +220,7 @@ class PageService extends BaseCrudService implements PageServiceContract
             'publish_date' => $page->publish_date?->toDateString(),
             'publish_time' => $page->publish_time,
             'layout' => $page->layout,
+            'code' => $page->code,
             'translations' => collect($page->translationsMap())
                 ->only($page->availableLocales())
                 ->map(fn (array $values, string $locale): array => [
@@ -269,6 +270,9 @@ class PageService extends BaseCrudService implements PageServiceContract
     }
 
     /**
+     * The page columns of a save. The code section changes only when the payload holds it, because the request
+     * leaves it out for users who may not edit it.
+     *
      * @param  array<string, mixed>  $payload
      * @return array<string, mixed>
      */
@@ -278,6 +282,7 @@ class PageService extends BaseCrudService implements PageServiceContract
             'parent_id' => $parent?->id,
             'status' => $payload['status'],
             'layout' => $payload['layout'] ?? null,
+            ...(array_key_exists('code', $payload) ? ['code' => $payload['code']] : []),
             'publish_date' => $payload['publish_date'] ?? null,
             'publish_time' => $payload['publish_time'] ?? null,
         ];

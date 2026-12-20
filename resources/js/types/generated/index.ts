@@ -127,6 +127,11 @@ export enum ModelStatusEnum {
     Inactive = 0,
     Active = 1,
 }
+export enum PageCodeHookEnum {
+    Init = 'onInit',
+    Start = 'onStart',
+    End = 'onEnd',
+}
 export enum PageStatusEnum {
     Draft = 'draft',
     Published = 'published',

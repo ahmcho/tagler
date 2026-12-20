@@ -1,12 +1,13 @@
 import { css } from '@codemirror/lang-css';
 import { html } from '@codemirror/lang-html';
 import { javascript } from '@codemirror/lang-javascript';
+import { php } from '@codemirror/lang-php';
 import { StreamLanguage } from '@codemirror/language';
 import { jinja2 } from '@codemirror/legacy-modes/mode/jinja2';
 import { basicSetup, EditorView } from 'codemirror';
 import { useEffect, useRef } from 'react';
 
-export type CodeEditorMode = 'twig' | 'html' | 'css' | 'js';
+export type CodeEditorMode = 'twig' | 'html' | 'css' | 'js' | 'php';
 
 /** Twig has no CodeMirror mode; jinja2 has the same tag, filter and expression syntax. */
 const languages = {
@@ -14,6 +15,8 @@ const languages = {
     html: () => html(),
     css: () => css(),
     js: () => javascript(),
+    /** Plain PHP: a page's code section has no HTML around it. */
+    php: () => php({ plain: true }),
 };
 
 const editorTheme = EditorView.theme({

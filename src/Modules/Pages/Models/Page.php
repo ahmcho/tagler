@@ -43,6 +43,7 @@ use Tagler\Modules\Translation\Models\ModelTranslation;
  * @property PageStatusEnum $status
  * @property bool $is_homepage
  * @property string|null $layout
+ * @property string|null $code The PHP code section, see PageCodeRunner
  * @property CarbonInterface|null $publish_date
  * @property string|null $publish_time Time of day as `HH:MM`
  * @property CarbonInterface|null $created_at
@@ -75,7 +76,7 @@ use Tagler\Modules\Translation\Models\ModelTranslation;
  */
 #[Table(name: 'pages')]
 #[UseFactory(PageFactory::class)]
-#[Fillable(['parent_id', 'status', 'layout', 'publish_date', 'publish_time'])]
+#[Fillable(['parent_id', 'status', 'layout', 'code', 'publish_date', 'publish_time'])]
 #[ObservedBy([PageObserver::class])]
 class Page extends Model implements SeoMetableContract, TranslatableContract
 {

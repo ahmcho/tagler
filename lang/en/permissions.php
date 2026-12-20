@@ -20,6 +20,7 @@ return [
         'media_update' => 'Edit media details and move files',
         'media_visibility' => 'Change media visibility',
         'pages_clear_cache' => 'Clear the public page cache',
+        'pages_code' => 'Edit the PHP code section of pages',
         'pages_destroy' => 'Delete pages',
         'pages_homepage' => 'Assign the homepage',
         'pages_index' => 'View the page list',

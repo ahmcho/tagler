@@ -4,6 +4,7 @@ import { ResourceCreateContent } from '@/components/resource/resource-create-con
 import { translate, useTranslations } from '@/hooks/use-translations';
 import type { Translations } from '@/hooks/use-translations';
 import type {
+    PageCodeField,
     PageFormData,
     PageLayoutField,
     PageLocaleOption,
@@ -15,6 +16,7 @@ import { create, index, store } from '@/routes/pages';
 type Props = {
     parents: PageParentOption[];
     layoutField: PageLayoutField;
+    codeField: PageCodeField | null;
     locales: PageLocaleOption[];
     defaultLocale: string;
     model: PageFormData & { id: null };
@@ -24,6 +26,7 @@ export default function Create({
     model,
     parents,
     layoutField,
+    codeField,
     locales,
     defaultLocale,
 }: Props) {
@@ -34,6 +37,7 @@ export default function Create({
         publish_date: model.publish_date ?? '',
         publish_time: model.publish_time ?? '',
         layout: model.layout,
+        code: model.code,
         translations: model.translations,
     });
 
@@ -51,6 +55,7 @@ export default function Create({
                 form={form}
                 parents={parents}
                 layoutField={layoutField}
+                codeField={codeField}
                 locales={locales}
                 defaultLocale={defaultLocale}
             />

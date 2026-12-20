@@ -12,6 +12,7 @@ use Tagler\Modules\Pages\Models\Page;
 use Tagler\Modules\Pages\Services\PageChildrenResolver;
 use Tagler\Modules\Pages\Services\PageComponentResolver;
 use Tagler\Modules\Pages\Services\PublicPagePropsBuilder;
+use Tagler\Modules\Pages\Support\PageCode\PageCodeRunner;
 use Tagler\Modules\Theme\Support\PublicThemeView;
 
 /**
@@ -28,6 +29,7 @@ class PagePreviewController extends Controller
         PageChildrenResolver $children,
         PageComponentResolver $components,
         PublicThemeView $view,
+        PageCodeRunner $code,
     ): HttpResponse {
         $page->load('translations');
 
@@ -37,7 +39,10 @@ class PagePreviewController extends Controller
 
         app()->setLocale($locale);
 
-        $response = $view->respond($request, $components->templateFor($page), [
+        $variables = $code->run($page, $locale, $request);
+
+        $response = $variables instanceof HttpResponse ? $variables : $view->respond($request, $components->templateFor($page), [
+            ...$variables,
             ...(new PublicPagePropsBuilder)->forTranslation($translation),
             'children' => $children->forTranslation($translation),
         ]);

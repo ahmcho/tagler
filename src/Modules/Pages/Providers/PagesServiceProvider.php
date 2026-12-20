@@ -82,6 +82,7 @@ class PagesServiceProvider extends ModuleServiceProvider
             ['name' => 'pages.publish', 'description' => 'permissions.descriptions.pages_publish'],
             ['name' => 'pages.homepage', 'description' => 'permissions.descriptions.pages_homepage'],
             ['name' => 'pages.clear-cache', 'description' => 'permissions.descriptions.pages_clear_cache'],
+            ['name' => 'pages.code', 'description' => 'permissions.descriptions.pages_code'],
         ]);
     }
 

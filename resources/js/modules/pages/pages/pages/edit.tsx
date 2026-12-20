@@ -5,6 +5,7 @@ import { translate, useTranslations } from '@/hooks/use-translations';
 import type { Translations } from '@/hooks/use-translations';
 import { PreviewLinks } from '@/modules/pages/components/content-form-fields';
 import type {
+    PageCodeField,
     PageFormData,
     PageLayoutField,
     PageLocaleOption,
@@ -24,6 +25,7 @@ import { edit, index, preview, update } from '@/routes/pages';
 type Props = {
     parents: PageParentOption[];
     layoutField: PageLayoutField;
+    codeField: PageCodeField | null;
     locales: PageLocaleOption[];
     defaultLocale: string;
     model: PageFormData & { id: number };
@@ -43,6 +45,7 @@ function EditForm({
     model,
     parents,
     layoutField,
+    codeField,
     locales,
     defaultLocale,
     revisions,
@@ -55,6 +58,7 @@ function EditForm({
         publish_date: model.publish_date ?? '',
         publish_time: model.publish_time ?? '',
         layout: model.layout,
+        code: model.code,
         translations: model.translations,
     });
 
@@ -81,6 +85,7 @@ function EditForm({
                 form={form}
                 parents={parents}
                 layoutField={layoutField}
+                codeField={codeField}
                 locales={locales}
                 defaultLocale={defaultLocale}
             />

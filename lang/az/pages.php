@@ -18,6 +18,8 @@ return [
         'invalid_slug' => 'Kiçik hərflər, rəqəmlər və tək defislər istifadə edin. Yolu icazə verilən dərinlikdə saxlayın.',
         'reserved_path' => ':path yolu sistem tərəfindən qorunur.',
         'path_taken' => ':path yolu artıq başqa səhifə tərəfindən istifadə olunur.',
+        'code_syntax' => 'Kodda :line-ci sətirdə sintaksis xətası var: :message',
+        'code_runtime' => 'Səhifə kodu :line-ci sətirdə xəta verdi: :message',
     ],
     'messages' => [
         'created' => 'Səhifə yaradıldı.',
@@ -31,5 +33,7 @@ return [
     'form' => [
         'layout' => 'Maket',
         'layout_default' => 'Mövzunun standart maketi (:layout)',
+        'code' => 'Kod (PHP)',
+        'code_help' => 'Səhifə göstərilməzdən əvvəl serverdə işləyir. onInit(), onStart() və ya onEnd() metodlarını yazın və Twig dəyişənlərini $this[\'ad\'] = $dəyər ilə təyin edin. redirect() kimi cavab qaytaran metod səhifəni əvəz edir.',
     ],
 ];

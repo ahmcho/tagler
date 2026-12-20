@@ -42,4 +42,13 @@ return [
     'preview' => [
         'minutes' => (int) env('PAGES_PREVIEW_MINUTES', 30),
     ],
+
+    /*
+     * The PHP code section of a page. It runs on the server with full access, so it is off until enabled, and only
+     * users with the `pages.code` permission can edit it. `path` holds the compiled code files.
+     */
+    'code' => [
+        'enabled' => (bool) env('PAGES_CODE_ENABLED', false),
+        'path' => storage_path('framework/page-code'),
+    ],
 ];
