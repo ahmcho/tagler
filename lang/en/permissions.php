@@ -6,6 +6,7 @@ return [
         'blog_destroy' => 'Delete posts',
         'blog_index' => 'View the post list',
         'blog_publish' => 'Publish and unpublish posts',
+        'blog_code' => 'Edit the PHP code section of posts',
         'blog_store' => 'Create posts',
         'blog_update' => 'Edit posts',
         'categories_destroy' => 'Delete categories',

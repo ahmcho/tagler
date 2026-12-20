@@ -47,6 +47,7 @@ use Tagler\Modules\Translation\Models\ModelTranslation;
  * @property int|null $author_id
  * @property int|null $series_id
  * @property int|null $series_position
+ * @property string|null $code The PHP code section, see PageCodeRunner
  * @property int $view_count
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at
@@ -84,7 +85,7 @@ use Tagler\Modules\Translation\Models\ModelTranslation;
  */
 #[Table(name: 'posts')]
 #[UseFactory(PostFactory::class)]
-#[Fillable(['status', 'publish_date', 'publish_time', 'author_id', 'series_id', 'series_position'])]
+#[Fillable(['status', 'publish_date', 'publish_time', 'author_id', 'series_id', 'series_position', 'code'])]
 #[ObservedBy([PostObserver::class])]
 class Post extends Model implements SeoMetableContract, TranslatableContract
 {

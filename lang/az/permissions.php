@@ -6,6 +6,7 @@ return [
         'blog_destroy' => 'Yazıları silmək',
         'blog_index' => 'Yazıların siyahısına baxmaq',
         'blog_publish' => 'Yazıları dərc etmək və dərcdən çıxarmaq',
+        'blog_code' => 'Yazıların PHP kod bölməsini redaktə etmək',
         'blog_store' => 'Yazılar yaratmaq',
         'blog_update' => 'Yazıları redaktə etmək',
         'categories_destroy' => 'Kateqoriyaları silmək',

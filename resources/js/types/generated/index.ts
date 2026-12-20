@@ -74,6 +74,7 @@ export enum HttpHeaderEnum {
     XContentTypeOptions = 'X-Content-Type-Options',
     ContentSecurityPolicy = 'Content-Security-Policy',
     XRobotsTag = 'X-Robots-Tag',
+    XTaglerHandler = 'X-Tagler-Handler',
 }
 export enum HttpHeaderValueEnum {
     NoSniff = 'nosniff',

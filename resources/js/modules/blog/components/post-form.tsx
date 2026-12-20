@@ -27,6 +27,8 @@ import type {
     SeoMetaFormData,
     SeoMetaStrings,
 } from '@/modules/meta/types';
+import { CodeSectionInput } from '@/modules/pages/components/code-section-field';
+import type { CodeSectionField } from '@/modules/pages/components/code-section-field';
 import {
     ErrorMessage,
     errorFor,
@@ -77,6 +79,8 @@ export type PostFormData = {
     cover: string | null;
     category_ids: number[];
     tag_ids: number[];
+    /** The PHP code section. The server sends null to users who may not edit it. */
+    code: string | null;
     translations: Record<string, PostTranslationFormData>;
 };
 
@@ -92,6 +96,7 @@ export type PostModel = {
     categories: SelectOption[];
     tags: SelectOption[];
     cover: string | null;
+    code: string | null;
     translations: Record<string, PostTranslationFormData>;
 };
 
@@ -103,6 +108,8 @@ export type PostFormProps = {
     excerptMaxLength: number;
     metaAutomatic: Record<string, SeoMetaAutomatic>;
     metaStrings: SeoMetaStrings;
+    /** Null when code sections are off or the user may not edit them. */
+    codeField: CodeSectionField | null;
 };
 
 type SearchItem = { id: number; name: string };
@@ -139,6 +146,7 @@ export function postFormData(model: PostModel): PostFormData {
         cover: model.cover,
         category_ids: model.categories.map((option) => Number(option.value)),
         tag_ids: model.tags.map((option) => Number(option.value)),
+        code: model.code,
         translations: model.translations,
     };
 }
@@ -155,6 +163,7 @@ export function PostFields({
     excerptMaxLength,
     metaAutomatic,
     metaStrings,
+    codeField,
 }: PostFormProps & { form: InertiaFormProps<PostFormData> }) {
     const t = useTranslations();
     const [activeLocale, setActiveLocale] = useState(defaultLocale);
@@ -383,6 +392,15 @@ export function PostFields({
                         </div>
                     ))}
             </div>
+
+            {codeField && (
+                <CodeSectionInput
+                    field={codeField}
+                    value={form.data.code ?? ''}
+                    onChange={(code) => form.setData('code', code)}
+                    error={form.errors.code}
+                />
+            )}
         </>
     );
 }

@@ -90,6 +90,7 @@ class BlogServiceProvider extends ModuleServiceProvider
             ['name' => 'blog.update', 'description' => 'permissions.descriptions.blog_update'],
             ['name' => 'blog.destroy', 'description' => 'permissions.descriptions.blog_destroy'],
             ['name' => 'blog.publish', 'description' => 'permissions.descriptions.blog_publish'],
+            ['name' => 'blog.code', 'description' => 'permissions.descriptions.blog_code'],
             ['name' => 'series.index', 'description' => 'permissions.descriptions.series_index'],
             ['name' => 'series.store', 'description' => 'permissions.descriptions.series_store'],
             ['name' => 'series.update', 'description' => 'permissions.descriptions.series_update'],

@@ -152,6 +152,69 @@ test('an error in the code section names its line in the code section', function
         ->toThrow(PageCodeException::class, 'line 4: boom');
 });
 
+test('a form POST runs onInit, the handler, onStart and onEnd, then renders the page', function (): void {
+    pageWithCode(<<<'PHP'
+        public function onInit(): void { $this['steps'] = ['init']; }
+        public function onSubmit(): void { $this['steps'] = [...$this['steps'], 'submit:'.$this->request->input('name')]; }
+        public function onStart(): void { $this['steps'] = [...$this['steps'], 'start']; }
+        public function onEnd(): void { $this['steps'] = [...$this['steps'], 'end']; }
+        PHP);
+
+    $response = $this->post("/{$this->locale}/about", ['_handler' => 'onSubmit', 'name' => 'Ada'])->assertOk();
+
+    expect(ThemeFixtures::context($response)['steps'])->toBe(['init', 'submit:Ada', 'start', 'end'])
+        ->and(ThemeFixtures::context($response)['page']['title'])->toBe('About');
+});
+
+test('an AJAX POST runs onInit and the handler and gets the variables as JSON', function (): void {
+    pageWithCode(<<<'PHP'
+        public function onInit(): void { $this['steps'] = ['init']; }
+        public function onLoadMore(): void { $this['steps'] = [...$this['steps'], 'more']; }
+        public function onStart(): void { $this['steps'] = [...$this['steps'], 'start']; }
+        PHP);
+
+    $this->postJson("/{$this->locale}/about", [], ['X-Tagler-Handler' => 'onLoadMore'])
+        ->assertOk()
+        ->assertExactJson(['steps' => ['init', 'more']]);
+});
+
+test('a handler that returns a response replaces the page', function (): void {
+    pageWithCode(<<<'PHP'
+        public function onSubmit() { return redirect('/thanks'); }
+        PHP);
+
+    $this->post("/{$this->locale}/about", ['_handler' => 'onSubmit'])->assertRedirect('/thanks');
+});
+
+test('a validation error in a handler goes back with the errors', function (): void {
+    pageWithCode(<<<'PHP'
+        public function onSubmit(): void { $this->request->validate(['email' => ['required', 'email']]); }
+        PHP);
+
+    $this->from("/{$this->locale}/about")
+        ->post("/{$this->locale}/about", ['_handler' => 'onSubmit'])
+        ->assertRedirect("/{$this->locale}/about")
+        ->assertSessionHasErrors('email');
+});
+
+test('a POST that names no valid handler is a 404', function (string $handler): void {
+    pageWithCode(<<<'PHP'
+        public function onInit(): void {}
+        public function onStart(): void {}
+        public function onSubmit(): void {}
+        protected function onSecret(): void {}
+        PHP);
+
+    $this->post("/{$this->locale}/about", ['_handler' => $handler])->assertNotFound();
+})->with(['', 'onMissing', 'onInit', 'onStart', 'onEnd', 'onSecret', 'offsetSet', 'boot', 'onsubmit']);
+
+test('a POST is a 404 while code sections are disabled', function (): void {
+    config(['modules.pages.code.enabled' => false]);
+    pageWithCode('public function onSubmit() { return redirect("/thanks"); }');
+
+    $this->post("/{$this->locale}/about", ['_handler' => 'onSubmit'])->assertNotFound();
+});
+
 test('an admin saves the code section, and the revision holds it', function (): void {
     $code = "public function onStart(): void\n{\n    \$this['x'] = 1;\n}";
 

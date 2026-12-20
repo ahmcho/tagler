@@ -24,7 +24,7 @@ use Tagler\Modules\Pages\Resources\PageParentOptionResource;
 use Tagler\Modules\Pages\Resources\PageResource;
 use Tagler\Modules\Pages\Resources\PageRevisionResource;
 use Tagler\Modules\Pages\Services\Contracts\PageServiceContract;
-use Tagler\Modules\Pages\Support\PageCode\PageCodeRunner;
+use Tagler\Modules\Pages\Support\PageCode\PageCodeEditorField;
 use Tagler\Modules\Theme\Contracts\ThemeServiceContract;
 use Tagler\Modules\Theme\Enums\ThemeSourceTypeEnum;
 use Tagler\Modules\Theme\Support\PublicThemeView;
@@ -229,14 +229,7 @@ class PageController extends Controller
      */
     private function codeField(): ?array
     {
-        if (! PageCodeRunner::isEnabled() || ! (bool) auth()->user()?->can('editCode', Page::class)) {
-            return null;
-        }
-
-        return [
-            'label' => __('pages.form.code'),
-            'help' => __('pages.form.code_help'),
-        ];
+        return PageCodeEditorField::for(Page::class);
     }
 
     private function requestedRevision(Request $request, Page $page): ?PageRevision

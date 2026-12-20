@@ -36,6 +36,14 @@ Route::get("{locale}/{$blogPath}/{slug}", [PublicBlogController::class, 'show'])
     ->middleware(CountPostView::class)
     ->name('blog.public.show');
 
+/*
+ * A POST to a post calls an on{Event}() handler of its code section. See PageCodeRunner.
+ */
+Route::post("{locale}/{$blogPath}/{slug}", [PublicBlogController::class, 'show'])
+    ->where(['locale' => $localeCodes, 'slug' => $slugPattern])
+    ->middleware('throttle:page-code')
+    ->name('blog.public.handler');
+
 Route::get('preview/posts/{post}/{locale}', PostPreviewController::class)
     ->where(['locale' => $localeCodes])
     ->middleware('signed')

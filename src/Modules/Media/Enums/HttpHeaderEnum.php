@@ -3,7 +3,7 @@
 namespace Tagler\Modules\Media\Enums;
 
 /**
- * Response header names the application sets by hand.
+ * Header names the application sets or reads by hand.
  */
 enum HttpHeaderEnum: string
 {
@@ -12,4 +12,6 @@ enum HttpHeaderEnum: string
     case XContentTypeOptions = 'X-Content-Type-Options';
     case ContentSecurityPolicy = 'Content-Security-Policy';
     case XRobotsTag = 'X-Robots-Tag';
+    /** Request header naming the `on{Event}()` handler of a page code section, see PageCodeRunner. */
+    case XTaglerHandler = 'X-Tagler-Handler';
 }

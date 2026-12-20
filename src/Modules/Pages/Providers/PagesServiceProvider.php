@@ -2,10 +2,13 @@
 
 namespace Tagler\Modules\Pages\Providers;
 
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Application;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
 use Tagler\Crud\Providers\ModuleServiceProvider;
 use Tagler\Modules\Auth\Support\AbilityRegistry;
 use Tagler\Modules\Auth\Support\PermissionRegistry;
@@ -57,6 +60,7 @@ class PagesServiceProvider extends ModuleServiceProvider
 
         Relation::morphMap(['page' => Page::class]);
         Event::listen(SeoDefaultsChanged::class, fn () => $this->app->make(PublicPageCache::class)->flushAll());
+        RateLimiter::for('page-code', fn (Request $request): Limit => Limit::perMinute((int) config('modules.pages.code.handler_rate_limit'))->by((string) $request->ip()));
 
         $this->registerPermissions();
         $this->registerAbilities();

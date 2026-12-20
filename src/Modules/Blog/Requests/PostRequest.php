@@ -14,6 +14,8 @@ use Tagler\Modules\Meta\Rules\SocialImageRule;
 use Tagler\Modules\Pages\Concerns\FiltersQuery;
 use Tagler\Modules\Pages\Enums\BodyFormatEnum;
 use Tagler\Modules\Pages\Enums\LocaleEnum;
+use Tagler\Modules\Pages\Rules\PageCodeRule;
+use Tagler\Modules\Pages\Support\PageCode\PageCodeRunner;
 use Tagler\Modules\Settings\Support\LocalDateFormatter;
 
 class PostRequest extends AppFormRequest
@@ -47,6 +49,7 @@ class PostRequest extends AppFormRequest
                 'category_ids.*' => ['integer', 'distinct', 'exists:categories,id'],
                 'tag_ids' => ['nullable', 'array'],
                 'tag_ids.*' => ['integer', 'distinct', 'exists:tags,id'],
+                ...($this->canEditCode() ? ['code' => ['nullable', 'string', new PageCodeRule]] : []),
                 'translations' => ['required', 'array'],
                 ...$this->translationRules(),
             ],
@@ -78,6 +81,15 @@ class PostRequest extends AppFormRequest
         }
 
         return $payload;
+    }
+
+    /**
+     * Whether this request may save the code section: code sections are enabled and the user may edit them. For any
+     * other user the field is not validated and not saved, so the stored code stays as it is.
+     */
+    public function canEditCode(): bool
+    {
+        return PageCodeRunner::isEnabled() && (bool) auth()->user()?->can('editCode', Post::class);
     }
 
     /**

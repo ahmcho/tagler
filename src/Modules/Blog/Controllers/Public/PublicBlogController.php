@@ -11,6 +11,7 @@ use Tagler\Modules\Blog\Repositories\Contracts\PostRepositoryContract;
 use Tagler\Modules\Blog\Services\PublicBlogProps;
 use Tagler\Modules\Media\Enums\HttpHeaderEnum;
 use Tagler\Modules\Pages\Controllers\Public\PublicNotFoundController;
+use Tagler\Modules\Pages\Support\PageCode\PageCodeRunner;
 use Tagler\Modules\Settings\Support\LocalDateFormatter;
 use Tagler\Modules\Theme\Support\PublicThemeView;
 
@@ -51,7 +52,11 @@ class PublicBlogController extends Controller
         return response()->view('blog.feed', $this->props->forFeed($locale), Response::HTTP_OK, [HttpHeaderEnum::ContentType->value => 'application/rss+xml; charset=UTF-8']);
     }
 
-    public function show(Request $request, PostRepositoryContract $posts, string $locale, string $slug): Response
+    /**
+     * One post. Its code section runs first, and the variables it sets go to Twig without replacing the post's own
+     * props. A POST to the same address calls an on{Event}() handler of the code section (see PageCodeRunner).
+     */
+    public function show(Request $request, PostRepositoryContract $posts, PageCodeRunner $code, string $locale, string $slug): Response
     {
         app()->setLocale($locale);
         $post = $posts->findLiveBySlug($locale, $slug, LocalDateFormatter::now());
@@ -62,7 +67,13 @@ class PublicBlogController extends Controller
 
         $request->attributes->set(PostViewKeyEnum::PostAttribute->value, $post->id);
 
-        return $this->view->respond($request, 'blog-post', $this->props->forPost($post, $locale));
+        $variables = $code->run($post, $locale, $request);
+
+        if ($variables instanceof Response) {
+            return $variables;
+        }
+
+        return $this->view->respond($request, 'blog-post', [...$variables, ...$this->props->forPost($post, $locale)]);
     }
 
     /**

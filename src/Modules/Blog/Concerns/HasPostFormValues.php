@@ -16,6 +16,7 @@ use Tagler\Modules\Meta\Rules\SocialImageRule;
 use Tagler\Modules\Meta\Services\SeoMetaResolver;
 use Tagler\Modules\Pages\Enums\BodyFormatEnum;
 use Tagler\Modules\Pages\Enums\LocaleEnum;
+use Tagler\Modules\Pages\Support\PageCode\PageCodeEditorField;
 
 use function Illuminate\Support\enum_value;
 
@@ -41,6 +42,7 @@ trait HasPostFormValues
             'author_id' => $post === null ? auth()->id() : $post->author_id,
             'series_id' => $post?->series_id,
             'series_position' => $post?->series_position,
+            'code' => $post?->code,
             'cover' => $post?->coverImage()?->uuid,
             'category_ids' => $post?->categories()->pluck('categories.id')->all() ?? [],
             'tag_ids' => $post?->tags()->pluck('tags.id')->all() ?? [],
@@ -87,6 +89,8 @@ trait HasPostFormValues
             'author' => $this->authorOption($values['author_id'] ?? null),
             'series' => $this->seriesOption($values['series_id'] ?? null),
             'series_position' => $values['series_position'] ?? null,
+            // The code may hold secrets, so only a user who may edit it receives it.
+            'code' => $this->codeField() === null ? null : (string) ($values['code'] ?? ''),
             'categories' => $this->categoryOptions($values['category_ids'] ?? []),
             'tags' => $this->tagOptions($values['tag_ids'] ?? []),
             'cover' => $this->shareableUuid($values['cover'] ?? null),
@@ -106,6 +110,16 @@ trait HasPostFormValues
         return collect(LocaleEnum::codes())
             ->mapWithKeys(fn (string $locale): array => [$locale => $resolver->automatic($post, $locale)])
             ->all();
+    }
+
+    /**
+     * The code section editor, or null when code sections are off or the user may not edit them.
+     *
+     * @return array{label: string, help: string}|null
+     */
+    private function codeField(): ?array
+    {
+        return PageCodeEditorField::for(Post::class);
     }
 
     /**

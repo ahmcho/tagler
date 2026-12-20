@@ -10,6 +10,7 @@ use Tagler\Modules\Blog\Services\PublicBlogProps;
 use Tagler\Modules\Media\Enums\CacheControlEnum;
 use Tagler\Modules\Media\Enums\HttpHeaderEnum;
 use Tagler\Modules\Media\Enums\HttpHeaderValueEnum;
+use Tagler\Modules\Pages\Support\PageCode\PageCodeRunner;
 use Tagler\Modules\Theme\Support\PublicThemeView;
 
 /**
@@ -18,7 +19,7 @@ use Tagler\Modules\Theme\Support\PublicThemeView;
  */
 class PostPreviewController extends Controller
 {
-    public function __invoke(Request $request, Post $post, string $locale, PublicBlogProps $props, PublicThemeView $view): Response
+    public function __invoke(Request $request, Post $post, string $locale, PublicBlogProps $props, PublicThemeView $view, PageCodeRunner $code): Response
     {
         $post->load('translations');
 
@@ -26,7 +27,11 @@ class PostPreviewController extends Controller
 
         app()->setLocale($locale);
 
-        $response = $view->respond($request, 'blog-post', $props->forPost($post, $locale, cached: false));
+        $variables = $code->run($post, $locale, $request);
+
+        $response = $variables instanceof Response
+            ? $variables
+            : $view->respond($request, 'blog-post', [...$variables, ...$props->forPost($post, $locale, cached: false)]);
 
         $response->headers->set(HttpHeaderEnum::XRobotsTag->value, HttpHeaderValueEnum::NoIndexNoFollow->value);
         $response->headers->set(HttpHeaderEnum::CacheControl->value, CacheControlEnum::NoStorePrivate->value);

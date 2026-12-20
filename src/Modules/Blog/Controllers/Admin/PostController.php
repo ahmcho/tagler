@@ -206,6 +206,7 @@ class PostController extends Controller
             'locales' => $this->localeOptions(),
             'defaultLocale' => LocaleEnum::default(),
             'excerptMaxLength' => config('modules.blog.excerpt_max_length'),
+            'codeField' => $this->codeField(),
         ];
     }
 

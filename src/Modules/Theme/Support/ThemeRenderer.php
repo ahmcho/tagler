@@ -36,7 +36,7 @@ final readonly class ThemeRenderer
     private const array TESTS = ['defined', 'empty', 'null', 'none', 'even', 'odd', 'iterable', 'same as', 'divisible by'];
 
     /** The functions a theme may use. Templates get arrays only, so no method or property is allowed. */
-    private const array FUNCTIONS = ['cms_head', 'content', 'asset', 'media', 'url', 'pages', 'parent', 'block', 'range'];
+    private const array FUNCTIONS = ['cms_head', 'content', 'asset', 'media', 'url', 'pages', 'csrf_token', 'parent', 'block', 'range'];
 
     public function __construct(
         private ThemeSourceRepositoryContract $sources,

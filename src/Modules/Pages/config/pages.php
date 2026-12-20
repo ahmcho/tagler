@@ -44,11 +44,13 @@ return [
     ],
 
     /*
-     * The PHP code section of a page. It runs on the server with full access, so it is off until enabled, and only
-     * users with the `pages.code` permission can edit it. `path` holds the compiled code files.
+     * The PHP code section of pages and posts. It runs on the server with full access, so it is off until enabled,
+     * and only users with the `pages.code` or `posts.code` permission can edit it. `path` holds the compiled code
+     * files. `handler_rate_limit` is the number of POSTs to on{Event}() handlers one visitor may send per minute.
      */
     'code' => [
         'enabled' => (bool) env('PAGES_CODE_ENABLED', false),
         'path' => storage_path('framework/page-code'),
+        'handler_rate_limit' => (int) env('PAGES_CODE_HANDLER_RATE_LIMIT', 60),
     ],
 ];

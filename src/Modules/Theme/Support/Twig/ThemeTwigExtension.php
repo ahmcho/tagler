@@ -57,6 +57,8 @@ final class ThemeTwigExtension extends AbstractExtension
             new TwigFunction('media', $this->mediaUrl(...)),
             new TwigFunction('url', fn (string $path = ''): string => url($path)),
             new TwigFunction('pages', $this->pageTree(...)),
+            // A form that posts to an on{Event}() handler of a page code section needs the token: `<input type="hidden" name="_token" value="{{ csrf_token() }}">`.
+            new TwigFunction('csrf_token', fn (): string => csrf_token() ?? ''),
         ];
     }
 

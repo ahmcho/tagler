@@ -2,7 +2,6 @@ import type { InertiaFormProps } from '@inertiajs/react';
 import { usePage } from '@inertiajs/react';
 import { today } from '@internationalized/date';
 import { useState } from 'react';
-import { CodeEditor } from '@/components/code-editor';
 import {
     DatePickerField,
     toCalendarDate,
@@ -28,6 +27,8 @@ import type {
     SeoMetaFormData,
     SeoMetaStrings,
 } from '@/modules/meta/types';
+import { CodeSectionInput } from '@/modules/pages/components/code-section-field';
+import type { CodeSectionField } from '@/modules/pages/components/code-section-field';
 import {
     ErrorMessage,
     errorFor,
@@ -100,11 +101,7 @@ export type PageLayoutField = {
     options: string[];
 };
 
-/** The code section editor, built by the server with translated labels. */
-export type PageCodeField = {
-    label: string;
-    help: string;
-};
+export type PageCodeField = CodeSectionField;
 
 type Props = {
     form: InertiaFormProps<PageFormData>;
@@ -272,18 +269,12 @@ export function PageFields({
             </div>
 
             {codeField && (
-                <div className="flex flex-col gap-3">
-                    <FieldLabel>{codeField.label}</FieldLabel>
-                    <p className="text-sm text-title-50">{codeField.help}</p>
-                    <CodeEditor
-                        value={form.data.code ?? ''}
-                        onChange={(code) => form.setData('code', code)}
-                        mode="php"
-                        label={codeField.label}
-                        hasError={Boolean(form.errors.code)}
-                    />
-                    <ErrorMessage message={form.errors.code} />
-                </div>
+                <CodeSectionInput
+                    field={codeField}
+                    value={form.data.code ?? ''}
+                    onChange={(code) => form.setData('code', code)}
+                    error={form.errors.code}
+                />
             )}
         </>
     );

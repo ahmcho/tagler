@@ -334,6 +334,7 @@ class PostService extends BaseCrudService implements PostServiceContract
             'author_id' => $post->author_id,
             'series_id' => $post->series_id,
             'series_position' => $post->series_position,
+            'code' => $post->code,
             'cover' => $post->coverImage()?->uuid,
             'category_ids' => $post->categories->modelKeys(),
             'tag_ids' => $post->tags->modelKeys(),
@@ -353,6 +354,9 @@ class PostService extends BaseCrudService implements PostServiceContract
     }
 
     /**
+     * The post columns of a save. The code section changes only when the payload holds it, because the request
+     * leaves it out for users who may not edit it.
+     *
      * @param  array<string, mixed>  $payload
      * @return array<string, mixed>
      */
@@ -367,6 +371,7 @@ class PostService extends BaseCrudService implements PostServiceContract
             'author_id' => $payload['author_id'] ?? null,
             'series_id' => $payload['series_id'] ?? null,
             ...(($payload['series_id'] ?? null) === null ? ['series_position' => null] : []),
+            ...(array_key_exists('code', $payload) ? ['code' => $payload['code']] : []),
         ];
     }
 
