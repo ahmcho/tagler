@@ -197,6 +197,25 @@ test('a validation error in a handler goes back with the errors', function (): v
         ->assertSessionHasErrors('email');
 });
 
+test('the theme gets the errors and the old input after a failed validation', function (): void {
+    pageWithCode(<<<'PHP'
+        public function onSubmit(): void { $this->request->validate(['email' => ['required', 'email']]); }
+        PHP);
+
+    $this->from("/{$this->locale}/about")->post("/{$this->locale}/about", ['_handler' => 'onSubmit', 'email' => 'not-an-email']);
+    $context = ThemeFixtures::context($this->get("/{$this->locale}/about")->assertOk());
+
+    expect($context['errors'])->toHaveKey('email')
+        ->and($context['old'])->toMatchArray(['email' => 'not-an-email']);
+});
+
+test('the theme gets empty errors and old input when no form failed', function (): void {
+    pageWithCode('');
+    $context = ThemeFixtures::context($this->get("/{$this->locale}/about")->assertOk());
+
+    expect($context['errors'])->toBe([])->and($context['old'])->toBe([]);
+});
+
 test('a POST that names no valid handler is a 404', function (string $handler): void {
     pageWithCode(<<<'PHP'
         public function onInit(): void {}

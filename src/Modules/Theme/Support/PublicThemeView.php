@@ -3,6 +3,7 @@
 namespace Tagler\Modules\Theme\Support;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\ViewErrorBag;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 use Tagler\Modules\Media\Enums\CacheControlEnum;
@@ -24,6 +25,9 @@ use Twig\Error\Error;
  *
  * Template keys: `page` renders the page's layout (`default` when the theme lacks it); `home`, `blog-index`,
  * `blog-post` and `404` render the template of that name, which extends the `layout` variable.
+ *
+ * After a form post fails validation, `errors` holds the messages by field (`{field: [messages]}`) and `old` holds the
+ * input that was sent. Both are empty otherwise, and the page's own props and code variables win over them.
  */
 final readonly class PublicThemeView
 {
@@ -66,7 +70,10 @@ final readonly class PublicThemeView
         }
 
         $locale = app()->getLocale();
+        $errors = $request->hasSession() ? $request->session()->get('errors') : null;
         $context = [
+            'errors' => $errors instanceof ViewErrorBag ? $errors->getBag('default')->toArray() : [],
+            'old' => $request->hasSession() ? $request->session()->getOldInput() : [],
             ...$props,
             'page' => [...$props['page'], 'body' => $props['body'] ?? null, 'children' => $props['children'] ?? []],
             'site' => [
