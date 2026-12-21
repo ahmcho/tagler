@@ -216,6 +216,18 @@ test('the theme gets empty errors and old input when no form failed', function (
     expect($context['errors'])->toBe([])->and($context['old'])->toBe([]);
 });
 
+test('each page has its own handler rate limit', function (): void {
+    config(['modules.pages.code.handler_rate_limit' => 2]);
+    pageWithCode('public function onSubmit(): void {}');
+    PageFixtures::create([], ['slug' => 'contact', 'path' => 'contact', 'title' => 'Contact'])
+        ->update(['code' => 'public function onSubmit(): void {}']);
+
+    $this->post("/{$this->locale}/about", ['_handler' => 'onSubmit'])->assertOk();
+    $this->post("/{$this->locale}/about", ['_handler' => 'onSubmit'])->assertOk();
+    $this->post("/{$this->locale}/about", ['_handler' => 'onSubmit'])->assertTooManyRequests();
+    $this->post("/{$this->locale}/contact", ['_handler' => 'onSubmit'])->assertOk();
+});
+
 test('a POST that names no valid handler is a 404', function (string $handler): void {
     pageWithCode(<<<'PHP'
         public function onInit(): void {}

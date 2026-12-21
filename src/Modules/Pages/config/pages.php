@@ -45,8 +45,9 @@ return [
 
     /*
      * The PHP code section of pages and posts. It runs on the server with full access, so it is off until enabled,
-     * and only users with the `pages.code` or `posts.code` permission can edit it. `path` holds the compiled code
-     * files. `handler_rate_limit` is the number of POSTs to on{Event}() handlers one visitor may send per minute.
+     * and only users with the `pages.code` or `blog.code` permission can edit it. `path` holds the compiled code
+     * files. `handler_rate_limit` is the number of POSTs to on{Event}() handlers one visitor may send to one page
+     * (one path, so each locale counts on its own) per minute.
      */
     'code' => [
         'enabled' => (bool) env('PAGES_CODE_ENABLED', false),

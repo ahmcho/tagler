@@ -60,7 +60,7 @@ class PagesServiceProvider extends ModuleServiceProvider
 
         Relation::morphMap(['page' => Page::class]);
         Event::listen(SeoDefaultsChanged::class, fn () => $this->app->make(PublicPageCache::class)->flushAll());
-        RateLimiter::for('page-code', fn (Request $request): Limit => Limit::perMinute((int) config('modules.pages.code.handler_rate_limit'))->by((string) $request->ip()));
+        RateLimiter::for('page-code', fn (Request $request): Limit => Limit::perMinute((int) config('modules.pages.code.handler_rate_limit'))->by($request->ip().'|'.$request->path()));
 
         $this->registerPermissions();
         $this->registerAbilities();
