@@ -26,6 +26,8 @@ return [
         'deleted' => 'Запись удалена.',
         'published' => 'Запись опубликована.',
         'unpublished' => 'Публикация записи снята.',
+        'batch_updated' => 'Обновлено записей: :count.',
+        'batch_deleted' => 'Удалено записей: :count.',
         'series_created' => 'Серия создана.',
         'series_updated' => 'Серия обновлена.',
         'series_deleted' => 'Серия удалена. Её записи сохранены вне серий.',

@@ -118,6 +118,57 @@ class PostService extends BaseCrudService implements PostServiceContract
     }
 
     /**
+     * Mass queries run no model events, so the activity log and the cache clear are done here.
+     */
+    public function updateStatusMany(array $ids, PostStatusEnum $status, ?string $publishDate = null, ?string $publishTime = null): int
+    {
+        $posts = $this->postRepository->findByIds($ids);
+
+        DB::transaction(function () use ($posts, $status, $publishDate, $publishTime): void {
+            // Posts with and without a date can get different values, so there are at most two updates.
+            foreach ($posts->partition(fn (Post $post): bool => $post->publish_date === null) as $group) {
+                if ($group->isEmpty()) {
+                    continue;
+                }
+
+                $attributes = match (true) {
+                    $status === PostStatusEnum::Scheduled => ['status' => $status, 'publish_date' => $publishDate, 'publish_time' => $publishTime],
+                    $group->first()->publish_date === null => $this->stampPublishDate(['status' => $status, 'publish_date' => null, 'publish_time' => null]),
+                    default => ['status' => $status],
+                };
+
+                $this->postRepository->updateByIds($group->modelKeys(), $attributes);
+                $group->each(fn (Post $post): Post => $post->fill($attributes));
+            }
+        });
+
+        $posts->each(fn (Post $post) => $post->logMassUpdate());
+        $this->cache->flushAll();
+
+        return $posts->count();
+    }
+
+    public function deleteMany(array $ids): int
+    {
+        $posts = $this->postRepository->findByIds($ids);
+
+        $deleted = DB::transaction(function () use ($posts): int {
+            $deleted = $this->postRepository->deleteByIds($posts->modelKeys());
+
+            foreach ($posts->pluck('series_id')->filter()->unique() as $seriesId) {
+                $this->renumber($this->postRepository->seriesParts($seriesId)->all());
+            }
+
+            return $deleted;
+        });
+
+        $posts->each(fn (Post $post) => $post->logMassDelete());
+        $this->cache->flushAll();
+
+        return $deleted;
+    }
+
+    /**
      * Saves each post one by one, so model events and the activity log run for every change.
      */
     public function publishDueScheduled(CarbonInterface $now): int

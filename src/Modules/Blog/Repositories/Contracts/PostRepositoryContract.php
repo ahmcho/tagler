@@ -13,6 +13,12 @@ use Tagler\Modules\Blog\Models\Tag;
 interface PostRepositoryContract extends EloquentRepositoryContract
 {
     /**
+     * @param  array<int, int>  $ids
+     * @return Collection<int, Post>
+     */
+    public function findByIds(array $ids): Collection;
+
+    /**
      * Whether another post already uses this slug in this locale.
      */
     public function slugIsTaken(string $locale, string $slug, ?int $ignorePostId = null): bool;

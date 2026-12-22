@@ -26,6 +26,8 @@ return [
         'deleted' => 'Post deleted.',
         'published' => 'Post published.',
         'unpublished' => 'Post unpublished.',
+        'batch_updated' => 'Posts updated: :count.',
+        'batch_deleted' => 'Posts deleted: :count.',
         'series_created' => 'Series created.',
         'series_updated' => 'Series updated.',
         'series_deleted' => 'Series deleted. Its posts are kept outside any series.',

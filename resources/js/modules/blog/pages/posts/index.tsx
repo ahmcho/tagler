@@ -1,8 +1,10 @@
 import { router } from '@inertiajs/react';
-import { Newspaper, Plus } from 'lucide-react';
-import type { DataTableColumn } from '@/components/data-table';
+import { CircleDot, Newspaper, Plus, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import type { DataTableColumn, DataTableRowId } from '@/components/data-table';
 import { ResourceIndexContent } from '@/components/resource/resource-index-content';
 import { ResourcePage } from '@/components/resource/resource-page';
+import type { ResourceActionOptions } from '@/components/resource/types';
 import type { SelectOption } from '@/components/searchable-list';
 import { Button } from '@/components/tailgrids/core/button';
 import { useAbility } from '@/hooks/use-ability';
@@ -11,6 +13,7 @@ import { translate, useTranslations } from '@/hooks/use-translations';
 import type { TranslateFn, Translations } from '@/hooks/use-translations';
 import { postRowActions } from '@/modules/blog/components/post-row-actions';
 import type { PostRecord } from '@/modules/blog/components/post-row-actions';
+import { BatchStatusDialog } from '@/modules/pages/components/batch-status-dialog';
 import type {
     ContentLocaleOption,
     ContentStatus,
@@ -25,6 +28,7 @@ import {
     seriesSearch,
     tagsSearch,
 } from '@/routes/posts';
+import { deleteMethod, status as batchStatus } from '@/routes/posts/batch';
 
 type Props = {
     posts: {
@@ -141,6 +145,10 @@ export default function Index({
         toOption,
     });
     const tags = useSearch<SearchItem>({ route: tagsSearch, toOption });
+    const [statusBatch, setStatusBatch] = useState<{
+        ids: DataTableRowId[];
+        options: ResourceActionOptions;
+    } | null>(null);
     const columns = createColumns(
         new Map(locales.map((locale) => [locale.code, locale])),
         t,
@@ -247,6 +255,49 @@ export default function Index({
                     ],
                 }}
                 rowActions={(post) => postRowActions(post, t)}
+                bulkActions={[
+                    {
+                        key: 'status',
+                        label: t('common.change_status'),
+                        icon: <CircleDot className="size-4" />,
+                        permission: 'blog.publish',
+                        onAction: (ids, options) =>
+                            setStatusBatch({ ids, options }),
+                    },
+                    {
+                        key: 'delete',
+                        label: t('common.delete'),
+                        icon: <Trash2 className="size-4" />,
+                        permission: 'blog.destroy',
+                        tone: 'danger',
+                        confirm: {
+                            title: t('posts.batch_delete_title'),
+                            description: (ids) =>
+                                t('posts.batch_delete_description', {
+                                    count: ids.length,
+                                }),
+                            confirmLabel: t('common.delete'),
+                            icon: <Trash2 />,
+                            tone: 'danger',
+                        },
+                        onAction: (ids, { onFinish }) =>
+                            router.post(
+                                deleteMethod.url(),
+                                { ids },
+                                { preserveScroll: true, onFinish },
+                            ),
+                    },
+                ]}
+            />
+            <BatchStatusDialog
+                ids={statusBatch?.ids ?? null}
+                url={batchStatus.url()}
+                description={t('posts.batch_status_description', {
+                    count: statusBatch?.ids.length ?? 0,
+                })}
+                helpText={t('posts.status_help')}
+                onClose={() => setStatusBatch(null)}
+                onSaved={() => statusBatch?.options.onFinish()}
             />
         </ResourcePage>
     );

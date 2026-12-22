@@ -26,6 +26,8 @@ return [
         'deleted' => 'Yazı silindi.',
         'published' => 'Yazı dərc edildi.',
         'unpublished' => 'Yazı dərcdən çıxarıldı.',
+        'batch_updated' => 'Yenilənən yazılar: :count.',
+        'batch_deleted' => 'Silinən yazılar: :count.',
         'series_created' => 'Seriya yaradıldı.',
         'series_updated' => 'Seriya yeniləndi.',
         'series_deleted' => 'Seriya silindi. Onun yazıları seriyasız saxlanıldı.',

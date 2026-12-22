@@ -6,6 +6,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 use Tagler\Crud\Repositories\EloquentRepository;
 use Tagler\Modules\Blog\Enums\PostStatusEnum;
 use Tagler\Modules\Blog\Models\Category;
@@ -54,6 +55,32 @@ class PostRepository extends EloquentRepository implements PostRepositoryContrac
         foreach ($positions as $postId => $position) {
             $this->model->newQuery()->whereKey($postId)->update(['series_position' => $position]);
         }
+    }
+
+    /**
+     * Translations, meta and cover links have no foreign key to the post, and a mass delete runs no model events,
+     * so their rows are deleted here. Revisions, categories and tags go by foreign key.
+     */
+    public function deleteByIds(array $ids): int
+    {
+        return DB::transaction(function () use ($ids): int {
+            $morphType = $this->model->getMorphClass();
+
+            $this->model->translations()->getRelated()->newQuery()
+                ->where('translatable_type', $morphType)
+                ->whereIn('translatable_id', $ids)
+                ->delete();
+            $this->model->seoMeta()->getRelated()->newQuery()
+                ->where('metable_type', $morphType)
+                ->whereIn('metable_id', $ids)
+                ->delete();
+            DB::table('mediables')
+                ->where('mediable_type', $morphType)
+                ->whereIn('mediable_id', $ids)
+                ->delete();
+
+            return parent::deleteByIds($ids);
+        });
     }
 
     public function findLiveBySlug(string $locale, string $slug, CarbonInterface $now): ?Post

@@ -8,6 +8,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Tagler\Crud\Services\Contracts\BaseCrudServiceContract;
+use Tagler\Modules\Blog\Enums\PostStatusEnum;
 use Tagler\Modules\Blog\Models\Category;
 use Tagler\Modules\Blog\Models\Post;
 use Tagler\Modules\Blog\Models\PostRevision;
@@ -29,6 +30,22 @@ interface PostServiceContract extends BaseCrudServiceContract
     public function publish(Post $post): Post;
 
     public function unpublish(Post $post): Post;
+
+    /**
+     * Sets one status on many posts. Scheduled gives every post the same publish date and time. Published gives the
+     * current date and time to the posts without a date. Ids with no post are ignored. Returns how many posts were
+     * found.
+     *
+     * @param  array<int, int>  $ids
+     */
+    public function updateStatusMany(array $ids, PostStatusEnum $status, ?string $publishDate = null, ?string $publishTime = null): int;
+
+    /**
+     * Deletes many posts with everything they own. Ids with no post are ignored. Returns how many posts were deleted.
+     *
+     * @param  array<int, int>  $ids
+     */
+    public function deleteMany(array $ids): int;
 
     /**
      * Publishes each scheduled post whose publish time has passed. Returns how many posts changed.

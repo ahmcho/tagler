@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Tagler\Modules\Blog\Controllers\Admin\CategoryController;
+use Tagler\Modules\Blog\Controllers\Admin\PostBatchController;
 use Tagler\Modules\Blog\Controllers\Admin\PostController;
 use Tagler\Modules\Blog\Controllers\Admin\SeriesController;
 use Tagler\Modules\Blog\Controllers\Admin\TagController;
@@ -12,6 +13,9 @@ Route::prefix('admin')->middleware(['auth', 'verified'])->group(function (): voi
     Route::get('posts-series-search', [PostController::class, 'seriesSearch'])->name('posts.series-search');
     Route::get('posts-categories-search', [PostController::class, 'categoriesSearch'])->name('posts.categories-search');
     Route::get('posts-tags-search', [PostController::class, 'tagsSearch'])->name('posts.tags-search');
+
+    Route::post('posts/batch/status', [PostBatchController::class, 'status'])->name('posts.batch.status');
+    Route::post('posts/batch/delete', [PostBatchController::class, 'delete'])->name('posts.batch.delete');
 
     Route::resource('posts', PostController::class)
         ->names('posts')
