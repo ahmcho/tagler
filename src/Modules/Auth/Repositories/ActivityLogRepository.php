@@ -3,9 +3,12 @@
 namespace Tagler\Modules\Auth\Repositories;
 
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use MongoDB\BSON\UTCDateTime;
+use MongoDB\Collection as MongoCollection;
 use Tagler\Modules\Auth\Models\ActivityLog;
 use Tagler\Modules\Auth\Repositories\Contracts\ActivityLogRepositoryContract;
 
@@ -40,6 +43,25 @@ class ActivityLogRepository implements ActivityLogRepositoryContract
         $this->attachCausers(collect([$log]));
 
         return $log;
+    }
+
+    public function countCreatedSince(CarbonImmutable $since, bool $perMonth = false): array
+    {
+        /** @var list<array{_id: string, total: int}> $rows */
+        $rows = ActivityLog::raw(fn (MongoCollection $collection): array => $collection->aggregate([
+            ['$match' => ['created_at' => ['$gte' => new UTCDateTime($since)]]],
+            ['$group' => [
+                '_id' => ['$dateToString' => [
+                    'date' => '$created_at',
+                    'format' => $perMonth ? '%Y-%m' : '%Y-%m-%d',
+                    'timezone' => $since->timezoneName,
+                ]],
+                'total' => ['$sum' => 1],
+            ]],
+            ['$sort' => ['_id' => 1]],
+        ], ['typeMap' => ['root' => 'array', 'document' => 'array']])->toArray());
+
+        return array_column($rows, 'total', '_id');
     }
 
     /**

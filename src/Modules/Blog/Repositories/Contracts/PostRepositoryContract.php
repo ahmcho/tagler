@@ -59,6 +59,14 @@ interface PostRepositoryContract extends EloquentRepositoryContract
     public function adjacentLive(Post $post, string $locale, CarbonInterface $now, bool $newer): ?Post;
 
     /**
+     * The posts with the most views, with their translations. Only `id` and `view_count` are loaded. Posts without
+     * views are left out.
+     *
+     * @return Collection<int, Post>
+     */
+    public function mostViewed(int $limit): Collection;
+
+    /**
      * The ids of the posts that use this image as their cover.
      *
      * @return list<int>

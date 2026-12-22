@@ -128,6 +128,18 @@ class PostRepository extends EloquentRepository implements PostRepositoryContrac
             ->first();
     }
 
+    public function mostViewed(int $limit): Collection
+    {
+        return $this->model->newQuery()
+            ->select(['id', 'view_count'])
+            ->where('view_count', '>', 0)
+            ->with('translations')
+            ->orderByDesc('view_count')
+            ->orderBy('id')
+            ->limit($limit)
+            ->get();
+    }
+
     public function idsWithCover(int $mediaId): array
     {
         return $this->model->newQuery()

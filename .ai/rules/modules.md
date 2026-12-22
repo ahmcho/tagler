@@ -5,7 +5,7 @@ paths:
 
 # Modules
 
-Each feature lives in its own module under `src/Modules/{Module}`. The module owns everything it needs. Current modules: `Auth`, `Blog`, `Media`, `Meta`, `Pages`, `Settings`, `Theme`, `Translation`.
+Each feature lives in its own module under `src/Modules/{Module}`. The module owns everything it needs. Current modules: `Auth`, `Blog`, `Dashboard`, `Media`, `Meta`, `Pages`, `Settings`, `Theme`, `Translation`.
 
 ## Layout
 

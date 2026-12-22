@@ -2,6 +2,7 @@
 
 namespace Tagler\Crud\Repositories\Contracts;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -27,6 +28,21 @@ interface EloquentRepositoryContract
     public function allTrashed(): Collection;
 
     public function count(array $conditions = []): int;
+
+    /**
+     * The number of rows for each value of the column. Values with no rows are not in the result.
+     *
+     * @return array<string, int> value => rows
+     */
+    public function countBy(string $column): array;
+
+    /**
+     * The number of rows created on each day (`2026-12-22`) or month (`2026-12`), in the timezone of `$since`.
+     * Days and months with no rows are not in the result.
+     *
+     * @return array<string, int> day or month => rows
+     */
+    public function countCreatedSince(CarbonImmutable $since, bool $perMonth = false): array;
 
     public function findById(
         int|Model $modelOrModelId,

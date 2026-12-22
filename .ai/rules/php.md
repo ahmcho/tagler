@@ -62,7 +62,7 @@ Every key passed to `Cache::` comes from `App\Enums\CacheKeyEnum`. Cache methods
 
 ## Log to the module channel
 
-`config/logging.php` has one daily channel per module (`auth`, `blog`, `media`, `meta`, `pages`, `settings`, `theme`, `translations`). Write `Log::channel('media')->error(...)`. Do not call `Log::error()` or `logger()` without a channel. A new module adds its channel to `config/logging.php`, not to the module.
+`config/logging.php` has one daily channel per module (`auth`, `blog`, `dashboard`, `media`, `meta`, `pages`, `settings`, `theme`, `translations`). Write `Log::channel('media')->error(...)`. Do not call `Log::error()` or `logger()` without a channel. A new module adds its channel to `config/logging.php`, not to the module.
 
 ## User-facing strings are translation keys
 

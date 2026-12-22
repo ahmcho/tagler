@@ -29,6 +29,11 @@ export enum ContentDispositionEnum {
     Inline = 'inline',
     Attachment = 'attachment',
 }
+export enum DashboardPeriodEnum {
+    SevenDays = '7d',
+    ThirtyDays = '30d',
+    TwelveMonths = '12m',
+}
 export enum DateFormatVariantEnum {
     DayMonthYearDot = 'd.m.Y',
     YearMonthDayDash = 'Y-m-d',

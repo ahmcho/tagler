@@ -87,6 +87,13 @@ return [
             'days' => 14,
             'replace_placeholders' => true,
         ],
+        'dashboard' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/dashboard.log'),
+            'level' => env('LOG_LEVEL', 'debug'),
+            'days' => 14,
+            'replace_placeholders' => true,
+        ],
         'media' => [
             'driver' => 'daily',
             'path' => storage_path('logs/media.log'),

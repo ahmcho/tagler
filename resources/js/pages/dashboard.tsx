@@ -1,74 +1,104 @@
-import { Head, usePage } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import { LayoutGrid } from 'lucide-react';
-import {
-    Card,
-    CardContent,
-    CardHeader,
-} from '@/components/tailgrids/core/card';
+import { SelectField } from '@/components/select-field';
 import { translate, useTranslations } from '@/hooks/use-translations';
 import type { Translations } from '@/hooks/use-translations';
+import { ActivityChart } from '@/modules/dashboard/components/activity-chart';
+import { CountCards } from '@/modules/dashboard/components/count-cards';
+import { StatusBars } from '@/modules/dashboard/components/status-bars';
+import { TimelineChart } from '@/modules/dashboard/components/timeline-chart';
+import { TopPosts } from '@/modules/dashboard/components/top-posts';
+import type { DashboardProps } from '@/modules/dashboard/types';
+import { MediaStorageDonut } from '@/modules/media/components/media-storage-donut';
 import { dashboard } from '@/routes';
+import { DashboardPeriodEnum } from '@/types/generated';
 
-export default function Dashboard() {
+export default function Dashboard({
+    period,
+    counts,
+    timeline,
+    statuses,
+    topPosts,
+    mediaUsage,
+    activity,
+}: DashboardProps) {
     const { auth } = usePage().props;
     const t = useTranslations();
+
+    const hasCounts = Object.keys(counts).length > 0;
+    const hasStatuses = Object.keys(statuses).length > 0;
+    const hasPeriodData = hasCounts || activity !== null;
 
     return (
         <>
             <Head title={t('common.nav.dashboard')} />
 
-            <div className="grid gap-4 md:grid-cols-3">
-                <Card className="pb-5 md:col-span-3">
-                    <CardHeader>
-                        <div>
-                            <h2 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-                                {t('dashboard.welcome_back', {
-                                    name: auth.user.name,
-                                })}
-                            </h2>
-                            <p className="text-sm text-gray-500 dark:text-gray-400">
-                                {t('dashboard.overview_soon')}
+            <div className="space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h1 className="text-xl font-semibold text-title-50">
+                            {t('dashboard.welcome_back', {
+                                name: auth.user.name,
+                            })}
+                        </h1>
+                        {!hasPeriodData && !mediaUsage && (
+                            <p className="mt-1 text-sm text-text-100">
+                                {t('dashboard.no_access')}
                             </p>
+                        )}
+                    </div>
+                    {hasPeriodData && (
+                        <div className="w-full sm:w-56">
+                            <SelectField
+                                label={t('dashboard.period')}
+                                hideLabel
+                                value={period}
+                                options={Object.values(DashboardPeriodEnum).map(
+                                    (value) => ({
+                                        value,
+                                        label: t(`dashboard.period_${value}`),
+                                    }),
+                                )}
+                                onChange={(value) =>
+                                    router.reload({
+                                        data: { period: value },
+                                        only: [
+                                            'period',
+                                            'timeline',
+                                            'activity',
+                                        ],
+                                    })
+                                }
+                            />
                         </div>
-                    </CardHeader>
-                </Card>
+                    )}
+                </div>
 
-                {[1, 2, 3].map((index) => (
-                    <Card key={index} className="pb-5 md:min-w-0">
-                        <CardHeader>
-                            <div className="h-4 w-24 rounded bg-gray-200 dark:bg-white/10" />
-                            <div className="mt-4 h-8 w-32 rounded bg-gray-200 dark:bg-white/10" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="h-3 w-40 rounded bg-gray-100 dark:bg-white/5" />
-                        </CardContent>
-                    </Card>
-                ))}
+                {hasCounts && (
+                    <CountCards counts={counts} timeline={timeline} />
+                )}
 
-                <Card className="pb-5 md:col-span-2 md:min-w-0">
-                    <CardHeader>
-                        <div className="h-5 w-40 rounded bg-gray-200 dark:bg-white/10" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="h-64 w-full rounded-xl bg-gray-100 dark:bg-white/5" />
-                    </CardContent>
-                </Card>
-
-                <Card className="pb-5 md:min-w-0">
-                    <CardHeader>
-                        <div className="h-5 w-32 rounded bg-gray-200 dark:bg-white/10" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="flex flex-col gap-4">
-                            {[1, 2, 3, 4].map((index) => (
-                                <div
-                                    key={index}
-                                    className="h-10 w-full rounded-lg bg-gray-100 dark:bg-white/5"
-                                />
-                            ))}
-                        </div>
-                    </CardContent>
-                </Card>
+                <div className="grid gap-6 xl:grid-cols-2">
+                    {hasCounts && (
+                        <TimelineChart
+                            counts={counts}
+                            timeline={timeline}
+                            className="xl:col-span-2"
+                        />
+                    )}
+                    {hasStatuses && <StatusBars statuses={statuses} />}
+                    {topPosts && <TopPosts posts={topPosts} />}
+                    {activity && <ActivityChart activity={activity} />}
+                    {mediaUsage && (
+                        <MediaStorageDonut
+                            usage={mediaUsage}
+                            loading={false}
+                            onRefresh={() =>
+                                router.reload({ only: ['mediaUsage'] })
+                            }
+                        />
+                    )}
+                </div>
             </div>
         </>
     );

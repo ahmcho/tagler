@@ -2,6 +2,7 @@
 
 namespace Tagler\Crud\Repositories;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -73,6 +74,37 @@ abstract class EloquentRepository implements EloquentRepositoryContract
         $this->applyConditions($query, $conditions);
 
         return $query->count();
+    }
+
+    public function countBy(string $column): array
+    {
+        return $this->model->newQuery()
+            ->toBase()
+            ->select($column)
+            ->selectRaw('count(*) as total')
+            ->groupBy($column)
+            ->orderBy($column)
+            ->pluck('total', $column)
+            ->all();
+    }
+
+    public function countCreatedSince(CarbonImmutable $since, bool $perMonth = false): array
+    {
+        $storedTimezone = config('app.timezone');
+
+        return $this->model->newQuery()
+            ->toBase()
+            ->selectRaw('to_char(created_at at time zone ? at time zone ?, ?) as bucket', [
+                $storedTimezone,
+                $since->timezoneName,
+                $perMonth ? 'YYYY-MM' : 'YYYY-MM-DD',
+            ])
+            ->selectRaw('count(*) as total')
+            ->where('created_at', '>=', $since->setTimezone($storedTimezone))
+            ->groupBy('bucket')
+            ->orderBy('bucket')
+            ->pluck('total', 'bucket')
+            ->all();
     }
 
     public function findById(

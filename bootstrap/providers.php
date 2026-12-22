@@ -5,6 +5,7 @@ use App\Providers\TypeScriptTransformerServiceProvider;
 use Tagler\Crud\Providers\CrudServiceProvider;
 use Tagler\Modules\Auth\Providers\AuthServiceProvider;
 use Tagler\Modules\Blog\Providers\BlogServiceProvider;
+use Tagler\Modules\Dashboard\Providers\DashboardServiceProvider;
 use Tagler\Modules\Media\Providers\MediaServiceProvider;
 use Tagler\Modules\Meta\Providers\MetaServiceProvider;
 use Tagler\Modules\Pages\Providers\PagesServiceProvider;
@@ -23,5 +24,6 @@ return [
     PagesServiceProvider::class,
     BlogServiceProvider::class,
     ThemeServiceProvider::class,
+    DashboardServiceProvider::class,
     TypeScriptTransformerServiceProvider::class,
 ];
