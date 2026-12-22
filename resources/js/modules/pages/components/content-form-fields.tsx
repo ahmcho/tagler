@@ -77,11 +77,13 @@ export function LocaleTabs({
     activeLocale,
     errors,
     onSelect,
+    className,
 }: {
     locales: ContentLocaleOption[];
     activeLocale: string;
     errors: object;
     onSelect: (code: string) => void;
+    className?: string;
 }) {
     const t = useTranslations();
 
@@ -89,7 +91,7 @@ export function LocaleTabs({
         <div
             role="tablist"
             aria-label={t('common.languages')}
-            className="flex flex-wrap justify-center gap-2"
+            className={cn('flex flex-wrap justify-center gap-2', className)}
         >
             {locales.map((locale) => {
                 const isActive = activeLocale === locale.code;

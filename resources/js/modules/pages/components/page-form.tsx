@@ -1,11 +1,6 @@
 import type { InertiaFormProps } from '@inertiajs/react';
 import { usePage } from '@inertiajs/react';
-import { today } from '@internationalized/date';
-import { useState } from 'react';
-import {
-    DatePickerField,
-    toCalendarDate,
-} from '@/components/date-picker-field';
+import type { ReactNode } from 'react';
 import { SelectField } from '@/components/select-field';
 import { FieldError, FieldLabel } from '@/components/tailgrids/core/field';
 import { Input } from '@/components/tailgrids/core/input';
@@ -27,24 +22,17 @@ import type {
     SeoMetaFormData,
     SeoMetaStrings,
 } from '@/modules/meta/types';
-import { CodeSectionInput } from '@/modules/pages/components/code-section-field';
 import type { CodeSectionField } from '@/modules/pages/components/code-section-field';
 import {
     ErrorMessage,
     errorFor,
-    LocaleTabs,
-    PublishTimeField,
-    StatusSelect,
 } from '@/modules/pages/components/content-form-fields';
 import type {
     ContentLocaleOption,
     ContentStatus,
 } from '@/modules/pages/components/content-form-fields';
-import {
-    publishError,
-    scheduleError,
-    SERVER_TIME_ZONE,
-} from '@/modules/pages/components/page-schedule';
+import { ContentFormLayout } from '@/modules/pages/components/content-form-layout';
+import { PublishFields } from '@/modules/pages/components/publish-fields';
 import { RichTextEditor } from '@/modules/pages/components/rich-text-editor';
 import type { BodyFormatValue } from '@/modules/pages/components/rich-text-editor';
 
@@ -111,6 +99,8 @@ type Props = {
     codeField: PageCodeField | null;
     locales: PageLocaleOption[];
     defaultLocale: string;
+    /** Shown last in the side column, for example the preview links and the history. */
+    sideExtra?: ReactNode;
 };
 
 function parentKey(parentId: number | null): string {
@@ -160,8 +150,8 @@ function ParentSelect({
 }
 
 /**
- * Page fields. Page-wide fields come first. The locale tabs hold the fields
- * that differ per language. The shared `ResourceForm` provides the form and buttons.
+ * Page fields, in the tabs of `ContentFormLayout`. Page-wide fields sit in the side column. The shared
+ * `ResourceForm` provides the form and buttons.
  */
 export function PageFields({
     form,
@@ -170,113 +160,62 @@ export function PageFields({
     codeField,
     locales,
     defaultLocale,
+    sideExtra,
 }: Props) {
     const t = useTranslations();
-    const [activeLocale, setActiveLocale] = useState(defaultLocale);
-    const { timeHourCycle, dateFormat, metaAutomatic, metaStrings } =
-        usePage<PageMetaProps>().props;
-
-    const scheduleIssue = scheduleError(
-        form.data.status,
-        form.data.publish_date,
-        form.data.publish_time,
-    );
-    const isScheduled = form.data.status === 'scheduled';
+    const { metaAutomatic, metaStrings } = usePage<PageMetaProps>().props;
 
     return (
-        <>
-            <div className="grid gap-6 md:grid-cols-2">
-                <ParentSelect form={form} parents={parents} />
-                <StatusSelect
-                    value={form.data.status}
-                    onChange={(status) => {
-                        form.setData('status', status);
-                        form.clearErrors('publish_date', 'publish_time');
-                    }}
-                    error={form.errors.status}
-                    helpText={t('pages.status_help')}
-                />
-
-                <DatePickerField
-                    label={t('common.publish_date')}
-                    value={toCalendarDate(form.data.publish_date)}
-                    onChange={(next) => {
-                        form.setData(
-                            'publish_date',
-                            next ? next.toString() : '',
-                        );
-                        form.clearErrors('publish_date');
-                    }}
-                    minValue={isScheduled ? today(SERVER_TIME_ZONE) : undefined}
-                    displayFormat={dateFormat}
-                    error={publishError(
-                        form.errors.publish_date,
-                        scheduleIssue,
-                        'publish_date',
-                        t,
-                    )}
-                />
-
-                <PublishTimeField
-                    value={form.data.publish_time}
-                    onChange={(next) => {
-                        form.setData('publish_time', next);
-                        form.clearErrors('publish_time');
-                    }}
-                    hourCycle={timeHourCycle}
-                    error={publishError(
-                        form.errors.publish_time,
-                        scheduleIssue,
-                        'publish_time',
-                        t,
-                    )}
-                />
-
-                <SelectField
-                    label={layoutField.label}
-                    value={form.data.layout}
-                    onChange={(value) => form.setData('layout', value)}
-                    options={layoutField.options}
-                    allOptionLabel={layoutField.default_label}
-                />
-            </div>
-
-            <div className="flex flex-col gap-4">
-                <LocaleTabs
-                    locales={locales}
-                    activeLocale={activeLocale}
-                    errors={form.errors}
-                    onSelect={setActiveLocale}
-                />
-
-                {locales
-                    .filter((locale) => locale.code === activeLocale)
-                    .map((locale) => (
-                        <div
-                            key={locale.code}
-                            role="tabpanel"
-                            className="flex flex-col gap-6"
-                        >
-                            <LocaleFields
-                                form={form}
-                                code={locale.code}
-                                isDefault={locale.code === defaultLocale}
-                                metaAutomatic={metaAutomatic[locale.code]}
-                                metaStrings={metaStrings}
-                            />
-                        </div>
-                    ))}
-            </div>
-
-            {codeField && (
-                <CodeSectionInput
-                    field={codeField}
-                    value={form.data.code ?? ''}
-                    onChange={(code) => form.setData('code', code)}
-                    error={form.errors.code}
+        <ContentFormLayout
+            locales={locales}
+            defaultLocale={defaultLocale}
+            errors={form.errors}
+            processing={form.processing}
+            renderContent={(code) => (
+                <LocaleFields
+                    form={form}
+                    code={code}
+                    isDefault={code === defaultLocale}
                 />
             )}
-        </>
+            side={
+                <>
+                    <PublishFields
+                        data={form.data}
+                        errors={form.errors}
+                        onChange={(values, staleErrors) => {
+                            form.setData((data) => ({ ...data, ...values }));
+                            form.clearErrors(...staleErrors);
+                        }}
+                        statusHelp={t('pages.status_help')}
+                    />
+
+                    <ParentSelect form={form} parents={parents} />
+
+                    <SelectField
+                        label={layoutField.label}
+                        value={form.data.layout}
+                        onChange={(value) => form.setData('layout', value)}
+                        options={layoutField.options}
+                        allOptionLabel={layoutField.default_label}
+                    />
+
+                    {sideExtra}
+                </>
+            }
+            searchLabel={metaStrings.section_title}
+            renderSearch={(code) => (
+                <SearchFields
+                    form={form}
+                    code={code}
+                    metaAutomatic={metaAutomatic[code]}
+                    metaStrings={metaStrings}
+                />
+            )}
+            codeField={codeField}
+            code={form.data.code}
+            onCodeChange={(code) => form.setData('code', code)}
+        />
     );
 }
 
@@ -284,14 +223,10 @@ function LocaleFields({
     form,
     code,
     isDefault,
-    metaAutomatic,
-    metaStrings,
 }: {
     form: InertiaFormProps<PageFormData>;
     code: string;
     isDefault: boolean;
-    metaAutomatic: SeoMetaAutomatic | undefined;
-    metaStrings: SeoMetaStrings;
 }) {
     const t = useTranslations();
     const translation = form.data.translations[code];
@@ -370,22 +305,48 @@ function LocaleFields({
                 />
                 <ErrorMessage message={errorFor(form.errors, field('body'))} />
             </div>
-
-            <SeoMetaFields
-                value={translation.meta}
-                onChange={(meta) => setField('meta', meta)}
-                automaticText={automaticMetaText({
-                    title: translation.title,
-                    body: translation.body,
-                    bodyFormat: translation.body_format,
-                    titleSuffix: metaAutomatic?.title_suffix,
-                })}
-                automatic={metaAutomatic}
-                strings={metaStrings}
-                errorFor={(name) =>
-                    errorFor(form.errors, `${field('meta')}.${name}`)
-                }
-            />
         </>
+    );
+}
+
+/** The search and social meta of one language. */
+function SearchFields({
+    form,
+    code,
+    metaAutomatic,
+    metaStrings,
+}: {
+    form: InertiaFormProps<PageFormData>;
+    code: string;
+    metaAutomatic: SeoMetaAutomatic | undefined;
+    metaStrings: SeoMetaStrings;
+}) {
+    const translation = form.data.translations[code];
+
+    if (!translation) {
+        return null;
+    }
+
+    return (
+        <SeoMetaFields
+            value={translation.meta}
+            onChange={(meta) =>
+                form.setData('translations', {
+                    ...form.data.translations,
+                    [code]: { ...translation, meta },
+                })
+            }
+            automaticText={automaticMetaText({
+                title: translation.title,
+                body: translation.body,
+                bodyFormat: translation.body_format,
+                titleSuffix: metaAutomatic?.title_suffix,
+            })}
+            automatic={metaAutomatic}
+            strings={metaStrings}
+            errorFor={(name) =>
+                errorFor(form.errors, `translations.${code}.meta.${name}`)
+            }
+        />
     );
 }

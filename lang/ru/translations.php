@@ -173,6 +173,8 @@ return [
         'published' => 'Опубликовано',
         'scheduled' => 'Запланировано',
         'languages' => 'Языки',
+        'content' => 'Контент',
+        'has_errors' => 'Есть ошибки',
         'title' => 'Заголовок',
         'subtitle' => 'Подзаголовок',
         'slug' => 'Слаг',

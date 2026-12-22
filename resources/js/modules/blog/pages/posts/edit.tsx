@@ -53,18 +53,26 @@ function EditForm({ revisions, loadedRevision, ...props }: Props) {
                 />
             )}
 
-            <PostFields form={form} {...props} />
-
-            <PreviewLinks
-                locales={props.locales}
-                translations={props.model.translations}
-                previewUrl={(code) => preview.url([props.model.id, code])}
-            />
-
-            <RevisionList
-                editUrl={editUrl}
-                revisions={revisions}
-                openRevisionId={loadedRevision?.id ?? null}
+            <PostFields
+                form={form}
+                {...props}
+                sideExtra={
+                    <>
+                        {' '}
+                        <PreviewLinks
+                            locales={props.locales}
+                            translations={props.model.translations}
+                            previewUrl={(code) =>
+                                preview.url([props.model.id, code])
+                            }
+                        />
+                        <RevisionList
+                            editUrl={editUrl}
+                            revisions={revisions}
+                            openRevisionId={loadedRevision?.id ?? null}
+                        />
+                    </>
+                }
             />
         </ResourceEditContent>
     );

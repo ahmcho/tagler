@@ -173,6 +173,8 @@ return [
         'published' => 'Dərc edilib',
         'scheduled' => 'Planlaşdırılıb',
         'languages' => 'Dillər',
+        'content' => 'Məzmun',
+        'has_errors' => 'Xətalar var',
         'title' => 'Başlıq',
         'subtitle' => 'Alt başlıq',
         'slug' => 'Slaq',

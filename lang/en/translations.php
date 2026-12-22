@@ -173,6 +173,8 @@ return [
         'published' => 'Published',
         'scheduled' => 'Scheduled',
         'languages' => 'Languages',
+        'content' => 'Content',
+        'has_errors' => 'Has errors',
         'title' => 'Title',
         'subtitle' => 'Subtitle',
         'slug' => 'Slug',

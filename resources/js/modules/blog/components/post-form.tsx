@@ -1,12 +1,7 @@
 import type { InertiaFormProps } from '@inertiajs/react';
-import { usePage } from '@inertiajs/react';
-import { today } from '@internationalized/date';
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { TextArea } from 'react-aria-components';
-import {
-    DatePickerField,
-    toCalendarDate,
-} from '@/components/date-picker-field';
 import { SearchableList } from '@/components/searchable-list';
 import type { SelectOption } from '@/components/searchable-list';
 import { SearchableMultiList } from '@/components/searchable-multi-list';
@@ -27,24 +22,17 @@ import type {
     SeoMetaFormData,
     SeoMetaStrings,
 } from '@/modules/meta/types';
-import { CodeSectionInput } from '@/modules/pages/components/code-section-field';
 import type { CodeSectionField } from '@/modules/pages/components/code-section-field';
 import {
     ErrorMessage,
     errorFor,
-    LocaleTabs,
-    PublishTimeField,
-    StatusSelect,
 } from '@/modules/pages/components/content-form-fields';
 import type {
     ContentLocaleOption,
     ContentStatus,
 } from '@/modules/pages/components/content-form-fields';
-import {
-    publishError,
-    scheduleError,
-    SERVER_TIME_ZONE,
-} from '@/modules/pages/components/page-schedule';
+import { ContentFormLayout } from '@/modules/pages/components/content-form-layout';
+import { PublishFields } from '@/modules/pages/components/publish-fields';
 import { RichTextEditor } from '@/modules/pages/components/rich-text-editor';
 import type { BodyFormatValue } from '@/modules/pages/components/rich-text-editor';
 import {
@@ -152,7 +140,7 @@ export function postFormData(model: PostModel): PostFormData {
 }
 
 /**
- * Post fields. Post-wide fields come first. The locale tabs hold the fields that differ per language. The shared
+ * Post fields, in the tabs of `ContentFormLayout`. Post-wide fields sit in the side column. The shared
  * `ResourceForm` provides the form and buttons.
  */
 export function PostFields({
@@ -164,14 +152,17 @@ export function PostFields({
     metaAutomatic,
     metaStrings,
     codeField,
-}: PostFormProps & { form: InertiaFormProps<PostFormData> }) {
+    sideExtra,
+}: PostFormProps & {
+    form: InertiaFormProps<PostFormData>;
+    /** Shown last in the side column, for example the preview links and the history. */
+    sideExtra?: ReactNode;
+}) {
     const t = useTranslations();
-    const [activeLocale, setActiveLocale] = useState(defaultLocale);
     const [author, setAuthor] = useState(model.author);
     const [series, setSeries] = useState(model.series);
     const [categories, setCategories] = useState(model.categories);
     const [tags, setTags] = useState(model.tags);
-    const { timeHourCycle, dateFormat } = usePage().props;
     const authors = useSearch<SearchItem>({ route: authorsSearch, toOption });
     const seriesOptions = useSearch<SearchItem>({
         route: seriesSearch,
@@ -187,173 +178,152 @@ export function PostFields({
         noOptionsMessage: t('common.no_options'),
     };
 
-    const scheduleIssue = scheduleError(
-        form.data.status,
-        form.data.publish_date,
-        form.data.publish_time,
-    );
-
     return (
-        <>
-            <div className="grid gap-6 md:grid-cols-2">
-                <StatusSelect
-                    value={form.data.status}
-                    onChange={(status) => {
-                        form.setData('status', status);
-                        form.clearErrors('publish_date', 'publish_time');
-                    }}
-                    error={form.errors.status}
-                    helpText={t('posts.status_help')}
+        <ContentFormLayout
+            locales={locales}
+            defaultLocale={defaultLocale}
+            errors={form.errors}
+            processing={form.processing}
+            renderContent={(code) => (
+                <LocaleFields
+                    form={form}
+                    code={code}
+                    isDefault={code === defaultLocale}
+                    excerptMaxLength={excerptMaxLength}
                 />
-
-                <div className="flex flex-col gap-1.5">
-                    <FieldLabel htmlFor="post-author">
-                        {t('posts.author')}
-                    </FieldLabel>
-                    <SearchableList
-                        inputId="post-author"
-                        placeholder={t('common.search_placeholder')}
-                        {...searchMessages}
-                        loadOptions={authors.loadOptions}
-                        value={author}
-                        onChange={(option) => {
-                            setAuthor(option);
-                            form.setData(
-                                'author_id',
-                                option ? Number(option.value) : null,
-                            );
+            )}
+            side={
+                <>
+                    <PublishFields
+                        data={form.data}
+                        errors={form.errors}
+                        onChange={(values, staleErrors) => {
+                            form.setData((data) => ({ ...data, ...values }));
+                            form.clearErrors(...staleErrors);
                         }}
-                        hasError={Boolean(form.errors.author_id)}
+                        statusHelp={t('posts.status_help')}
                     />
-                    <ErrorMessage message={form.errors.author_id} />
-                </div>
 
-                <DatePickerField
-                    label={t('common.publish_date')}
-                    value={toCalendarDate(form.data.publish_date)}
-                    onChange={(next) => {
-                        form.setData(
-                            'publish_date',
-                            next ? next.toString() : '',
-                        );
-                        form.clearErrors('publish_date');
-                    }}
-                    minValue={
-                        form.data.status === 'scheduled'
-                            ? today(SERVER_TIME_ZONE)
-                            : undefined
-                    }
-                    displayFormat={dateFormat}
-                    error={publishError(
-                        form.errors.publish_date,
-                        scheduleIssue,
-                        'publish_date',
-                        t,
-                    )}
-                />
+                    <div className="flex flex-col gap-1.5">
+                        <FieldLabel htmlFor="post-author">
+                            {t('posts.author')}
+                        </FieldLabel>
+                        <SearchableList
+                            inputId="post-author"
+                            placeholder={t('common.search_placeholder')}
+                            {...searchMessages}
+                            loadOptions={authors.loadOptions}
+                            value={author}
+                            onChange={(option) => {
+                                setAuthor(option);
+                                form.setData(
+                                    'author_id',
+                                    option ? Number(option.value) : null,
+                                );
+                            }}
+                            hasError={Boolean(form.errors.author_id)}
+                        />
+                        <ErrorMessage message={form.errors.author_id} />
+                    </div>
 
-                <PublishTimeField
-                    value={form.data.publish_time}
-                    onChange={(next) => {
-                        form.setData('publish_time', next);
-                        form.clearErrors('publish_time');
-                    }}
-                    hourCycle={timeHourCycle}
-                    error={publishError(
-                        form.errors.publish_time,
-                        scheduleIssue,
-                        'publish_time',
-                        t,
-                    )}
-                />
+                    <div className="flex flex-col gap-1.5">
+                        <FieldLabel htmlFor="post-series">
+                            {t('series.title')}
+                        </FieldLabel>
+                        <SearchableList
+                            inputId="post-series"
+                            placeholder={t('posts.no_series')}
+                            {...searchMessages}
+                            loadOptions={seriesOptions.loadOptions}
+                            value={series}
+                            onChange={(option) => {
+                                setSeries(option);
+                                form.setData((data) => ({
+                                    ...data,
+                                    series_id: option
+                                        ? Number(option.value)
+                                        : null,
+                                    series_position: '',
+                                }));
+                            }}
+                            hasError={Boolean(form.errors.series_id)}
+                        />
+                        <ErrorMessage message={form.errors.series_id} />
+                    </div>
 
-                <div className="flex flex-col gap-1.5">
-                    <FieldLabel htmlFor="post-series">
-                        {t('series.title')}
-                    </FieldLabel>
-                    <SearchableList
-                        inputId="post-series"
-                        placeholder={t('posts.no_series')}
-                        {...searchMessages}
-                        loadOptions={seriesOptions.loadOptions}
-                        value={series}
-                        onChange={(option) => {
-                            setSeries(option);
-                            form.setData((data) => ({
-                                ...data,
-                                series_id: option ? Number(option.value) : null,
-                                series_position: '',
-                            }));
-                        }}
-                        hasError={Boolean(form.errors.series_id)}
-                    />
-                    <ErrorMessage message={form.errors.series_id} />
-                </div>
+                    <TextField
+                        value={form.data.series_position}
+                        onChange={(value) =>
+                            form.setData('series_position', value)
+                        }
+                        invalid={Boolean(form.errors.series_position)}
+                        disabled={form.data.series_id === null}
+                        className="flex w-full flex-col gap-1.5"
+                    >
+                        <FieldLabel>{t('posts.part_number')}</FieldLabel>
+                        <Input className="w-full" inputMode="numeric" />
+                        <FieldDescription>
+                            {t('posts.part_number_help')}
+                        </FieldDescription>
+                        <FieldError>{form.errors.series_position}</FieldError>
+                    </TextField>
 
-                <TextField
-                    value={form.data.series_position}
-                    onChange={(value) => form.setData('series_position', value)}
-                    invalid={Boolean(form.errors.series_position)}
-                    disabled={form.data.series_id === null}
-                    className="flex w-full flex-col gap-1.5"
-                >
-                    <FieldLabel>{t('posts.part_number')}</FieldLabel>
-                    <Input className="w-full" inputMode="numeric" />
-                    <FieldDescription>
-                        {t('posts.part_number_help')}
-                    </FieldDescription>
-                    <FieldError>{form.errors.series_position}</FieldError>
-                </TextField>
+                    <div className="flex flex-col gap-1.5">
+                        <FieldLabel htmlFor="post-categories">
+                            {t('categories.title')}
+                        </FieldLabel>
+                        <SearchableMultiList
+                            inputId="post-categories"
+                            placeholder={t('common.search_placeholder')}
+                            {...searchMessages}
+                            loadOptions={categoryOptions.loadOptions}
+                            value={categories}
+                            onChange={(options) => {
+                                setCategories(options);
+                                form.setData(
+                                    'category_ids',
+                                    options.map((option) =>
+                                        Number(option.value),
+                                    ),
+                                );
+                            }}
+                            hasError={Boolean(
+                                listError(form.errors, 'category_ids'),
+                            )}
+                        />
+                        <ErrorMessage
+                            message={listError(form.errors, 'category_ids')}
+                        />
+                    </div>
 
-                <div className="flex flex-col gap-1.5">
-                    <FieldLabel htmlFor="post-categories">
-                        {t('categories.title')}
-                    </FieldLabel>
-                    <SearchableMultiList
-                        inputId="post-categories"
-                        placeholder={t('common.search_placeholder')}
-                        {...searchMessages}
-                        loadOptions={categoryOptions.loadOptions}
-                        value={categories}
-                        onChange={(options) => {
-                            setCategories(options);
-                            form.setData(
-                                'category_ids',
-                                options.map((option) => Number(option.value)),
-                            );
-                        }}
-                        hasError={Boolean(
-                            listError(form.errors, 'category_ids'),
-                        )}
-                    />
-                    <ErrorMessage
-                        message={listError(form.errors, 'category_ids')}
-                    />
-                </div>
+                    <div className="flex flex-col gap-1.5">
+                        <FieldLabel htmlFor="post-tags">
+                            {t('tags.title')}
+                        </FieldLabel>
+                        <SearchableMultiList
+                            inputId="post-tags"
+                            placeholder={t('common.search_placeholder')}
+                            {...searchMessages}
+                            loadOptions={tagOptions.loadOptions}
+                            value={tags}
+                            onChange={(options) => {
+                                setTags(options);
+                                form.setData(
+                                    'tag_ids',
+                                    options.map((option) =>
+                                        Number(option.value),
+                                    ),
+                                );
+                            }}
+                            hasError={Boolean(
+                                listError(form.errors, 'tag_ids'),
+                            )}
+                        />
+                        <ErrorMessage
+                            message={listError(form.errors, 'tag_ids')}
+                        />
+                    </div>
 
-                <div className="flex flex-col gap-1.5">
-                    <FieldLabel htmlFor="post-tags">
-                        {t('tags.title')}
-                    </FieldLabel>
-                    <SearchableMultiList
-                        inputId="post-tags"
-                        placeholder={t('common.search_placeholder')}
-                        {...searchMessages}
-                        loadOptions={tagOptions.loadOptions}
-                        value={tags}
-                        onChange={(options) => {
-                            setTags(options);
-                            form.setData(
-                                'tag_ids',
-                                options.map((option) => Number(option.value)),
-                            );
-                        }}
-                        hasError={Boolean(listError(form.errors, 'tag_ids'))}
-                    />
-                    <ErrorMessage message={listError(form.errors, 'tag_ids')} />
-                </div>
-
-                <div className="md:col-span-2">
                     <MediaPickerField
                         label={t('posts.cover')}
                         value={form.data.cover}
@@ -362,46 +332,23 @@ export function PostFields({
                         description={t('posts.cover_help')}
                         error={form.errors.cover}
                     />
-                </div>
-            </div>
 
-            <div className="flex flex-col gap-4">
-                <LocaleTabs
-                    locales={locales}
-                    activeLocale={activeLocale}
-                    errors={form.errors}
-                    onSelect={setActiveLocale}
-                />
-
-                {locales
-                    .filter((locale) => locale.code === activeLocale)
-                    .map((locale) => (
-                        <div
-                            key={locale.code}
-                            role="tabpanel"
-                            className="flex flex-col gap-6"
-                        >
-                            <LocaleFields
-                                form={form}
-                                code={locale.code}
-                                isDefault={locale.code === defaultLocale}
-                                excerptMaxLength={excerptMaxLength}
-                                metaAutomatic={metaAutomatic[locale.code]}
-                                metaStrings={metaStrings}
-                            />
-                        </div>
-                    ))}
-            </div>
-
-            {codeField && (
-                <CodeSectionInput
-                    field={codeField}
-                    value={form.data.code ?? ''}
-                    onChange={(code) => form.setData('code', code)}
-                    error={form.errors.code}
+                    {sideExtra}
+                </>
+            }
+            searchLabel={metaStrings.section_title}
+            renderSearch={(code) => (
+                <SearchFields
+                    form={form}
+                    code={code}
+                    metaAutomatic={metaAutomatic[code]}
+                    metaStrings={metaStrings}
                 />
             )}
-        </>
+            codeField={codeField}
+            code={form.data.code}
+            onCodeChange={(code) => form.setData('code', code)}
+        />
     );
 }
 
@@ -410,15 +357,11 @@ function LocaleFields({
     code,
     isDefault,
     excerptMaxLength,
-    metaAutomatic,
-    metaStrings,
 }: {
     form: InertiaFormProps<PostFormData>;
     code: string;
     isDefault: boolean;
     excerptMaxLength: number;
-    metaAutomatic: SeoMetaAutomatic | undefined;
-    metaStrings: SeoMetaStrings;
 }) {
     const t = useTranslations();
     const translation = form.data.translations[code];
@@ -494,27 +437,53 @@ function LocaleFields({
                 />
                 <ErrorMessage message={errorFor(form.errors, field('body'))} />
             </div>
-
-            <SeoMetaFields
-                value={translation.meta}
-                onChange={(meta) => setFields({ meta })}
-                automaticText={automaticMetaText({
-                    title: translation.title,
-                    // The server reads an excerpt as escaped text, then as HTML, so the form does the same.
-                    body: translation.excerpt.trim()
-                        ? escapeHtml(translation.excerpt)
-                        : translation.body,
-                    bodyFormat: translation.excerpt.trim()
-                        ? 'html'
-                        : translation.body_format,
-                    titleSuffix: metaAutomatic?.title_suffix,
-                })}
-                automatic={metaAutomatic}
-                strings={metaStrings}
-                errorFor={(name) =>
-                    errorFor(form.errors, `${field('meta')}.${name}`)
-                }
-            />
         </>
+    );
+}
+
+/** The search and social meta of one language. */
+function SearchFields({
+    form,
+    code,
+    metaAutomatic,
+    metaStrings,
+}: {
+    form: InertiaFormProps<PostFormData>;
+    code: string;
+    metaAutomatic: SeoMetaAutomatic | undefined;
+    metaStrings: SeoMetaStrings;
+}) {
+    const translation = form.data.translations[code];
+
+    if (!translation) {
+        return null;
+    }
+
+    return (
+        <SeoMetaFields
+            value={translation.meta}
+            onChange={(meta) =>
+                form.setData('translations', {
+                    ...form.data.translations,
+                    [code]: { ...translation, meta },
+                })
+            }
+            automaticText={automaticMetaText({
+                title: translation.title,
+                // The server reads an excerpt as escaped text, then as HTML, so the form does the same.
+                body: translation.excerpt.trim()
+                    ? escapeHtml(translation.excerpt)
+                    : translation.body,
+                bodyFormat: translation.excerpt.trim()
+                    ? 'html'
+                    : translation.body_format,
+                titleSuffix: metaAutomatic?.title_suffix,
+            })}
+            automatic={metaAutomatic}
+            strings={metaStrings}
+            errorFor={(name) =>
+                errorFor(form.errors, `translations.${code}.meta.${name}`)
+            }
+        />
     );
 }

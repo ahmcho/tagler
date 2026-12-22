@@ -88,18 +88,21 @@ function EditForm({
                 codeField={codeField}
                 locales={locales}
                 defaultLocale={defaultLocale}
-            />
-
-            <PreviewLinks
-                locales={locales}
-                translations={model.translations}
-                previewUrl={(code) => preview.url([model.id, code])}
-            />
-
-            <RevisionList
-                editUrl={edit.url(model.id)}
-                revisions={revisions}
-                openRevisionId={loadedRevision?.id ?? null}
+                sideExtra={
+                    <>
+                        {' '}
+                        <PreviewLinks
+                            locales={locales}
+                            translations={model.translations}
+                            previewUrl={(code) => preview.url([model.id, code])}
+                        />
+                        <RevisionList
+                            editUrl={edit.url(model.id)}
+                            revisions={revisions}
+                            openRevisionId={loadedRevision?.id ?? null}
+                        />
+                    </>
+                }
             />
         </ResourceEditContent>
     );
