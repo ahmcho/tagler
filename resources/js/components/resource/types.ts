@@ -45,6 +45,8 @@ export type ResourceBulkAction = {
     label: string;
     icon?: ReactNode;
     permission?: string;
+    tone?: 'default' | 'primary' | 'success' | 'warning' | 'danger';
+    /** Without `confirm`, `onFinish` clears the selection. An action with its own dialog calls it on success. */
     onAction: (ids: DataTableRowId[], options: ResourceActionOptions) => void;
     confirm?: ResourceConfirm<DataTableRowId[]>;
 };

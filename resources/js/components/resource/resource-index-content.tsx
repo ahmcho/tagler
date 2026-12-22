@@ -9,6 +9,7 @@ import type {
     DataTableSearch,
 } from '@/components/data-table';
 import { DataTable } from '@/components/data-table';
+import { isPermitted } from '@/components/data-table-menu';
 import { Card, CardContent } from '@/components/tailgrids/core/card';
 import { useCan } from '@/hooks/use-can';
 import { useTranslations } from '@/hooks/use-translations';
@@ -128,6 +129,7 @@ function toDataTableBulkActions(
         label: action.label,
         icon: action.icon,
         permission: action.permission,
+        tone: action.tone,
         onAction: (selectedRowIds) =>
             requestBulkAction([...selectedRowIds], action),
     }));
@@ -166,6 +168,11 @@ export function ResourceIndexContent<Row>({
         defaultSortDirection,
     });
 
+    // A user who may run no bulk action gets no checkboxes.
+    const hasBulkActions = bulkActions?.some((action) =>
+        isPermitted(action, can),
+    );
+
     const requestRowAction = (row: Row, action: ResourceRowAction<Row>) => {
         if (!action.confirm) {
             action.onAction(row, { onFinish: noop });
@@ -185,7 +192,7 @@ export function ResourceIndexContent<Row>({
         action: ResourceBulkAction,
     ) => {
         if (!action.confirm) {
-            action.onAction(ids, { onFinish: noop });
+            action.onAction(ids, { onFinish: index.clearSelection });
 
             return;
         }
@@ -230,7 +237,7 @@ export function ResourceIndexContent<Row>({
                         filter={toDataTableFilter(filters, index)}
                         bulkActions={dataTableBulkActions}
                         selection={
-                            bulkActions
+                            hasBulkActions
                                 ? {
                                       selectedIds: index.selectedIds,
                                       onChange: index.setSelectedIds,
