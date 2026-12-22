@@ -75,15 +75,10 @@ export function SeoMetaFields({
     };
 
     return (
-        <section className="flex flex-col gap-6 rounded-xl border border-base-200 p-4 md:p-6">
-            <div className="flex flex-col gap-1">
-                <h3 className="text-base font-semibold text-title-50">
-                    {strings.section_title}
-                </h3>
-                <p className="text-sm text-text-50">
-                    {strings.section_description}
-                </p>
-            </div>
+        <section className="flex flex-col gap-6">
+            <p className="text-sm text-text-50">
+                {strings.section_description}
+            </p>
 
             <SearchPreview
                 title={title}
