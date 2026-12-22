@@ -217,6 +217,16 @@
     --color-tooltip-text: #374151;
     --color-tooltip-border: #e5e7eb;
 
+    /* ======== Chart Color =========*/
+    --color-chart-grid: #e5e7eb;
+    --color-chart-tick: #6b7280;
+    --color-chart-1: #3758f9;
+    --color-chart-2: #eb6834;
+    --color-chart-3: #1baf7a;
+    --color-chart-status-draft: #91aeff;
+    --color-chart-status-scheduled: #3758f9;
+    --color-chart-status-published: #1c20b1;
+
     /* Shadows */
     --shadow-xs: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
     --shadow-sm: 0px 1px 3px 0px rgba(16, 24, 40, 0.1);
@@ -379,6 +389,14 @@
     --color-dropdown-hover-background: #374151;
     --color-tooltip-text: #ffffff;
     --color-tooltip-border: #374151;
+    --color-chart-grid: #1f2937;
+    --color-chart-tick: #9ca3af;
+    --color-chart-1: #5e84fc;
+    --color-chart-2: #d95926;
+    --color-chart-3: #199e70;
+    --color-chart-status-draft: #2237ee;
+    --color-chart-status-scheduled: #5e84fc;
+    --color-chart-status-published: #becdff;
 }
 
 @layer base {
