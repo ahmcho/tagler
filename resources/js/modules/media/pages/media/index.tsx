@@ -25,7 +25,6 @@ import {
     MediaFileTableSkeleton,
 } from '@/modules/media/components/media-file-table';
 import { MediaFolderGrid } from '@/modules/media/components/media-folder-grid';
-import { MediaStorageDonut } from '@/modules/media/components/media-storage-donut';
 import { MediaUploadAction } from '@/modules/media/components/media-toolbar';
 import { useMediaLibrary } from '@/modules/media/hooks/use-media-library';
 import { childFolders } from '@/modules/media/lib/format';
@@ -90,33 +89,25 @@ export default function MediaIndex({ upload }: Props) {
                     </Alert>
                 )}
 
-                <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-                    <Card className="gap-0 rounded-2xl border border-base-200 bg-card-background-50 xl:col-span-2">
-                        <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-base-100/60 p-6">
-                            <CardTitle className="text-lg md:text-lg">
-                                {t('media.all_folders')}
-                            </CardTitle>
-                            <ViewAllLink />
-                        </CardHeader>
-                        <CardContent className="p-6">
-                            <MediaFolderGrid
-                                folders={rootFolders}
-                                loading={summaryLoading}
-                                onOpen={(folder) =>
-                                    router.visit(
-                                        libraryPageUrl({ folder: folder.id }),
-                                    )
-                                }
-                            />
-                        </CardContent>
-                    </Card>
-
-                    <MediaStorageDonut
-                        usage={usage}
-                        loading={summaryLoading}
-                        onRefresh={() => library.refresh()}
-                    />
-                </div>
+                <Card className="gap-0 rounded-2xl border border-base-200 bg-card-background-50">
+                    <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-base-100/60 p-6">
+                        <CardTitle className="text-lg md:text-lg">
+                            {t('media.all_folders')}
+                        </CardTitle>
+                        <ViewAllLink />
+                    </CardHeader>
+                    <CardContent className="p-6">
+                        <MediaFolderGrid
+                            folders={rootFolders}
+                            loading={summaryLoading}
+                            onOpen={(folder) =>
+                                router.visit(
+                                    libraryPageUrl({ folder: folder.id }),
+                                )
+                            }
+                        />
+                    </CardContent>
+                </Card>
 
                 <Card className="gap-0 rounded-2xl border border-base-200 bg-card-background-50">
                     <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-base-100/60 p-6">
