@@ -27,6 +27,8 @@ return [
         'deleted' => 'Page deleted.',
         'published' => 'Page published.',
         'unpublished' => 'Page unpublished.',
+        'batch_updated' => 'Pages updated: :count.',
+        'batch_deleted' => 'Pages deleted: :count.',
         'homepage_assigned' => 'Homepage updated.',
         'cache_cleared' => 'Page cache cleared.',
     ],

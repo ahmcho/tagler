@@ -1,11 +1,15 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Tagler\Modules\Pages\Controllers\Admin\PageBatchController;
 use Tagler\Modules\Pages\Controllers\Admin\PageController;
 use Tagler\Modules\Pages\Controllers\Admin\PublicPageCacheController;
 use Tagler\Modules\Pages\Enums\LocaleEnum;
 
 Route::prefix('admin')->middleware(['auth', 'verified'])->group(function (): void {
+    Route::post('pages/batch/status', [PageBatchController::class, 'status'])->name('pages.batch.status');
+    Route::post('pages/batch/delete', [PageBatchController::class, 'delete'])->name('pages.batch.delete');
+
     Route::resource('pages', PageController::class)
         ->names('pages')
         ->parameters(['pages' => 'page'])

@@ -10,6 +10,12 @@ use Tagler\Modules\Pages\Support\PagePath;
 
 interface PageRepositoryContract extends EloquentRepositoryContract
 {
+    /**
+     * @param  array<int, int>  $ids
+     * @return Collection<int, Page>
+     */
+    public function findByIds(array $ids): Collection;
+
     public function findOptional(int $id): ?Page;
 
     public function findHomepage(): ?Page;
@@ -42,6 +48,13 @@ interface PageRepositoryContract extends EloquentRepositoryContract
      * @return Collection<int, Page>
      */
     public function childrenOf(Page $page): Collection;
+
+    /**
+     * Whether any of these pages has a child that is not one of them.
+     *
+     * @param  array<int, int>  $ids
+     */
+    public function haveChildrenOutside(array $ids): bool;
 
     /**
      * The live children of a page that have a translation in this locale, with their translations loaded.

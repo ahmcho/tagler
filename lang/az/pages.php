@@ -27,6 +27,8 @@ return [
         'deleted' => 'Səhifə silindi.',
         'published' => 'Səhifə dərc edildi.',
         'unpublished' => 'Səhifənin dərci ləğv edildi.',
+        'batch_updated' => 'Yenilənən səhifələr: :count.',
+        'batch_deleted' => 'Silinən səhifələr: :count.',
         'homepage_assigned' => 'Ana səhifə yeniləndi.',
         'cache_cleared' => 'Səhifə keşi təmizləndi.',
     ],

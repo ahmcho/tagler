@@ -5,6 +5,7 @@ namespace Tagler\Modules\Pages\Repositories;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 use Tagler\Crud\Repositories\EloquentRepository;
 use Tagler\Modules\Pages\Enums\LocaleEnum;
 use Tagler\Modules\Pages\Enums\PageStatusEnum;
@@ -18,6 +19,28 @@ class PageRepository extends EloquentRepository implements PageRepositoryContrac
     public function __construct(Page $model)
     {
         parent::__construct($model);
+    }
+
+    /**
+     * Translations and meta have no foreign key to the page, and a mass delete runs no model events, so their rows
+     * are deleted here. Revisions go by foreign key.
+     */
+    public function deleteByIds(array $ids): int
+    {
+        return DB::transaction(function () use ($ids): int {
+            $morphType = $this->model->getMorphClass();
+
+            $this->model->translations()->getRelated()->newQuery()
+                ->where('translatable_type', $morphType)
+                ->whereIn('translatable_id', $ids)
+                ->delete();
+            $this->model->seoMeta()->getRelated()->newQuery()
+                ->where('metable_type', $morphType)
+                ->whereIn('metable_id', $ids)
+                ->delete();
+
+            return parent::deleteByIds($ids);
+        });
     }
 
     public function findOptional(int $id): ?Page
@@ -79,6 +102,11 @@ class PageRepository extends EloquentRepository implements PageRepositoryContrac
     public function childrenOf(Page $page): Collection
     {
         return $this->model->newQuery()->where('parent_id', $page->id)->get();
+    }
+
+    public function haveChildrenOutside(array $ids): bool
+    {
+        return $this->model->newQuery()->whereIn('parent_id', $ids)->whereKeyNot($ids)->exists();
     }
 
     /**

@@ -36,6 +36,22 @@ class PagePolicy
         return $this->check(allowed: $user->can('pages.publish'));
     }
 
+    /**
+     * Deleting a batch of pages, where there is no single page to check.
+     */
+    public function deleteAny(User $user): Response
+    {
+        return $this->check(allowed: $user->can('pages.destroy'));
+    }
+
+    /**
+     * Changing the status of a batch of pages, where there is no single page to check.
+     */
+    public function publishAny(User $user): Response
+    {
+        return $this->check(allowed: $user->can('pages.publish'));
+    }
+
     public function setHomepage(User $user, Page $page): Response
     {
         return $this->check(allowed: $user->can('pages.homepage'));

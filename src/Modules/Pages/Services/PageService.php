@@ -19,6 +19,7 @@ use Tagler\Modules\Pages\Repositories\Contracts\PageRepositoryContract;
 use Tagler\Modules\Pages\Repositories\Contracts\PageRevisionRepositoryContract;
 use Tagler\Modules\Pages\Services\Contracts\PageServiceContract;
 use Tagler\Modules\Pages\Support\PagePath;
+use Tagler\Modules\Pages\Support\PublicPageCache;
 use Tagler\Modules\Settings\Support\LocalDateFormatter;
 
 /**
@@ -35,6 +36,7 @@ class PageService extends BaseCrudService implements PageServiceContract
         private readonly PageRepositoryContract $pageRepository,
         private readonly PageRevisionRepositoryContract $revisionRepository,
         private readonly SeoMetaRepositoryContract $seoMetaRepository,
+        private readonly PublicPageCache $cache,
     ) {
         parent::__construct($pageRepository);
     }
@@ -120,14 +122,10 @@ class PageService extends BaseCrudService implements PageServiceContract
 
     public function publish(Page $page): Page
     {
-        $page->status = PageStatusEnum::Published;
-
-        if ($page->publish_date === null) {
-            $now = LocalDateFormatter::now();
-            $page->publish_date = $now->copy()->startOfDay();
-            $page->publish_time = $now->format('H:i');
-        }
-
+        $page->fill([
+            'status' => PageStatusEnum::Published,
+            ...($page->publish_date === null ? $this->currentPublishMoment() : []),
+        ]);
         $page->save();
 
         return $page;
@@ -168,6 +166,61 @@ class PageService extends BaseCrudService implements PageServiceContract
         return $page;
     }
 
+    /**
+     * Mass queries run no model events, so the activity log and the cache clear are done here.
+     */
+    public function updateStatusMany(array $ids, PageStatusEnum $status, ?string $publishDate = null, ?string $publishTime = null): int
+    {
+        $pages = $this->pageRepository->findByIds($ids);
+
+        DB::transaction(function () use ($pages, $status, $publishDate, $publishTime): void {
+            // Pages with and without a date can get different values, so there are at most two updates.
+            foreach ($pages->partition(fn (Page $page): bool => $page->publish_date === null) as $group) {
+                if ($group->isEmpty()) {
+                    continue;
+                }
+
+                $attributes = ['status' => $status, ...match (true) {
+                    $status === PageStatusEnum::Scheduled => ['publish_date' => $publishDate, 'publish_time' => $publishTime],
+                    $status === PageStatusEnum::Published && $group->first()->publish_date === null => $this->currentPublishMoment(),
+                    default => [],
+                }];
+
+                $this->pageRepository->updateByIds($group->modelKeys(), $attributes);
+                $group->each(fn (Page $page): Page => $page->fill($attributes));
+            }
+        });
+
+        $pages->each(fn (Page $page) => $page->logMassUpdate());
+        $this->cache->flushAll();
+
+        return $pages->count();
+    }
+
+    /**
+     * The database sets the parent of a remaining child to null, which leaves it with a wrong path. The check for
+     * children outside the batch prevents that.
+     */
+    public function deleteMany(array $ids): int
+    {
+        $pages = $this->pageRepository->findByIds($ids);
+
+        $deleted = DB::transaction(function () use ($pages): int {
+            if ($this->pageRepository->haveChildrenOutside($pages->modelKeys())) {
+                throw ValidationException::withMessages([
+                    'delete' => __('pages.errors.has_children'),
+                ]);
+            }
+
+            return $this->pageRepository->deleteByIds($pages->modelKeys());
+        });
+
+        $pages->each(fn (Page $page) => $page->logMassDelete());
+        $this->cache->flushAll();
+
+        return $deleted;
+    }
+
     public function resolvePath(string $locale, ?int $parentId, string $slug): ?PagePath
     {
         try {
@@ -187,6 +240,18 @@ class PageService extends BaseCrudService implements PageServiceContract
     public function pathIsTaken(string $locale, PagePath $path, ?int $ignorePageId = null): bool
     {
         return $this->pageRepository->pathIsTaken($locale, $path->value, $ignorePageId);
+    }
+
+    /**
+     * The publish date and time of a page that goes live now.
+     *
+     * @return array{publish_date: string, publish_time: string}
+     */
+    private function currentPublishMoment(): array
+    {
+        $now = LocalDateFormatter::now();
+
+        return ['publish_date' => $now->toDateString(), 'publish_time' => $now->format('H:i')];
     }
 
     /**

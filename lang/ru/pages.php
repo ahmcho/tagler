@@ -27,6 +27,8 @@ return [
         'deleted' => 'Страница удалена.',
         'published' => 'Страница опубликована.',
         'unpublished' => 'Публикация страницы отменена.',
+        'batch_updated' => 'Обновлено страниц: :count.',
+        'batch_deleted' => 'Удалено страниц: :count.',
         'homepage_assigned' => 'Главная страница обновлена.',
         'cache_cleared' => 'Кэш страниц очищен.',
     ],

@@ -6,6 +6,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Tagler\Crud\Services\Contracts\BaseCrudServiceContract;
+use Tagler\Modules\Pages\Enums\PageStatusEnum;
 use Tagler\Modules\Pages\Models\Page;
 use Tagler\Modules\Pages\Models\PageRevision;
 use Tagler\Modules\Pages\Support\PagePath;
@@ -47,6 +48,23 @@ interface PageServiceContract extends BaseCrudServiceContract
     public function publishDueScheduled(CarbonInterface $now): int;
 
     public function unpublish(Page $page): Page;
+
+    /**
+     * Sets one status on many pages. Scheduled gives every page the same publish date and time. Published gives the
+     * current date and time to the pages without a date. Ids with no page are ignored. Returns how many pages were
+     * found.
+     *
+     * @param  array<int, int>  $ids
+     */
+    public function updateStatusMany(array $ids, PageStatusEnum $status, ?string $publishDate = null, ?string $publishTime = null): int;
+
+    /**
+     * Deletes many pages with everything they own. A page with a child outside the batch refuses the whole batch.
+     * Ids with no page are ignored. Returns how many pages were deleted.
+     *
+     * @param  array<int, int>  $ids
+     */
+    public function deleteMany(array $ids): int;
 
     /**
      * The path a page with this parent and slug gets in this locale, or null when the slug is invalid or too deep.
