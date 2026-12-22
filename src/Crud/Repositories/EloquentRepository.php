@@ -3,6 +3,7 @@
 namespace Tagler\Crud\Repositories;
 
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -131,6 +132,11 @@ abstract class EloquentRepository implements EloquentRepositoryContract
         return $model->append($appends);
     }
 
+    public function findByIds(array $ids): Collection
+    {
+        return $this->model->newQuery()->whereKey($ids)->get();
+    }
+
     public function findTrashedById(int $modelId): Model
     {
         return $this->model->withTrashed()->findOrFail($modelId);
@@ -167,6 +173,11 @@ abstract class EloquentRepository implements EloquentRepositoryContract
         return $model;
     }
 
+    public function updateByIds(array $ids, array $payload): int
+    {
+        return $this->model->newQuery()->whereKey($ids)->update($payload);
+    }
+
     public function updateOrCreate(array $attributes, array $payload = []): Builder|Model
     {
         return $this->model->newModelQuery()->updateOrCreate($attributes, $payload);
@@ -176,17 +187,14 @@ abstract class EloquentRepository implements EloquentRepositoryContract
     {
         $model = is_int($modelOrModelId) ? $this->findById($modelOrModelId) : $modelOrModelId;
 
-        try {
-            DB::transaction(fn () => $model->delete());
-        } catch (QueryException $exception) {
-            if (! $this->isForeignKeyViolation($exception)) {
-                throw $exception;
-            }
-
-            throw new ModelHasRelationsException(previous: $exception);
-        }
+        $this->guardRelations(fn () => $model->delete());
 
         return true;
+    }
+
+    public function deleteByIds(array $ids): int
+    {
+        return $this->guardRelations(fn (): int => $this->model->newQuery()->whereKey($ids)->delete());
     }
 
     public function restoreById(int $modelId): bool
@@ -305,6 +313,27 @@ abstract class EloquentRepository implements EloquentRepositoryContract
         [$attr, $direction] = $this->splitSortingDirective($sorting);
 
         $query->orderBy($this->model->getTable().".{$attr}", $direction);
+    }
+
+    /**
+     * Runs a delete in a transaction and reports a foreign-key violation as "has relations".
+     *
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $delete
+     * @return TResult
+     */
+    private function guardRelations(Closure $delete): mixed
+    {
+        try {
+            return DB::transaction($delete);
+        } catch (QueryException $exception) {
+            if (! $this->isForeignKeyViolation($exception)) {
+                throw $exception;
+            }
+
+            throw new ModelHasRelationsException(previous: $exception);
+        }
     }
 
     /**

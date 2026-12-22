@@ -52,6 +52,13 @@ interface EloquentRepositoryContract
         array $appends = []
     ): Model;
 
+    /**
+     * The rows with the given ids, in one query. Ids with no row are ignored.
+     *
+     * @param  array<int, int>  $ids
+     */
+    public function findByIds(array $ids): Collection;
+
     public function findTrashedById(int $modelId): Model;
 
     public function findOnlyTrashedById(int $modelId): Model;
@@ -68,7 +75,24 @@ interface EloquentRepositoryContract
 
     public function update(int|Model $modelOrModelId, array $payload): Model;
 
+    /**
+     * Updates the rows in one query and returns how many changed. No model events run, so the caller does the work
+     * of the observers and the activity log.
+     *
+     * @param  array<int, int>  $ids
+     * @param  array<string, mixed>  $payload
+     */
+    public function updateByIds(array $ids, array $payload): int;
+
     public function deleteById(int|Model $modelOrModelId): bool;
+
+    /**
+     * Deletes the rows in one query and returns how many are gone. No model events run, so the caller does the work
+     * of the observers and the activity log. A soft-deleting model is trashed.
+     *
+     * @param  array<int, int>  $ids
+     */
+    public function deleteByIds(array $ids): int;
 
     public function restoreById(int $modelId): bool;
 
