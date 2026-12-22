@@ -1,3 +1,4 @@
+import { usePage } from '@inertiajs/react';
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts';
 import {
     ChartContainer,
@@ -18,6 +19,7 @@ export function TimelineChart({
     timeline,
     className,
 }: Pick<DashboardProps, 'counts' | 'timeline'> & { className?: string }) {
+    const { dateFormat } = usePage().props;
     const t = useTranslations();
     const series = CONTENT.filter(({ key }) => counts[key] !== undefined);
     const isEmpty = timeline.every((point) =>
@@ -40,7 +42,9 @@ export function TimelineChart({
                     <CartesianGrid vertical={false} />
                     <XAxis
                         dataKey="date"
-                        tickFormatter={formatBucket}
+                        tickFormatter={(date: string) =>
+                            formatBucket(date, dateFormat)
+                        }
                         tickLine={false}
                         axisLine={false}
                         tickMargin={8}
@@ -56,7 +60,7 @@ export function TimelineChart({
                         content={
                             <ChartTooltipContent
                                 labelFormatter={(label) =>
-                                    formatBucket(String(label))
+                                    formatBucket(String(label), dateFormat)
                                 }
                             />
                         }

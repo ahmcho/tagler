@@ -1,3 +1,4 @@
+import { usePage } from '@inertiajs/react';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import {
     ChartContainer,
@@ -13,6 +14,7 @@ type Props = { activity: ActivityPoint[]; className?: string };
 
 /** Activity log entries for each day or month. */
 export function ActivityChart({ activity, className }: Props) {
+    const { dateFormat } = usePage().props;
     const t = useTranslations();
 
     return (
@@ -34,7 +36,9 @@ export function ActivityChart({ activity, className }: Props) {
                     <CartesianGrid vertical={false} />
                     <XAxis
                         dataKey="date"
-                        tickFormatter={formatBucket}
+                        tickFormatter={(date: string) =>
+                            formatBucket(date, dateFormat)
+                        }
                         tickLine={false}
                         axisLine={false}
                         tickMargin={8}
@@ -51,7 +55,7 @@ export function ActivityChart({ activity, className }: Props) {
                         content={
                             <ChartTooltipContent
                                 labelFormatter={(label) =>
-                                    formatBucket(String(label))
+                                    formatBucket(String(label), dateFormat)
                                 }
                             />
                         }
