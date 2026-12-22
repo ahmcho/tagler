@@ -3,7 +3,6 @@
 namespace Tagler\Modules\Blog\Requests;
 
 use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Tagler\Crud\Requests\AppFormRequest;
 use Tagler\Modules\Blog\Enums\PostStatusEnum;
@@ -12,15 +11,15 @@ use Tagler\Modules\Blog\Services\Contracts\PostServiceContract;
 use Tagler\Modules\Meta\Concerns\HasSeoMetaRules;
 use Tagler\Modules\Meta\Rules\SocialImageRule;
 use Tagler\Modules\Pages\Concerns\FiltersQuery;
+use Tagler\Modules\Pages\Concerns\HasPublishSchedule;
 use Tagler\Modules\Pages\Enums\BodyFormatEnum;
 use Tagler\Modules\Pages\Enums\LocaleEnum;
 use Tagler\Modules\Pages\Rules\PageCodeRule;
 use Tagler\Modules\Pages\Support\PageCode\PageCodeRunner;
-use Tagler\Modules\Settings\Support\LocalDateFormatter;
 
 class PostRequest extends AppFormRequest
 {
-    use FiltersQuery, HasSeoMetaRules;
+    use FiltersQuery, HasPublishSchedule, HasSeoMetaRules;
 
     protected ?string $sortBy = 'updated_at';
 
@@ -127,7 +126,10 @@ class PostRequest extends AppFormRequest
 
                 $this->checkUnsupportedLocales($validator);
                 $this->checkEachLocale($validator);
-                $this->checkScheduledInFuture($validator);
+
+                if ($this->isScheduled()) {
+                    $this->checkPublishInFuture($validator, __('blog.errors.publish_in_past'));
+                }
 
                 foreach (LocaleEnum::codes() as $locale) {
                     $this->checkSeoMeta($validator, "translations.{$locale}.meta");
@@ -179,22 +181,6 @@ class PostRequest extends AppFormRequest
         }
 
         return $rules;
-    }
-
-    /**
-     * A scheduled post needs its publish date and time combined into a moment after now, in the settings timezone.
-     */
-    private function checkScheduledInFuture(Validator $validator): void
-    {
-        if (! $this->isScheduled() || $validator->errors()->hasAny(['publish_date', 'publish_time'])) {
-            return;
-        }
-
-        $publishAt = Carbon::createFromFormat('!Y-m-d H:i', $this->input('publish_date').' '.$this->input('publish_time'), LocalDateFormatter::timezone());
-
-        if ($publishAt === null || $publishAt->lessThanOrEqualTo(LocalDateFormatter::now())) {
-            $validator->errors()->add('publish_time', __('blog.errors.publish_in_past'));
-        }
     }
 
     private function checkUnsupportedLocales(Validator $validator): void

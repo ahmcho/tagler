@@ -8,6 +8,7 @@ use Illuminate\Validation\Rule;
 use Tagler\Crud\Requests\AppFormRequest;
 use Tagler\Modules\Meta\Concerns\HasSeoMetaRules;
 use Tagler\Modules\Pages\Concerns\FiltersQuery;
+use Tagler\Modules\Pages\Concerns\HasPublishSchedule;
 use Tagler\Modules\Pages\Enums\BodyFormatEnum;
 use Tagler\Modules\Pages\Enums\LocaleEnum;
 use Tagler\Modules\Pages\Enums\PageStatusEnum;
@@ -15,11 +16,10 @@ use Tagler\Modules\Pages\Models\Page;
 use Tagler\Modules\Pages\Rules\PageCodeRule;
 use Tagler\Modules\Pages\Services\Contracts\PageServiceContract;
 use Tagler\Modules\Pages\Support\PageCode\PageCodeRunner;
-use Tagler\Modules\Settings\Support\LocalDateFormatter;
 
 class PageRequest extends AppFormRequest
 {
-    use FiltersQuery, HasSeoMetaRules;
+    use FiltersQuery, HasPublishSchedule, HasSeoMetaRules;
 
     protected ?string $sortBy = 'updated_at';
 
@@ -123,7 +123,10 @@ class PageRequest extends AppFormRequest
 
                 $this->checkUnsupportedLocales($validator);
                 $this->checkEachLocale($validator);
-                $this->checkScheduledInFuture($validator);
+
+                if ($this->enum('status', PageStatusEnum::class) === PageStatusEnum::Scheduled) {
+                    $this->checkPublishInFuture($validator, __('pages.errors.publish_in_past'));
+                }
 
                 foreach (LocaleEnum::codes() as $locale) {
                     $this->checkSeoMeta($validator, "translations.{$locale}.meta");
@@ -193,28 +196,6 @@ class PageRequest extends AppFormRequest
         }
 
         return $rules;
-    }
-
-    /**
-     * A scheduled page needs its publish date and time combined into a moment
-     * after now. Both are in the timezone chosen in the settings. Skipped when either part is malformed,
-     * because the field rules already report that.
-     */
-    private function checkScheduledInFuture(Validator $validator): void
-    {
-        if ($this->enum('status', PageStatusEnum::class) !== PageStatusEnum::Scheduled) {
-            return;
-        }
-
-        if ($validator->errors()->hasAny(['publish_date', 'publish_time'])) {
-            return;
-        }
-
-        $publishAt = Carbon::createFromFormat('!Y-m-d H:i', $this->input('publish_date').' '.$this->input('publish_time'), LocalDateFormatter::timezone());
-
-        if ($publishAt === null || $publishAt->lessThanOrEqualTo(LocalDateFormatter::now())) {
-            $validator->errors()->add('publish_time', __('pages.errors.publish_in_past'));
-        }
     }
 
     private function checkUnsupportedLocales(Validator $validator): void
