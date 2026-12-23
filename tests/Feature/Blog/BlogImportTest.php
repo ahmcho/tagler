@@ -307,10 +307,16 @@ describe('WordPress', function (): void {
         OldBlogFixtures::term($db, 'language', 'Deutsch', 'de', [$german]);
         $news = OldBlogFixtures::term($db, 'category', 'News', 'news', [$english]);
         $novosti = OldBlogFixtures::term($db, 'category', 'Новости', 'novosti', [$russian]);
+        // The language of a single term is in its own taxonomy, with a prefixed slug.
+        $germanTag = OldBlogFixtures::term($db, 'post_tag', 'Reise', 'reise', [$english]);
+        OldBlogFixtures::term($db, 'term_language', 'Deutsch', 'pll_de', [$germanTag]);
         OldBlogFixtures::term($db, 'term_translations', 'pll_2', 'pll_2', description: serialize(['en' => $news, 'ru' => $novosti]));
 
         expect(runImport('wordpress', 'posts.import.analyze')['summary']['skipped'])
-            ->toBe([['type' => 'post', 'id' => (string) $german, 'reason' => 'unsupported_language']])
+            ->toBe([
+                ['type' => 'tag', 'id' => (string) $germanTag, 'reason' => 'unsupported_language'],
+                ['type' => 'post', 'id' => (string) $german, 'reason' => 'unsupported_language'],
+            ])
             ->and(runImport('wordpress')['status'])->toBe('completed');
 
         $post = importedPost('hello');
@@ -445,11 +451,16 @@ describe('replacing the blog', function (): void {
     });
 
     test('the old blog goes with everything that belongs to it, in one log entry', function (): void {
+        $link = ['created_at' => now(), 'updated_at' => now()];
+        DB::table('mediables')->insert(['media_id' => Media::factory()->create()->id, 'mediable_type' => 'post', 'mediable_id' => $this->old->id, 'collection' => 'cover', 'position' => 0, ...$link]);
+        DB::table('seo_meta')->insert(['metable_type' => 'post', 'metable_id' => $this->old->id, 'locale' => 'en', ...$link]);
+        DB::table('post_revisions')->insert(['post_id' => $this->old->id, 'snapshot' => '{}']);
         ActivityLog::query()->delete();
 
         expect(runImport('wordpress')['status'])->toBe('completed')
             ->and(Post::query()->pluck('id')->all())->not->toContain($this->old->id)->toHaveCount(1)
             ->and([Series::query()->count(), Category::query()->count(), Tag::query()->count()])->toBe([0, 0, 0])
+            ->and([DB::table('mediables')->count(), DB::table('seo_meta')->count(), DB::table('post_revisions')->count()])->toBe([0, 0, 0])
             ->and(DB::table('model_translations')->whereIn('translatable_type', ['series', 'category', 'tag'])->count())->toBe(0)
             ->and(DB::table('model_translations')->where(['translatable_type' => 'post', 'translatable_id' => $this->old->id])->count())->toBe(0)
             ->and(ActivityLog::query()->get(['event', 'causer_id'])->map->only(['event', 'causer_id'])->all())->toBe([['event' => 'imported', 'causer_id' => $this->admin->id]])
