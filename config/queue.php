@@ -44,6 +44,19 @@ return [
             'after_commit' => false,
         ],
 
+        /*
+         * The blog import. `retry_after` must be longer than the worker timeout (3600), or a second worker could
+         * take a running import.
+         */
+        'blog-import' => [
+            'driver' => 'database',
+            'connection' => env('DB_QUEUE_CONNECTION'),
+            'table' => env('DB_QUEUE_TABLE', 'jobs'),
+            'queue' => 'blog-import',
+            'retry_after' => 3900,
+            'after_commit' => false,
+        ],
+
         'beanstalkd' => [
             'driver' => 'beanstalkd',
             'host' => env('BEANSTALKD_QUEUE_HOST', 'localhost'),

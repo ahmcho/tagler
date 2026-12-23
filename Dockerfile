@@ -27,7 +27,7 @@ RUN apt-get update && apt-get install -y \
     && apt-get install -y nodejs \
     && apt-get clean && rm -rf /var/lib/apt/lists/* \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j$(nproc) pdo_pgsql pgsql mbstring bcmath pcntl zip intl gd \
+    && docker-php-ext-install -j$(nproc) pdo_pgsql pdo_mysql pgsql mbstring bcmath pcntl zip intl gd \
     && pecl install mongodb \
     && docker-php-ext-enable mongodb \
     && pecl install swoole \

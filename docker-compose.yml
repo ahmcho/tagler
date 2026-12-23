@@ -19,6 +19,9 @@ services:
       - .:/var/www/app
       - vendor:/var/www/app/vendor
       - node_modules:/var/www/app/node_modules
+    # The blog import reads databases that run on the host.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:$${APP_PORT}/up || exit 1"]
       interval: 5s
@@ -51,6 +54,27 @@ services:
     networks:
       tagler-cms:
         ipv4_address: ${NETWORK_PREFIX:-172.60.0}.11
+
+  # The blog import runs for a long time, so it does not share a worker with the short jobs.
+  tagler-cms-import-queue:
+    container_name: tagler-cms-import-queue
+    image: tagler-cms-app
+    build: *app-build
+    command: php artisan queue:work blog-import --tries=1 --timeout=3600
+    restart: unless-stopped
+    volumes:
+      - .:/var/www/app
+      - vendor:/var/www/app/vendor
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      tagler-cms-app:
+        condition: service_healthy
+      tagler-cms-postgres:
+        condition: service_healthy
+    networks:
+      tagler-cms:
+        ipv4_address: ${NETWORK_PREFIX:-172.60.0}.17
 
   tagler-cms-schedule:
     container_name: tagler-cms-schedule
