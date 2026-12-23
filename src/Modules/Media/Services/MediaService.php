@@ -55,7 +55,8 @@ class MediaService implements MediaServiceContract
             'uploaded_by' => $uploader->getKey(),
         ]);
 
-        ProcessMedia::dispatch($media->getKey());
+        // The caller can have an open transaction. A worker must not look for the row before the commit.
+        ProcessMedia::dispatch($media->getKey())->afterCommit();
 
         return $media;
     }
