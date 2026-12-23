@@ -118,6 +118,7 @@ class BlogServiceProvider extends ModuleServiceProvider
             'series.store' => [Series::class, 'create'],
             'categories.index' => [Category::class, 'viewAny'],
             'categories.store' => [Category::class, 'create'],
+            'categories.reorder' => [Category::class, 'reorder'],
             'tags.index' => [Tag::class, 'viewAny'],
             'tags.store' => [Tag::class, 'create'],
         ]);

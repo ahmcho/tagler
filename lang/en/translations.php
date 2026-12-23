@@ -802,6 +802,11 @@ return [
         'fields_intro' => 'The category page lives at /language/blog/category/slug. Leave a language empty to give the category no page in it.',
         'default_locale_hint' => 'The default language. Name and slug are required.',
         'optional_locale_hint' => 'Leave name and slug empty to skip this language.',
+        'parent' => 'Parent category',
+        'no_parent' => 'No parent (top level)',
+        'tree_help' => 'Drag a category up or down to change the order, and left or right to change its parent. Then save the order.',
+        'save_order' => 'Save order',
+        'move' => 'Move category :name',
     ],
 
     'tags' => [

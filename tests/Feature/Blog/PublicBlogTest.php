@@ -169,6 +169,18 @@ describe('categories and tags', function (): void {
             ->and(data_get($context, 'posts.0.title'))->toBe('In');
     });
 
+    test('a category page also lists the posts of its descendants, each post once', function (): void {
+        $root = Category::factory()->withName($this->locale, 'News', 'news')->create();
+        $child = Category::factory()->childOf($root)->withName($this->locale, 'Sport', 'sport')->create();
+        $grandchild = Category::factory()->childOf($child)->withName($this->locale, 'Football', 'football')->create();
+        $other = Category::factory()->withName($this->locale, 'Culture', 'culture')->create();
+        Post::factory()->withTranslation($this->locale, ['title' => 'Match', 'slug' => 'match'])->create()->categories()->attach([$child->id, $grandchild->id]);
+        Post::factory()->withTranslation($this->locale, ['title' => 'Play', 'slug' => 'play'])->create()->categories()->attach($other);
+
+        expect(collect(blogContext("/{$this->locale}/blog/category/news")['posts'])->pluck('title')->all())->toBe(['Match'])
+            ->and(collect(blogContext("/{$this->locale}/blog/category/culture")['posts'])->pluck('title')->all())->toBe(['Play']);
+    });
+
     test('a category or tag page is a 404 for an unknown slug, a slug of another locale or a page past the end', function (): void {
         Category::factory()->withName($this->other, 'Xəbər', 'xeber')->create();
         Tag::factory()->withName($this->locale, 'PHP', 'php')->create();

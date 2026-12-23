@@ -802,6 +802,11 @@ return [
         'fields_intro' => 'Kateqoriya səhifəsi /dil/blog/category/slaq ünvanındadır. Bu dildə kateqoriyaya səhifə verməmək üçün dili boş saxlayın.',
         'default_locale_hint' => 'Əsas dil. Ad və slaq tələb olunur.',
         'optional_locale_hint' => 'Bu dili buraxmaq üçün ad və slaqı boş saxlayın.',
+        'parent' => 'Ana kateqoriya',
+        'no_parent' => 'Ana kateqoriya yoxdur (üst səviyyə)',
+        'tree_help' => 'Sıranı dəyişmək üçün kateqoriyanı yuxarı və ya aşağı, ana kateqoriyanı dəyişmək üçün sola və ya sağa dartın. Sonra sıranı yadda saxlayın.',
+        'save_order' => 'Sıranı yadda saxla',
+        'move' => 'Kateqoriyanı köçür: :name',
     ],
 
     'tags' => [

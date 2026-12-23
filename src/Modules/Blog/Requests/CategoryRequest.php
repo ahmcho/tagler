@@ -13,8 +13,6 @@ class CategoryRequest extends AppFormRequest
 {
     use FiltersQuery;
 
-    protected ?string $sortBy = 'updated_at';
-
     /** @var array<int, string> */
     protected array $customFilters = ['name'];
 
@@ -27,7 +25,10 @@ class CategoryRequest extends AppFormRequest
             return ['name' => ['nullable', 'string', 'max:255']];
         }
 
-        $rules = ['translations' => ['required', 'array:'.implode(',', LocaleEnum::codes())]];
+        $rules = [
+            'parent_id' => ['nullable', 'integer', 'exists:categories,id'],
+            'translations' => ['required', 'array:'.implode(',', LocaleEnum::codes())],
+        ];
 
         foreach (LocaleEnum::codes() as $locale) {
             $required = $locale === LocaleEnum::default() ? 'required' : 'nullable';
@@ -44,7 +45,7 @@ class CategoryRequest extends AppFormRequest
      */
     public function attributes(): array
     {
-        $attributes = [];
+        $attributes = ['parent_id' => __('blog.fields.parent_category')];
 
         foreach (LocaleEnum::codes() as $locale) {
             $attributes["translations.{$locale}.name"] = __('blog.fields.name', ['locale' => $locale]);
@@ -71,22 +72,31 @@ class CategoryRequest extends AppFormRequest
             function (Validator $validator): void {
                 if ($this->isSave()) {
                     $this->checkEachLocale($validator);
+                    $this->checkParent($validator);
                 }
             },
         ];
     }
 
-    /**
-     * @return array<int, string>
-     */
-    protected function sortable(): array
-    {
-        return ['id', 'updated_at'];
-    }
-
     private function isSave(): bool
     {
         return in_array($this->scenario, [self::SCENARIO_INSERT, self::SCENARIO_UPDATE], true);
+    }
+
+    /**
+     * A category cannot move into its own branch.
+     */
+    private function checkParent(Validator $validator): void
+    {
+        $category = $this->route('category');
+
+        if (! $category instanceof Category || ! $this->filled('parent_id') || $validator->errors()->has('parent_id')) {
+            return;
+        }
+
+        if (app(CategoryServiceContract::class)->isInBranch($category, $this->integer('parent_id'))) {
+            $validator->errors()->add('parent_id', __('blog.errors.category_parent_in_branch'));
+        }
     }
 
     /**

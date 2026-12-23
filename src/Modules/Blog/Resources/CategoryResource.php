@@ -9,7 +9,7 @@ use Tagler\Modules\Pages\Enums\LocaleEnum;
 use Tagler\Modules\Settings\Support\LocalDateFormatter;
 
 /**
- * Admin list row. Needs `translations` loaded and `posts_count` counted.
+ * Admin list row. Needs `translations` and `ancestors.translations` loaded and `posts_count` counted.
  *
  * @mixin Category
  */
@@ -24,6 +24,9 @@ class CategoryResource extends JsonResource
 
         return [
             'id' => $this->id,
+            'parent_id' => $this->parent_id,
+            'depth' => $this->ancestors->count(),
+            'path' => $this->pathName(),
             'name' => $this->translationFor($defaultLocale)?->name,
             'slug' => $this->translationFor($defaultLocale)?->slug,
             'locales' => $this->availableLocales(),

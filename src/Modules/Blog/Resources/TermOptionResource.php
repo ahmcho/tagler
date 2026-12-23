@@ -9,7 +9,8 @@ use Tagler\Modules\Blog\Models\Tag;
 use Tagler\Modules\Pages\Enums\LocaleEnum;
 
 /**
- * A picked category or tag in the post form, named in the default locale.
+ * A picked category or tag in a form, named in the default locale. A category shows its full path, so it needs
+ * `ancestors.translations` loaded.
  *
  * @property Category|Tag $resource
  */
@@ -22,7 +23,9 @@ class TermOptionResource extends JsonResource
     {
         return [
             'value' => $this->resource->id,
-            'label' => $this->resource->translationFor(LocaleEnum::default())->name ?? '#'.$this->resource->id,
+            'label' => $this->resource instanceof Category
+                ? $this->resource->pathName()
+                : $this->resource->translationFor(LocaleEnum::default())->name ?? '#'.$this->resource->id,
         ];
     }
 }

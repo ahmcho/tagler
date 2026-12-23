@@ -2,6 +2,7 @@
 
 return [
     'fields' => [
+        'parent_category' => 'ana kateqoriya',
         'cover' => 'Üz şəkli',
         'name' => 'ad (:locale)',
         'slug' => 'URL slug (:locale)',
@@ -17,6 +18,9 @@ return [
         'reorder_mismatch' => 'Sıra seriyanın hər hissəsini bir dəfə göstərməlidir. Səhifəni yeniləyin və yenidən cəhd edin.',
         'term_needs_name_and_slug' => ':locale versiyasının adı və slug-ı olmalıdır, ya da o boş qalmalıdır.',
         'category_slug_taken' => ':slug slug-ı artıq başqa kateqoriyada istifadə olunur.',
+        'category_has_children' => 'Alt kateqoriyası olan kateqoriya silinə bilməz. Əvvəlcə alt kateqoriyaları köçürün və ya silin.',
+        'category_tree_mismatch' => 'Kateqoriya ağacı dəyişib. Səhifəni yeniləyin və yenidən cəhd edin.',
+        'category_parent_in_branch' => 'Kateqoriya özünün və ya öz alt kateqoriyasının altında yerləşdirilə bilməz.',
         'tag_slug_taken' => ':slug slug-ı artıq başqa teqdə istifadə olunur.',
     ],
 
@@ -35,6 +39,7 @@ return [
         'category_created' => 'Kateqoriya yaradıldı.',
         'category_updated' => 'Kateqoriya yeniləndi.',
         'category_deleted' => 'Kateqoriya silindi. Onun yazıları saxlanıldı.',
+        'categories_reordered' => 'Kateqoriyaların sırası saxlanıldı.',
         'tag_created' => 'Teq yaradıldı.',
         'tag_updated' => 'Teq yeniləndi.',
         'tag_deleted' => 'Teq silindi. Onun yazıları saxlanıldı.',

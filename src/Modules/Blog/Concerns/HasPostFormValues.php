@@ -193,7 +193,7 @@ trait HasPostFormValues
     {
         $ids = array_map(intval(...), array_filter($categoryIds, filled(...)));
 
-        return $ids === [] ? [] : Category::query()->with('translations')->findMany($ids)
+        return $ids === [] ? [] : Category::query()->with(['translations', 'ancestors.translations'])->findMany($ids)
             ->map(fn (Category $category): array => TermOptionResource::make($category)->resolve())
             ->values()
             ->all();

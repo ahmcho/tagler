@@ -2,6 +2,7 @@
 
 return [
     'fields' => [
+        'parent_category' => 'parent category',
         'cover' => 'Cover image',
         'name' => 'name (:locale)',
         'slug' => 'URL slug (:locale)',
@@ -17,6 +18,9 @@ return [
         'reorder_mismatch' => 'The order must list every part of the series once. Reload the page and try again.',
         'term_needs_name_and_slug' => 'The :locale version needs a name and a slug, or it must be left empty.',
         'category_slug_taken' => 'The slug :slug is already used by another category.',
+        'category_has_children' => 'A category with subcategories cannot be deleted. Move or delete the subcategories first.',
+        'category_tree_mismatch' => 'The category tree has changed. Reload the page and try again.',
+        'category_parent_in_branch' => 'A category cannot be placed under itself or its own subcategory.',
         'tag_slug_taken' => 'The slug :slug is already used by another tag.',
     ],
 
@@ -35,6 +39,7 @@ return [
         'category_created' => 'Category created.',
         'category_updated' => 'Category updated.',
         'category_deleted' => 'Category deleted. Its posts are kept.',
+        'categories_reordered' => 'Order of the categories saved.',
         'tag_created' => 'Tag created.',
         'tag_updated' => 'Tag updated.',
         'tag_deleted' => 'Tag deleted. Its posts are kept.',

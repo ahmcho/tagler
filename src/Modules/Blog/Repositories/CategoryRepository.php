@@ -4,6 +4,7 @@ namespace Tagler\Modules\Blog\Repositories;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Tagler\Crud\Repositories\EloquentRepository;
 use Tagler\Modules\Blog\Models\Category;
 use Tagler\Modules\Blog\Repositories\Contracts\CategoryRepositoryContract;
@@ -16,13 +17,43 @@ class CategoryRepository extends EloquentRepository implements CategoryRepositor
         parent::__construct($model);
     }
 
-    public function search(string $term): LengthAwarePaginator
+    public function search(string $term, ?Category $exceptBranchOf = null): LengthAwarePaginator
     {
         return $this->model->newQuery()
             ->tap(fn (Builder $query) => $this->addNameCondition($query, $term))
-            ->with('translations')
-            ->orderByDesc('id')
+            ->when($exceptBranchOf !== null, fn (Builder $query) => $query
+                ->whereNotBetween('_lft', [$exceptBranchOf?->_lft, $exceptBranchOf?->_rgt]))
+            ->with(['translations', 'ancestors.translations'])
+            ->orderBy('_lft')
             ->paginate(20);
+    }
+
+    public function tree(string $name = ''): Collection
+    {
+        return $this->model->newQuery()
+            ->tap(fn (Builder $query) => $this->addNameCondition($query, $name))
+            ->with(['translations', 'ancestors.translations'])
+            ->withCount('posts')
+            ->orderBy('_lft')
+            ->get();
+    }
+
+    public function isInBranch(Category $category, int $categoryId): bool
+    {
+        return $this->model->newQuery()
+            ->whereBetween('_lft', [$category->_lft, $category->_rgt])
+            ->whereKey($categoryId)
+            ->exists();
+    }
+
+    public function hasChildren(Category $category): bool
+    {
+        return $category->children()->exists();
+    }
+
+    public function saveTree(array $nodes): void
+    {
+        $this->model->newQuery()->rebuildTree($nodes);
     }
 
     public function slugIsTaken(string $locale, string $slug, ?int $ignoreCategoryId = null): bool
@@ -39,17 +70,6 @@ class CategoryRepository extends EloquentRepository implements CategoryRepositor
             ->tap(fn (Builder $query) => $this->whereSlug($query, $locale, $slug))
             ->with('translations')
             ->first();
-    }
-
-    /**
-     * The admin list shows how many posts each category has.
-     *
-     * @param  Builder<Category>  $query
-     * @param  array<string, mixed>  $params
-     */
-    protected function customizeQuery(Builder $query, array $params): void
-    {
-        $query->withCount('posts');
     }
 
     /**

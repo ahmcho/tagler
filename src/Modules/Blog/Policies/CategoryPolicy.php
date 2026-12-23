@@ -30,4 +30,12 @@ class CategoryPolicy
     {
         return $this->check(allowed: $user->can('categories.destroy'));
     }
+
+    /**
+     * Saving the order of the whole tree, where there is no single category to check.
+     */
+    public function reorder(User $user): Response
+    {
+        return $this->check(allowed: $user->can('categories.update'));
+    }
 }

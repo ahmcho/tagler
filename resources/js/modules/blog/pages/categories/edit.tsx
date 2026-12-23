@@ -20,6 +20,7 @@ export default function Edit(props: Props) {
     const t = useTranslations();
     const { model, locales, defaultLocale } = props;
     const form = useForm<CategoryFormData>({
+        parent_id: model.parent ? Number(model.parent.value) : null,
         translations: model.translations,
     });
 
@@ -34,6 +35,7 @@ export default function Edit(props: Props) {
             backHref={index.url()}
         >
             <CategoryFields
+                model={model}
                 form={form}
                 locales={locales}
                 defaultLocale={defaultLocale}

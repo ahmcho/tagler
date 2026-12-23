@@ -101,7 +101,9 @@ class PostRepository extends EloquentRepository implements PostRepositoryContrac
             ->tap(fn (Builder $query) => $this->whereLiveIn($query, $locale, $now))
             ->when($term !== null, fn (Builder $query) => $query->whereHas(
                 $term instanceof Category ? 'categories' : 'tags',
-                fn (Builder $terms) => $terms->whereKey($term?->id),
+                fn (Builder $terms) => $term instanceof Category
+                    ? $terms->whereBetween('categories._lft', [$term->_lft, $term->_rgt])
+                    : $terms->whereKey($term?->id),
             ))
             ->with(['translations', 'cover', 'author:id,name'])
             ->orderByRaw("COALESCE(posts.publish_date + COALESCE(posts.publish_time, time '00:00'), '-infinity'::timestamp) DESC")

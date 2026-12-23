@@ -17,6 +17,7 @@ export default function Create({
 }: CategoryFormProps) {
     const t = useTranslations();
     const form = useForm<CategoryFormData>({
+        parent_id: model.parent ? Number(model.parent.value) : null,
         translations: model.translations,
     });
 
@@ -31,6 +32,7 @@ export default function Create({
             backHref={index.url()}
         >
             <CategoryFields
+                model={model}
                 form={form}
                 locales={locales}
                 defaultLocale={defaultLocale}

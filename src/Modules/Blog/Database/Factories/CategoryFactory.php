@@ -21,6 +21,11 @@ class CategoryFactory extends Factory
         return [];
     }
 
+    public function childOf(Category $parent): static
+    {
+        return $this->state(['parent_id' => $parent->id]);
+    }
+
     /**
      * Adds one locale. The slug defaults to the slug of the name.
      */

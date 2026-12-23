@@ -34,6 +34,9 @@ Route::prefix('admin')->middleware(['auth', 'verified'])->group(function (): voi
 
     Route::put('series/{series}/reorder', [SeriesController::class, 'reorder'])->name('series.reorder');
 
+    Route::get('categories-parent-search', [CategoryController::class, 'parentSearch'])->name('categories.parent-search');
+    Route::put('categories/reorder', [CategoryController::class, 'reorder'])->name('categories.reorder');
+
     Route::resource('categories', CategoryController::class)
         ->names('categories')
         ->except(['show']);
