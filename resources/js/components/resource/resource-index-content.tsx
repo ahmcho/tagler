@@ -45,6 +45,8 @@ type ResourceIndexContentProps<Row> = {
     emptyState: ReactNode;
     defaultSortDirection?: 'asc' | 'desc';
     search?: ResourceSearch;
+    /** Buttons before the Filter button, for example Import. */
+    toolbarActions?: ReactNode;
     filters?: ResourceFilters;
     rowActions?: (row: Row) => ResourceRowAction<Row>[];
     bulkActions?: ResourceBulkAction[];
@@ -155,6 +157,7 @@ export function ResourceIndexContent<Row>({
     emptyState,
     defaultSortDirection,
     search,
+    toolbarActions,
     filters,
     rowActions,
     bulkActions,
@@ -238,6 +241,7 @@ export function ResourceIndexContent<Row>({
                         caption={caption}
                         subtitle={subtitle}
                         search={toDataTableSearch(search, index)}
+                        toolbarActions={toolbarActions}
                         filter={toDataTableFilter(filters, index)}
                         bulkActions={dataTableBulkActions}
                         selection={

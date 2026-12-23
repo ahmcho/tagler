@@ -80,6 +80,8 @@ export type DataTableProps<Row> = {
     title?: ReactNode;
     subtitle?: ReactNode;
     search?: DataTableSearch;
+    /** Buttons before the Filter button, for example Import. */
+    toolbarActions?: ReactNode;
     filter?: DataTableFilter;
     bulkActions?: DataTableBulkAction[];
     fullBleed?: boolean;

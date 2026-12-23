@@ -45,12 +45,17 @@ function hasToolbarContent(
     title: ReactNode,
     subtitle: ReactNode,
     search: DataTableSearch | undefined,
+    toolbarActions: ReactNode,
     filter: DataTableFilter | undefined,
     visibleBulkActionCount: number,
 ): boolean {
-    const hasHeadingOrControls = [title, subtitle, search, filter].some(
-        (part) => part !== undefined,
-    );
+    const hasHeadingOrControls = [
+        title,
+        subtitle,
+        search,
+        toolbarActions,
+        filter,
+    ].some((part) => part !== undefined);
 
     return hasHeadingOrControls || visibleBulkActionCount > 0;
 }
@@ -129,6 +134,7 @@ export function DataTable<Row>({
     title,
     subtitle,
     search,
+    toolbarActions,
     filter,
     bulkActions,
     fullBleed,
@@ -169,6 +175,7 @@ export function DataTable<Row>({
         title,
         subtitle,
         search,
+        toolbarActions,
         filter,
         visibleBulkActions.length,
     );
@@ -210,6 +217,7 @@ export function DataTable<Row>({
                     subtitle={subtitle}
                     search={search}
                     onSearchSubmit={handleSearchSubmit}
+                    toolbarActions={toolbarActions}
                     filter={filter}
                     isFilterOpen={isFilterOpen}
                     onFilterOpenChange={setIsFilterOpen}

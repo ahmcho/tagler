@@ -218,6 +218,7 @@ type DataTableToolbarProps<Row> = {
     subtitle: ReactNode;
     search?: DataTableSearch;
     onSearchSubmit: (event: FormEvent<HTMLFormElement>) => void;
+    toolbarActions?: ReactNode;
     filter?: DataTableFilter;
     isFilterOpen: boolean;
     onFilterOpenChange: (open: boolean) => void;
@@ -235,6 +236,7 @@ export function DataTableToolbar<Row>({
     subtitle,
     search,
     onSearchSubmit,
+    toolbarActions,
     filter,
     isFilterOpen,
     onFilterOpenChange,
@@ -254,6 +256,8 @@ export function DataTableToolbar<Row>({
                         onSubmit={onSearchSubmit}
                     />
                 )}
+
+                {toolbarActions}
 
                 {filter && (
                     <DataTableFilterControl
