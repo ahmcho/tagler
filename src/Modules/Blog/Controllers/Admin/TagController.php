@@ -39,6 +39,7 @@ class TagController extends Controller
                 'total' => $paginator->total(),
             ],
             'filters' => (object) [...$request->filters(), ...$request->only(['sort', 'direction'])],
+            'status' => session('status'),
             'locales' => $this->localeOptions(),
         ]);
     }

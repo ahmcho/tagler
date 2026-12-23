@@ -49,6 +49,18 @@ test('the list shows each series with its part count', function (): void {
             ->where('series.data.0.posts_count', 2));
 });
 
+test('the list and the edit page send the message of the last action', function (): void {
+    $series = Series::factory()->withTitle($this->locale, 'Basics')->create();
+    $user = seriesEditor(['series.index', 'series.update']);
+
+    foreach ([route('series.index'), route('series.edit', $series)] as $url) {
+        $this->actingAs($user)
+            ->withSession(['status' => 'Saved.'])
+            ->get($url)
+            ->assertInertia(fn (Assert $page) => $page->where('status', 'Saved.'));
+    }
+});
+
 test('a series needs a title in the default locale and keeps the others optional', function (): void {
     $this->actingAs(seriesEditor(['series.store']))
         ->post(route('series.store'), ['translations' => [$this->locale => ['title' => '']]])

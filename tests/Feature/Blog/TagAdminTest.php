@@ -45,6 +45,13 @@ test('the list shows each tag with its slug and post count', function (): void {
             ->where('tags.data.0.posts_count', 2));
 });
 
+test('the list sends the message of the last action', function (): void {
+    $this->actingAs(tagEditor(['tags.index']))
+        ->withSession(['status' => 'Saved.'])
+        ->get(route('tags.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('status', 'Saved.'));
+});
+
 test('a tag needs a name and a slug in the default locale and keeps the others optional', function (): void {
     $this->actingAs(tagEditor(['tags.store']))
         ->post(route('tags.store'), ['translations' => [$this->locale => ['name' => '', 'slug' => '']]])

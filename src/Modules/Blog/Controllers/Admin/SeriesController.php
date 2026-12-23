@@ -43,6 +43,7 @@ class SeriesController extends Controller
                 'total' => $paginator->total(),
             ],
             'filters' => (object) [...$request->filters(), ...$request->only(['sort', 'direction'])],
+            'status' => session('status'),
             'locales' => $this->localeOptions(),
         ]);
     }
@@ -74,6 +75,7 @@ class SeriesController extends Controller
                 ->map(fn (Post $post): array => SeriesPartResource::make($post, $now)->resolve())
                 ->values()
                 ->all(),
+            'status' => session('status'),
             'locales' => $this->localeOptions(),
             'defaultLocale' => LocaleEnum::default(),
         ]);
