@@ -230,6 +230,29 @@ describe('OctoberCMS', function (): void {
             ->and(Category::isBroken())->toBeFalse();
     });
 
+    test('it imports the translations of newer versions', function (): void {
+        $db = OldBlogFixtures::october();
+        OldBlogFixtures::octoberCoreTranslations($db);
+        $db->table('rainlab_blog_categories')->insert(['id' => 2, 'name' => 'News', 'slug' => 'news']);
+        $db->table('rainlab_blog_posts')->insert(['id' => 7, 'title' => 'Hello', 'slug' => 'hello', 'content' => 'Hi', 'content_html' => '<p>Hi</p>']);
+        $db->table('rainlab_blog_posts_categories')->insert(['post_id' => 7, 'category_id' => 2]);
+        $translate = fn (string $model, int $id, string $attribute, string $value): array => ['model_type' => 'RainLab\Blog\Models\\'.$model, 'model_id' => $id, 'locale' => 'ru', 'attribute' => $attribute, 'value' => $value];
+        $db->table('system_translate_attributes')->insert([
+            $translate('Post', 7, 'title', 'Привет'),
+            $translate('Post', 7, 'slug', 'privet'),
+            $translate('Post', 7, 'content_html', '<p>Мир</p>'),
+            $translate('Category', 2, 'name', 'Новости'),
+        ]);
+
+        expect(runImport('october')['status'])->toBe('completed');
+
+        $post = importedPost('hello');
+
+        expect($post->translationFor('ru')->values)->toMatchArray(['title' => 'Привет', 'slug' => 'privet', 'body' => '<p>Мир</p>'])
+            ->and($post->translationFor('az')->title)->toBe('Hello')
+            ->and($post->categories->sole()->translationFor('ru')->name)->toBe('Новости');
+    });
+
     test('categories in a loop become roots', function (): void {
         $db = OldBlogFixtures::october();
         $db->table('rainlab_blog_categories')->insert([

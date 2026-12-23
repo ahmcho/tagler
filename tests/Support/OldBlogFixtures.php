@@ -84,6 +84,30 @@ class OldBlogFixtures
     }
 
     /**
+     * Adds the translation tables of the OctoberCMS core, which replace the ones of RainLab.Translate in newer versions.
+     */
+    public static function octoberCoreTranslations(Connection $db): void
+    {
+        $db->getSchemaBuilder()->create('system_site_definitions', function (Blueprint $table): void {
+            $table->id();
+            $table->string('locale')->nullable();
+            $table->boolean('is_primary')->default(false);
+        });
+        $db->getSchemaBuilder()->create('system_translate_attributes', function (Blueprint $table): void {
+            $table->id();
+            $table->string('model_type');
+            $table->unsignedBigInteger('model_id');
+            $table->string('locale');
+            $table->string('attribute');
+            $table->text('value')->nullable();
+        });
+        $db->table('system_site_definitions')->insert([
+            ['locale' => 'ru', 'is_primary' => false],
+            ['locale' => 'en', 'is_primary' => true],
+        ]);
+    }
+
+    /**
      * A WordPress database without posts, for a site whose own address is `https://old.example`.
      */
     public static function wordPress(string $file = 'wordpress.sqlite'): Connection
