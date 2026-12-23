@@ -11,6 +11,7 @@ import { useAbility } from '@/hooks/use-ability';
 import { useSearch } from '@/hooks/use-search';
 import { translate, useTranslations } from '@/hooks/use-translations';
 import type { TranslateFn, Translations } from '@/hooks/use-translations';
+import { BlogImportButton } from '@/modules/blog/components/blog-import-dialog';
 import { postRowActions } from '@/modules/blog/components/post-row-actions';
 import type { PostRecord } from '@/modules/blog/components/post-row-actions';
 import { BatchStatusDialog } from '@/modules/pages/components/batch-status-dialog';
@@ -170,6 +171,9 @@ export default function Index({
                             {t('posts.new')}
                         </Button>
                     ) : undefined
+                }
+                toolbarActions={
+                    ability('blog.import') ? <BlogImportButton /> : undefined
                 }
                 indexUrl={index.url()}
                 dataKey="posts"

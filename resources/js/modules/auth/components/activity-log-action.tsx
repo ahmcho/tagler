@@ -34,6 +34,7 @@ const EVENT_LABEL_KEYS: Record<string, string> = {
     created: 'activity_logs.event_created',
     updated: 'activity_logs.event_updated',
     deleted: 'activity_logs.event_deleted',
+    imported: 'activity_logs.event_imported',
     exported: 'activity_logs.event_exported',
     downloaded: 'activity_logs.event_downloaded',
     impersonated: 'activity_logs.event_impersonated',
