@@ -8,6 +8,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Tagler\Crud\Repositories\EloquentRepository;
 use Tagler\Modules\Media\Enums\MediaCategoryEnum;
+use Tagler\Modules\Media\Enums\MediaVisibilityEnum;
 use Tagler\Modules\Media\Models\Media;
 use Tagler\Modules\Media\Repositories\Contracts\MediaRepositoryContract;
 
@@ -56,6 +57,15 @@ class MediaRepository extends EloquentRepository implements MediaRepositoryContr
     public function findByUuid(string $uuid): ?Media
     {
         return $this->model->newQuery()->where('uuid', $uuid)->first();
+    }
+
+    public function findPublicByChecksum(string $checksum): ?Media
+    {
+        return $this->model->newQuery()
+            ->where('checksum', $checksum)
+            ->where('visibility', MediaVisibilityEnum::Public)
+            ->orderBy('id')
+            ->first();
     }
 
     public function countAttachments(Media $media): int

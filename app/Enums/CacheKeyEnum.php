@@ -14,6 +14,8 @@ enum CacheKeyEnum: string
     case TranslationsLoaded = 'translations:loaded';
     case BlogPublicVersion = 'blog.public.version';
     case BlogPublic = 'blog.public';
+    case BlogImportRun = 'blog.import.run';
+    case BlogImportCancelled = 'blog.import.cancelled';
     case PagesPublicVersion = 'pages.public.version';
     case PagesPublic = 'pages.public';
 }

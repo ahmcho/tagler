@@ -5,12 +5,15 @@ namespace Tagler\Modules\Blog\Repositories;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Tagler\Crud\Repositories\EloquentRepository;
+use Tagler\Modules\Blog\Concerns\HasImportWrites;
 use Tagler\Modules\Blog\Models\Series;
 use Tagler\Modules\Blog\Repositories\Contracts\SeriesRepositoryContract;
 use Tagler\Modules\Pages\Enums\LocaleEnum;
 
 class SeriesRepository extends EloquentRepository implements SeriesRepositoryContract
 {
+    use HasImportWrites;
+
     public function __construct(Series $model)
     {
         parent::__construct($model);

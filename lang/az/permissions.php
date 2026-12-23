@@ -4,6 +4,7 @@ return [
     'descriptions' => [
         'activity_logs_index' => 'Fəaliyyət jurnalına baxmaq',
         'blog_destroy' => 'Yazıları silmək',
+        'blog_import' => 'Köhnə saytın bloqunu idxal etmək',
         'blog_index' => 'Yazıların siyahısına baxmaq',
         'blog_publish' => 'Yazıları dərc etmək və dərcdən çıxarmaq',
         'blog_code' => 'Yazıların PHP kod bölməsini redaktə etmək',

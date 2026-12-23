@@ -53,6 +53,14 @@ class PostPolicy
     }
 
     /**
+     * Replacing the whole blog with the one of an old site.
+     */
+    public function import(User $user): Response
+    {
+        return $this->check(allowed: $user->can('blog.import'));
+    }
+
+    /**
      * Reading and editing the PHP code section. The code runs on the server, so only trusted admins hold this.
      */
     public function editCode(User $user): Response

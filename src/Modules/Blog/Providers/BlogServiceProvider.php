@@ -2,8 +2,10 @@
 
 namespace Tagler\Modules\Blog\Providers;
 
+use App\Models\User;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Event;
 use Tagler\Crud\Providers\ModuleServiceProvider;
 use Tagler\Modules\Auth\Support\AbilityRegistry;
@@ -24,7 +26,9 @@ use Tagler\Modules\Blog\Repositories\PostRepository;
 use Tagler\Modules\Blog\Repositories\PostRevisionRepository;
 use Tagler\Modules\Blog\Repositories\SeriesRepository;
 use Tagler\Modules\Blog\Repositories\TagRepository;
+use Tagler\Modules\Blog\Services\BlogImportService;
 use Tagler\Modules\Blog\Services\CategoryService;
+use Tagler\Modules\Blog\Services\Contracts\BlogImportServiceContract;
 use Tagler\Modules\Blog\Services\Contracts\CategoryServiceContract;
 use Tagler\Modules\Blog\Services\Contracts\PostServiceContract;
 use Tagler\Modules\Blog\Services\Contracts\SeriesServiceContract;
@@ -57,6 +61,7 @@ class BlogServiceProvider extends ModuleServiceProvider
         SeriesServiceContract::class => SeriesService::class,
         CategoryServiceContract::class => CategoryService::class,
         TagServiceContract::class => TagService::class,
+        BlogImportServiceContract::class => BlogImportService::class,
     ];
 
     public function boot(): void
@@ -71,6 +76,8 @@ class BlogServiceProvider extends ModuleServiceProvider
         $this->registerPermissions();
         $this->registerAbilities();
         $this->registerConsole();
+
+        Broadcast::channel('blog-import.{id}', fn (User $user, int $id): bool => $user->id === $id && $user->can('blog.import'));
     }
 
     private function registerConsole(): void
@@ -91,6 +98,7 @@ class BlogServiceProvider extends ModuleServiceProvider
             ['name' => 'blog.destroy', 'description' => 'permissions.descriptions.blog_destroy'],
             ['name' => 'blog.publish', 'description' => 'permissions.descriptions.blog_publish'],
             ['name' => 'blog.code', 'description' => 'permissions.descriptions.blog_code'],
+            ['name' => 'blog.import', 'description' => 'permissions.descriptions.blog_import'],
             ['name' => 'series.index', 'description' => 'permissions.descriptions.series_index'],
             ['name' => 'series.store', 'description' => 'permissions.descriptions.series_store'],
             ['name' => 'series.update', 'description' => 'permissions.descriptions.series_update'],
@@ -114,6 +122,7 @@ class BlogServiceProvider extends ModuleServiceProvider
         app(AbilityRegistry::class)->register([
             'blog.index' => [Post::class, 'viewAny'],
             'blog.store' => [Post::class, 'create'],
+            'blog.import' => [Post::class, 'import'],
             'series.index' => [Series::class, 'viewAny'],
             'series.store' => [Series::class, 'create'],
             'categories.index' => [Category::class, 'viewAny'],

@@ -11,8 +11,9 @@ Each feature lives in its own module under `src/Modules/{Module}`. The module ow
 
 ```
 src/Modules/{Module}/
-  Actions/ Concerns/ Console/ Controllers/Admin/ Controllers/Public/ Enums/ Models/ Observers/
-  Providers/ Repositories/ Requests/ Resources/ Services/ Support/
+  Actions/ Adapters/ Concerns/ Console/ Controllers/Admin/ Controllers/Public/ Enums/ Events/ Exceptions/
+  Factories/ Jobs/ Models/ Observers/
+  Providers/ Repositories/ Requests/ Resources/ Services/ Strategies/ Support/
   config/                  module config, read with config('modules.{module}.key')
   Database/Migrations/     module migrations
   routes/settings.php      module routes

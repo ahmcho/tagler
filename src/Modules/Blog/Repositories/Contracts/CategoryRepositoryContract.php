@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Tagler\Crud\Repositories\Contracts\EloquentRepositoryContract;
 use Tagler\Modules\Blog\Models\Category;
 
-interface CategoryRepositoryContract extends EloquentRepositoryContract
+interface CategoryRepositoryContract extends EloquentRepositoryContract, ImportableRepositoryContract
 {
     /**
      * One page of categories whose default-locale name contains the term, in tree order, with their translations and
@@ -47,4 +47,9 @@ interface CategoryRepositoryContract extends EloquentRepositoryContract
      * The category that holds this slug in this locale, with its translations, or null.
      */
     public function findBySlug(string $locale, string $slug): ?Category;
+
+    /**
+     * Sets the right bound of an imported category, which is known only after its children are saved.
+     */
+    public function saveRightBound(int $categoryId, int $right): void;
 }

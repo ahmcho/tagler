@@ -14,6 +14,51 @@ export enum AllowedMimeTypesEnum {
     Pdf = 'application/pdf',
     PlainText = 'text/plain',
 }
+export enum BlogImportDriverEnum {
+    MySql = 'mysql',
+    PostgreSql = 'pgsql',
+    Sqlite = 'sqlite',
+}
+export enum BlogImportErrorEnum {
+    HostNotFound = 'host_not_found',
+    HostNotLocal = 'host_not_local',
+    FileNotFound = 'file_not_found',
+    ConnectionFailed = 'connection_failed',
+    WrongSource = 'wrong_source',
+    NoPosts = 'no_posts',
+    Busy = 'busy',
+    Unexpected = 'unexpected',
+}
+export enum BlogImportKindEnum {
+    Analysis = 'analysis',
+    Import = 'import',
+}
+export enum BlogImportPluginEnum {
+    None = 'none',
+    RainLabTranslate = 'rainlab_translate',
+    Polylang = 'polylang',
+    Wpml = 'wpml',
+    TranslatePress = 'translatepress',
+    QTranslate = 'qtranslate',
+}
+export enum BlogImportSourceEnum {
+    October = 'october',
+    WordPress = 'wordpress',
+}
+export enum BlogImportStatusEnum {
+    Running = 'running',
+    Completed = 'completed',
+    Failed = 'failed',
+    Cancelled = 'cancelled',
+}
+export enum BlogImportStepEnum {
+    Connecting = 'connecting',
+    Reading = 'reading',
+    Checking = 'checking',
+    Images = 'images',
+    Deleting = 'deleting',
+    Saving = 'saving',
+}
 export enum BodyFormatEnum {
     Html = 'html',
     Markdown = 'markdown',

@@ -10,7 +10,7 @@ use Tagler\Modules\Blog\Models\Category;
 use Tagler\Modules\Blog\Models\Post;
 use Tagler\Modules\Blog\Models\Tag;
 
-interface PostRepositoryContract extends EloquentRepositoryContract
+interface PostRepositoryContract extends EloquentRepositoryContract, ImportableRepositoryContract
 {
     /**
      * @param  array<int, int>  $ids
@@ -95,4 +95,12 @@ interface PostRepositoryContract extends EloquentRepositoryContract
      * @return Collection<int, Post>
      */
     public function dueScheduledPosts(CarbonInterface $now): Collection;
+
+    /**
+     * Links an imported post to its categories, its tags and its cover.
+     *
+     * @param  list<int>  $categoryIds
+     * @param  list<int>  $tagIds
+     */
+    public function linkImported(int $postId, array $categoryIds, array $tagIds, ?int $coverId): void;
 }

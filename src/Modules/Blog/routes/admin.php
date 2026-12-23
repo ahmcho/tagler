@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Tagler\Modules\Blog\Controllers\Admin\BlogImportController;
 use Tagler\Modules\Blog\Controllers\Admin\CategoryController;
 use Tagler\Modules\Blog\Controllers\Admin\PostBatchController;
 use Tagler\Modules\Blog\Controllers\Admin\PostController;
@@ -16,6 +17,14 @@ Route::prefix('admin')->middleware(['auth', 'verified'])->group(function (): voi
 
     Route::post('posts/batch/status', [PostBatchController::class, 'status'])->name('posts.batch.status');
     Route::post('posts/batch/delete', [PostBatchController::class, 'delete'])->name('posts.batch.delete');
+
+    Route::prefix('posts/import')->name('posts.import.')->group(function (): void {
+        Route::post('test', [BlogImportController::class, 'test'])->middleware('throttle:20,1')->name('test');
+        Route::post('analyze', [BlogImportController::class, 'analyze'])->name('analyze');
+        Route::post('/', [BlogImportController::class, 'import'])->name('start');
+        Route::get('state', [BlogImportController::class, 'state'])->name('state');
+        Route::post('cancel', [BlogImportController::class, 'cancel'])->name('cancel');
+    });
 
     Route::resource('posts', PostController::class)
         ->names('posts')

@@ -6,7 +6,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Tagler\Crud\Repositories\Contracts\EloquentRepositoryContract;
 use Tagler\Modules\Blog\Models\Tag;
 
-interface TagRepositoryContract extends EloquentRepositoryContract
+interface TagRepositoryContract extends EloquentRepositoryContract, ImportableRepositoryContract
 {
     /**
      * One page of tags whose default-locale name contains the term, with their translations loaded.

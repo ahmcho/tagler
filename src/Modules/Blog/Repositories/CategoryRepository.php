@@ -6,12 +6,15 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Tagler\Crud\Repositories\EloquentRepository;
+use Tagler\Modules\Blog\Concerns\HasImportWrites;
 use Tagler\Modules\Blog\Models\Category;
 use Tagler\Modules\Blog\Repositories\Contracts\CategoryRepositoryContract;
 use Tagler\Modules\Pages\Enums\LocaleEnum;
 
 class CategoryRepository extends EloquentRepository implements CategoryRepositoryContract
 {
+    use HasImportWrites;
+
     public function __construct(Category $model)
     {
         parent::__construct($model);
@@ -54,6 +57,11 @@ class CategoryRepository extends EloquentRepository implements CategoryRepositor
     public function saveTree(array $nodes): void
     {
         $this->model->newQuery()->rebuildTree($nodes);
+    }
+
+    public function saveRightBound(int $categoryId, int $right): void
+    {
+        $this->model->newQuery()->toBase()->where('id', $categoryId)->update(['_rgt' => $right]);
     }
 
     public function slugIsTaken(string $locale, string $slug, ?int $ignoreCategoryId = null): bool

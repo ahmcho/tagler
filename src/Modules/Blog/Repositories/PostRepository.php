@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Tagler\Crud\Repositories\EloquentRepository;
+use Tagler\Modules\Auth\Enums\MediaCollectionEnum;
+use Tagler\Modules\Blog\Concerns\HasImportWrites;
 use Tagler\Modules\Blog\Enums\PostStatusEnum;
 use Tagler\Modules\Blog\Models\Category;
 use Tagler\Modules\Blog\Models\Post;
@@ -18,9 +20,29 @@ use Tagler\Modules\Settings\Support\LocalDateFormatter;
 
 class PostRepository extends EloquentRepository implements PostRepositoryContract
 {
+    use HasImportWrites;
+
     public function __construct(Post $model)
     {
         parent::__construct($model);
+    }
+
+    public function linkImported(int $postId, array $categoryIds, array $tagIds, ?int $coverId): void
+    {
+        DB::table('category_post')->insert(array_map(fn (int $id): array => ['category_id' => $id, 'post_id' => $postId], $categoryIds));
+        DB::table('post_tag')->insert(array_map(fn (int $id): array => ['tag_id' => $id, 'post_id' => $postId], $tagIds));
+
+        if ($coverId !== null) {
+            DB::table('mediables')->insert([
+                'media_id' => $coverId,
+                'mediable_type' => $this->model->getMorphClass(),
+                'mediable_id' => $postId,
+                'collection' => MediaCollectionEnum::CoverCollection->value,
+                'position' => 0,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
     }
 
     public function slugIsTaken(string $locale, string $slug, ?int $ignorePostId = null): bool

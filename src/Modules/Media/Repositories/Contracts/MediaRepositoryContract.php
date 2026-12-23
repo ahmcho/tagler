@@ -22,6 +22,11 @@ interface MediaRepositoryContract extends EloquentRepositoryContract
 
     public function findByUuid(string $uuid): ?Media;
 
+    /**
+     * A public image with the same content that is not in the trash.
+     */
+    public function findPublicByChecksum(string $checksum): ?Media;
+
     public function countAttachments(Media $media): int;
 
     /**

@@ -4,6 +4,7 @@ return [
     'descriptions' => [
         'activity_logs_index' => 'View the activity log',
         'blog_destroy' => 'Delete posts',
+        'blog_import' => 'Import the blog of an old site',
         'blog_index' => 'View the post list',
         'blog_publish' => 'Publish and unpublish posts',
         'blog_code' => 'Edit the PHP code section of posts',

@@ -5,12 +5,15 @@ namespace Tagler\Modules\Blog\Repositories;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Tagler\Crud\Repositories\EloquentRepository;
+use Tagler\Modules\Blog\Concerns\HasImportWrites;
 use Tagler\Modules\Blog\Models\Tag;
 use Tagler\Modules\Blog\Repositories\Contracts\TagRepositoryContract;
 use Tagler\Modules\Pages\Enums\LocaleEnum;
 
 class TagRepository extends EloquentRepository implements TagRepositoryContract
 {
+    use HasImportWrites;
+
     public function __construct(Tag $model)
     {
         parent::__construct($model);
