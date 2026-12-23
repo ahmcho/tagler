@@ -1,10 +1,11 @@
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import { useState } from 'react';
 import type {
     DataTableBulkAction,
     DataTableColumn,
     DataTableFilter,
     DataTableRowAction,
+    DataTableRowComponentProps,
     DataTableRowId,
     DataTableSearch,
 } from '@/components/data-table';
@@ -47,6 +48,8 @@ type ResourceIndexContentProps<Row> = {
     filters?: ResourceFilters;
     rowActions?: (row: Row) => ResourceRowAction<Row>[];
     bulkActions?: ResourceBulkAction[];
+    /** Replaces the plain table row, for example with a sortable one. */
+    rowComponent?: ComponentType<DataTableRowComponentProps>;
 };
 
 const noop = () => {};
@@ -155,6 +158,7 @@ export function ResourceIndexContent<Row>({
     filters,
     rowActions,
     bulkActions,
+    rowComponent,
 }: ResourceIndexContentProps<Row>) {
     const can = useCan();
     const t = useTranslations();
@@ -256,6 +260,7 @@ export function ResourceIndexContent<Row>({
                         }
                         can={can}
                         rowActions={dataTableRowActions}
+                        rowComponent={rowComponent}
                         pagination={{
                             currentPage: pagination.currentPage,
                             lastPage: pagination.lastPage,

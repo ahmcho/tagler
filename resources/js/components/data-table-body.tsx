@@ -1,9 +1,10 @@
 import { ChevronDown, ChevronUp, ChevronsUpDown } from 'lucide-react';
-import type { ChangeEvent, ReactNode } from 'react';
+import type { ChangeEvent, ComponentType, ReactNode } from 'react';
 import { RowActionsMenu } from '@/components/data-table-menu';
 import type {
     DataTableColumn,
     DataTableRowAction,
+    DataTableRowComponentProps,
     DataTableRowId,
     DataTableSelection,
     DataTableSort,
@@ -204,6 +205,10 @@ function LoadingRows<Row>({
     ));
 }
 
+function PlainRow({ className, children }: DataTableRowComponentProps) {
+    return <TableRow className={className}>{children}</TableRow>;
+}
+
 function DataTableRow<Row>({
     row,
     rowIndex,
@@ -212,6 +217,7 @@ function DataTableRow<Row>({
     selection,
     onSelectRow,
     rowClassName,
+    rowComponent: RowComponent = PlainRow,
     rowActions,
     can,
 }: {
@@ -222,13 +228,15 @@ function DataTableRow<Row>({
     selection?: DataTableSelection<Row>;
     onSelectRow: (row: Row, checked: boolean) => void;
     rowClassName?: (row: Row) => string | undefined;
+    rowComponent?: ComponentType<DataTableRowComponentProps>;
     rowActions?: (row: Row) => DataTableRowAction[];
     can?: (permission: string) => boolean;
 }) {
     const t = useTranslations();
 
     return (
-        <TableRow
+        <RowComponent
+            rowId={rowId}
             className={cn(
                 'text-sm hover:bg-background-soft-50',
                 rowClassName?.(row),
@@ -271,7 +279,7 @@ function DataTableRow<Row>({
                     />
                 </TableCell>
             )}
-        </TableRow>
+        </RowComponent>
     );
 }
 
@@ -286,6 +294,7 @@ export function DataTableBody<Row>({
     selection,
     onSelectRow,
     rowClassName,
+    rowComponent,
     rowActions,
     can,
 }: {
@@ -299,6 +308,7 @@ export function DataTableBody<Row>({
     selection?: DataTableSelection<Row>;
     onSelectRow: (row: Row, checked: boolean) => void;
     rowClassName?: (row: Row) => string | undefined;
+    rowComponent?: ComponentType<DataTableRowComponentProps>;
     rowActions?: (row: Row) => DataTableRowAction[];
     can?: (permission: string) => boolean;
 }) {
@@ -340,6 +350,7 @@ export function DataTableBody<Row>({
                         selection={selection}
                         onSelectRow={onSelectRow}
                         rowClassName={rowClassName}
+                        rowComponent={rowComponent}
                         rowActions={rowActions}
                         can={can}
                     />

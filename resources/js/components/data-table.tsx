@@ -134,6 +134,7 @@ export function DataTable<Row>({
     fullBleed,
     className,
     rowClassName,
+    rowComponent,
     isLoading = false,
     loadingRowCount = 5,
     emptyState,
@@ -240,6 +241,7 @@ export function DataTable<Row>({
                     selection={selection}
                     onSelectRow={handleSelectRow}
                     rowClassName={rowClassName}
+                    rowComponent={rowComponent}
                     rowActions={rowActions}
                     can={can}
                 />

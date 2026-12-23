@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 
 export type DataTableRowId = string | number;
 
@@ -65,6 +65,13 @@ export type DataTableFilter = {
     wide?: boolean;
 };
 
+/** The props of a custom `<tr>`, for example a sortable one. It renders `children`, the cells. */
+export type DataTableRowComponentProps = {
+    rowId: DataTableRowId;
+    className: string;
+    children: ReactNode;
+};
+
 export type DataTableProps<Row> = {
     columns: DataTableColumn<Row>[];
     rows: Row[];
@@ -78,6 +85,8 @@ export type DataTableProps<Row> = {
     fullBleed?: boolean;
     className?: string;
     rowClassName?: (row: Row) => string | undefined;
+    /** Replaces the plain table row. */
+    rowComponent?: ComponentType<DataTableRowComponentProps>;
     isLoading?: boolean;
     loadingRowCount?: number;
     emptyState?: ReactNode;
