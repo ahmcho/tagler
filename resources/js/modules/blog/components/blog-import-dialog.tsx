@@ -236,8 +236,10 @@ function BlogImportContent({ watchedRunId, onWatch, onClose }: ContentProps) {
         onClose();
     };
 
+    // The keys stop React from turning Back into the submit button during a click, which would submit the form.
     const back = (to: Step) => (
         <Button
+            key="back"
             appearance="outline"
             disabled={form.processing}
             onPress={() => goTo(to)}
@@ -246,7 +248,11 @@ function BlogImportContent({ watchedRunId, onWatch, onClose }: ContentProps) {
         </Button>
     );
     const next = (label: string, isDisabled = false) => (
-        <Button type="submit" disabled={isDisabled || form.processing}>
+        <Button
+            key="next"
+            type="submit"
+            disabled={isDisabled || form.processing}
+        >
             {t(`posts.import.${label}`)}
         </Button>
     );
@@ -267,6 +273,7 @@ function BlogImportContent({ watchedRunId, onWatch, onClose }: ContentProps) {
     );
     const cancelButton = (
         <Button
+            key="cancel"
             appearance="outline"
             disabled={isCancelling}
             onPress={() => void stop()}
