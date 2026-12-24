@@ -2,6 +2,7 @@ import * as mediaFiles from '@/actions/Tagler/Modules/Media/Controllers/Admin/Me
 import * as mediaFolders from '@/actions/Tagler/Modules/Media/Controllers/Admin/MediaFolderController';
 import { library as mediaLibrary } from '@/routes/media';
 import * as mediaBatch from '@/routes/media/batch';
+import { csrfToken } from '@/utils/csrf-token';
 import type {
     MediaBatchReport,
     MediaBatchSelection,
@@ -25,12 +26,6 @@ export class MediaApiError extends Error {
 }
 
 type Json = Record<string, unknown>;
-
-function csrfToken(): string {
-    const match = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]+)/);
-
-    return match ? decodeURIComponent(match[1]) : '';
-}
 
 async function readError(response: Response): Promise<MediaApiError> {
     const body = (await response.json().catch(() => ({}))) as {

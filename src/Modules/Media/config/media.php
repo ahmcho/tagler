@@ -73,4 +73,14 @@ return [
         'medium' => 600,
         'large' => 1200,
     ],
+
+    /*
+    | Large files arrive in chunks. A chunk must be smaller than the request limit of Octane, which is 10 MB.
+    | Unfinished uploads are deleted after the given number of hours.
+    */
+    'chunked_upload' => [
+        'path' => storage_path('app/private/uploads'),
+        'chunk_kilobytes' => 5120,
+        'keep_hours' => 24,
+    ],
 ];
