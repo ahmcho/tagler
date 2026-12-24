@@ -12,11 +12,11 @@ export default function AppLayout({
     children,
 }: AppLayoutProps) {
     const t = useTranslations();
-    const { name, favicon } = usePage().props;
+    const { favicon } = usePage().props;
 
     return (
         <SidebarProvider className="h-svh overflow-hidden bg-background-soft-50 dark:bg-gray-900">
-            <AppSidebar name={name} icon={favicon} />
+            <AppSidebar icon={favicon} />
 
             <div className="flex min-w-0 flex-1 flex-col">
                 <AppHeader />

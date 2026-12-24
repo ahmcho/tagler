@@ -44,6 +44,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => setting(SettingKeyEnum::AppName),
+            'logo' => setting(SettingKeyEnum::AppLogo),
             'favicon' => setting(SettingKeyEnum::Favicon),
             'timeHourCycle' => TimeFormatVariantEnum::tryFrom(setting()->string(SettingKeyEnum::TimeFormat))?->hourCycle() ?? 12,
             'dateFormat' => setting()->string(SettingKeyEnum::DateFormat),

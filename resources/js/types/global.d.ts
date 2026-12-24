@@ -6,6 +6,7 @@ declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
             name: string;
+            logo: string;
             favicon: string;
             /** Only on admin pages. */
             backendPath?: string;

@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Inertia\Testing\AssertableInertia;
 use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Settings\Enums\InputValueTypeEnum;
 use Tagler\Modules\Settings\Enums\SettingKeyEnum;
 use Tests\Support\ThemeFixtures;
 
@@ -23,7 +24,7 @@ beforeEach(function (): void {
 function generalSettings(string $backendPath): array
 {
     return collect(SettingKeyEnum::editable())
-        ->reject(fn (SettingKeyEnum $key): bool => $key === SettingKeyEnum::Favicon)
+        ->reject(fn (SettingKeyEnum $key): bool => $key->type() === InputValueTypeEnum::File)
         ->mapWithKeys(fn (SettingKeyEnum $key): array => [$key->value => $key->defaultValue()])
         ->merge(['backend_path' => $backendPath])
         ->all();

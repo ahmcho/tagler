@@ -1,4 +1,3 @@
-import { usePage } from '@inertiajs/react';
 import { BrandMark } from '@/components/brand-mark';
 import { FlashToaster } from '@/components/flash-toaster';
 import type { AuthLayoutProps } from '@/types';
@@ -8,13 +7,11 @@ export default function AuthLayout({
     description = '',
     children,
 }: AuthLayoutProps) {
-    const { name } = usePage().props;
-
     return (
         <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-10 dark:bg-gray-900">
             <div className="w-full max-w-md">
                 <div className="mb-8 flex justify-center">
-                    <BrandMark name={name} />
+                    <BrandMark />
                 </div>
 
                 <div className="rounded-2xl border border-gray-200 bg-white p-8 shadow-sm dark:border-gray-800 dark:bg-white/[0.03] dark:shadow-none">

@@ -42,7 +42,7 @@ function blogRoutes(string $folder): array
 function saveSettings(array $changes = []): mixed
 {
     $settings = collect(SettingKeyEnum::cases())
-        ->reject(fn (SettingKeyEnum $key): bool => in_array($key, [SettingKeyEnum::Favicon, SettingKeyEnum::BlogPostsPerPage], true))
+        ->reject(fn (SettingKeyEnum $key): bool => in_array($key, [SettingKeyEnum::AppLogo, SettingKeyEnum::Favicon, SettingKeyEnum::BlogPostsPerPage], true))
         ->mapWithKeys(fn (SettingKeyEnum $key): array => [$key->value => $key->defaultValue()])
         ->all();
 

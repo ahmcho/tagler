@@ -18,6 +18,8 @@ class SettingService implements SettingServiceContract
 {
     private const int ICON_SIZE = 32;
 
+    private const int LOGO_MAX_SIZE = 512;
+
     public function __construct(private readonly SettingRepositoryContract $settingRepository) {}
 
     /**
@@ -58,6 +60,7 @@ class SettingService implements SettingServiceContract
                 'tab' => $key->tab(),
                 'input' => $key->input(),
                 'options' => $key->options(),
+                'accept' => array_column($key->mimeTypes(), 'value'),
                 'value' => $values[$key->value] ?? $key->defaultValue(),
                 'required' => $key->isRequired(),
             ],
@@ -174,7 +177,7 @@ class SettingService implements SettingServiceContract
     {
         $this->deleteUploadedFile($key);
 
-        return $this->storeIcon($file);
+        return $this->storeImage($key, $file);
     }
 
     /**
@@ -190,20 +193,34 @@ class SettingService implements SettingServiceContract
     }
 
     /**
-     * Resizes the upload to a square PNG. Every file setting is treated as a 32x32 icon for now.
+     * Stores the upload as a PNG. The favicon becomes a 32x32 square. The logo keeps its proportions and only shrinks.
      */
-    private function storeIcon(UploadedFile $file): string
+    private function storeImage(SettingKeyEnum $key, UploadedFile $file): string
     {
         $source = imagecreatefromstring((string) $file->get());
-        $canvas = imagecreatetruecolor(self::ICON_SIZE, self::ICON_SIZE);
 
-        if ($source === false || $canvas === false) {
-            throw new RuntimeException('Uploaded icon is not a valid image.');
+        if ($source === false) {
+            throw new RuntimeException('Uploaded file is not a valid image.');
+        }
+
+        [$sourceWidth, $sourceHeight] = [imagesx($source), imagesy($source)];
+        [$width, $height] = [self::ICON_SIZE, self::ICON_SIZE];
+
+        if ($key === SettingKeyEnum::AppLogo) {
+            $scale = min(1, self::LOGO_MAX_SIZE / max($sourceWidth, $sourceHeight));
+            $width = max(1, (int) round($sourceWidth * $scale));
+            $height = max(1, (int) round($sourceHeight * $scale));
+        }
+
+        $canvas = imagecreatetruecolor($width, $height);
+
+        if ($canvas === false) {
+            throw new RuntimeException('The image canvas could not be created.');
         }
 
         imagealphablending($canvas, false);
         imagesavealpha($canvas, true);
-        imagecopyresampled($canvas, $source, 0, 0, 0, 0, self::ICON_SIZE, self::ICON_SIZE, imagesx($source), imagesy($source));
+        imagecopyresampled($canvas, $source, 0, 0, 0, 0, $width, $height, $sourceWidth, $sourceHeight);
 
         ob_start();
         imagepng($canvas);

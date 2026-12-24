@@ -12,6 +12,7 @@ use Tagler\Modules\Settings\Rules\FileUploadRule;
 enum SettingKeyEnum: string
 {
     case AppName = 'app_name';
+    case AppLogo = 'app_logo';
     case Favicon = 'favicon';
     case BackendPath = 'backend_path';
     case DateFormat = 'date_format';
@@ -68,7 +69,7 @@ enum SettingKeyEnum: string
     {
         return match ($this) {
             self::AppName, self::BackendPath => InputValueTypeEnum::String,
-            self::Favicon => InputValueTypeEnum::File,
+            self::AppLogo, self::Favicon => InputValueTypeEnum::File,
             self::DateFormat, self::DateTimeFormat, self::TimeFormat, self::Timezone => InputValueTypeEnum::String,
             self::MediaLinkTtlMinutes, self::BlogPostsPerPage => InputValueTypeEnum::Integer,
             self::DefaultOgImage, self::TwitterSite, self::TitleSeparator, self::MaxImagePreview,
@@ -83,7 +84,7 @@ enum SettingKeyEnum: string
     {
         return match ($this) {
             self::AppName, self::BackendPath => SettingInputEnum::Text,
-            self::Favicon => SettingInputEnum::File,
+            self::AppLogo, self::Favicon => SettingInputEnum::File,
             self::DateFormat, self::DateTimeFormat, self::TimeFormat, self::Timezone => SettingInputEnum::Select,
             self::MediaLinkTtlMinutes, self::BlogPostsPerPage => SettingInputEnum::Number,
             self::DefaultOgImage => SettingInputEnum::Media,
@@ -100,7 +101,7 @@ enum SettingKeyEnum: string
     {
         return match ($this) {
             self::AppName, self::BackendPath => 'general',
-            self::Favicon => 'general',
+            self::AppLogo, self::Favicon => 'general',
             self::DateFormat, self::DateTimeFormat, self::TimeFormat, self::Timezone => 'general',
             self::MediaLinkTtlMinutes => 'security',
             self::BlogPostsPerPage => 'blog',
@@ -116,7 +117,7 @@ enum SettingKeyEnum: string
     {
         return match ($this) {
             self::AppName, self::BackendPath => 'settings',
-            self::Favicon => 'settings',
+            self::AppLogo, self::Favicon => 'settings',
             self::DateFormat, self::DateTimeFormat, self::TimeFormat, self::Timezone => 'settings',
             self::MediaLinkTtlMinutes => 'shield-check',
             self::BlogPostsPerPage => 'newspaper',
@@ -132,6 +133,7 @@ enum SettingKeyEnum: string
     {
         return match ($this) {
             self::AppName => config('app.name'),
+            self::AppLogo => '/logo.svg',
             self::Favicon => '/favicon.ico',
             self::BackendPath => 'admin',
             self::DateFormat => DateFormatVariantEnum::DayMonthYearDot->value,
@@ -162,6 +164,20 @@ enum SettingKeyEnum: string
                 fn (string $identifier): array => ['value' => $identifier, 'label' => $identifier],
                 DateTimeZone::listIdentifiers(),
             ),
+            default => [],
+        };
+    }
+
+    /**
+     * The image types a File setting accepts. No SVG, because an SVG can hold scripts.
+     *
+     * @return list<AllowedMimeTypesEnum>
+     */
+    public function mimeTypes(): array
+    {
+        return match ($this) {
+            self::AppLogo => [AllowedMimeTypesEnum::Png, AllowedMimeTypesEnum::Jpeg],
+            self::Favicon => [AllowedMimeTypesEnum::Png],
             default => [],
         };
     }
@@ -225,7 +241,7 @@ enum SettingKeyEnum: string
 
         return match ($this->type()) {
             InputValueTypeEnum::String => ['required', 'string', 'max:255'],
-            InputValueTypeEnum::File => ['nullable', 'file', new FileUploadRule([AllowedMimeTypesEnum::Png]), 'max:1024'],
+            InputValueTypeEnum::File => ['nullable', 'file', new FileUploadRule($this->mimeTypes()), 'max:1024', 'dimensions:max_width=4096,max_height=4096'],
             InputValueTypeEnum::Integer => ['required', 'integer', 'min:1'],
             default => ['nullable'],
         };

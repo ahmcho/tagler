@@ -6,7 +6,7 @@ import { useTranslations } from '@/hooks/use-translations';
 import { dashboard, login } from '@/routes';
 
 export default function Welcome() {
-    const { auth, name } = usePage().props;
+    const { auth } = usePage().props;
     const t = useTranslations();
 
     return (
@@ -15,7 +15,7 @@ export default function Welcome() {
             <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-10 dark:bg-gray-900">
                 <div className="w-full max-w-md space-y-8">
                     <div className="flex justify-center">
-                        <BrandMark name={name} />
+                        <BrandMark />
                     </div>
 
                     <Card className="space-y-6 p-8 text-center">

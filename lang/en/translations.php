@@ -399,6 +399,8 @@ return [
         'app_name_description' => 'The application name shown in the title and navigation bar.',
         'locale_description' => 'Your personal interface language. This only affects your own account.',
         'appearance_mode_description' => 'The application appearance mode (light/dark/system).',
+        'app_logo' => 'Application Logo',
+        'app_logo_description' => 'Shown in the sidebar and on the login page. PNG or JPEG. Large images are made smaller, and the proportions stay the same.',
         'favicon' => 'Favicon',
         'favicon_description' => 'The icon shown in the browser tab. PNG only, resized to 32x32.',
         'reset_to_default' => 'Reset to default',

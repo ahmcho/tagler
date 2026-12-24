@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
+import { BrandMark } from '@/components/brand-mark';
 import {
     Sidebar,
     SidebarContent,
@@ -186,7 +187,7 @@ const activeSubItemClassName = `${activeItemClassName} data-[active=true]:[&>svg
 const subButtonClassName =
     'flex h-7 min-w-0 -translate-x-px items-center gap-2 overflow-hidden rounded-md px-2 text-text-100 ring-primary-500 outline-none hover:bg-background-soft-50 hover:text-text-100 focus-visible:ring-2 active:bg-background-soft-50 active:text-text-100 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-primary-50/10 data-[active=true]:text-primary-500 [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-text-100/70';
 
-export function AppSidebar({ name, icon }: { name: string; icon: string }) {
+export function AppSidebar({ icon }: { icon: string }) {
     const pathname = usePage().url.split('?')[0];
     const ability = useAbility();
     const t = useTranslations();
@@ -230,12 +231,7 @@ export function AppSidebar({ name, icon }: { name: string; icon: string }) {
     return (
         <Sidebar collapsible="icon">
             <SidebarHeader className="px-4 py-5 group-data-[collapsible=icon]:px-2">
-                <div className="flex items-center gap-3 group-data-[collapsible=icon]:hidden">
-                    <img src={icon} alt="" className="size-8" />
-                    <span className="text-2xl font-semibold text-gray-800 dark:text-white/90">
-                        {name}
-                    </span>
-                </div>
+                <BrandMark className="group-data-[collapsible=icon]:hidden" />
                 <img
                     src={icon}
                     alt=""

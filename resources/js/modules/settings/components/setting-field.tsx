@@ -21,7 +21,7 @@ import {
 import { TextField } from '@/components/tailgrids/core/text-field';
 import { useTranslations } from '@/hooks/use-translations';
 import { MediaPickerField } from '@/modules/media/picker';
-import { AllowedMimeTypesEnum, SettingInputEnum } from '@/types/generated';
+import { SettingInputEnum } from '@/types/generated';
 
 export type SettingOption = {
     value: string;
@@ -35,6 +35,8 @@ export type SettingField = {
     tab: string;
     input: SettingInputEnum;
     options: SettingOption[];
+    /** The MIME types a file setting takes. */
+    accept: string[];
     value: string | number | boolean | null;
     required: boolean;
 };
@@ -160,7 +162,7 @@ function FileSettingControl({
                 <input
                     type="file"
                     name={`settings.${field.key}`}
-                    accept={AllowedMimeTypesEnum.Png}
+                    accept={field.accept.join(',')}
                     onChange={(event) =>
                         onChange(event.target.files?.[0] ?? null)
                     }
@@ -170,7 +172,7 @@ function FileSettingControl({
                     <img
                         src={currentUrl}
                         alt={field.label}
-                        className="size-8 shrink-0 rounded"
+                        className="h-8 max-w-40 shrink-0 rounded object-contain"
                     />
                     {isUploaded && value === null && (
                         <Button

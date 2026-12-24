@@ -22,7 +22,7 @@ interface SettingServiceContract
     /**
      * One descriptor per editable SettingKeyEnum case, in declaration order.
      *
-     * @return array<int, array{key: string, label: string, description: string, tab: string, input: SettingInputEnum, value: string|int|bool|array<array-key, mixed>|null, required: bool}>
+     * @return array<int, array{key: string, label: string, description: string, tab: string, input: SettingInputEnum, options: array<int, array{value: string, label: string}>, accept: list<string>, value: string|int|bool|array<array-key, mixed>|null, required: bool}>
      */
     public function fields(): array;
 
