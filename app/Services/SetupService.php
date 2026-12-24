@@ -16,6 +16,7 @@ use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
 use Tagler\Modules\Auth\Repositories\Contracts\UserRepositoryContract;
 use Tagler\Modules\Auth\Services\Contracts\UserServiceContract;
 use Tagler\Modules\Settings\Services\Contracts\SettingServiceContract;
+use Tagler\Modules\Theme\Contracts\ThemeRegistryContract;
 use Tagler\Modules\Theme\Database\Seeders\ThemeSeeder;
 
 class SetupService implements SetupServiceContract
@@ -25,6 +26,7 @@ class SetupService implements SetupServiceContract
         private readonly UserServiceContract $userService,
         private readonly SettingServiceContract $settings,
         private readonly ModuleServiceContract $modules,
+        private readonly ThemeRegistryContract $themes,
     ) {}
 
     public function isCompleted(): bool
@@ -53,6 +55,7 @@ class SetupService implements SetupServiceContract
             } finally {
                 // Code inside the transaction can cache rows that a rollback removes.
                 $this->settings->forgetCache();
+                $this->themes->forget();
                 Cache::memo()->forget(CacheKeyEnum::ModulesAll);
                 app(PermissionRegistrar::class)->forgetCachedPermissions();
             }
