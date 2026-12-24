@@ -400,7 +400,7 @@ return [
         'locale_description' => 'Şəxsi interfeys dil seçiminiz. Yalnız sizin hesabınıza təsir edir.',
         'appearance_mode_description' => 'Tətbiqin görünüş rejimi (işıqlı/qaranlıq/sistem).',
         'app_logo' => 'Tətbiqin loqosu',
-        'app_logo_description' => 'Yan paneldə və giriş səhifəsində göstərilir. PNG və ya JPEG. Böyük şəkillər kiçildilir, nisbətlər dəyişmir.',
+        'app_logo_description' => 'Yan paneldə və giriş səhifəsində göstərilir. PNG, JPEG və ya WebP. Böyük şəkillər kiçildilir, nisbətlər dəyişmir.',
         'favicon' => 'Fav-icon',
         'favicon_description' => 'Brauzer tabında göstərilən ikon. Yalnız PNG, 32x32 ölçüsünə salınır.',
         'reset_to_default' => 'Susmaya görə sıfırla',

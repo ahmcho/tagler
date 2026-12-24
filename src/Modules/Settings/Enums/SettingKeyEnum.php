@@ -176,7 +176,7 @@ enum SettingKeyEnum: string
     public function mimeTypes(): array
     {
         return match ($this) {
-            self::AppLogo => [AllowedMimeTypesEnum::Png, AllowedMimeTypesEnum::Jpeg],
+            self::AppLogo => [AllowedMimeTypesEnum::Png, AllowedMimeTypesEnum::Jpeg, AllowedMimeTypesEnum::Webp],
             self::Favicon => [AllowedMimeTypesEnum::Png],
             default => [],
         };
