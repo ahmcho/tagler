@@ -403,6 +403,8 @@ return [
         'favicon_description' => 'The icon shown in the browser tab. PNG only, resized to 32x32.',
         'reset_to_default' => 'Reset to default',
         'favicon_reload_hint' => 'After saving, reload the page (F5) to see the new icon in the browser tab.',
+        'backend_path' => 'Backend URL',
+        'backend_path_description' => 'The first part of the admin address, for example "admin" for /admin. Lowercase letters, digits and hyphens. After you save, the old address stops working.',
         'date_format' => 'Date Format',
         'date_format_description' => 'How dates are shown in the application. Stored dates do not change.',
         'datetime_format' => 'DateTime Format',
@@ -447,6 +449,8 @@ return [
         'password_updated' => 'Password updated.',
         'validation' => [
             'favicon_png' => 'Favicon must be a PNG image',
+            'backend_path_format' => 'Use only lowercase letters, digits and single hyphens between them.',
+            'backend_path_taken' => 'The address ":path" is already in use.',
             'app_name_required' => 'Application name cannot be empty',
             'locale_required' => 'Select a language',
             'appearance_required' => 'Select an appearance',

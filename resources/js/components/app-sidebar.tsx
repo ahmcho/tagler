@@ -72,7 +72,8 @@ type NavigationGroup = {
 const isParent = (entry: NavigationEntry): entry is NavigationParent =>
     'children' in entry;
 
-const ungroupedItems: NavigationItem[] = [
+/** Functions, because the URLs follow the backend path of the current page. */
+const ungroupedItems = (): NavigationItem[] => [
     {
         label: 'common.nav.dashboard',
         href: dashboard().url,
@@ -81,7 +82,7 @@ const ungroupedItems: NavigationItem[] = [
     },
 ];
 
-const navigationGroups: NavigationGroup[] = [
+const navigationGroups = (): NavigationGroup[] => [
     {
         label: 'common.nav.content',
         items: [
@@ -196,10 +197,10 @@ export function AppSidebar({ name, icon }: { name: string; icon: string }) {
     const isActive = (item: NavigationItem): boolean =>
         item.end ? pathname === item.href : pathname.startsWith(item.href);
 
-    const visibleUngroupedItems = ungroupedItems
+    const visibleUngroupedItems = ungroupedItems()
         .filter(isAllowed)
         .map((item) => ({ ...item, label: t(item.label) }));
-    const visibleGroups = navigationGroups
+    const visibleGroups = navigationGroups()
         .map((group) => ({
             ...group,
             label: t(group.label),

@@ -5,6 +5,7 @@ import { initializeTheme } from '@/hooks/use-appearance';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
+import { setBackendPath } from '@/lib/backend-path';
 
 configureEcho({
     broadcaster: 'reverb',
@@ -23,7 +24,11 @@ createInertiaApp({
 
         return title ? `${title} - ${appName}` : appName;
     },
-    resolve: async (name) => {
+    resolve: async (name, page) => {
+        if (page?.props.backendPath) {
+            setBackendPath(page.props.backendPath);
+        }
+
         const matches = Object.keys(pages).filter((path) =>
             path.endsWith(`/pages/${name}.tsx`),
         );

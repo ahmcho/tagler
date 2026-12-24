@@ -7,6 +7,8 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             favicon: string;
+            /** Only on admin pages. */
+            backendPath?: string;
             timeHourCycle: 12 | 24;
             dateFormat: string;
             dateTimeFormat: string;

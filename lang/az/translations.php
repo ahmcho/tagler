@@ -403,6 +403,8 @@ return [
         'favicon_description' => 'Brauzer tabında göstərilən ikon. Yalnız PNG, 32x32 ölçüsünə salınır.',
         'reset_to_default' => 'Susmaya görə sıfırla',
         'favicon_reload_hint' => 'Yadda saxladıqdan sonra yeni ikonu brauzer tabında görmək üçün səhifəni yenidən yükləyin (F5).',
+        'backend_path' => 'İdarə panelinin ünvanı',
+        'backend_path_description' => 'İdarə paneli ünvanının ilk hissəsi, məsələn, /admin üçün "admin". Kiçik latın hərfləri, rəqəmlər və defis. Yadda saxladıqdan sonra köhnə ünvan işləmir.',
         'date_format' => 'Tarix formatı',
         'date_format_description' => 'Tətbiqdə tarixlərin göstərilmə formatı. Saxlanılan tarixlər dəyişmir.',
         'datetime_format' => 'Tarix və saat formatı',
@@ -447,6 +449,8 @@ return [
         'password_updated' => 'Şifrə yeniləndi.',
         'validation' => [
             'favicon_png' => 'Fav-icon PNG formatında olmalıdır',
+            'backend_path_format' => 'Yalnız kiçik latın hərfləri, rəqəmlər və onların arasında tək defis istifadə edin.',
+            'backend_path_taken' => '":path" ünvanı artıq istifadə olunur.',
             'app_name_required' => 'Tətbiq adı boş ola bilməz',
             'locale_required' => 'Dil seçin',
             'appearance_required' => 'Görünüş seçin',

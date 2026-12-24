@@ -8,6 +8,7 @@ use Inertia\Middleware;
 use Tagler\Modules\Auth\Support\AbilityRegistry;
 use Tagler\Modules\Settings\Enums\SettingKeyEnum;
 use Tagler\Modules\Settings\Enums\TimeFormatVariantEnum;
+use Tagler\Modules\Settings\Support\BackendPath;
 use Tagler\Modules\Settings\Support\LocalDateFormatter;
 
 class HandleInertiaRequests extends Middleware
@@ -58,7 +59,7 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * The admin UI strings and languages. The public site gets none of them.
+     * The admin UI strings, languages and URL prefix. The public site gets none of them, so it does not reveal the prefix.
      *
      * @return array<string, mixed>
      */
@@ -69,6 +70,7 @@ class HandleInertiaRequests extends Middleware
             'translations' => Inertia::once(fn (): array => app('translation.loader')->load(app()->getLocale(), 'translations'))
                 ->as('translations:'.app()->getLocale())
                 ->fresh($request->routeIs('translations.*')),
+            'backendPath' => BackendPath::current(),
             'locale' => app()->getLocale(),
             'supportedLocales' => array_map(fn (array $locale): array => [
                 'code' => $locale['code'],

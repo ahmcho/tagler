@@ -12,6 +12,7 @@ use Tagler\Modules\Settings\Enums\SettingKeyEnum;
 use Tagler\Modules\Settings\Models\Setting;
 use Tagler\Modules\Settings\Requests\SettingUpdateRequest;
 use Tagler\Modules\Settings\Services\Contracts\SettingServiceContract;
+use Tagler\Modules\Settings\Support\BackendPath;
 
 class SettingController extends Controller
 {
@@ -32,19 +33,23 @@ class SettingController extends Controller
     }
 
     /**
-     * Save the application settings.
+     * Save the application settings. A new backend path needs a full page load, because the open page has the old URLs.
      */
-    public function update(SettingUpdateRequest $request): RedirectResponse
+    public function update(SettingUpdateRequest $request): HttpResponse
     {
         $this->authorize('update', Setting::class);
 
         $payload = $request->validated();
 
+        $backendPath = BackendPath::current();
+
         $this->settingService->setMany($payload['settings']);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('translations.common.operation_success')]);
 
-        return to_route('settings.index');
+        return BackendPath::current() === $backendPath
+            ? to_route('settings.index')
+            : Inertia::location(route('settings.index'));
     }
 
     /**

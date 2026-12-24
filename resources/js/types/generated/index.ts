@@ -232,6 +232,7 @@ export enum SettingInputEnum {
 export enum SettingKeyEnum {
     AppName = 'app_name',
     Favicon = 'favicon',
+    BackendPath = 'backend_path',
     DateFormat = 'date_format',
     DateTimeFormat = 'datetime_format',
     TimeFormat = 'time_format',

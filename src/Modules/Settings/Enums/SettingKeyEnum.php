@@ -6,12 +6,14 @@ use App\Enums\ModuleEnum;
 use DateTimeZone;
 use Illuminate\Validation\Rule;
 use Tagler\Modules\Meta\Rules\SocialImageRule;
+use Tagler\Modules\Settings\Rules\BackendPathRule;
 use Tagler\Modules\Settings\Rules\FileUploadRule;
 
 enum SettingKeyEnum: string
 {
     case AppName = 'app_name';
     case Favicon = 'favicon';
+    case BackendPath = 'backend_path';
     case DateFormat = 'date_format';
     case DateTimeFormat = 'datetime_format';
     case TimeFormat = 'time_format';
@@ -65,7 +67,7 @@ enum SettingKeyEnum: string
     public function type(): InputValueTypeEnum
     {
         return match ($this) {
-            self::AppName => InputValueTypeEnum::String,
+            self::AppName, self::BackendPath => InputValueTypeEnum::String,
             self::Favicon => InputValueTypeEnum::File,
             self::DateFormat, self::DateTimeFormat, self::TimeFormat, self::Timezone => InputValueTypeEnum::String,
             self::MediaLinkTtlMinutes, self::BlogPostsPerPage => InputValueTypeEnum::Integer,
@@ -80,7 +82,7 @@ enum SettingKeyEnum: string
     public function input(): SettingInputEnum
     {
         return match ($this) {
-            self::AppName => SettingInputEnum::Text,
+            self::AppName, self::BackendPath => SettingInputEnum::Text,
             self::Favicon => SettingInputEnum::File,
             self::DateFormat, self::DateTimeFormat, self::TimeFormat, self::Timezone => SettingInputEnum::Select,
             self::MediaLinkTtlMinutes, self::BlogPostsPerPage => SettingInputEnum::Number,
@@ -97,7 +99,7 @@ enum SettingKeyEnum: string
     public function tab(): string
     {
         return match ($this) {
-            self::AppName => 'general',
+            self::AppName, self::BackendPath => 'general',
             self::Favicon => 'general',
             self::DateFormat, self::DateTimeFormat, self::TimeFormat, self::Timezone => 'general',
             self::MediaLinkTtlMinutes => 'security',
@@ -113,7 +115,7 @@ enum SettingKeyEnum: string
     public function tabIcon(): string
     {
         return match ($this) {
-            self::AppName => 'settings',
+            self::AppName, self::BackendPath => 'settings',
             self::Favicon => 'settings',
             self::DateFormat, self::DateTimeFormat, self::TimeFormat, self::Timezone => 'settings',
             self::MediaLinkTtlMinutes => 'shield-check',
@@ -131,6 +133,7 @@ enum SettingKeyEnum: string
         return match ($this) {
             self::AppName => config('app.name'),
             self::Favicon => '/favicon.ico',
+            self::BackendPath => 'admin',
             self::DateFormat => DateFormatVariantEnum::DayMonthYearDot->value,
             self::DateTimeFormat => DateTimeFormatVariantEnum::DayMonthYearDotTimeWithSeconds->value,
             self::TimeFormat => TimeFormatVariantEnum::TwelveHour->value,
@@ -192,6 +195,10 @@ enum SettingKeyEnum: string
      */
     public function rules(): array
     {
+        if ($this === self::BackendPath) {
+            return ['sometimes', 'required', 'string', 'max:50', new BackendPathRule];
+        }
+
         if ($this === self::DefaultOgImage) {
             return ['nullable', 'string', new SocialImageRule];
         }

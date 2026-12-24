@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
 import { defineConfig, loadEnv } from 'vite';
+import { backendPath } from './vite-backend-path';
 
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, process.cwd(), '');
@@ -30,6 +31,7 @@ export default defineConfig(({ mode }) => {
             wayfinder({
                 formVariants: true,
             }),
+            backendPath(),
         ],
         server: {
             host: env.VITE_DEV_SERVER_HOST || '0.0.0.0',

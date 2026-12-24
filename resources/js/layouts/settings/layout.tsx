@@ -21,7 +21,8 @@ import { edit } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
 import { index as translationsIndex } from '@/routes/translations';
 
-const settingsNavigationItems = [
+/** A function, because the URLs follow the backend path of the current page. */
+const settingsNavigationItems = () => [
     {
         value: 'profile',
         title: 'settings.profile_title',
@@ -65,7 +66,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
     const t = useTranslations();
     const currentPath = url.split('?')[0];
 
-    const navigationItems = settingsNavigationItems.filter(
+    const navigationItems = settingsNavigationItems().filter(
         (item) => item.permission === null || can(item.permission),
     );
     const activeItem =

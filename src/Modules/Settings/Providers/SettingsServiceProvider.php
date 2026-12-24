@@ -2,6 +2,7 @@
 
 namespace Tagler\Modules\Settings\Providers;
 
+use Illuminate\Support\Facades\URL;
 use Tagler\Crud\Providers\ModuleServiceProvider;
 use Tagler\Modules\Auth\Support\AbilityRegistry;
 use Tagler\Modules\Auth\Support\PermissionRegistry;
@@ -11,6 +12,7 @@ use Tagler\Modules\Settings\Repositories\Contracts\SettingRepositoryContract;
 use Tagler\Modules\Settings\Repositories\SettingRepository;
 use Tagler\Modules\Settings\Services\Contracts\SettingServiceContract;
 use Tagler\Modules\Settings\Services\SettingService;
+use Tagler\Modules\Settings\Support\BackendPath;
 
 class SettingsServiceProvider extends ModuleServiceProvider
 {
@@ -31,6 +33,8 @@ class SettingsServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
+
+        URL::formatPathUsing(BackendPath::toPublic(...));
 
         $this->registerPermissions();
         $this->registerAbilities();

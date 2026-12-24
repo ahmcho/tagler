@@ -6,6 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Tagler\Modules\Pages\Enums\LocaleEnum;
+use Tagler\Modules\Settings\Support\BackendPath;
 
 class SetAdminLocale
 {
@@ -29,10 +30,10 @@ class SetAdminLocale
     }
 
     /**
-     * The admin UI lives under /admin. The public site sets its own locale and reads no admin strings.
+     * The admin UI lives under the backend path of the settings. The public site sets its own locale and reads no admin strings.
      */
     public static function isAdminRequest(Request $request): bool
     {
-        return $request->is('admin', 'admin/*');
+        return BackendPath::matches($request);
     }
 }
