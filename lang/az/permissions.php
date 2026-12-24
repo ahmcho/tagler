@@ -58,6 +58,8 @@ return [
         'themes_partials' => 'Mövzunun hissələrini redaktə etmək və silmək',
         'themes_templates' => 'Mövzunun səhifə şablonlarını redaktə etmək və silmək',
         'themes_update' => 'Mövzu parametrlərini dəyişmək',
+        'transfer_export' => 'CMS məzmununu ixrac etmək',
+        'transfer_import' => 'CMS məzmununu idxal ilə əvəz etmək',
         'translations_index' => 'Tərcümələrin siyahısına baxmaq',
         'translations_update' => 'Tərcümələri redaktə etmək',
         'users_destroy' => 'İstifadəçiləri silmək',

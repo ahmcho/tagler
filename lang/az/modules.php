@@ -35,6 +35,10 @@ return [
         'title' => 'Mövzular',
         'description' => 'İctimai saytın görünüşü.',
     ],
+    'transfer' => [
+        'title' => 'İdxal və ixrac',
+        'description' => 'CMS məzmununu başqa serverə köçürür.',
+    ],
     'translation' => [
         'title' => 'Tərcümələr',
         'description' => 'İnterfeys mətnləri bütün dillərdə.',

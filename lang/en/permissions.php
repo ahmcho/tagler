@@ -58,6 +58,8 @@ return [
         'themes_partials' => 'Edit and delete theme partials',
         'themes_templates' => 'Edit and delete theme templates',
         'themes_update' => 'Change theme settings',
+        'transfer_export' => 'Export the content of the CMS',
+        'transfer_import' => 'Replace the content of the CMS with an import',
         'translations_index' => 'View the translation list',
         'translations_update' => 'Edit translations',
         'users_destroy' => 'Delete users',

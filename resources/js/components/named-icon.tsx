@@ -1,4 +1,5 @@
 import {
+    ArrowLeftRight,
     Brush,
     File,
     FileArchive,
@@ -28,6 +29,7 @@ import type { LucideIcon, LucideProps } from 'lucide-react';
  * into its own file, and the dev server then loads all of them on each page.
  */
 const icons: Record<string, LucideIcon> = {
+    'arrow-left-right': ArrowLeftRight,
     brush: Brush,
     file: File,
     'file-archive': FileArchive,

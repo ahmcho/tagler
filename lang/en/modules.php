@@ -35,6 +35,10 @@ return [
         'title' => 'Themes',
         'description' => 'The look of the public site.',
     ],
+    'transfer' => [
+        'title' => 'Import and export',
+        'description' => 'Moves the content of the CMS to another server.',
+    ],
     'translation' => [
         'title' => 'Translations',
         'description' => 'The interface texts in every language.',

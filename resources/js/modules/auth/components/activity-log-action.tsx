@@ -39,6 +39,10 @@ const EVENT_LABEL_KEYS: Record<string, string> = {
     downloaded: 'activity_logs.event_downloaded',
     impersonated: 'activity_logs.event_impersonated',
     impersonation_stopped: 'activity_logs.event_impersonation_stopped',
+    cms_exported: 'activity_logs.event_cms_exported',
+    cms_imported: 'activity_logs.event_cms_imported',
+    cms_export_failed: 'activity_logs.event_cms_export_failed',
+    cms_import_failed: 'activity_logs.event_cms_import_failed',
 };
 
 /** The translated name of a logged event. An event with no translation shows as logged. */

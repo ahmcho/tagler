@@ -58,6 +58,8 @@ return [
         'themes_partials' => 'Редактирование и удаление частичных шаблонов темы',
         'themes_templates' => 'Редактирование и удаление шаблонов темы',
         'themes_update' => 'Изменение настроек темы',
+        'transfer_export' => 'Экспорт содержимого CMS',
+        'transfer_import' => 'Замена содержимого CMS импортом',
         'translations_index' => 'Просмотр списка переводов',
         'translations_update' => 'Редактирование переводов',
         'users_destroy' => 'Удаление пользователей',

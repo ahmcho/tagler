@@ -201,6 +201,7 @@ export enum ModuleEnum {
     Pages = 'pages',
     Settings = 'settings',
     Theme = 'theme',
+    Transfer = 'transfer',
     Translation = 'translation',
 }
 export enum PageCodeHookEnum {
@@ -281,6 +282,60 @@ export enum ThemeSourceTypeEnum {
 export enum TimeFormatVariantEnum {
     TwelveHour = 'h:i A',
     TwentyFourHour = 'H:i',
+}
+export enum TransferDocumentEnum {
+    Manifest = 'manifest',
+    Users = 'users',
+    Roles = 'roles',
+}
+export enum TransferErrorEnum {
+    Busy = 'busy',
+    InvalidZip = 'invalid_zip',
+    UnsupportedFormat = 'unsupported_format',
+    MigrationsDiffer = 'migrations_differ',
+    UnsafeFile = 'unsafe_file',
+    InvalidData = 'invalid_data',
+    NoSpace = 'no_space',
+    Unexpected = 'unexpected',
+}
+export enum TransferKindEnum {
+    Export = 'export',
+    Import = 'import',
+}
+export enum TransferStatusEnum {
+    Queued = 'queued',
+    Running = 'running',
+    Completed = 'completed',
+    Failed = 'failed',
+}
+export enum TransferStepEnum {
+    Checking = 'checking',
+    Files = 'files',
+    Data = 'data',
+    Finishing = 'finishing',
+}
+export enum TransferTableEnum {
+    Settings = 'settings',
+    Modules = 'modules',
+    Translations = 'translations',
+    Themes = 'themes',
+    ThemeSources = 'theme_sources',
+    ThemeRevisions = 'theme_revisions',
+    ThemeSourceRevisions = 'theme_source_revisions',
+    MediaFolders = 'media_folders',
+    Media = 'media',
+    Pages = 'pages',
+    PageRevisions = 'page_revisions',
+    Series = 'series',
+    Categories = 'categories',
+    Tags = 'tags',
+    Posts = 'posts',
+    PostRevisions = 'post_revisions',
+    CategoryPost = 'category_post',
+    PostTag = 'post_tag',
+    ModelTranslations = 'model_translations',
+    Mediables = 'mediables',
+    SeoMeta = 'seo_meta',
 }
 export enum TranslationGroupEnum {
     Auth = 'auth',

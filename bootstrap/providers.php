@@ -11,6 +11,7 @@ use Tagler\Modules\Meta\Providers\MetaServiceProvider;
 use Tagler\Modules\Pages\Providers\PagesServiceProvider;
 use Tagler\Modules\Settings\Providers\SettingsServiceProvider;
 use Tagler\Modules\Theme\Providers\ThemeServiceProvider;
+use Tagler\Modules\Transfer\Providers\TransferServiceProvider;
 use Tagler\Modules\Translation\Providers\TranslationServiceProvider;
 
 return [
@@ -25,5 +26,6 @@ return [
     BlogServiceProvider::class,
     ThemeServiceProvider::class,
     DashboardServiceProvider::class,
+    TransferServiceProvider::class,
     TypeScriptTransformerServiceProvider::class,
 ];

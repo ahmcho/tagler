@@ -16,6 +16,7 @@ enum ModuleEnum: string
     case Pages = 'pages';
     case Settings = 'settings';
     case Theme = 'theme';
+    case Transfer = 'transfer';
     case Translation = 'translation';
 
     /**
@@ -33,6 +34,7 @@ enum ModuleEnum: string
             self::Pages,
             self::Settings,
             self::Theme,
+            self::Transfer,
             self::Translation,
         ];
     }
@@ -64,6 +66,7 @@ enum ModuleEnum: string
             self::Pages => 'file-text',
             self::Settings => 'settings',
             self::Theme => 'palette',
+            self::Transfer => 'arrow-left-right',
             self::Translation => 'languages',
         };
     }
