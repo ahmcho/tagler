@@ -2,6 +2,7 @@
 
 namespace Tagler\Modules\Auth\Requests;
 
+use App\Enums\ModelStatusEnum;
 use App\Models\User;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Validation\Rule;
@@ -9,7 +10,6 @@ use Illuminate\Validation\Rules\Password;
 use Tagler\Crud\Requests\AppFormRequest;
 use Tagler\Modules\Auth\Concerns\FiltersQuery;
 use Tagler\Modules\Auth\Concerns\PasswordValidationRules;
-use Tagler\Modules\Auth\Enums\ModelStatusEnum;
 use Tagler\Modules\Auth\Models\Role;
 use Tagler\Modules\Auth\Support\LastAdminGuard;
 

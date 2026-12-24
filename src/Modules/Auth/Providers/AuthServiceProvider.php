@@ -2,6 +2,7 @@
 
 namespace Tagler\Modules\Auth\Providers;
 
+use App\Enums\ModelStatusEnum;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -17,7 +18,6 @@ use Laravel\Fortify\Fortify;
 use Tagler\Crud\Providers\ModuleServiceProvider;
 use Tagler\Modules\Auth\Actions\CreateNewUser;
 use Tagler\Modules\Auth\Actions\ResetUserPassword;
-use Tagler\Modules\Auth\Enums\ModelStatusEnum;
 use Tagler\Modules\Auth\Models\ActivityLog;
 use Tagler\Modules\Auth\Models\Permission;
 use Tagler\Modules\Auth\Models\Role;

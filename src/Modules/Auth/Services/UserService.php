@@ -2,11 +2,11 @@
 
 namespace Tagler\Modules\Auth\Services;
 
+use App\Enums\ModelStatusEnum;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Tagler\Crud\Services\BaseCrudService;
-use Tagler\Modules\Auth\Enums\ModelStatusEnum;
 use Tagler\Modules\Auth\Repositories\Contracts\UserRepositoryContract;
 use Tagler\Modules\Auth\Services\Contracts\UserServiceContract;
 use Tagler\Modules\Media\Repositories\Contracts\MediaRepositoryContract;

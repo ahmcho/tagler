@@ -70,6 +70,18 @@ export enum CacheControlEnum {
     PrivateNoStore = 'private, no-store',
     NoStorePrivate = 'no-store, private',
 }
+export enum CacheKeyEnum {
+    SettingsAll = 'settings:all',
+    ThemeRegistry = 'theme.registry.v4',
+    TranslationsVersion = 'translations:version',
+    TranslationsLoaded = 'translations:loaded',
+    BlogPublicVersion = 'blog.public.version',
+    BlogPublic = 'blog.public',
+    BlogImportRun = 'blog.import.run',
+    BlogImportCancelled = 'blog.import.cancelled',
+    PagesPublicVersion = 'pages.public.version',
+    PagesPublic = 'pages.public',
+}
 export enum ContentDispositionEnum {
     Inline = 'inline',
     Attachment = 'attachment',

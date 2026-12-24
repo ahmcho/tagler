@@ -1,6 +1,6 @@
 <?php
 
-namespace Tagler\Modules\Auth\Concerns;
+namespace App\Concerns;
 
 trait HasOptions
 {

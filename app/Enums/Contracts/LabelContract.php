@@ -1,6 +1,6 @@
 <?php
 
-namespace Tagler\Modules\Auth\Enums\Contracts;
+namespace App\Enums\Contracts;
 
 interface LabelContract
 {

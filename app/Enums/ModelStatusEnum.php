@@ -1,10 +1,10 @@
 <?php
 
-namespace Tagler\Modules\Auth\Enums;
+namespace App\Enums;
 
-use Tagler\Modules\Auth\Concerns\HasOptions;
-use Tagler\Modules\Auth\Enums\Contracts\BadgeContract;
-use Tagler\Modules\Auth\Models\Contracts\CustomStatusLabelsContract;
+use App\Concerns\HasOptions;
+use App\Enums\Contracts\BadgeContract;
+use App\Contracts\CustomStatusLabelsContract;
 
 enum ModelStatusEnum: int implements BadgeContract
 {

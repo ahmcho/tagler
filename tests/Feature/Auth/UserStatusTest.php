@@ -1,10 +1,10 @@
 <?php
 
+use App\Enums\ModelStatusEnum;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
-use Tagler\Modules\Auth\Enums\ModelStatusEnum;
 use Tagler\Modules\Auth\Models\Role;
 use Tests\Fixtures\ModelStatusLabelFixture;
 

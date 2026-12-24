@@ -16,6 +16,14 @@ function moduleEnumClasses(): array
         }
     }
 
+    foreach (glob(__DIR__.'/../../app/Enums/*.php') ?: [] as $file) {
+        $class = 'App\\Enums\\'.basename($file, '.php');
+
+        if (enum_exists($class)) {
+            $classes[class_basename($class)] = [$class];
+        }
+    }
+
     return $classes;
 }
 

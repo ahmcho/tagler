@@ -2,11 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Enums\ModelStatusEnum;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use Tagler\Modules\Auth\Enums\ModelStatusEnum;
 
 /**
  * @extends Factory<User>

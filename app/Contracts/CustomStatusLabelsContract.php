@@ -1,6 +1,6 @@
 <?php
 
-namespace Tagler\Modules\Auth\Models\Contracts;
+namespace App\Contracts;
 
 interface CustomStatusLabelsContract
 {

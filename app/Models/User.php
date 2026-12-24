@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\ModelStatusEnum;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -16,7 +17,6 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Spatie\Permission\Traits\HasRoles;
 use Tagler\Modules\Auth\Concerns\HasActivityLogs;
-use Tagler\Modules\Auth\Enums\ModelStatusEnum;
 use Tagler\Modules\Auth\Models\ActivityLog;
 use Tagler\Modules\Auth\Models\Permission;
 use Tagler\Modules\Auth\Models\Role;
