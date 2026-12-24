@@ -1,0 +1,42 @@
+<?php
+
+return [
+    'disabled' => 'This module is disabled.',
+    'always_on' => 'This module is always on.',
+    'auth' => [
+        'title' => 'Users and access',
+        'description' => 'Users, roles, permissions and the activity log.',
+    ],
+    'blog' => [
+        'title' => 'Blog',
+        'description' => 'A public blog with posts, series, categories and tags.',
+    ],
+    'dashboard' => [
+        'title' => 'Dashboard',
+        'description' => 'Numbers and charts from the other modules.',
+    ],
+    'media' => [
+        'title' => 'Media',
+        'description' => 'A library for images, documents and folders.',
+    ],
+    'meta' => [
+        'title' => 'SEO',
+        'description' => 'Data for search results and shared links.',
+    ],
+    'pages' => [
+        'title' => 'Pages',
+        'description' => 'The pages of the public site.',
+    ],
+    'settings' => [
+        'title' => 'Settings',
+        'description' => 'The general settings of the application.',
+    ],
+    'theme' => [
+        'title' => 'Themes',
+        'description' => 'The look of the public site.',
+    ],
+    'translation' => [
+        'title' => 'Translations',
+        'description' => 'The interface texts in every language.',
+    ],
+];

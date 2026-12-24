@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $this->call([
+            ModuleSeeder::class,
             RolesAndPermissionsSeeder::class,
             AdminUserSeeder::class,
             ThemeSeeder::class,

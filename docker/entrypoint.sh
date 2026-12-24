@@ -4,6 +4,9 @@ set -e
 echo "Running database migrations..."
 php artisan migrate --force
 
+echo "Adding the modules to the database..."
+php artisan db:seed --class="Database\\Seeders\\ModuleSeeder" --force
+
 echo "Installing the default theme when it is missing..."
 php artisan db:seed --class="Tagler\\Modules\\Theme\\Database\\Seeders\\ThemeSeeder" --force
 

@@ -2,23 +2,45 @@
 
 namespace App\Providers;
 
+use App\Contracts\ModuleRepositoryContract;
+use App\Contracts\ModuleServiceContract;
+use App\Enums\ModuleEnum;
+use App\Repositories\ModuleRepository;
+use App\Services\ModuleService;
 use Carbon\CarbonImmutable;
 use Fruitcake\LaravelDebugbar\ServiceProvider as DebugbarServiceProvider;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Inertia\ExceptionResponse;
 use Inertia\Inertia;
 use Laravel\Telescope\TelescopeServiceProvider as TelescopeCoreServiceProvider;
+use Tagler\Crud\Providers\ModuleServiceProvider;
 
-class AppServiceProvider extends ServiceProvider
+class AppServiceProvider extends ModuleServiceProvider
 {
+    /**
+     * @var array<class-string, class-string>
+     */
+    protected array $repositories = [
+        ModuleRepositoryContract::class => ModuleRepository::class,
+    ];
+
+    /**
+     * @var array<class-string, class-string>
+     */
+    protected array $services = [
+        ModuleServiceContract::class => ModuleService::class,
+    ];
+
     /**
      * Register any application services.
      */
     public function register(): void
     {
+        parent::register();
+
+        $this->mergeModuleConfigs();
         $this->registerLocalDebugTools();
     }
 
@@ -51,6 +73,16 @@ class AppServiceProvider extends ServiceProvider
                 ->uncompromised()
             : null,
         );
+    }
+
+    /**
+     * Load the title and the description of each module, read with `config('modules.{module}.module')`.
+     */
+    protected function mergeModuleConfigs(): void
+    {
+        foreach (ModuleEnum::cases() as $module) {
+            $this->mergeConfigFrom(base_path("src/Modules/{$module->name}/config/module.php"), "modules.{$module->value}.module");
+        }
     }
 
     /**

@@ -72,6 +72,7 @@ export enum CacheControlEnum {
 }
 export enum CacheKeyEnum {
     SettingsAll = 'settings:all',
+    ModulesAll = 'modules:all',
     ThemeRegistry = 'theme.registry.v4',
     TranslationsVersion = 'translations:version',
     TranslationsLoaded = 'translations:loaded',
@@ -189,6 +190,17 @@ export enum MediaVisibilityEnum {
 export enum ModelStatusEnum {
     Inactive = 0,
     Active = 1,
+}
+export enum ModuleEnum {
+    Auth = 'auth',
+    Blog = 'blog',
+    Dashboard = 'dashboard',
+    Media = 'media',
+    Meta = 'meta',
+    Pages = 'pages',
+    Settings = 'settings',
+    Theme = 'theme',
+    Translation = 'translation',
 }
 export enum PageCodeHookEnum {
     Init = 'onInit',

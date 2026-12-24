@@ -53,6 +53,7 @@
             "Database\\Seeders\\": "database/seeders/"
         },
         "files": [
+            "app/Support/helpers.php",
             "src/Modules/Settings/Support/helpers.php"
         ]
     },

@@ -9,6 +9,7 @@ namespace App\Enums;
 enum CacheKeyEnum: string
 {
     case SettingsAll = 'settings:all';
+    case ModulesAll = 'modules:all';
     case ThemeRegistry = 'theme.registry.v4';
     case TranslationsVersion = 'translations:version';
     case TranslationsLoaded = 'translations:loaded';
