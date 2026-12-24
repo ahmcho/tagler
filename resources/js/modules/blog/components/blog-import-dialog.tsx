@@ -1,6 +1,7 @@
 import { Download } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
+import { StepIndicator } from '@/components/step-indicator';
 import { Badge } from '@/components/tailgrids/core/badge';
 import { Button } from '@/components/tailgrids/core/button';
 import { Checkbox } from '@/components/tailgrids/core/checkbox';
@@ -42,6 +43,19 @@ const STEPS = [
 ] as const;
 
 type Step = (typeof STEPS)[number];
+
+/** Only the steps that show a run can be done or stopped. A completed analysis still waits for the user. */
+const indicatorStatus = (step: Step, run: BlogImportRun | null) => {
+    if (!run || isRunning(run) || (step !== 'analysis' && step !== 'import')) {
+        return 'active';
+    }
+
+    if (run.status !== BlogImportStatusEnum.Completed) {
+        return 'stopped';
+    }
+
+    return step === 'import' ? 'done' : 'active';
+};
 
 type ContentProps = {
     watchedRunId: string | null;
@@ -401,6 +415,16 @@ function BlogImportContent({ watchedRunId, onWatch, onClose }: ContentProps) {
                         })}
                     </DialogDescription>
                 </DialogHeader>
+                <div className="pt-6 pb-2">
+                    <StepIndicator
+                        label={t('posts.import.title')}
+                        steps={STEPS.map((name) =>
+                            t(`posts.import.step_names.${name}`),
+                        )}
+                        current={STEPS.indexOf(step)}
+                        status={indicatorStatus(step, run)}
+                    />
+                </div>
                 <DialogBody>
                     {views[step].body}
                     {error && (
