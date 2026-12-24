@@ -19,7 +19,7 @@ src/Modules/{Module}/
   routes/settings.php      module routes
 ```
 
-Create only the folders the module uses. Do not add new folders directly under `app/` or `database/` without approval. `app/Policies/` was approved for the `User` policy, which is the only policy outside a module. The Auth module also uses `Policies/`, `Support/` and `Requests/` for its authorization and access screens.
+Create only the folders the module uses. Do not add new folders directly under `app/` or `database/` without approval. `app/Policies/` was approved for the `User` policy, which is the only policy outside a module. `app/Console/Commands`, `app/Contracts`, `app/Concerns`, `app/Repositories`, `app/Services`, `app/Http/Controllers/Admin` and `app/Http/Requests` were approved for the module activation, which belongs to no module. The Auth module also uses `Policies/`, `Support/` and `Requests/` for its authorization and access screens.
 
 ## Module migrations
 
@@ -61,7 +61,7 @@ Do not put a console or channel file in `src/Modules/{Module}/routes/`. The `boo
 
 ## Models
 
-A module's models live in `src/Modules/{Module}/Models`. Do not put them in `app/Models`. The only exception is `App\Models\User`, which Fortify and Laravel require.
+A module's models live in `src/Modules/{Module}/Models`. Do not put them in `app/Models`. The exceptions are `App\Models\User`, which Fortify and Laravel require, and `App\Models\Module`, the stored state of the modules.
 
 ## Module config
 
@@ -70,6 +70,34 @@ A module declares its settings in `src/Modules/{Module}/config/{module}.php`. Th
 ```php
 $this->mergeConfigFrom(__DIR__.'/../config/auth.php', 'modules.auth');
 ```
+
+## Module activation
+
+`App\Enums\ModuleEnum` lists every module. `ModuleEnum::alwaysOn()` is the only source for "toggleable": a module that is not in that list can be switched off. Blog is the only one now.
+
+Use the `modules()` helper. Pass the enum case, not a string:
+
+```php
+modules(ModuleEnum::Blog)->isEnabled(); // also isDisabled(), enable(), disable(), info()
+modules()->isEnabled();                 // all toggleable modules together
+```
+
+- An always-on module is always enabled. `enable()` and `disable()` do nothing on it and return `false`.
+- A module without a row in the `modules` table is enabled.
+- The logic is in `App\Services\ModuleService`. Commands, seeders and controllers use it or the helper. Do not write to the `Module` model directly, because the state is cached.
+- `tagler:modules:sync` copies the config to the table and keeps the status. `tagler:modules:enable {module}` and `tagler:modules:disable {module}` switch a module.
+
+A new module needs a case in `ModuleEnum`, a `config/module.php` with `title` and `description` as translation keys, and the texts in `lang/{az,en,ru}/modules.php`. If its icon is new, add it to `resources/js/components/named-icon.tsx`.
+
+The provider, the routes and the migrations of a module that is off stay loaded. A toggleable module therefore needs these guards:
+
+- Policies: `App\Concerns\HasModuleCheck` (see `.ai/rules/policies.md`).
+- Public routes: a group with `EnsureModuleIsEnabled::class.':'.ModuleEnum::X->value`. It gives the 404 page of the theme.
+- Scheduled commands and broadcast channels: a check with `modules()`.
+- Settings: return the module from `SettingKeyEnum::module()`, so its fields disappear.
+- Other modules that show its data: a check with `modules()` before the query.
+
+Do not guard code that clears a cache. If not, old data shows when the module is on again. `tests/Feature/Blog/BlogModuleDisabledTest.php` is the example for the tests.
 
 ## Concerns, Contracts and bindings
 

@@ -35,8 +35,8 @@ If you are not sure whether a context converts enums, read the framework source 
 ## Where an enum lives
 
 - An enum that one module owns goes in `src/Modules/{Module}/Enums/`.
-- An enum that is shared by the whole application and belongs to no module (for example `CacheKeyEnum`) goes in `app/Enums/`.
+- An enum that is shared by the whole application and belongs to no module (for example `CacheKeyEnum`, `ModuleEnum` and `ModelStatusEnum`) goes in `app/Enums/`.
 
 ## Regenerate the TypeScript enums
 
-Module enums are exported to `resources/js/types/generated/index.ts`, and `tests/Unit/GeneratedTypeScriptTest.php` checks that every case is there. After you add or change a module enum, run `docker exec tagler-cms-app php artisan typescript:transform`, fix the file owner (see `CLAUDE.md`), and commit the generated file with the enum.
+Module enums and the enums in `app/Enums` are exported to `resources/js/types/generated/index.ts`, and `tests/Unit/GeneratedTypeScriptTest.php` checks that every case is there. After you add or change an enum, run `docker exec tagler-cms-app php artisan typescript:transform`, fix the file owner (see `CLAUDE.md`), and commit the generated file with the enum.

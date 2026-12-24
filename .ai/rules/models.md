@@ -8,7 +8,7 @@ paths:
 
 ## Models live in their module
 
-Put a module's models in `src/Modules/{Module}/Models`. `App\Models\User` is the only model in `app/Models`.
+Put a module's models in `src/Modules/{Module}/Models`. Only `App\Models\User` and `App\Models\Module` are in `app/Models`.
 
 ## Models have no static methods that query the database
 

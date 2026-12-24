@@ -23,3 +23,7 @@ Write settings through `SettingService::setMany()`, which clears the cache. If y
 `php artisan db:seed` runs `database/seeders/DatabaseSeeder.php`. That file creates a test user (`test@example.com`) and calls the other seeders. Read it first. Run only the seeder you need, with `--class=`, for example `php artisan db:seed --class=RolesAndPermissionsSeeder`.
 
 Ask the user before you run any seeder against a database that holds real data. See `.ai/rules/general.md`.
+
+## Module rows come from the sync
+
+`Database\Seeders\ModuleSeeder` calls `ModuleService::sync()`, the same as `tagler:modules:sync`. The container runs it on each start. Do not write module rows in another seeder.

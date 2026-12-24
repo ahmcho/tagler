@@ -35,7 +35,7 @@ Remove `dd()` and `dump()` calls from every file you touch before you finish.
 
 ## No new global helpers
 
-Do not add global functions. Use a class method, a service, a translation or a component instead.
+Do not add global functions. The approved ones are `setting()` and `modules()`. Use a class method, a service, a translation or a component instead.
 
 ## Format
 
