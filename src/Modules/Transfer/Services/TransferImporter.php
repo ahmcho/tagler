@@ -64,7 +64,10 @@ class TransferImporter
      */
     public function import(string $path, ?User $user, Closure $progress, Closure $onBackendPath): array
     {
-        $this->importFiles->rollBack();
+        if ($this->settle() === null) {
+            throw new TransferException(TransferErrorEnum::Busy, 'the database still works on an earlier import');
+        }
+
         $progress(TransferStepEnum::Checking, 0, 0);
 
         $zip = $this->open($path);
@@ -76,7 +79,7 @@ class TransferImporter
             $this->copyFiles($zip, $files, $progress);
             $this->repository->replace(fn () => $this->replaceRows($zip, $user, $progress));
         } catch (Throwable $exception) {
-            $this->importFiles->rollBack();
+            $this->settle(isEnded: true);
 
             throw $exception;
         }
@@ -93,11 +96,30 @@ class TransferImporter
     }
 
     /**
-     * Takes back the files of an import whose process stopped.
+     * Brings the files in line with the database after an import that stopped: they stay when its transaction was
+     * committed, else the old ones come back.
+     *
+     * @param  bool  $isEnded  The caller knows that nobody works on the transaction any more
+     * @return bool|null true when the import was committed, null while the database still works on it
      */
-    public function rollBack(): void
+    public function settle(bool $isEnded = false): ?bool
     {
+        $transaction = $this->importFiles->transaction();
+        $status = $transaction === null ? null : $this->repository->transactionStatus($transaction);
+
+        if ($status === 'in progress' && ! $isEnded) {
+            return null;
+        }
+
+        if ($status === 'committed') {
+            $this->importFiles->keep();
+
+            return true;
+        }
+
         $this->importFiles->rollBack();
+
+        return false;
     }
 
     /**
@@ -268,6 +290,7 @@ class TransferImporter
      */
     private function replaceRows(TransferZip $zip, ?User $user, Closure $progress): void
     {
+        $this->importFiles->recordTransaction($this->repository->transactionId());
         $total = array_sum($zip->manifest()['tables']);
         $done = 0;
         $progress(TransferStepEnum::Data, 0, $total);

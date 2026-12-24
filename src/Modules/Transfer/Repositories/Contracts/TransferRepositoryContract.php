@@ -26,6 +26,16 @@ interface TransferRepositoryContract
     public function replace(Closure $callback): void;
 
     /**
+     * The number of the open database transaction.
+     */
+    public function transactionId(): string;
+
+    /**
+     * `committed`, `aborted` or `in progress`.
+     */
+    public function transactionStatus(string $id): ?string;
+
+    /**
      * @return list<string>
      */
     public function migrations(): array;

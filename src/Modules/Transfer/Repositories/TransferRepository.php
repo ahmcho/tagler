@@ -40,6 +40,16 @@ class TransferRepository implements TransferRepositoryContract
         });
     }
 
+    public function transactionId(): string
+    {
+        return (string) DB::scalar('select pg_current_xact_id()::text');
+    }
+
+    public function transactionStatus(string $id): ?string
+    {
+        return DB::scalar('select pg_xact_status(?::xid8)', [$id]);
+    }
+
     public function migrations(): array
     {
         return array_values(DB::table('migrations')->orderBy('migration')->pluck('migration')->all());

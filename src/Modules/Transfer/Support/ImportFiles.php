@@ -46,13 +46,27 @@ class ImportFiles
     }
 
     /**
-     * The database now points to the new files, so they stay.
-     *
-     * ponytail: a worker that dies between the commit and this call makes the next run remove the new files. The gap
-     * is one statement long. Store the run id in the database if that ever happens.
+     * Saves the database transaction of the import. After a worker died, the database can tell if it was committed.
+     */
+    public function recordTransaction(string $id): void
+    {
+        File::put($this->path('transaction'), $id);
+    }
+
+    public function transaction(): ?string
+    {
+        $path = $this->path('transaction');
+
+        return is_file($path) ? File::get($path) : null;
+    }
+
+    /**
+     * The database now points to the new files, so they stay. The journal goes first: without it, a worker that dies
+     * during the rest cannot cause a roll back.
      */
     public function keep(): void
     {
+        File::delete($this->path('journal'));
         File::deleteDirectory($this->folder());
     }
 
@@ -77,7 +91,7 @@ class ImportFiles
                 continue;
             }
 
-            $backup = fopen($change['backup'], 'rb');
+            $backup = is_file($change['backup']) ? fopen($change['backup'], 'rb') : false;
 
             if ($backup !== false) {
                 Storage::disk($change['disk'])->writeStream($change['path'], $backup);

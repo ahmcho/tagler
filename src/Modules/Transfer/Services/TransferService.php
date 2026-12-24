@@ -32,6 +32,7 @@ class TransferService implements TransferServiceContract
 
     public function start(TransferKindEnum $kind, User $user, ?string $path = null): ?array
     {
+        $this->endDeadRun();
         $run = $this->run->queue($kind);
 
         if ($run !== null) {
@@ -43,6 +44,8 @@ class TransferService implements TransferServiceContract
 
     public function run(TransferKindEnum $kind, string $path, ?User $user = null, ?string $queuedId = null, ?Closure $onProgress = null): array
     {
+        $this->endDeadRun();
+
         if (! $this->run->begin($kind, $queuedId)) {
             throw new TransferException(TransferErrorEnum::Busy);
         }
@@ -72,19 +75,15 @@ class TransferService implements TransferServiceContract
 
     public function abandon(string $id, TransferKindEnum $kind, ?User $user): void
     {
-        if (! $this->run->abandon($id)) {
-            return;
+        if ($this->run->active($id) !== null) {
+            $this->end($kind, $user, isEnded: true);
         }
-
-        if ($kind === TransferKindEnum::Import) {
-            $this->importer->rollBack();
-        }
-
-        $this->logFailure($kind, $user, TransferErrorEnum::Unexpected);
     }
 
     public function state(): ?array
     {
+        $this->endDeadRun();
+
         return $this->run->current();
     }
 
@@ -113,6 +112,49 @@ class TransferService implements TransferServiceContract
         rsort($exports);
 
         return $exports[0] ?? null;
+    }
+
+    /**
+     * A worker can stop without a word, for example when the system kills it. The next look at the state ends its run.
+     */
+    private function endDeadRun(): void
+    {
+        $run = $this->run->takeOver();
+
+        if ($run !== null) {
+            $this->end(TransferKindEnum::from($run['kind']));
+        }
+    }
+
+    /**
+     * Ends a run that gave no result. An import that was committed only needs its last steps.
+     */
+    private function end(TransferKindEnum $kind, ?User $user = null, bool $isEnded = false): void
+    {
+        $failure = null;
+
+        try {
+            $isSaved = $kind === TransferKindEnum::Import ? $this->importer->settle($isEnded) : false;
+        } catch (Throwable $exception) {
+            $isSaved = false;
+            $failure = $exception;
+        }
+
+        if ($isSaved === null) {
+            $this->run->release();
+
+            return;
+        }
+
+        if ($isSaved) {
+            $this->complete($kind, '', $user, []);
+            $this->run->finish(null);
+
+            return;
+        }
+
+        $this->logFailure($kind, $user, TransferErrorEnum::Unexpected, $failure);
+        $this->run->finish(null, TransferErrorEnum::Unexpected);
     }
 
     /**
@@ -154,7 +196,8 @@ class TransferService implements TransferServiceContract
     private function deleteOldExports(string $path): void
     {
         if (dirname($path) === $this->exportFolder()) {
-            File::delete(array_diff(File::glob($this->exportFolder().'/*.zip'), [$path]));
+            // `.part` is an export whose process died.
+            File::delete(array_diff(File::glob($this->exportFolder().'/*.{zip,part}', GLOB_BRACE), [$path]));
         }
     }
 

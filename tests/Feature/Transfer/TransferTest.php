@@ -31,6 +31,7 @@ use Tagler\Modules\Transfer\Events\TransferProgressed;
 use Tagler\Modules\Transfer\Exceptions\TransferException;
 use Tagler\Modules\Transfer\Jobs\RunTransfer;
 use Tagler\Modules\Transfer\Policies\TransferRunPolicy;
+use Tagler\Modules\Transfer\Repositories\TransferRepository;
 use Tagler\Modules\Transfer\Services\Contracts\TransferServiceContract;
 use Tagler\Modules\Transfer\Support\TransferRun;
 
@@ -304,6 +305,29 @@ describe('a failed import', function (): void {
 
         expect(importError($this->folder.'/text.zip'))->toBe(TransferErrorEnum::InvalidZip);
     });
+
+    test('a worker that dies leaves the site as the database says', function (string $status, string $image, string $event, string $result): void {
+        Storage::disk('public')->put('media/image.png', 'new');
+        $folder = $this->folder.'/transfer';
+        File::ensureDirectoryExists($folder.'/import');
+        File::put($folder.'/import/backup', 'old');
+        File::put($folder.'/import/journal', json_encode(['disk' => 'public', 'path' => 'media/image.png', 'backup' => $folder.'/import/backup'])."\n");
+        File::put($folder.'/import/transaction', '7');
+        File::put($folder.'/run.json', json_encode(['id' => 'a', 'kind' => 'import', 'status' => 'running', 'step' => 'data', 'current' => 1, 'total' => 2, 'summary' => null, 'error' => null, 'url' => null, 'is_active' => true, 'updated_at' => time()]));
+        // The tests run in a transaction, so a real one cannot be committed here.
+        $this->partialMock(TransferRepository::class, fn ($mock) => $mock->shouldReceive('transactionStatus')->with('7')->andReturn($status));
+
+        $state = app(TransferServiceContract::class)->state();
+
+        expect($state['status'])->toBe($result)
+            ->and(Storage::disk('public')->get('media/image.png'))->toBe($image)
+            ->and(ActivityLog::query()->where('event', 'like', 'cms_%')->pluck('event')->all())->toBe($event === '' ? [] : [$event])
+            ->and(File::exists($folder.'/import/journal'))->toBe($result === 'running');
+    })->with([
+        'aborted' => ['aborted', 'old', 'cms_import_failed', 'failed'],
+        'committed' => ['committed', 'new', 'cms_imported', 'completed'],
+        'the database still works' => ['in progress', 'new', '', 'running'],
+    ]);
 
     test('a later run removes the files of an import whose worker died', function (): void {
         $zip = exportZip();

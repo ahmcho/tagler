@@ -126,19 +126,46 @@ class TransferRun
     }
 
     /**
-     * Ends a run whose job stopped without a result. False when the run already has one.
+     * The run that works or waits, when it has this id.
+     *
+     * @return RunState|null
      */
-    public function abandon(string $id): bool
+    public function active(string $id): ?array
     {
         $run = $this->read();
 
-        if ($run === null || $run['id'] !== $id || ! $run['is_active']) {
-            return false;
+        return $run !== null && $run['id'] === $id && $run['is_active'] ? $run : null;
+    }
+
+    /**
+     * Takes the lock of a run whose process died, so the caller can end it with `finish()`. Null when there is none.
+     *
+     * @return RunState|null
+     */
+    public function takeOver(): ?array
+    {
+        if (! $this->isRunning($this->read()) || ! $this->acquire(attempts: 1)) {
+            return null;
         }
 
-        $this->finish(null, TransferErrorEnum::Unexpected);
+        // The run can end between the two lines above.
+        $run = $this->read();
 
-        return true;
+        if ($this->isRunning($run)) {
+            return $run;
+        }
+
+        $this->release();
+
+        return null;
+    }
+
+    public function release(): void
+    {
+        if ($this->lock !== null) {
+            fclose($this->lock);
+            $this->lock = null;
+        }
     }
 
     /**
@@ -150,24 +177,9 @@ class TransferRun
     {
         $run = $this->read();
 
-        if ($run !== null && $run['status'] === TransferStatusEnum::Queued->value) {
-            return [...$run, 'is_active' => $this->isWaiting($run)];
-        }
-
-        if ($run === null || $run['status'] !== TransferStatusEnum::Running->value || ! $this->acquire(attempts: 1)) {
-            return $run;
-        }
-
-        try {
-            // Nobody works. The run ended a moment ago, or its process died.
-            $latest = $this->read();
-
-            return $latest !== null && $latest['id'] === $run['id'] && $latest['status'] === TransferStatusEnum::Running->value
-                ? $this->write([...$latest, 'status' => TransferStatusEnum::Failed->value, 'error' => TransferErrorEnum::Unexpected->value])
-                : $latest;
-        } finally {
-            $this->release();
-        }
+        return $run !== null && $run['status'] === TransferStatusEnum::Queued->value
+            ? [...$run, 'is_active' => $this->isWaiting($run)]
+            : $run;
     }
 
     /**
@@ -198,6 +210,14 @@ class TransferRun
         return $run !== null
             && $run['status'] === TransferStatusEnum::Queued->value
             && now()->getTimestamp() - $run['updated_at'] < self::QUEUED_SECONDS;
+    }
+
+    /**
+     * @param  RunState|null  $run
+     */
+    private function isRunning(?array $run): bool
+    {
+        return $run !== null && $run['status'] === TransferStatusEnum::Running->value;
     }
 
     /**
@@ -266,14 +286,6 @@ class TransferRun
         $this->lock = $lock;
 
         return true;
-    }
-
-    private function release(): void
-    {
-        if ($this->lock !== null) {
-            fclose($this->lock);
-            $this->lock = null;
-        }
     }
 
     private function path(string $name): string
