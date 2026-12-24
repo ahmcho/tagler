@@ -19,7 +19,7 @@ src/Modules/{Module}/
   routes/settings.php      module routes
 ```
 
-Create only the folders the module uses. Do not add new folders directly under `app/` or `database/` without approval. `app/Policies/` was approved for the `User` policy, which is the only policy outside a module. `app/Console/Commands`, `app/Contracts`, `app/Concerns`, `app/Repositories`, `app/Services`, `app/Http/Controllers/Admin` and `app/Http/Requests` were approved for the module activation, which belongs to no module. The Auth module also uses `Policies/`, `Support/` and `Requests/` for its authorization and access screens.
+Create only the folders the module uses. Do not add new folders directly under `app/` or `database/` without approval. `app/Policies/` was approved for the `User` policy, which is the only policy outside a module. `app/Console/Commands`, `app/Contracts`, `app/Concerns`, `app/Repositories`, `app/Services`, `app/Http/Controllers/Admin` and `app/Http/Requests` were approved for the module activation, which belongs to no module, and for the setup screen. The Auth module also uses `Policies/`, `Support/` and `Requests/` for its authorization and access screens.
 
 ## Module migrations
 
@@ -98,6 +98,10 @@ The provider, the routes and the migrations of a module that is off stay loaded.
 - Other modules that show its data: a check with `modules()` before the query.
 
 Do not guard code that clears a cache. If not, old data shows when the module is on again. `tests/Feature/Blog/BlogModuleDisabledTest.php` is the example for the tests.
+
+## Setup screen
+
+`RedirectToSetup` sends every web page to `/admin/setup` while the `users` table is empty, and gives a 404 there after that. `SetupService::complete()` saves all of it in one transaction. The screen shows each setting whose `SettingKeyEnum::tab()` is `general`, and each toggleable module, so a new one appears there without more work. Data that a new installation needs goes in `SetupService::install()`, not only in a seeder.
 
 ## Concerns, Contracts and bindings
 

@@ -13,6 +13,10 @@ Create tests with `php artisan make:test --pest {Name}`. Pass `--unit` for a uni
 
 `docker exec tagler-cms-app php artisan test --compact <files>`, or add `--filter=<name>`. The test database is `tagler_test` on PostgreSQL.
 
+## The setup middleware is off
+
+`Tests\TestCase` turns `RedirectToSetup` off, because most tests start without a user. A test of the setup screen calls `$this->withMiddleware(RedirectToSetup::class)`.
+
 ## Factories
 
 Use model factories. Check for custom states before you set up a model by hand.

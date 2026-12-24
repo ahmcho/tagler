@@ -27,6 +27,16 @@ Route::prefix('admin')->middleware(['auth', 'verified'])->group(function () {
 
 Do not add the prefix in `bootstrap/app.php`. That glob loads every module file into one group, and the public page routes (Pages module) must stay at the root. Fortify uses `admin` through `config/fortify.php` (`prefix`, `home`). Only the public site stays outside `/admin`.
 
+## The backend URL is a setting
+
+Always write `/admin` in route files, `config/fortify.php` and tests. The `backend_path` setting replaces that segment for the browser:
+
+- `BackendRouter` (bound in `bootstrap/app.php`) matches a request on the backend path to the `/admin` routes.
+- `URL::formatPathUsing` changes `/admin/...` in each generated URL, so `route()` and `url()` return the real address.
+- `BackendPath::matches($request)` tells if a request is an admin request. Do not use `$request->is('admin/*')`.
+- A redirect after a change of the setting uses `Inertia::location()`, because the open page still has the old URLs.
+- In a test, `$this->get('/admin/x')` also goes through `url()`. Pass an absolute URL to test the old address.
+
 ## Admin pages
 
 Admin pages that edit shared data use `password.confirm` in the middleware group, as in `src/Modules/Translation/routes/settings.php`.
