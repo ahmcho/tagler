@@ -1,5 +1,6 @@
 import { Head, router } from '@inertiajs/react';
 import { Download } from 'lucide-react';
+import { useEffect } from 'react';
 import { showToast } from '@/components/flash-toaster';
 import { Button } from '@/components/tailgrids/core/button';
 import {
@@ -21,6 +22,9 @@ import type { TransferRun } from '@/modules/transfer/components/use-transfer';
 import { download, index } from '@/routes/transfer';
 import { TransferKindEnum, TransferStatusEnum } from '@/types/generated';
 
+/** Holds the id of the run that this tab saw at work, until its toast shows. */
+const WATCHED_RUN_KEY = 'transfer-watched-run';
+
 type Props = {
     run: TransferRun | null;
     latestExport: { name: string; size: number; created_at: string } | null;
@@ -35,6 +39,22 @@ export default function ImportExport({
     const t = useTranslations();
     const can = useAbility();
 
+    /** The key goes away with the toast, so each run shows it once. */
+    const announce = (run: TransferRun | null) => {
+        if (
+            run?.status !== TransferStatusEnum.Completed ||
+            sessionStorage.getItem(WATCHED_RUN_KEY) !== run.id
+        ) {
+            return;
+        }
+
+        sessionStorage.removeItem(WATCHED_RUN_KEY);
+        showToast({
+            status: 'success',
+            message: t(`transfer.${run.kind}_done`),
+        });
+    };
+
     const finish = (run: TransferRun) => {
         if (run.status !== TransferStatusEnum.Completed) {
             return;
@@ -42,12 +62,13 @@ export default function ImportExport({
 
         if (run.kind === TransferKindEnum.Import) {
             // The texts, the settings and the address of the panel can all be new.
+            // The loaded page shows the toast.
             window.location.assign(run.url ?? window.location.href);
 
             return;
         }
 
-        showToast({ status: 'success', message: t('transfer.export_done') });
+        announce(run);
         router.reload({ only: ['latestExport'] });
     };
 
@@ -56,12 +77,21 @@ export default function ImportExport({
         finish,
     );
     const isBusy = isActive || isStarting;
-    // The newest export is on the page already, so a completed export needs no message.
-    const exportRun =
-        run?.kind === TransferKindEnum.Export &&
-        run.status !== TransferStatusEnum.Completed
-            ? run
-            : null;
+    const exportRun = run?.kind === TransferKindEnum.Export ? run : null;
+    const activeRunId = isActive ? run?.id : undefined;
+
+    useEffect(() => {
+        if (activeRunId) {
+            sessionStorage.setItem(WATCHED_RUN_KEY, activeRunId);
+        }
+    }, [activeRunId]);
+
+    // The run can end during a page load, or while the user is on another page.
+    useEffect(() => {
+        announce(initialRun);
+        // Only the run that the page opened with counts.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const startExport = async () => {
         const error = await start();

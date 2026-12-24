@@ -21,7 +21,7 @@ const STEPS = {
     ],
 };
 
-/** The live steps of a run, then its result. */
+/** The live steps of a run, then its error. The page shows a completed run as a toast. */
 export function TransferRunStatus({ run }: { run: TransferRun }) {
     const t = useTranslations();
 
@@ -52,9 +52,7 @@ export function TransferRunStatus({ run }: { run: TransferRun }) {
     }
 
     if (run.status === TransferStatusEnum.Completed) {
-        return (
-            <RunAlert status="success" title={t(`transfer.${run.kind}_done`)} />
-        );
+        return null;
     }
 
     return (

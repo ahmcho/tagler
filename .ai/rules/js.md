@@ -68,7 +68,7 @@ Flash messages show as Sonner toasts. `FlashToaster` (`components/flash-toaster.
 
 ## Progress of a background run
 
-Show the steps, the result and the numbers of a queued run with `RunSteps`, `RunAlert` and `SummaryList` from `@/components/run-parts`.
+Show the steps, the result and the numbers of a queued run with `RunSteps`, `RunAlert` and `SummaryList` from `@/components/run-parts`. On a page, show a completed run as a toast (`showToast`), and keep a failed run inline with its reason.
 
 ## Do not add dependencies without approval
 
