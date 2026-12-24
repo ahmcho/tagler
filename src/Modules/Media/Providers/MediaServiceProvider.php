@@ -3,10 +3,12 @@
 namespace Tagler\Modules\Media\Providers;
 
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\RateLimiter;
 use Tagler\Crud\Providers\ModuleServiceProvider;
 use Tagler\Modules\Auth\Support\AbilityRegistry;
 use Tagler\Modules\Auth\Support\PermissionRegistry;
+use Tagler\Modules\Media\Console\Commands\ClearUploadsCommand;
 use Tagler\Modules\Media\Models\Media;
 use Tagler\Modules\Media\Repositories\Contracts\MediaFolderRepositoryContract;
 use Tagler\Modules\Media\Repositories\Contracts\MediaRepositoryContract;
@@ -45,6 +47,12 @@ class MediaServiceProvider extends ModuleServiceProvider
 
         RateLimiter::for('media-uploads', fn ($request): Limit => Limit::perMinute(60)
             ->by((string) (auth()->id() ?? $request->ip())));
+
+        $this->commands([ClearUploadsCommand::class]);
+
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule->command(ClearUploadsCommand::class)->hourly()->withoutOverlapping();
+        });
 
         app(AbilityRegistry::class)->register([
             'media.index' => [Media::class, 'viewAny'],

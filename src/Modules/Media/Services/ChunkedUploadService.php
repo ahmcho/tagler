@@ -25,10 +25,6 @@ class ChunkedUploadService
         $path = $this->path($scope, $userId, $uploadId);
         File::ensureDirectoryExists(dirname($path));
 
-        if ($offset === 0) {
-            $this->deleteStale();
-        }
-
         $target = fopen($path, 'c+b');
         $source = fopen($chunk->getRealPath(), 'rb');
 
@@ -78,16 +74,25 @@ class ChunkedUploadService
     }
 
     /**
-     * Deletes the uploads that nobody finished.
+     * Deletes the uploads of all features that got no chunk for some hours.
+     *
+     * @return array{files: int, bytes: int}
      */
-    private function deleteStale(): void
+    public function deleteStale(int $hours): array
     {
-        $limit = now()->subHours((int) config('modules.media.chunked_upload.keep_hours'))->getTimestamp();
+        $folder = config('modules.media.chunked_upload.path');
+        $limit = now()->subHours($hours)->getTimestamp();
+        $deleted = ['files' => 0, 'bytes' => 0];
 
-        foreach (File::allFiles(config('modules.media.chunked_upload.path')) as $file) {
-            if ($file->getMTime() < $limit) {
-                File::delete($file->getPathname());
+        foreach (File::isDirectory($folder) ? File::allFiles($folder) : [] as $file) {
+            $size = $file->getSize();
+
+            if ($file->getMTime() < $limit && File::delete($file->getPathname())) {
+                $deleted['files']++;
+                $deleted['bytes'] += $size;
             }
         }
+
+        return $deleted;
     }
 }

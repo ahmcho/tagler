@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Validator;
@@ -50,12 +51,28 @@ test('the scope and the id cannot leave the folder', function (string $scope, st
     $this->uploads->path($scope, 1, $id);
 })->with([['../media', '11111111-1111-1111-1111-111111111111'], ['media', '../../../../../../../../../../../.env']])->throws(InvalidArgumentException::class);
 
-test('a new upload deletes the uploads that nobody finished', function (): void {
-    $this->uploads->append('media', 1, $this->id, 0, chunk('abc'));
-    touch($this->uploads->path('media', 1, $this->id), now()->subHours(25)->getTimestamp());
-    $this->uploads->append('media', 1, (string) Str::uuid(), 0, chunk('abc'));
+test('the command deletes only the uploads that nobody continues', function (): void {
+    $this->artisan('tagler:media:clear-uploads')->assertSuccessful();
 
-    expect(File::exists($this->uploads->path('media', 1, $this->id)))->toBeFalse();
+    $new = (string) Str::uuid();
+    $this->uploads->append('media', 1, $this->id, 0, chunk('abc'));
+    $this->uploads->append('transfer', 2, $new, 0, chunk('abc'));
+    touch($this->uploads->path('media', 1, $this->id), now()->subHours(25)->getTimestamp());
+    touch($this->uploads->path('transfer', 2, $new), now()->subHours(2)->getTimestamp());
+
+    $this->artisan('tagler:media:clear-uploads', ['--hours' => '0'])->assertFailed();
+    $this->artisan('tagler:media:clear-uploads')->expectsOutputToContain('Deleted 1 unfinished upload(s)')->assertSuccessful();
+    expect(File::exists($this->uploads->path('media', 1, $this->id)))->toBeFalse()
+        ->and(File::exists($this->uploads->path('transfer', 2, $new)))->toBeTrue();
+
+    $this->artisan('tagler:media:clear-uploads', ['--hours' => '1'])->assertSuccessful();
+    expect(File::exists($this->uploads->path('transfer', 2, $new)))->toBeFalse();
+});
+
+test('the scheduler clears the uploads every hour', function (): void {
+    $event = collect(app(Schedule::class)->events())->sole(fn ($event): bool => str_contains((string) $event->command, 'tagler:media:clear-uploads'));
+
+    expect($event->expression)->toBe('0 * * * *');
 });
 
 test('a request cannot make the file larger than the limit of the feature', function (): void {

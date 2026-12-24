@@ -114,7 +114,7 @@ Do not guard code that clears a cache. If not, old data shows when the module is
 
 ## Large uploads
 
-A request must stay below the 10 MB of Swoole. For a larger file, use `uploadInChunks()` in the browser, a request that extends `ChunkUploadRequest`, and `ChunkedUploadService` with its own scope. Delete the file after use.
+A request must stay below the 10 MB of Swoole. For a larger file, use `uploadInChunks()` in the browser, a request that extends `ChunkUploadRequest`, and `ChunkedUploadService` with its own scope. Delete the file after use. `tagler:media:clear-uploads` runs every hour and deletes the unfinished uploads of all scopes.
 
 ## Concerns, Contracts and bindings
 

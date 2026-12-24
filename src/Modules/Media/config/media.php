@@ -76,7 +76,7 @@ return [
 
     /*
     | Large files arrive in chunks. A chunk must be smaller than the request limit of Octane, which is 10 MB.
-    | Unfinished uploads are deleted after the given number of hours.
+    | `tagler:media:clear-uploads` deletes the uploads that got no chunk for the given number of hours.
     */
     'chunked_upload' => [
         'path' => storage_path('app/private/uploads'),
