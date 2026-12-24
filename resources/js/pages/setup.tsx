@@ -19,6 +19,7 @@ import {
     CardTitle,
 } from '@/components/tailgrids/core/card';
 import {
+    FieldDescription,
     FieldError,
     FieldGroup,
     FieldLabel,
@@ -40,6 +41,7 @@ type Props = {
 };
 
 type SetupFormData = {
+    token: string;
     name: string;
     email: string;
     password: string;
@@ -62,6 +64,7 @@ export default function Setup({ fields, modules }: Props) {
     const titleRef = useRef<HTMLHeadingElement>(null);
     const isFirstRender = useRef(true);
     const form = useForm<SetupFormData>({
+        token: '',
         name: '',
         email: '',
         password: '',
@@ -181,6 +184,26 @@ export default function Setup({ fields, modules }: Props) {
                             </CardHeader>
                             <CardContent className="pb-5">
                                 <FieldGroup>
+                                    <TextField
+                                        name="token"
+                                        autoComplete="off"
+                                        required
+                                        value={form.data.token}
+                                        onChange={(value) =>
+                                            form.setData('token', value)
+                                        }
+                                        invalid={Boolean(errors.token)}
+                                        className="flex w-full flex-col gap-1.5"
+                                    >
+                                        <FieldLabel>
+                                            {t('setup.token')}
+                                        </FieldLabel>
+                                        <Input className="w-full" />
+                                        <FieldDescription>
+                                            {t('setup.token_description')}
+                                        </FieldDescription>
+                                        <FieldError>{errors.token}</FieldError>
+                                    </TextField>
                                     <TextField
                                         name="name"
                                         autoComplete="name"

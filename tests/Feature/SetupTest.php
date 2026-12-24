@@ -1,5 +1,6 @@
 <?php
 
+use App\Contracts\SetupServiceContract;
 use App\Enums\CacheKeyEnum;
 use App\Http\Middleware\RedirectToSetup;
 use App\Models\Module;
@@ -23,6 +24,7 @@ beforeEach(fn () => $this->withMiddleware(RedirectToSetup::class));
 function setupForm(array $changes = [], array $settings = []): array
 {
     return [
+        'token' => app(SetupServiceContract::class)->token(),
         'name' => 'First Admin',
         'email' => 'first@example.com',
         'password' => 'Secret-pass-123',
@@ -99,6 +101,8 @@ test('input that is not valid is refused and creates no user', function (array $
 
     expect(User::count())->toBe(0);
 })->with([
+    'no token' => [['token' => ''], [], 'token'],
+    'wrong token' => [['token' => str_repeat('a', 32)], [], 'token'],
     'no name' => [['name' => ''], [], 'name'],
     'bad email' => [['email' => 'nope'], [], 'email'],
     'other confirmation' => [['password_confirmation' => 'other'], [], 'password'],
@@ -127,4 +131,16 @@ test('an installation that has a user never shows the setup', function (): void 
     $this->get('/admin/login')->assertOk();
     $this->get('/admin/setup')->assertNotFound();
     $this->post('/admin/setup', setupForm())->assertNotFound();
+});
+
+test('the command shows the token only while the setup is open', function (): void {
+    $token = app(SetupServiceContract::class)->token();
+
+    expect($token)->toHaveLength(32);
+    $this->get('/admin/setup')->assertDontSee($token);
+    $this->artisan('tagler:setup:token')->expectsOutputToContain($token)->assertSuccessful();
+
+    User::factory()->create();
+
+    $this->artisan('tagler:setup:token')->doesntExpectOutputToContain($token)->assertSuccessful();
 });

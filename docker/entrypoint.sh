@@ -15,6 +15,9 @@ if grep -q '^APP_KEY=$' /var/www/app/.env 2>/dev/null; then
     php artisan key:generate --force
 fi
 
+# Shows the token of the setup screen in the log while the application has no user.
+php artisan tagler:setup:token
+
 trap 'kill -TERM $PHP_PID $VITE_PID 2>/dev/null' TERM INT
 
 # A state file from an earlier container run can hold a PID that a new process now uses.

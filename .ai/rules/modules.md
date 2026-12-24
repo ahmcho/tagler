@@ -101,7 +101,7 @@ Do not guard code that clears a cache. If not, old data shows when the module is
 
 ## Setup screen
 
-`RedirectToSetup` sends every web page to `/admin/setup` while the `users` table is empty, and gives a 404 there after that. `SetupService::complete()` saves all of it in one transaction. The screen shows each setting whose `SettingKeyEnum::tab()` is `general`, and each toggleable module, so a new one appears there without more work. Data that a new installation needs goes in `SetupService::install()`, not only in a seeder.
+`RedirectToSetup` sends every web page to `/admin/setup` while the `users` table is empty, and gives a 404 there after that. The form needs the token that `tagler:setup:token` and the container log show, because the screen is open to guests. `SetupService::complete()` saves all of it in one transaction. The screen shows each setting whose `SettingKeyEnum::tab()` is `general`, and each toggleable module, so a new one appears there without more work. Data that a new installation needs goes in `SetupService::install()`, not only in a seeder.
 
 ## Concerns, Contracts and bindings
 

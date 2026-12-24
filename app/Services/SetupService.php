@@ -34,6 +34,14 @@ class SetupService implements SetupServiceContract
         return $this->users->count() > 0;
     }
 
+    /**
+     * Derived from the application key, so there is nothing to store, and only a person with server access can read it.
+     */
+    public function token(): string
+    {
+        return substr(hash_hmac('sha256', 'tagler-setup', (string) config('app.key')), 0, 32);
+    }
+
     public function fields(): array
     {
         return array_values(array_filter(

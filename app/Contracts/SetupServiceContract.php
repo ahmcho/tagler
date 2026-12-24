@@ -12,6 +12,11 @@ interface SetupServiceContract
     public function isCompleted(): bool;
 
     /**
+     * Proves that the visitor of the setup screen can also reach the server. `tagler:setup:token` shows it.
+     */
+    public function token(): string;
+
+    /**
      * The settings the setup screen asks for: the "General" tab of the settings page, with the same descriptors.
      *
      * @return list<array<string, mixed>>

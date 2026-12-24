@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Contracts\SetupServiceContract;
 use App\Enums\ModuleEnum;
+use Closure;
 use Tagler\Crud\Requests\AppFormRequest;
 use Tagler\Modules\Auth\Concerns\PasswordValidationRules;
 use Tagler\Modules\Auth\Concerns\ProfileValidationRules;
@@ -20,6 +22,7 @@ class SetupRequest extends AppFormRequest
         $toggleable = array_column(ModuleEnum::toggleable(), 'value');
 
         $rules = [
+            'token' => ['required', 'string', $this->validateToken(...)],
             ...$this->profileRules(),
             'password' => $this->passwordRules(),
             'settings' => ['required', 'array'],
@@ -40,6 +43,7 @@ class SetupRequest extends AppFormRequest
     public function attributes(): array
     {
         $attributes = [
+            'token' => __('translations.setup.token'),
             'name' => __('translations.users.name'),
             'email' => __('translations.users.email'),
             'password' => __('translations.users.password'),
@@ -50,6 +54,13 @@ class SetupRequest extends AppFormRequest
         }
 
         return $attributes;
+    }
+
+    private function validateToken(string $attribute, mixed $value, Closure $fail): void
+    {
+        if (! is_string($value) || ! hash_equals(app(SetupServiceContract::class)->token(), trim($value))) {
+            $fail(__('translations.setup.token_invalid'));
+        }
     }
 
     /**
