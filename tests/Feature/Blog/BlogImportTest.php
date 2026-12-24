@@ -511,6 +511,25 @@ describe('replacing the blog', function (): void {
         expectOldBlog($this->old);
     });
 
+    test('a run finishes when the blog module goes off while it works', function (): void {
+        Event::listen(BlogImportProgressed::class, function (BlogImportProgressed $event): void {
+            if ($event->state['step'] === BlogImportStepEnum::Saving->value) {
+                modules('blog')->disable();
+            }
+        });
+
+        $this->actingAs($this->admin)->postJson(route('posts.import.start'), importInput('wordpress'))->assertAccepted();
+
+        expect(modules('blog')->isDisabled())->toBeTrue()
+            ->and(Post::query()->pluck('id')->all())->not->toContain($this->old->id)->toHaveCount(1);
+
+        $this->postJson(route('posts.import.start'), importInput('wordpress'))->assertForbidden();
+
+        modules('blog')->enable();
+
+        expect($this->getJson(route('posts.import.state'))->json('run.status'))->toBe('completed');
+    });
+
     test('only one run works at a time, and a run without a worker can be cancelled', function (): void {
         Queue::fake();
         $start = fn () => $this->actingAs($this->admin)->postJson(route('posts.import.analyze'), importInput('wordpress'));
