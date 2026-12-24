@@ -1,22 +1,13 @@
-import { Check, Circle, X } from 'lucide-react';
-import type { ReactNode } from 'react';
 import { PasswordField } from '@/components/password-field';
+import { RunSteps, SummaryList } from '@/components/run-parts';
+import type { RunStepsStatus } from '@/components/run-parts';
 import { SelectField } from '@/components/select-field';
-import {
-    Alert,
-    AlertContent,
-    AlertDescription,
-    AlertTitle,
-} from '@/components/tailgrids/core/alert';
-import type { AlertStatus } from '@/components/tailgrids/core/alert';
 import {
     FieldDescription,
     FieldError,
     FieldLabel,
 } from '@/components/tailgrids/core/field';
 import { Input } from '@/components/tailgrids/core/input';
-import { Progress } from '@/components/tailgrids/core/progress';
-import { Spinner } from '@/components/tailgrids/core/spinner';
 import { TextField } from '@/components/tailgrids/core/text-field';
 import { useTranslations } from '@/hooks/use-translations';
 import type {
@@ -38,26 +29,6 @@ type SettingsProps = {
     errors: Partial<Record<keyof BlogImportSettings, string>>;
     onChange: (changes: Partial<BlogImportSettings>) => void;
 };
-
-/** The message box of the dialog. */
-export function ImportAlert({
-    status,
-    title,
-    children,
-}: {
-    status: AlertStatus;
-    title: string;
-    children?: ReactNode;
-}) {
-    return (
-        <Alert status={status}>
-            <AlertContent>
-                <AlertTitle>{title}</AlertTitle>
-                {children && <AlertDescription>{children}</AlertDescription>}
-            </AlertContent>
-        </Alert>
-    );
-}
 
 export function SourceChoice({
     data,
@@ -202,107 +173,34 @@ const IMPORT_STEPS = [
     BlogImportStepEnum.Saving,
 ];
 
-function StepIcon({
-    state,
-}: {
-    state: 'done' | 'active' | 'stopped' | 'open';
-}) {
-    if (state === 'active') {
-        return <Spinner className="size-4" />;
-    }
-
-    if (state === 'done') {
-        return <Check className="size-4 text-success-500" />;
-    }
-
-    return state === 'stopped' ? (
-        <X className="size-4 text-error-500" />
-    ) : (
-        <Circle className="size-4 opacity-50" />
-    );
-}
-
-/** The live steps of a run, with a bar for the steps that count records. */
-export function RunSteps({ run }: { run: BlogImportRun }) {
+/** The live steps of the import. A cancelled run stops at its step, as a failed one does. */
+export function ImportSteps({ run }: { run: BlogImportRun }) {
     const t = useTranslations();
     const steps =
         run.kind === BlogImportKindEnum.Import ? IMPORT_STEPS : ANALYSIS_STEPS;
-    const activeIndex = steps.indexOf(run.step);
-
-    const stateOf = (index: number) => {
-        if (
-            index < activeIndex ||
-            run.status === BlogImportStatusEnum.Completed
-        ) {
-            return 'done';
-        }
-
-        if (index > activeIndex) {
-            return 'open';
-        }
-
-        return run.status === BlogImportStatusEnum.Running
-            ? 'active'
-            : 'stopped';
-    };
 
     return (
-        <ol className="space-y-3" aria-live="polite">
-            {steps.map((step, index) => {
-                const state = stateOf(index);
-
-                return (
-                    <li
-                        key={step}
-                        aria-current={state === 'active' ? 'step' : undefined}
-                    >
-                        <span className="flex items-center gap-3 text-text-50">
-                            <StepIcon state={state} />
-                            {t(`posts.import.steps.${step}`)}
-                        </span>
-                        {state === 'active' && run.total > 0 && (
-                            <span className="mt-2 flex items-center gap-3 pl-7">
-                                <Progress
-                                    progress={Math.round(
-                                        (run.current / run.total) * 100,
-                                    )}
-                                    className="max-w-none flex-1"
-                                />
-                                <span className="shrink-0 tabular-nums">
-                                    {t('posts.import.progress', {
-                                        current: run.current,
-                                        total: run.total,
-                                    })}
-                                </span>
-                            </span>
-                        )}
-                    </li>
-                );
+        <RunSteps
+            steps={steps.map((step) => ({
+                value: step,
+                label: t(`posts.import.steps.${step}`),
+            }))}
+            active={run.step}
+            status={
+                {
+                    [BlogImportStatusEnum.Running]: 'active',
+                    [BlogImportStatusEnum.Completed]: 'done',
+                    [BlogImportStatusEnum.Cancelled]: 'stopped',
+                    [BlogImportStatusEnum.Failed]: 'stopped',
+                }[run.status] as RunStepsStatus
+            }
+            current={run.current}
+            total={run.total}
+            countLabel={t('posts.import.progress', {
+                current: run.current,
+                total: run.total,
             })}
-        </ol>
-    );
-}
-
-/** Label and value pairs. A row can have a line of details under its value. */
-export function SummaryList({
-    rows,
-}: {
-    rows: { label: string; value: string | number; detail?: string }[];
-}) {
-    return (
-        <dl className="divide-y divide-base-100">
-            {rows.map(({ label, value, detail }) => (
-                <div key={label} className="flex justify-between gap-4 py-2">
-                    <dt>{label}</dt>
-                    <dd className="text-right">
-                        <span className="font-medium text-title-50">
-                            {value}
-                        </span>
-                        {detail && <span className="block">{detail}</span>}
-                    </dd>
-                </div>
-            ))}
-        </dl>
+        />
     );
 }
 

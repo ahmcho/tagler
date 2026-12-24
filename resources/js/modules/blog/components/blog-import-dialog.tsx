@@ -1,6 +1,7 @@
 import { Download } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
+import { RunAlert, SummaryList } from '@/components/run-parts';
 import { StepIndicator } from '@/components/step-indicator';
 import { Badge } from '@/components/tailgrids/core/badge';
 import { Button } from '@/components/tailgrids/core/button';
@@ -17,10 +18,8 @@ import { useTranslations } from '@/hooks/use-translations';
 import {
     AnalysisSummary,
     ConnectionFields,
-    ImportAlert,
-    RunSteps,
+    ImportSteps,
     SourceChoice,
-    SummaryList,
 } from '@/modules/blog/components/blog-import-parts';
 import {
     isRunning,
@@ -76,9 +75,9 @@ function DeleteWarning({
 
     return (
         <div className="space-y-4">
-            <ImportAlert status="error" title={t('posts.import.warning_title')}>
+            <RunAlert status="error" title={t('posts.import.warning_title')}>
                 {t('posts.import.warning_description')}
-            </ImportAlert>
+            </RunAlert>
             <SummaryList
                 rows={(['posts', 'categories', 'tags', 'series'] as const).map(
                     (key) => ({
@@ -108,16 +107,16 @@ function RunResult({ run }: { run: BlogImportRun }) {
 
     if (run.status === BlogImportStatusEnum.Cancelled) {
         return (
-            <ImportAlert status="warning" title={t('posts.import.cancelled')} />
+            <RunAlert status="warning" title={t('posts.import.cancelled')} />
         );
     }
 
     if (run.status === BlogImportStatusEnum.Failed) {
         return (
-            <ImportAlert status="error" title={t('posts.import.failed_title')}>
+            <RunAlert status="error" title={t('posts.import.failed_title')}>
                 {t(`posts.import.errors.${run.error}`)}{' '}
                 {t('posts.import.nothing_changed')}
-            </ImportAlert>
+            </RunAlert>
         );
     }
 
@@ -128,7 +127,7 @@ function RunResult({ run }: { run: BlogImportRun }) {
     return (
         run.summary && (
             <div className="space-y-4">
-                <ImportAlert
+                <RunAlert
                     status="success"
                     title={t('posts.import.done_title')}
                 />
@@ -274,7 +273,7 @@ function BlogImportContent({ watchedRunId, onWatch, onClose }: ContentProps) {
     const runBody = run && (
         <div className="space-y-4">
             {(running || run.status !== BlogImportStatusEnum.Completed) && (
-                <RunSteps run={run} />
+                <ImportSteps run={run} />
             )}
             {running ? (
                 run.kind === BlogImportKindEnum.Import && (
