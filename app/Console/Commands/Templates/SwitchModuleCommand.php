@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Console\Commands\Templates;
 
 use App\Contracts\ModuleServiceContract;
 use App\Enums\ModelStatusEnum;
