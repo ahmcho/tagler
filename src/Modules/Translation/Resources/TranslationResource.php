@@ -4,6 +4,7 @@ namespace Tagler\Modules\Translation\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Tagler\Modules\Settings\Support\LocalDateFormatter;
 use Tagler\Modules\Translation\Models\Translation;
 
 /**
@@ -23,7 +24,7 @@ class TranslationResource extends JsonResource
             'table' => $this->table,
             'key' => $this->key,
             'value' => $this->value,
-            'updated_at' => $this->updated_at,
+            'updated_at' => $this->updated_at ? LocalDateFormatter::dateTime($this->updated_at) : null,
         ];
     }
 }
