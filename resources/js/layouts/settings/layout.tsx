@@ -1,5 +1,6 @@
 import { router, usePage } from '@inertiajs/react';
 import {
+    ArrowLeftRight,
     Languages,
     Palette,
     ShieldCheck,
@@ -19,6 +20,7 @@ import { useTranslations } from '@/hooks/use-translations';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
+import { index as transferIndex } from '@/routes/transfer';
 import { index as translationsIndex } from '@/routes/translations';
 
 /** A function, because the URLs follow the backend path of the current page. */
@@ -57,6 +59,13 @@ const settingsNavigationItems = () => [
         href: translationsIndex.url(),
         icon: Languages,
         permission: 'translations.index',
+    },
+    {
+        value: 'transfer',
+        title: 'transfer.title',
+        href: transferIndex.url(),
+        icon: ArrowLeftRight,
+        permission: 'transfer.index',
     },
 ];
 
