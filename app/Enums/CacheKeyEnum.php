@@ -10,6 +10,7 @@ enum CacheKeyEnum: string
 {
     case SettingsAll = 'settings:all';
     case ModulesAll = 'modules:all';
+    case SetupLock = 'setup:lock';
     case ThemeRegistry = 'theme.registry.v4';
     case TranslationsVersion = 'translations:version';
     case TranslationsLoaded = 'translations:loaded';

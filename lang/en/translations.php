@@ -476,6 +476,19 @@ return [
         'discard_changes' => 'Discard changes',
     ],
 
+    'setup' => [
+        'title' => 'Set up the application',
+        'description' => 'Complete the two steps. Nothing is saved until you finish.',
+        'steps' => 'Setup steps',
+        'step_settings' => 'Settings',
+        'step_modules' => 'Modules',
+        'admin_title' => 'Administrator',
+        'admin_description' => 'The first account. It gets the Admin role and full access.',
+        'app_title' => 'Application',
+        'app_description' => 'You can change these values later in the settings.',
+        'modules_description' => 'Choose which modules are on. You can change this later in the settings.',
+        'finish' => 'Finish setup',
+    ],
     'auth' => [
         'two_factor_manual_setup_key' => 'Manual setup key',
         'two_factor_copy_setup_key' => 'Copy setup key',

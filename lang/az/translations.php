@@ -476,6 +476,19 @@ return [
         'discard_changes' => 'Dəyişiklikləri ləğv et',
     ],
 
+    'setup' => [
+        'title' => 'Tətbiqi quraşdırın',
+        'description' => 'İki addımı tamamlayın. Siz bitirənə qədər heç nə yadda saxlanılmır.',
+        'steps' => 'Quraşdırma addımları',
+        'step_settings' => 'Parametrlər',
+        'step_modules' => 'Modullar',
+        'admin_title' => 'Administrator',
+        'admin_description' => 'İlk hesab. Ona Admin rolu və tam giriş hüququ verilir.',
+        'app_title' => 'Tətbiq',
+        'app_description' => 'Bu dəyərləri sonra parametrlərdə dəyişə bilərsiniz.',
+        'modules_description' => 'Hansı modulların aktiv olacağını seçin. Bunu sonra parametrlərdə dəyişə bilərsiniz.',
+        'finish' => 'Quraşdırmanı bitir',
+    ],
     'auth' => [
         'two_factor_manual_setup_key' => 'Əl ilə quraşdırma açarı',
         'two_factor_copy_setup_key' => 'Quraşdırma açarını kopyala',

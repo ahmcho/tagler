@@ -48,7 +48,8 @@ type SettingControlProps = {
     value: SettingValue;
     error?: string;
     onChange: (value: SettingValue) => void;
-    onReset: () => void;
+    /** Without it, a file setting has no reset button. */
+    onReset?: () => void;
 };
 
 function TextSettingControl({
@@ -174,7 +175,7 @@ function FileSettingControl({
                         alt={field.label}
                         className="h-8 max-w-40 shrink-0 rounded object-contain"
                     />
-                    {isUploaded && value === null && (
+                    {onReset && isUploaded && value === null && (
                         <Button
                             type="button"
                             size="sm"

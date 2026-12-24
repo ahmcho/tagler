@@ -4,9 +4,11 @@ namespace App\Providers;
 
 use App\Contracts\ModuleRepositoryContract;
 use App\Contracts\ModuleServiceContract;
+use App\Contracts\SetupServiceContract;
 use App\Enums\ModuleEnum;
 use App\Repositories\ModuleRepository;
 use App\Services\ModuleService;
+use App\Services\SetupService;
 use Carbon\CarbonImmutable;
 use Fruitcake\LaravelDebugbar\ServiceProvider as DebugbarServiceProvider;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -32,6 +34,7 @@ class AppServiceProvider extends ModuleServiceProvider
      */
     protected array $services = [
         ModuleServiceContract::class => ModuleService::class,
+        SetupServiceContract::class => SetupService::class,
     ];
 
     /**

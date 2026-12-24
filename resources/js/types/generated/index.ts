@@ -73,6 +73,7 @@ export enum CacheControlEnum {
 export enum CacheKeyEnum {
     SettingsAll = 'settings:all',
     ModulesAll = 'modules:all',
+    SetupLock = 'setup:lock',
     ThemeRegistry = 'theme.registry.v4',
     TranslationsVersion = 'translations:version',
     TranslationsLoaded = 'translations:loaded',
