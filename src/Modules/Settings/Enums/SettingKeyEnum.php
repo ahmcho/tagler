@@ -2,6 +2,7 @@
 
 namespace Tagler\Modules\Settings\Enums;
 
+use App\Enums\ModuleEnum;
 use DateTimeZone;
 use Illuminate\Validation\Rule;
 use Tagler\Modules\Meta\Rules\SocialImageRule;
@@ -33,6 +34,30 @@ enum SettingKeyEnum: string
 
     /** The search engine verification keys. */
     public const array VERIFICATION = [self::GoogleVerification, self::BingVerification, self::YandexVerification];
+
+    /**
+     * The settings an admin can edit now: all of them, without the settings of a module that is off.
+     *
+     * @return list<self>
+     */
+    public static function editable(): array
+    {
+        return array_values(array_filter(
+            self::cases(),
+            fn (self $key): bool => $key->module() === null || modules($key->module())->isEnabled(),
+        ));
+    }
+
+    /**
+     * The toggleable module this setting belongs to. Null means the setting is always shown.
+     */
+    public function module(): ?ModuleEnum
+    {
+        return match ($this) {
+            self::BlogPostsPerPage => ModuleEnum::Blog,
+            default => null,
+        };
+    }
 
     /**
      * How this setting's stored value should be cast and validated.

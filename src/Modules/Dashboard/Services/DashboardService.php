@@ -2,6 +2,7 @@
 
 namespace Tagler\Modules\Dashboard\Services;
 
+use App\Enums\ModuleEnum;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Tagler\Crud\Repositories\Contracts\EloquentRepositoryContract;
@@ -64,7 +65,7 @@ class DashboardService implements DashboardServiceContract
 
     public function topPosts(User $user): ?Collection
     {
-        return $user->can('viewAny', Post::class) ? $this->posts->mostViewed(limit: 5) : null;
+        return $this->canSeePosts($user) ? $this->posts->mostViewed(limit: 5) : null;
     }
 
     public function mediaUsage(User $user): ?array
@@ -109,8 +110,13 @@ class DashboardService implements DashboardServiceContract
     {
         return array_filter([
             'users' => $user->can('viewAny', User::class) ? $this->users : null,
-            'posts' => $user->can('viewAny', Post::class) ? $this->posts : null,
+            'posts' => $this->canSeePosts($user) ? $this->posts : null,
             'pages' => $user->can('viewAny', Page::class) ? $this->pages : null,
         ]);
+    }
+
+    private function canSeePosts(User $user): bool
+    {
+        return modules(ModuleEnum::Blog)->isEnabled() && $user->can('viewAny', Post::class);
     }
 }

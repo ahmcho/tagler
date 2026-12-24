@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia;
 
@@ -37,4 +38,12 @@ it('does not render the error page for JSON requests', function (): void {
     $this->getJson('/test-errors/404')
         ->assertStatus(404)
         ->assertDontSee('errors/error');
+});
+
+it('keeps the standard text for a denial without a policy message', function (): void {
+    Route::get('/test-denial', fn () => throw new AuthorizationException);
+
+    $this->get('/test-denial')
+        ->assertForbidden()
+        ->assertInertia(fn (AssertableInertia $page) => $page->where('message', null));
 });

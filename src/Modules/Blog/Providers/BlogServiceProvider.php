@@ -2,6 +2,7 @@
 
 namespace Tagler\Modules\Blog\Providers;
 
+use App\Enums\ModuleEnum;
 use App\Models\User;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -77,7 +78,7 @@ class BlogServiceProvider extends ModuleServiceProvider
         $this->registerAbilities();
         $this->registerConsole();
 
-        Broadcast::channel('blog-import.{id}', fn (User $user, int $id): bool => $user->id === $id && $user->can('blog.import'));
+        Broadcast::channel('blog-import.{id}', fn (User $user, int $id): bool => modules(ModuleEnum::Blog)->isEnabled() && $user->id === $id && $user->can('blog.import'));
     }
 
     private function registerConsole(): void

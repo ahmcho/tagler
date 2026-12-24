@@ -35,7 +35,7 @@ class SettingService implements SettingServiceContract
 
     public function tabs(): array
     {
-        return collect(SettingKeyEnum::cases())
+        return collect(SettingKeyEnum::editable())
             ->groupBy(fn (SettingKeyEnum $key) => $key->tab())
             ->map(fn ($keys, string $tab) => [
                 'value' => $tab,
@@ -61,7 +61,7 @@ class SettingService implements SettingServiceContract
                 'value' => $values[$key->value] ?? $key->defaultValue(),
                 'required' => $key->isRequired(),
             ],
-            SettingKeyEnum::cases(),
+            SettingKeyEnum::editable(),
         );
     }
 

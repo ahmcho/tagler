@@ -2,6 +2,8 @@
 
 namespace Tagler\Modules\Blog\Policies;
 
+use App\Concerns\HasModuleCheck;
+use App\Enums\ModuleEnum;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
 use Tagler\Modules\Auth\Concerns\HasTranslatedDenialResponse;
@@ -9,7 +11,7 @@ use Tagler\Modules\Blog\Models\Tag;
 
 class TagPolicy
 {
-    use HasTranslatedDenialResponse;
+    use HasModuleCheck, HasTranslatedDenialResponse;
 
     public function viewAny(User $user): Response
     {
@@ -29,5 +31,10 @@ class TagPolicy
     public function delete(User $user, Tag $tag): Response
     {
         return $this->check(allowed: $user->can('tags.destroy'));
+    }
+
+    protected function module(): ModuleEnum
+    {
+        return ModuleEnum::Blog;
     }
 }

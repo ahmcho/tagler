@@ -13,14 +13,14 @@ interface SettingServiceContract
     public function all(): array;
 
     /**
-     * The tabs of the application settings page, one per tab name in SettingKeyEnum.
+     * The tabs of the application settings page, one per tab name in SettingKeyEnum::editable().
      *
      * @return array<int, array{value: string, label: string, icon: string|null}>
      */
     public function tabs(): array;
 
     /**
-     * One descriptor per SettingKeyEnum case, in declaration order.
+     * One descriptor per editable SettingKeyEnum case, in declaration order.
      *
      * @return array<int, array{key: string, label: string, description: string, tab: string, input: SettingInputEnum, value: string|int|bool|array<array-key, mixed>|null, required: bool}>
      */

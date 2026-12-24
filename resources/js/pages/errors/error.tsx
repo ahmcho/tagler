@@ -17,6 +17,8 @@ import error500 from '@/lib/error-art/500.svg';
 
 type ErrorPageProps = {
     status: number;
+    /** The translated reason of a policy denial. Null shows the standard text of the status. */
+    message: string | null;
 };
 
 const ARTWORK: Record<number, ErrorArtwork> = {
@@ -31,7 +33,7 @@ const ARTWORK: Record<number, ErrorArtwork> = {
 /** Statuses that have their own `common.errors.title_{status}` and `description_{status}` keys. */
 const STATUSES_WITH_COPY = [401, 403, 404, 419, 422, 429, 500, 503];
 
-export default function ErrorPage({ status }: ErrorPageProps) {
+export default function ErrorPage({ status, message }: ErrorPageProps) {
     const t = useTranslations();
     const isServerError = status >= 500;
     const copyKey = STATUSES_WITH_COPY.includes(status)
@@ -49,7 +51,9 @@ export default function ErrorPage({ status }: ErrorPageProps) {
                 variant={isServerError ? 'server' : 'client'}
                 code={status}
                 artwork={ARTWORK[status] ?? null}
-                message={t(`common.errors.description_${copyKey}`)}
+                message={
+                    message ?? t(`common.errors.description_${copyKey}`)
+                }
             />
         </>
     );

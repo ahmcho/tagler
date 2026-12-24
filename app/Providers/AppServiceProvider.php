@@ -9,6 +9,7 @@ use App\Repositories\ModuleRepository;
 use App\Services\ModuleService;
 use Carbon\CarbonImmutable;
 use Fruitcake\LaravelDebugbar\ServiceProvider as DebugbarServiceProvider;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rules\Password;
@@ -105,7 +106,8 @@ class AppServiceProvider extends ModuleServiceProvider
     /**
      * Render HTTP error pages through Inertia for browser requests.
      *
-     * Server errors keep Laravel's debug page when APP_DEBUG is on.
+     * Server errors keep Laravel's debug page when APP_DEBUG is on. A policy denial sends its translated message, so
+     * the page can say why, for example that a module is off.
      */
     protected function configureErrorPages(): void
     {
@@ -120,7 +122,12 @@ class AppServiceProvider extends ModuleServiceProvider
                 return null;
             }
 
-            return $response->render('errors/error', ['status' => $status])->withSharedData();
+            $denial = $response->exception->getPrevious();
+
+            return $response->render('errors/error', [
+                'status' => $status,
+                'message' => $denial instanceof AuthorizationException ? optional($denial->response())->message() : null,
+            ])->withSharedData();
         });
     }
 }

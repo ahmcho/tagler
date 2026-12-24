@@ -14,7 +14,7 @@ class SettingUpdateRequest extends AppFormRequest
     {
         $rules = ['settings' => ['required', 'array']];
 
-        foreach (SettingKeyEnum::cases() as $key) {
+        foreach (SettingKeyEnum::editable() as $key) {
             $rules['settings.'.$key->value] = $key->rules();
         }
 
@@ -30,7 +30,7 @@ class SettingUpdateRequest extends AppFormRequest
     {
         $attributes = [];
 
-        foreach (SettingKeyEnum::cases() as $key) {
+        foreach (SettingKeyEnum::editable() as $key) {
             $attributes['settings.'.$key->value] = $key->label();
         }
 

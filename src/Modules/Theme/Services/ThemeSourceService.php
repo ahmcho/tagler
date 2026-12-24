@@ -2,6 +2,7 @@
 
 namespace Tagler\Modules\Theme\Services;
 
+use App\Enums\ModuleEnum;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -39,12 +40,13 @@ class ThemeSourceService implements ThemeSourceServiceContract
     public function previewPages(string $locale): array
     {
         $now = LocalDateFormatter::now();
-        $latestPost = ($this->posts->livePage($locale, $now, 1, 1)->items()[0] ?? null)?->publicUrl($locale);
+        $hasBlog = modules(ModuleEnum::Blog)->isEnabled();
+        $latestPost = $hasBlog ? ($this->posts->livePage($locale, $now, 1, 1)->items()[0] ?? null)?->publicUrl($locale) : null;
         $label = fn (string $key): string => __("translations.themes.preview_pages.{$key}");
 
         $fixed = array_filter([
             ['key' => 'home', 'label' => $label('home'), 'url' => "/{$locale}"],
-            ['key' => 'blog', 'label' => $label('blog'), 'url' => route('blog.public.index', ['locale' => $locale], false)],
+            $hasBlog ? ['key' => 'blog', 'label' => $label('blog'), 'url' => route('blog.public.index', ['locale' => $locale], false)] : null,
             $latestPost === null ? null : ['key' => 'post', 'label' => $label('post'), 'url' => $latestPost],
             ['key' => 'not_found', 'label' => $label('not_found'), 'url' => "/{$locale}/theme-preview-not-found"],
         ]);
