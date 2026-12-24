@@ -385,6 +385,7 @@ return [
             'security' => ['title' => 'Təhlükəsizlik', 'description' => 'Tətbiq üçün giriş və keçid qaydaları.'],
             'seo' => ['title' => 'Axtarış və sosial', 'description' => 'Axtarış nəticələri və paylaşılan keçidlər üçün standart dəyərlər.'],
             'blog' => ['title' => 'Bloq', 'description' => 'İctimai bloqun parametrləri.'],
+            'modules' => ['title' => 'Modullar', 'description' => 'Tətbiqin hansı modullarının aktiv olduğunu seçin.'],
             'appearance' => ['title' => 'Görünüş', 'description' => 'Tətbiqin brauzerdə necə göründüyü.'],
         ],
         'app_name' => 'Tətbiq adı',

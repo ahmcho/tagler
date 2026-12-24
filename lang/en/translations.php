@@ -385,6 +385,7 @@ return [
             'security' => ['title' => 'Security', 'description' => 'Access and link rules for the application.'],
             'seo' => ['title' => 'Search and social', 'description' => 'Defaults for search results and shared links.'],
             'blog' => ['title' => 'Blog', 'description' => 'Settings of the public blog.'],
+            'modules' => ['title' => 'Modules', 'description' => 'Choose which modules of the application are on.'],
             'appearance' => ['title' => 'Appearance', 'description' => 'How the application looks in the browser.'],
         ],
         'app_name' => 'Application Name',

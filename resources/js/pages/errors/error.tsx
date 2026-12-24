@@ -51,9 +51,7 @@ export default function ErrorPage({ status, message }: ErrorPageProps) {
                 variant={isServerError ? 'server' : 'client'}
                 code={status}
                 artwork={ARTWORK[status] ?? null}
-                message={
-                    message ?? t(`common.errors.description_${copyKey}`)
-                }
+                message={message ?? t(`common.errors.description_${copyKey}`)}
             />
         </>
     );

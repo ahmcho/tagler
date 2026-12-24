@@ -27,6 +27,7 @@ class SettingController extends Controller
         return Inertia::render('settings/application', [
             'tabs' => $this->settingService->tabs(),
             'fields' => $this->settingService->fields(),
+            'modules' => modules()->info(),
         ]);
     }
 

@@ -8,8 +8,12 @@ import {
     FileText,
     FileType,
     FileVideo,
+    Images,
+    Languages,
+    LayoutGrid,
     LayoutTemplate,
     Newspaper,
+    Palette,
     Puzzle,
     Search,
     Settings,
@@ -19,7 +23,7 @@ import type { LucideIcon, LucideProps } from 'lucide-react';
 
 /**
  * The lucide icons the server names by string: `AllowedMimeTypesEnum::icon()`,
- * `SettingKeyEnum::tabIcon()` and `ThemeSourceTypeEnum::icon()`. Add a name here when one of them returns a new icon.
+ * `ModuleEnum::icon()`, `SettingKeyEnum::tabIcon()` and `ThemeSourceTypeEnum::icon()`. Add a name here when one of them returns a new icon.
  * A static map, not `lucide-react/dynamic`: that entry makes Vite split every lucide icon
  * into its own file, and the dev server then loads all of them on each page.
  */
@@ -33,8 +37,12 @@ const icons: Record<string, LucideIcon> = {
     'file-text': FileText,
     'file-type': FileType,
     'file-video': FileVideo,
+    images: Images,
+    languages: Languages,
+    'layout-grid': LayoutGrid,
     'layout-template': LayoutTemplate,
     newspaper: Newspaper,
+    palette: Palette,
     puzzle: Puzzle,
     search: Search,
     settings: Settings,

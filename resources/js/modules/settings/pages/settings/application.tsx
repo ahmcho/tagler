@@ -2,7 +2,10 @@ import { Head, router, useForm } from '@inertiajs/react';
 import { Save, Settings, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import ModuleController from '@/actions/App/Http/Controllers/Admin/ModuleController';
 import SettingController from '@/actions/Tagler/Modules/Settings/Controllers/Admin/SettingController';
+import { ModuleCards } from '@/components/module-cards';
+import type { ModuleInfo } from '@/components/module-cards';
 import { NamedIcon } from '@/components/named-icon';
 import { ResourceConfirmDialog } from '@/components/resource/resource-confirm-dialog';
 import type { PendingConfirm } from '@/components/resource/resource-confirm-dialog';
@@ -41,19 +44,26 @@ type SettingFormData = {
 type Props = {
     tabs: SettingTab[];
     fields: SettingField[];
+    modules: ModuleInfo[];
 };
 
-export default function Application({ tabs, fields }: Props) {
+/** This tab is not a group of settings: a switch saves at once, so it has no Save button. */
+const MODULES_TAB = 'modules';
+
+const toFormValues = (fields: SettingField[]): Record<string, SettingValue> =>
+    Object.fromEntries(
+        fields.map((field) => [
+            field.key,
+            field.input === SettingInputEnum.File
+                ? null
+                : String(field.value ?? ''),
+        ]),
+    );
+
+export default function Application({ tabs, fields, modules }: Props) {
     const t = useTranslations();
     const form = useForm<SettingFormData>({
-        settings: Object.fromEntries(
-            fields.map((field) => [
-                field.key,
-                field.input === SettingInputEnum.File
-                    ? null
-                    : String(field.value ?? ''),
-            ]),
-        ),
+        settings: toFormValues(fields),
     });
 
     const [activeTab, setActiveTab] = useState(tabs[0]?.value ?? '');
@@ -91,6 +101,10 @@ export default function Application({ tabs, fields }: Props) {
     const submit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
+        if (activeTab === MODULES_TAB) {
+            return;
+        }
+
         form.put(SettingController.update.url(), {
             forceFormData: true,
             preserveScroll: true,
@@ -106,6 +120,33 @@ export default function Application({ tabs, fields }: Props) {
                 form.setDefaults('settings', savedSettings);
             },
         });
+    };
+
+    const toggleModule = (module: ModuleInfo, enabled: boolean) => {
+        router
+            .optimistic<Props>((props) => ({
+                modules: props.modules.map((item) =>
+                    item.name === module.name
+                        ? { ...item, is_enabled: enabled }
+                        : item,
+                ),
+            }))
+            .patch(
+                ModuleController.update.url(module.name),
+                { enabled },
+                {
+                    preserveScroll: true,
+                    // A module adds or removes its own settings, so the form must follow the new fields.
+                    onSuccess: (page) => {
+                        const settings = toFormValues(
+                            (page.props as unknown as Props).fields,
+                        );
+
+                        form.setData('settings', settings);
+                        form.setDefaults('settings', settings);
+                    },
+                },
+            );
     };
 
     const resetFile = (key: string) => {
@@ -136,6 +177,12 @@ export default function Application({ tabs, fields }: Props) {
                                     {tab.label}
                                 </TabTrigger>
                             ))}
+                            <TabTrigger
+                                value={MODULES_TAB}
+                                icon={<NamedIcon name="puzzle" />}
+                            >
+                                {t('settings.groups.modules.title')}
+                            </TabTrigger>
                         </TabList>
 
                         {tabs.map((tab) => (
@@ -176,18 +223,29 @@ export default function Application({ tabs, fields }: Props) {
                                 </CardContent>
                             </TabContent>
                         ))}
+
+                        <TabContent value={MODULES_TAB}>
+                            <CardContent className="py-5">
+                                <ModuleCards
+                                    modules={modules}
+                                    onToggle={toggleModule}
+                                />
+                            </CardContent>
+                        </TabContent>
                     </TabRoot>
 
-                    <CardFooter className="flex justify-end pt-6">
-                        <Button
-                            type="submit"
-                            disabled={form.processing}
-                            pending={form.processing}
-                        >
-                            <Save className="size-4" />
-                            {t('common.save')}
-                        </Button>
-                    </CardFooter>
+                    {activeTab !== MODULES_TAB && (
+                        <CardFooter className="flex justify-end pt-6">
+                            <Button
+                                type="submit"
+                                disabled={form.processing}
+                                pending={form.processing}
+                            >
+                                <Save className="size-4" />
+                                {t('common.save')}
+                            </Button>
+                        </CardFooter>
+                    )}
                 </Card>
             </form>
 
