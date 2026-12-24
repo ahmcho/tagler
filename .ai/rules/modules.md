@@ -103,6 +103,19 @@ Do not guard code that clears a cache. If not, old data shows when the module is
 
 `RedirectToSetup` sends every web page to `/admin/setup` while the `users` table is empty, and gives a 404 there after that. The form needs the token that `tagler:setup:token` and the container log show, because the screen is open to guests. `SetupService::complete()` saves all of it in one transaction. The screen shows each setting whose `SettingKeyEnum::tab()` is `general`, and each toggleable module, so a new one appears there without more work. Data that a new installation needs goes in `SetupService::install()`, not only in a seeder.
 
+## Import and export of the CMS
+
+`src/Modules/Transfer` moves the content to another server. The page and the commands `tagler:export` and `tagler:import` call the same `TransferService::run()`.
+
+- A new content table goes in `TransferTableEnum`, after the tables that it points to. `TransferTest` fails when a table of the database is neither there nor in the list of tables that are not content.
+- A new column that holds a user id goes in `TransferTableEnum::userColumn()`. A new column that holds a stored file goes in `TransferFiles`.
+- A new model with translations, media or SEO data goes in `TransferImporter::contentTypes()`.
+- Increase `TransferZip::FORMAT` when an older zip cannot be read any more. Different migrations are refused already.
+
+## Large uploads
+
+A request must stay below the 10 MB of Swoole. For a larger file, use `uploadInChunks()` in the browser, a request that extends `ChunkUploadRequest`, and `ChunkedUploadService` with its own scope. Delete the file after use.
+
 ## Concerns, Contracts and bindings
 
 - Traits go in the module's `Concerns/` folder and are named `Has{Feature}`.

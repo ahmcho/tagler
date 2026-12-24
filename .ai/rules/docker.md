@@ -17,7 +17,7 @@ paths:
 
 `tagler-cms-queue` runs `php artisan queue:work`. It keeps the process alive, so after PHP changes that jobs use, run `docker exec tagler-cms-queue php artisan queue:restart`.
 
-`tagler-cms-import-queue` runs only the queue connection `blog-import`, for jobs of up to one hour. `queue:restart` restarts it too. The blog import accepts only loopback and private addresses (RFC 1918). The project network `172.60.0.0/24` is not one of them, so a database container on that network is refused. Use `host.docker.internal` for a database on the host.
+`tagler-cms-import-queue` runs only the queue connection `blog-import`, for jobs of up to one hour. The import and export of the CMS use it too. `queue:restart` restarts it too. The blog import accepts only loopback and private addresses (RFC 1918). The project network `172.60.0.0/24` is not one of them, so a database container on that network is refused. Use `host.docker.internal` for a database on the host.
 
 ## Translations in long-lived processes
 

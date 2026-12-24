@@ -66,6 +66,10 @@ Flash messages show as Sonner toasts. `FlashToaster` (`components/flash-toaster.
 - `Inertia::flash('toast', ['type' => …, 'message' => …])` shows a typed toast. `type` is `success`, `error`, `warning` or `info`.
 - A Fortify status key (for example `verification-link-sent`) needs a sentence in `utils/flash-message.ts`, because the toast must not show the raw key.
 
+## Progress of a background run
+
+Show the steps, the result and the numbers of a queued run with `RunSteps`, `RunAlert` and `SummaryList` from `@/components/run-parts`.
+
 ## Do not add dependencies without approval
 
 Do not add a package to `package.json` without the user's approval.
