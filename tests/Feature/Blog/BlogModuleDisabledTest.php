@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Inertia\Testing\AssertableInertia;
 use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
+use Tagler\Modules\Blog\Enums\BlogImportSourceEnum;
 use Tagler\Modules\Blog\Enums\PostStatusEnum;
 use Tagler\Modules\Blog\Models\Category;
 use Tagler\Modules\Blog\Models\Post;
@@ -56,6 +57,7 @@ test('every admin route of the blog is denied for an admin and says why', functi
         'category' => Category::factory()->create()->id,
         'tag' => Tag::factory()->create()->id,
         'locale' => $this->locale,
+        'source' => BlogImportSourceEnum::October->value,
     ];
     modules('blog')->disable();
     $routes = blogRoutes('Admin');
