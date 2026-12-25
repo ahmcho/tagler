@@ -480,7 +480,7 @@ describe('images', function (): void {
         expect($run['status'])->toBe('completed')
             ->and($run['summary'])->toMatchArray(['images' => 2, 'missing_images' => 2])
             ->and($post->cover->sole()->visibility)->toBe(MediaVisibilityEnum::Public)
-            ->and($body)->toContain($shared->uuid)
+            ->and($body)->toContain('src="/media/'.$shared->uuid.'"')
             ->toContain('src="http://local.test:8080/moved.png"')
             ->toContain('src="http://local.test:8080/fake.png"')
             ->toContain('src="https://cdn.example/far.png"')

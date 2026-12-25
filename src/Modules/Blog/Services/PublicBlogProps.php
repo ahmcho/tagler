@@ -296,13 +296,13 @@ class PublicBlogProps
     }
 
     /**
-     * A public image, or null when there is none or it is not public.
+     * A public image, or null when there is none or it is not public. The URL has no host.
      *
      * @return array{url: string, alt: string, width: int|null, height: int|null}|null
      */
     private function image(?Media $media, string $fallbackAlt): ?array
     {
-        $url = $media === null ? null : $this->mediaUrls->appPublicUrl($media);
+        $url = $media === null ? null : $this->mediaUrls->publicPath($media);
 
         if ($url === null) {
             return null;
@@ -414,7 +414,7 @@ class PublicBlogProps
             '@type' => 'BlogPosting',
             'headline' => $postProps['title'],
             'description' => $postProps['excerpt'],
-            'image' => $postProps['cover']['url'] ?? null,
+            'image' => isset($postProps['cover']) ? rtrim((string) config('app.url'), '/').$postProps['cover']['url'] : null,
             'datePublished' => $article['published_time'],
             'dateModified' => $article['modified_time'],
             'author' => $article['author'] === null ? null : ['@type' => 'Person', 'name' => $article['author']],

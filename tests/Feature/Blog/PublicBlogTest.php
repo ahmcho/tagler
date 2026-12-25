@@ -134,15 +134,18 @@ test('a post shows its cover and its author box with the avatar and the bio of t
     $author->syncTranslations([$this->locale => ['bio' => 'Writes code.']]);
     $author->attachSingle(MediaCollectionEnum::AvatarCollection->value, Media::factory()->public()->create(['mime_type' => 'image/png', 'alt_text' => '']));
     $post = Post::factory()->withTranslation($this->locale, ['title' => 'Hello', 'slug' => 'hello'])->create(['author_id' => $author->id]);
-    $post->attachSingle(MediaCollectionEnum::CoverCollection->value, Media::factory()->public()->create(['mime_type' => 'image/png', 'alt_text' => 'A green field']));
+    $cover = Media::factory()->public()->create(['mime_type' => 'image/png', 'alt_text' => 'A green field']);
+    $post->attachSingle(MediaCollectionEnum::CoverCollection->value, $cover);
 
-    $post = blogContext("/{$this->locale}/blog/hello")['post'];
+    ['page' => $page, 'post' => $post] = blogContext("/{$this->locale}/blog/hello");
 
     expect(data_get($post, 'cover.alt'))->toBe('A green field')
+        ->and(data_get($post, 'cover.url'))->toBe("/media/{$cover->uuid}")
+        ->and(data_get($page, 'json_ld.image'))->toBe(rtrim(config('app.url'), '/')."/media/{$cover->uuid}")
         ->and(data_get($post, 'author.name'))->toBe('Aysel')
         ->and(data_get($post, 'author.bio'))->toBe('Writes code.')
         ->and(data_get($post, 'author.avatar.alt'))->toBe('Aysel')
-        ->and(data_get($post, 'author.avatar.url'))->toBeString();
+        ->and(data_get($post, 'author.avatar.url'))->toStartWith('/media/');
 });
 
 describe('categories and tags', function (): void {

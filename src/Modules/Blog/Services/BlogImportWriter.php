@@ -184,7 +184,7 @@ class BlogImportWriter
     {
         $publishAt = $post->publishAt?->setTimezone(LocalDateFormatter::timezone());
         $translations = array_map(fn (array $fields): array => isset($fields['body'])
-            ? [...$fields, 'body' => ContentImages::map($fields['body'], fn (string $url): ?string => isset($media[$url]) ? $this->mediaUrls->appPublicUrl($media[$url]) : null)]
+            ? [...$fields, 'body' => ContentImages::map($fields['body'], fn (string $url): ?string => isset($media[$url]) ? $this->mediaUrls->publicPath($media[$url]) : null)]
             : $fields, $post->translations);
 
         $postId = $this->posts->insertImported([

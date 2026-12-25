@@ -31,16 +31,27 @@ class MediaUrlService
     }
 
     /**
-     * Permanent public URL built from APP_URL instead of the request host. For values that are cached and shown to
-     * every visitor, such as the Open Graph image. Null for private files.
+     * Permanent public address without a host. For images that a page of this site shows and for stored content, so
+     * they work on every host and stay correct when the domain changes. Null for private files.
      */
-    public function appPublicUrl(Media $media): ?string
+    public function publicPath(Media $media): ?string
     {
         if ($media->visibility !== MediaVisibilityEnum::Public) {
             return null;
         }
 
-        return rtrim((string) config('app.url'), '/').route('media.public', ['file' => $media->uuid], false);
+        return route('media.public', ['file' => $media->uuid], false);
+    }
+
+    /**
+     * Permanent public URL built from APP_URL instead of the request host. For values that are cached and shown to
+     * every visitor, such as the Open Graph image. Null for private files.
+     */
+    public function appPublicUrl(Media $media): ?string
+    {
+        $path = $this->publicPath($media);
+
+        return $path === null ? null : rtrim((string) config('app.url'), '/').$path;
     }
 
     /**
