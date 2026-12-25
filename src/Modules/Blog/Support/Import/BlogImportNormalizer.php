@@ -170,11 +170,18 @@ class BlogImportNormalizer
     }
 
     /**
-     * `en_US`, `en-gb` and `EN` are all `en`. Null when the CMS does not have the language.
+     * `en_US`, `en-gb` and `EN` are all `en`. Some old sites use the three-letter codes `aze` and `rus`. Null when the
+     * CMS does not have the language.
      */
     private function localeOf(string $language): ?string
     {
         $code = strtolower((string) preg_replace('/[_-].*$/', '', $language));
+
+        $code = match ($code) {
+            'aze' => LocaleEnum::Az->value,
+            'rus' => LocaleEnum::Ru->value,
+            default => $code,
+        };
 
         return LocaleEnum::isSupported($code) ? $code : null;
     }

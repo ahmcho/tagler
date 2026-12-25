@@ -253,6 +253,35 @@ describe('OctoberCMS', function (): void {
             ->and($post->categories->sole()->translationFor('ru')->name)->toBe('Новости');
     });
 
+    test('two-letter and three-letter codes in any case are the same language', function (string $azerbaijani, string $russian): void {
+        $db = OldBlogFixtures::october();
+        OldBlogFixtures::rainLabTranslate($db);
+        $db->table('rainlab_translate_locales')->delete();
+        $db->table('rainlab_translate_locales')->insert([
+            ['code' => $azerbaijani, 'is_default' => true],
+            ['code' => 'EN', 'is_default' => false],
+            ['code' => $russian, 'is_default' => false],
+        ]);
+        $db->table('rainlab_blog_categories')->insert(['id' => 2, 'name' => 'Xəbərlər', 'slug' => 'xeberler']);
+        $db->table('rainlab_blog_posts')->insert(['id' => 7, 'title' => 'Salam', 'slug' => 'salam', 'content_html' => '<p>Salam</p>']);
+        $db->table('rainlab_blog_posts_categories')->insert(['post_id' => 7, 'category_id' => 2]);
+        $db->table('rainlab_translate_attributes')->insert([
+            ['locale' => 'EN', 'model_id' => '7', 'model_type' => 'RainLab\Blog\Models\Post', 'attribute_data' => json_encode(['title' => 'Hello'])],
+            ['locale' => $russian, 'model_id' => '7', 'model_type' => 'RainLab\Blog\Models\Post', 'attribute_data' => json_encode(['title' => 'Привет'])],
+            ['locale' => $russian, 'model_id' => '2', 'model_type' => 'RainLab\Blog\Models\Category', 'attribute_data' => json_encode(['name' => 'Новости'])],
+        ]);
+
+        expect(runImport('october', 'posts.import.analyze')['summary'])->toMatchArray(['skipped_languages' => [], 'copied_locales' => []])
+            ->and(runImport('october')['status'])->toBe('completed');
+
+        $post = importedPost('salam', 'az');
+
+        expect($post->translationFor('az')->title)->toBe('Salam')
+            ->and($post->translationFor('en')->title)->toBe('Hello')
+            ->and($post->translationFor('ru')->title)->toBe('Привет')
+            ->and($post->categories->sole()->translationFor('ru')->name)->toBe('Новости');
+    })->with([['AZE', 'RUS'], ['aze', 'rus'], ['AZ', 'RU']]);
+
     test('categories in a loop become roots', function (): void {
         $db = OldBlogFixtures::october();
         $db->table('rainlab_blog_categories')->insert([
