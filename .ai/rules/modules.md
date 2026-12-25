@@ -116,6 +116,16 @@ Do not guard code that clears a cache. If not, old data shows when the module is
 
 A request must stay below the 10 MB of Swoole. For a larger file, use `uploadInChunks()` in the browser, a request that extends `ChunkUploadRequest`, and `ChunkedUploadService` with its own scope. Delete the file after use. `tagler:media:clear-uploads` runs every hour and deletes the unfinished uploads of all scopes.
 
+## Dumps of the blog import
+
+The import dialog reads a database that runs, or a dump that the user uploads. `BlogDumpService` loads a dump into the server of the connections `october_connection` and `wordpress_connection`. After that, the import reads it as any other database.
+
+- A dump is a program from outside. Keep `--sandbox` on the `mariadb` client, and load only with the login that is limited to the new database. Do not change the SQL with a text filter, because posts can hold the same words.
+- `DumpErrors` lists the refused statements that a load accepts. Each other error stops the load.
+- Call `BlogImportFiles::rememberDump()` before anything is created on the server. `cleanUp()` then drops a database without a record. Do not drop by a name pattern.
+- The password of a dump goes only through `BlogDumpController::show()`. Keep it out of the run state, the logs and Telescope.
+- `BlogDumpServerTest` uses the real server and is skipped where it is not reachable.
+
 ## Concerns, Contracts and bindings
 
 - Traits go in the module's `Concerns/` folder and are named `Has{Feature}`.
