@@ -124,7 +124,7 @@ export function ContentFormLayout({
             variant="minimal"
             className="rounded-none border-0 p-0"
         >
-            <TabList className="[scrollbar-width:none] max-sm:gap-0 [&::-webkit-scrollbar]:hidden">
+            <TabList className="[scrollbar-width:none] max-sm:flex-wrap max-sm:gap-0 [&::-webkit-scrollbar]:hidden">
                 {tabs.map(({ value, label }) => {
                     const Icon = TAB_ICONS[value];
 
@@ -132,7 +132,7 @@ export function ContentFormLayout({
                         <TabTrigger
                             key={value}
                             value={value}
-                            // Below `sm` the labels fill the row, so the icons are hidden.
+                            // Below `sm` the labels fill the row or wrap, so the icons are hidden.
                             icon={
                                 <Icon
                                     aria-hidden="true"
