@@ -95,3 +95,24 @@
     margin: 0;
     padding-left: 1.25rem;
 }
+
+/* An iframe of another site cannot fit its height to its content, so each network has a fixed one and scrolls. */
+.theme-default__social {
+    margin: 1.5rem 0;
+}
+
+.theme-default__social iframe {
+    display: block;
+    width: 100%;
+    max-width: 550px;
+    height: 700px;
+    margin: 0 auto;
+    border: 0;
+}
+
+.theme-default__social--youtube iframe,
+.theme-default__social--vimeo iframe {
+    max-width: none;
+    height: auto;
+    aspect-ratio: 16 / 9;
+}

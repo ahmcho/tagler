@@ -21,6 +21,10 @@
                 <div>{{ page.body|raw }}</div>
             {% endif %}
 
+            {% if post.social_post %}
+                {% partial 'social-post' with {social_post: post.social_post} only %}
+            {% endif %}
+
             <div class="theme-default__terms">
                 {% partial 'term-links' with {label: 'categories'|trans, terms: post.categories} only %}
                 {% partial 'term-links' with {label: 'tags'|trans, terms: post.tags} only %}
