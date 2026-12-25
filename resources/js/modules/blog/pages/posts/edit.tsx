@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { Newspaper } from 'lucide-react';
 import { ResourceEditContent } from '@/components/resource/resource-edit-content';
+import { ViewOnlineButton } from '@/components/resource/view-online-button';
 import { translate, useTranslations } from '@/hooks/use-translations';
 import type { Translations } from '@/hooks/use-translations';
 import { PostFields, postFormData } from '@/modules/blog/components/post-form';
@@ -18,7 +19,7 @@ import type {
     LoadedRevision,
     Revision,
 } from '@/modules/pages/components/revision-history';
-import { edit, index, preview, update } from '@/routes/posts';
+import { edit, index, preview, update, viewOnline } from '@/routes/posts';
 
 type Props = PostFormProps & {
     model: PostModel & { id: number };
@@ -39,6 +40,11 @@ function EditForm({ revisions, loadedRevision, ...props }: Props) {
     return (
         <ResourceEditContent
             pageTitle={t('posts.edit_named', { title: titleOf(props) })}
+            footerStart={
+                props.model.translations[props.defaultLocale]?.slug ? (
+                    <ViewOnlineButton url={viewOnline.url(props.model.id)} />
+                ) : null
+            }
             model={props.model}
             form={form}
             storeUrl={null}

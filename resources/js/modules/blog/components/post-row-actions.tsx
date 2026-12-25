@@ -1,12 +1,12 @@
 import { router } from '@inertiajs/react';
-import { CircleOff, Globe, Pencil, Trash2 } from 'lucide-react';
+import { CircleOff, ExternalLink, Globe, Pencil, Trash2 } from 'lucide-react';
 import type {
     ResourceActionOptions,
     ResourceRowAction,
 } from '@/components/resource/types';
 import type { TranslateFn } from '@/hooks/use-translations';
 import type { ContentStatus } from '@/modules/pages/components/content-form-fields';
-import { destroy, edit, publish, unpublish } from '@/routes/posts';
+import { destroy, edit, publish, unpublish, viewOnline } from '@/routes/posts';
 
 export type PostRecord = {
     id: number;
@@ -44,6 +44,22 @@ export function postRowActions(
     t: TranslateFn,
 ): ResourceRowAction<PostRecord>[] {
     return [
+        ...(post.public_url
+            ? [
+                  {
+                      key: 'view-online',
+                      label: t('common.view_online'),
+                      icon: <ExternalLink className="size-4" />,
+                      tone: 'primary' as const,
+                      onAction: () =>
+                          window.open(
+                              viewOnline.url(post.id),
+                              '_blank',
+                              'noopener,noreferrer',
+                          ),
+                  },
+              ]
+            : []),
         ...(post.can.update
             ? [
                   {

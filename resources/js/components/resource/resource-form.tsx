@@ -42,6 +42,8 @@ export type ResourceFormProps<TData extends Record<string, unknown>> = {
     description?: ReactNode;
     backHref: string;
     submitOptions?: ResourceSubmitOptions;
+    /** Shown at the left of the button row, for example "View online". */
+    footerStart?: ReactNode;
     children: ResourceFormChildren;
 };
 
@@ -66,6 +68,7 @@ export function ResourceForm<TData extends Record<string, unknown>>({
     description,
     backHref,
     submitOptions,
+    footerStart,
     children,
 }: ResourceFormProps<TData>) {
     const t = useTranslations();
@@ -102,7 +105,10 @@ export function ResourceForm<TData extends Record<string, unknown>>({
                     </FieldGroup>
                 </CardContent>
 
-                <CardFooter className="flex justify-end gap-2 pt-6">
+                <CardFooter className="flex flex-wrap justify-end gap-2 pt-6">
+                    {footerStart && (
+                        <div className="mr-auto">{footerStart}</div>
+                    )}
                     <Button
                         type="button"
                         appearance="outline"

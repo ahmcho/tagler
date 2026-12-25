@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { FileText } from 'lucide-react';
 import { ResourceEditContent } from '@/components/resource/resource-edit-content';
+import { ViewOnlineButton } from '@/components/resource/view-online-button';
 import { translate, useTranslations } from '@/hooks/use-translations';
 import type { Translations } from '@/hooks/use-translations';
 import { PreviewLinks } from '@/modules/pages/components/content-form-fields';
@@ -20,7 +21,7 @@ import type {
     LoadedRevision,
     Revision,
 } from '@/modules/pages/components/revision-history';
-import { edit, index, preview, update } from '@/routes/pages';
+import { edit, index, preview, update, viewOnline } from '@/routes/pages';
 
 type Props = {
     parents: PageParentOption[];
@@ -67,6 +68,11 @@ function EditForm({
     return (
         <ResourceEditContent
             pageTitle={t('pages.edit_named', { title: defaultTitle })}
+            footerStart={
+                defaultTitle ? (
+                    <ViewOnlineButton url={viewOnline.url(model.id)} />
+                ) : null
+            }
             model={model}
             form={form}
             storeUrl={null}

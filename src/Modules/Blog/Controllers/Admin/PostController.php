@@ -23,6 +23,7 @@ use Tagler\Modules\Blog\Resources\SeriesSearchResource;
 use Tagler\Modules\Blog\Resources\TagSearchResource;
 use Tagler\Modules\Blog\Services\Contracts\PostServiceContract;
 use Tagler\Modules\Pages\Enums\LocaleEnum;
+use Tagler\Modules\Settings\Support\LocalDateFormatter;
 use Tagler\Modules\Translation\Concerns\HasLocalization;
 
 class PostController extends Controller
@@ -173,6 +174,25 @@ class PostController extends Controller
     }
 
     /**
+     * The target of the "View online" button. A live post redirects to its public address. Any other post
+     * redirects to its preview.
+     */
+    public function viewOnline(Post $post): RedirectResponse
+    {
+        $post->load('translations');
+
+        $publicUrl = $post->publicUrl(LocaleEnum::default());
+
+        abort_if($publicUrl === null, HttpResponse::HTTP_NOT_FOUND);
+
+        if ($post->isLive(LocalDateFormatter::now())) {
+            return redirect()->to($publicUrl);
+        }
+
+        return $this->preview($post, LocaleEnum::default());
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function resourceAbilityMap(): array
@@ -181,6 +201,7 @@ class PostController extends Controller
             'publish' => 'publish',
             'unpublish' => 'publish',
             'preview' => 'update',
+            'viewOnline' => 'update',
             'authorsSearch' => 'viewAny',
             'seriesSearch' => 'viewAny',
             'categoriesSearch' => 'viewAny',

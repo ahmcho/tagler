@@ -39,6 +39,7 @@ Route::prefix('admin')->middleware(['auth', 'verified'])->group(function (): voi
     Route::get('posts/{post}/preview/{locale}', [PostController::class, 'preview'])
         ->where(['locale' => implode('|', LocaleEnum::codes())])
         ->name('posts.preview');
+    Route::get('posts/{post}/view-online', [PostController::class, 'viewOnline'])->name('posts.view-online');
     Route::post('posts/{post}/unpublish', [PostController::class, 'unpublish'])->name('posts.unpublish');
 
     Route::resource('series', SeriesController::class)
