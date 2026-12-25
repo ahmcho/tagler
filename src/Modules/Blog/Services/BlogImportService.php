@@ -6,15 +6,16 @@ use App\Models\User;
 use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\Log;
 use Tagler\Modules\Auth\Repositories\Contracts\UserRepositoryContract;
+use Tagler\Modules\Blog\Concerns\HasImportRun;
 use Tagler\Modules\Blog\Enums\BlogImportErrorEnum;
 use Tagler\Modules\Blog\Enums\BlogImportKindEnum;
 use Tagler\Modules\Blog\Enums\BlogImportStatusEnum;
 use Tagler\Modules\Blog\Enums\BlogImportStepEnum;
 use Tagler\Modules\Blog\Enums\PostStatusEnum;
-use Tagler\Modules\Blog\Exceptions\BlogImportCancelledException;
 use Tagler\Modules\Blog\Exceptions\BlogImportException;
 use Tagler\Modules\Blog\Factories\BlogImportStrategyFactory;
 use Tagler\Modules\Blog\Jobs\RunBlogImport;
+use Tagler\Modules\Blog\Repositories\Contracts\BlogImportDumpRepositoryContract;
 use Tagler\Modules\Blog\Repositories\Contracts\CategoryRepositoryContract;
 use Tagler\Modules\Blog\Repositories\Contracts\PostRepositoryContract;
 use Tagler\Modules\Blog\Repositories\Contracts\SeriesRepositoryContract;
@@ -39,6 +40,8 @@ use Throwable;
  */
 class BlogImportService implements BlogImportServiceContract
 {
+    use HasImportRun;
+
     /** The analysis lists this many bad records. The count is always complete. */
     private const int MAX_LISTED = 50;
 
@@ -55,6 +58,7 @@ class BlogImportService implements BlogImportServiceContract
         private readonly SeriesRepositoryContract $series,
         private readonly UserRepositoryContract $users,
         private readonly PublicPostCache $cache,
+        private readonly BlogImportDumpRepositoryContract $dumps,
     ) {}
 
     public function test(ConnectionSettings $settings): ?BlogImportErrorEnum
@@ -70,7 +74,7 @@ class BlogImportService implements BlogImportServiceContract
 
     public function start(BlogImportKindEnum $kind, ConnectionSettings $settings, int $userId): ?array
     {
-        $runId = $this->state->start($userId, $kind);
+        $runId = $this->state->start($userId, $kind, $settings->source);
 
         if ($runId === null) {
             return null;
@@ -97,30 +101,16 @@ class BlogImportService implements BlogImportServiceContract
 
     public function run(string $runId, BlogImportKindEnum $kind, ConnectionSettings $settings, int $userId): void
     {
-        try {
+        $this->finishRun($runId, function () use ($runId, $kind, $settings, $userId): array {
             /** @var User $user */
             $user = $this->users->findById($userId);
             $this->state->progress($runId, BlogImportStepEnum::Connecting);
             $blog = $this->readBlog($runId, $settings);
 
-            $summary = $kind === BlogImportKindEnum::Analysis
+            return $kind === BlogImportKindEnum::Analysis
                 ? $this->analysis($blog, new OldSiteUrls($settings->siteUrl, $blog->source->homeUrl))
                 : $this->import($runId, $blog, $settings, $user);
-
-            $this->state->finish($runId, BlogImportStatusEnum::Completed, $summary);
-        } catch (BlogImportCancelledException) {
-            $this->state->finish($runId, BlogImportStatusEnum::Cancelled);
-        } catch (BlogImportException $exception) {
-            $this->state->finish($runId, BlogImportStatusEnum::Failed, error: $exception->error);
-        } catch (Throwable $exception) {
-            Log::channel('blog')->error('Blog import failed.', [
-                'error' => $exception->getMessage(),
-                'at' => $exception->getFile().':'.$exception->getLine(),
-            ]);
-            $this->state->finish($runId, BlogImportStatusEnum::Failed, error: BlogImportErrorEnum::Unexpected);
-        } finally {
-            $this->files->cleanUp($runId);
-        }
+        });
     }
 
     public function abandon(string $runId): void
@@ -230,7 +220,17 @@ class BlogImportService implements BlogImportServiceContract
             Log::channel('blog')->error('Blog import: the cache or the log entry failed.', ['error' => $exception->getMessage()]);
         }
 
-        return $summary;
+        return [...$summary, 'dump_id' => $this->dumpId($settings)];
+    }
+
+    /**
+     * The loaded dump that the import used, also when the user typed its connection data. Else null.
+     */
+    private function dumpId(ConnectionSettings $settings): ?int
+    {
+        $dump = $this->dumps->findByDatabase($settings->database);
+
+        return $dump !== null && $dump->username === $settings->username ? $dump->id : null;
     }
 
     /**

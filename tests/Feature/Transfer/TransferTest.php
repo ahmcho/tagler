@@ -251,7 +251,7 @@ test('each content table of the database is in the export', function (): void {
     $notContent = [
         'cache', 'cache_locks', 'failed_jobs', 'job_batches', 'jobs', 'migrations', 'password_reset_tokens', 'sessions',
         'users', 'permissions', 'roles', 'model_has_permissions', 'model_has_roles', 'role_has_permissions',
-        'telescope_entries', 'telescope_entries_tags', 'telescope_monitoring',
+        'telescope_entries', 'telescope_entries_tags', 'telescope_monitoring', 'blog_import_dumps',
     ];
     $tables = array_column(Schema::getTables(schema: 'public'), 'name');
 

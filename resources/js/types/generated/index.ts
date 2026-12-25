@@ -26,10 +26,15 @@ export enum BlogImportErrorEnum {
     ConnectionFailed = 'connection_failed',
     WrongSource = 'wrong_source',
     NoPosts = 'no_posts',
+    DumpInvalid = 'dump_invalid',
+    DumpFailed = 'dump_failed',
+    DumpTooLarge = 'dump_too_large',
+    DumpServer = 'dump_server',
     Busy = 'busy',
     Unexpected = 'unexpected',
 }
 export enum BlogImportKindEnum {
+    Dump = 'dump',
     Analysis = 'analysis',
     Import = 'import',
 }
@@ -53,6 +58,7 @@ export enum BlogImportStatusEnum {
 }
 export enum BlogImportStepEnum {
     Connecting = 'connecting',
+    Loading = 'loading',
     Reading = 'reading',
     Checking = 'checking',
     Images = 'images',

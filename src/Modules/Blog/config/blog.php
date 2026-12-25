@@ -48,5 +48,14 @@ return [
         'sqlite_path' => storage_path('app/private/blog-import'),
         'temporary_path' => storage_path('app/private/blog-import-runs'),
         'image_timeout' => (int) env('BLOG_IMPORT_IMAGE_TIMEOUT', 20),
+
+        /*
+         * The largest dump the dialog accepts, and the largest size after it is unpacked. The server for the dumps
+         * is in the connections `october_connection` and `wordpress_connection`.
+         */
+        'dump' => [
+            'max_megabytes' => (int) env('BLOG_IMPORT_DUMP_MAX_MEGABYTES', 2048),
+            'max_unpacked_megabytes' => (int) env('BLOG_IMPORT_DUMP_MAX_UNPACKED_MEGABYTES', 10240),
+        ],
     ],
 ];

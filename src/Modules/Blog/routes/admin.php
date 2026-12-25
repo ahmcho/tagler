@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Tagler\Modules\Blog\Controllers\Admin\BlogDumpController;
 use Tagler\Modules\Blog\Controllers\Admin\BlogImportController;
 use Tagler\Modules\Blog\Controllers\Admin\CategoryController;
 use Tagler\Modules\Blog\Controllers\Admin\PostBatchController;
@@ -24,6 +25,10 @@ Route::prefix('admin')->middleware(['auth', 'verified'])->group(function (): voi
         Route::post('/', [BlogImportController::class, 'import'])->name('start');
         Route::get('state', [BlogImportController::class, 'state'])->name('state');
         Route::post('cancel', [BlogImportController::class, 'cancel'])->name('cancel');
+        Route::post('dump/upload', [BlogDumpController::class, 'upload'])->name('dump.upload');
+        Route::post('dump', [BlogDumpController::class, 'load'])->name('dump.load');
+        Route::delete('dump', [BlogDumpController::class, 'drop'])->name('dump.drop');
+        Route::get('dump/{source}', [BlogDumpController::class, 'show'])->name('dump.show');
     });
 
     Route::resource('posts', PostController::class)

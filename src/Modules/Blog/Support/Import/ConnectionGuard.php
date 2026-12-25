@@ -53,6 +53,29 @@ class ConnectionGuard
     }
 
     /**
+     * The checked address of a host.
+     *
+     * @throws BlogImportException when the host is unknown or not local
+     */
+    public function localAddress(string $host): string
+    {
+        $host = trim($host, '[]');
+        $addresses = filter_var($host, FILTER_VALIDATE_IP) !== false ? [$host] : (gethostbynamel($host) ?: []);
+
+        if ($addresses === []) {
+            throw new BlogImportException(BlogImportErrorEnum::HostNotFound);
+        }
+
+        foreach ($addresses as $address) {
+            if (! IpUtils::checkIp($address, self::LOCAL_RANGES)) {
+                throw new BlogImportException(BlogImportErrorEnum::HostNotLocal);
+            }
+        }
+
+        return $addresses[0];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function config(ConnectionSettings $settings): array
@@ -76,24 +99,6 @@ class ConnectionGuard
             'strict' => false,
             'options' => [PDO::ATTR_TIMEOUT => 5],
         ];
-    }
-
-    private function localAddress(string $host): string
-    {
-        $host = trim($host, '[]');
-        $addresses = filter_var($host, FILTER_VALIDATE_IP) !== false ? [$host] : (gethostbynamel($host) ?: []);
-
-        if ($addresses === []) {
-            throw new BlogImportException(BlogImportErrorEnum::HostNotFound);
-        }
-
-        foreach ($addresses as $address) {
-            if (! IpUtils::checkIp($address, self::LOCAL_RANGES)) {
-                throw new BlogImportException(BlogImportErrorEnum::HostNotLocal);
-            }
-        }
-
-        return $addresses[0];
     }
 
     /**

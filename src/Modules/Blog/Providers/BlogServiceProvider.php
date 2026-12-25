@@ -17,7 +17,9 @@ use Tagler\Modules\Blog\Models\Post;
 use Tagler\Modules\Blog\Models\Series;
 use Tagler\Modules\Blog\Models\Tag;
 use Tagler\Modules\Blog\Observers\CoverMediaObserver;
+use Tagler\Modules\Blog\Repositories\BlogImportDumpRepository;
 use Tagler\Modules\Blog\Repositories\CategoryRepository;
+use Tagler\Modules\Blog\Repositories\Contracts\BlogImportDumpRepositoryContract;
 use Tagler\Modules\Blog\Repositories\Contracts\CategoryRepositoryContract;
 use Tagler\Modules\Blog\Repositories\Contracts\PostRepositoryContract;
 use Tagler\Modules\Blog\Repositories\Contracts\PostRevisionRepositoryContract;
@@ -27,8 +29,12 @@ use Tagler\Modules\Blog\Repositories\PostRepository;
 use Tagler\Modules\Blog\Repositories\PostRevisionRepository;
 use Tagler\Modules\Blog\Repositories\SeriesRepository;
 use Tagler\Modules\Blog\Repositories\TagRepository;
+use Tagler\Modules\Blog\Services\BlogDumpServer;
+use Tagler\Modules\Blog\Services\BlogDumpService;
 use Tagler\Modules\Blog\Services\BlogImportService;
 use Tagler\Modules\Blog\Services\CategoryService;
+use Tagler\Modules\Blog\Services\Contracts\BlogDumpServerContract;
+use Tagler\Modules\Blog\Services\Contracts\BlogDumpServiceContract;
 use Tagler\Modules\Blog\Services\Contracts\BlogImportServiceContract;
 use Tagler\Modules\Blog\Services\Contracts\CategoryServiceContract;
 use Tagler\Modules\Blog\Services\Contracts\PostServiceContract;
@@ -52,6 +58,7 @@ class BlogServiceProvider extends ModuleServiceProvider
         SeriesRepositoryContract::class => SeriesRepository::class,
         CategoryRepositoryContract::class => CategoryRepository::class,
         TagRepositoryContract::class => TagRepository::class,
+        BlogImportDumpRepositoryContract::class => BlogImportDumpRepository::class,
     ];
 
     /**
@@ -63,6 +70,8 @@ class BlogServiceProvider extends ModuleServiceProvider
         CategoryServiceContract::class => CategoryService::class,
         TagServiceContract::class => TagService::class,
         BlogImportServiceContract::class => BlogImportService::class,
+        BlogDumpServiceContract::class => BlogDumpService::class,
+        BlogDumpServerContract::class => BlogDumpServer::class,
     ];
 
     public function boot(): void

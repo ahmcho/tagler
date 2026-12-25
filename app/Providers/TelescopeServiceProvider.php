@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Gate;
 use Laravel\Telescope\IncomingEntry;
 use Laravel\Telescope\Telescope;
 use Laravel\Telescope\TelescopeApplicationServiceProvider;
+use Tagler\Modules\Blog\Controllers\Admin\BlogDumpController;
 
 class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
 {
@@ -21,12 +22,12 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
 
         $isLocal = $this->app->environment('local');
 
-        Telescope::filter(fn (IncomingEntry $entry) => $isLocal ||
+        Telescope::filter(fn (IncomingEntry $entry) => ! $this->showsPassword($entry) && ($isLocal ||
                $entry->isReportableException() ||
                $entry->isFailedRequest() ||
                $entry->isFailedJob() ||
                $entry->isScheduledTask() ||
-               $entry->hasMonitoredTag());
+               $entry->hasMonitoredTag()));
     }
 
     /**
@@ -58,5 +59,13 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
         Gate::define('viewTelescope', fn (User $user) => in_array($user->email, [
             //
         ]));
+    }
+
+    /**
+     * The connection data of a loaded dump are the only response with a password.
+     */
+    private function showsPassword(IncomingEntry $entry): bool
+    {
+        return $entry->isRequest() && ($entry->content['controller_action'] ?? null) === BlogDumpController::class.'@show';
     }
 }

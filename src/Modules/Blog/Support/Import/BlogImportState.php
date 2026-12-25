@@ -12,6 +12,7 @@ use Illuminate\Support\Str;
 use LogicException;
 use Tagler\Modules\Blog\Enums\BlogImportErrorEnum;
 use Tagler\Modules\Blog\Enums\BlogImportKindEnum;
+use Tagler\Modules\Blog\Enums\BlogImportSourceEnum;
 use Tagler\Modules\Blog\Enums\BlogImportStatusEnum;
 use Tagler\Modules\Blog\Enums\BlogImportStepEnum;
 use Tagler\Modules\Blog\Events\BlogImportProgressed;
@@ -22,7 +23,7 @@ use Throwable;
  * The one current run, its progress and its cancel flag. It uses its own cache store (files by default), because the
  * database cache shares the connection of the import: progress would stay invisible until the commit.
  *
- * @phpstan-type RunState array{id: string, user_id: int, kind: string, status: string, step: string, current: int, total: int, summary: array<string, mixed>|null, error: string|null, updated_at: int}
+ * @phpstan-type RunState array{id: string, user_id: int, kind: string, source: string, status: string, step: string, current: int, total: int, summary: array<string, mixed>|null, error: string|null, updated_at: int}
  */
 class BlogImportState
 {
@@ -37,9 +38,9 @@ class BlogImportState
     /**
      * Starts a run, or returns null while another one is active.
      */
-    public function start(int $userId, BlogImportKindEnum $kind): ?string
+    public function start(int $userId, BlogImportKindEnum $kind, BlogImportSourceEnum $source): ?string
     {
-        return $this->lock()->get(function () use ($userId, $kind): ?string {
+        return $this->lock()->get(function () use ($userId, $kind, $source): ?string {
             if ($this->isActive()) {
                 return null;
             }
@@ -49,6 +50,7 @@ class BlogImportState
                 'id' => $id,
                 'user_id' => $userId,
                 'kind' => $kind->value,
+                'source' => $source->value,
                 'status' => BlogImportStatusEnum::Running->value,
                 'step' => BlogImportStepEnum::Connecting->value,
                 'current' => 0,

@@ -14,6 +14,10 @@ enum BlogImportErrorEnum: string
     case ConnectionFailed = 'connection_failed';
     case WrongSource = 'wrong_source';
     case NoPosts = 'no_posts';
+    case DumpInvalid = 'dump_invalid';
+    case DumpFailed = 'dump_failed';
+    case DumpTooLarge = 'dump_too_large';
+    case DumpServer = 'dump_server';
     case Busy = 'busy';
     case Unexpected = 'unexpected';
 }
