@@ -3,12 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { errorsOfTab, firstErrorLocation } from './content-form-errors';
 
 describe('errorsOfTab', () => {
-    it('splits content, meta and code errors', () => {
+    it('splits content, meta, code and social errors', () => {
         const errors = {
             status: 'a',
             'translations.en.slug': 'b',
             'translations.en.meta.seo_title': 'c',
             code: 'd',
+            social_network: 'e',
+            social_url: 'f',
         };
 
         expect(Object.keys(errorsOfTab(errors, 'content'))).toEqual([
@@ -19,6 +21,10 @@ describe('errorsOfTab', () => {
             'translations.en.meta.seo_title',
         ]);
         expect(Object.keys(errorsOfTab(errors, 'code'))).toEqual(['code']);
+        expect(Object.keys(errorsOfTab(errors, 'social'))).toEqual([
+            'social_network',
+            'social_url',
+        ]);
     });
 });
 

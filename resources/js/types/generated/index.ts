@@ -256,6 +256,18 @@ export enum SettingKeyEnum {
     YandexVerification = 'yandex_verification',
     BlogPostsPerPage = 'blog_posts_per_page',
 }
+export enum SocialNetworkEnum {
+    YouTube = 'youtube',
+    Vimeo = 'vimeo',
+    Instagram = 'instagram',
+    Facebook = 'facebook',
+    TikTok = 'tiktok',
+    X = 'x',
+    LinkedIn = 'linkedin',
+    Telegram = 'telegram',
+    Threads = 'threads',
+    Pinterest = 'pinterest',
+}
 export enum ThemeAuditEventEnum {
     Imported = 'imported',
     Activated = 'activated',

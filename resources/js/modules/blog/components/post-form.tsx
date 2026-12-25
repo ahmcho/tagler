@@ -14,6 +14,8 @@ import { Input } from '@/components/tailgrids/core/input';
 import { TextField } from '@/components/tailgrids/core/text-field';
 import { useSearch } from '@/hooks/use-search';
 import { useTranslations } from '@/hooks/use-translations';
+import { SocialPostFields } from '@/modules/blog/components/social-post-fields';
+import type { SocialNetworkOption } from '@/modules/blog/components/social-post-fields';
 import { MediaPickerField } from '@/modules/media/picker';
 import { SeoMetaFields } from '@/modules/meta/components/seo-meta-fields';
 import { automaticMetaText } from '@/modules/meta/lib/automatic-meta';
@@ -41,6 +43,7 @@ import {
     seriesSearch,
     tagsSearch,
 } from '@/routes/posts';
+import type { SocialNetworkEnum } from '@/types/generated';
 
 export type PostTranslationFormData = {
     title: string;
@@ -69,6 +72,9 @@ export type PostFormData = {
     tag_ids: number[];
     /** The PHP code section. The server sends null to users who may not edit it. */
     code: string | null;
+    social_network: SocialNetworkEnum | null;
+    /** The address of the linked post, or empty. */
+    social_url: string;
     translations: Record<string, PostTranslationFormData>;
 };
 
@@ -85,6 +91,8 @@ export type PostModel = {
     tags: SelectOption[];
     cover: string | null;
     code: string | null;
+    social_network: SocialNetworkEnum | null;
+    social_url: string | null;
     translations: Record<string, PostTranslationFormData>;
 };
 
@@ -98,6 +106,7 @@ export type PostFormProps = {
     metaStrings: SeoMetaStrings;
     /** Null when code sections are off or the user may not edit them. */
     codeField: CodeSectionField | null;
+    socialNetworks: SocialNetworkOption[];
 };
 
 type SearchItem = { id: number; name: string };
@@ -135,6 +144,8 @@ export function postFormData(model: PostModel): PostFormData {
         category_ids: model.categories.map((option) => Number(option.value)),
         tag_ids: model.tags.map((option) => Number(option.value)),
         code: model.code,
+        social_network: model.social_network,
+        social_url: model.social_url ?? '',
         translations: model.translations,
     };
 }
@@ -152,6 +163,7 @@ export function PostFields({
     metaAutomatic,
     metaStrings,
     codeField,
+    socialNetworks,
     sideExtra,
 }: PostFormProps & {
     form: InertiaFormProps<PostFormData>;
@@ -348,6 +360,23 @@ export function PostFields({
             codeField={codeField}
             code={form.data.code}
             onCodeChange={(code) => form.setData('code', code)}
+            socialTab={{
+                label: t('posts.social.tab'),
+                content: (
+                    <SocialPostFields
+                        networks={socialNetworks}
+                        value={form.data}
+                        onChange={({ social_network, social_url }) =>
+                            form.setData((data) => ({
+                                ...data,
+                                social_network,
+                                social_url,
+                            }))
+                        }
+                        errors={form.errors}
+                    />
+                ),
+            }}
         />
     );
 }

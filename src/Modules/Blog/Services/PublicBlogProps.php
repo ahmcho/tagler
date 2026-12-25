@@ -236,8 +236,32 @@ class PublicBlogProps
                 'excerpt' => $translation?->excerpt,
                 'url' => (string) $post->publicUrl($locale),
                 'cover' => $this->image($post->coverImage(), (string) $translation?->title),
+                'social_post' => $this->socialPost($post),
             ],
             'body' => $post->renderedBody($locale),
+        ];
+    }
+
+    /**
+     * The linked post of a social network, or null when there is none or its address cannot be embedded.
+     *
+     * @return array{network: string, label: string, icon: string, url: string, embed_url: string}|null
+     */
+    private function socialPost(Post $post): ?array
+    {
+        $network = $post->social_network;
+        $embedUrl = $network?->embedUrl((string) $post->social_url);
+
+        if ($network === null || $embedUrl === null) {
+            return null;
+        }
+
+        return [
+            'network' => $network->value,
+            'label' => $network->label(),
+            'icon' => $network->icon(),
+            'url' => (string) $post->social_url,
+            'embed_url' => $embedUrl,
         ];
     }
 

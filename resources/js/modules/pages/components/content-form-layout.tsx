@@ -1,4 +1,4 @@
-import { CircleAlert, Code, FileText, Search } from 'lucide-react';
+import { CircleAlert, Code, FileText, Search, Share2 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
@@ -23,6 +23,7 @@ const TAB_ICONS: Record<ContentFormTab, LucideIcon> = {
     content: FileText,
     search: Search,
     code: Code,
+    social: Share2,
 };
 
 type Props = {
@@ -42,6 +43,8 @@ type Props = {
     codeField: CodeSectionField | null;
     code: string | null;
     onCodeChange: (code: string) => void;
+    /** The linked social media post. Only the post form has it. */
+    socialTab?: { label: string; content: ReactNode };
 };
 
 /**
@@ -60,6 +63,7 @@ export function ContentFormLayout({
     codeField,
     code,
     onCodeChange,
+    socialTab,
 }: Props) {
     const t = useTranslations();
     const [activeTab, setActiveTab] = useState<ContentFormTab>('content');
@@ -84,6 +88,9 @@ export function ContentFormLayout({
         { value: 'search', label: searchLabel },
         ...(codeField
             ? [{ value: 'code' as const, label: codeField.label }]
+            : []),
+        ...(socialTab
+            ? [{ value: 'social' as const, label: socialTab.label }]
             : []),
     ];
 
@@ -125,7 +132,7 @@ export function ContentFormLayout({
                         <TabTrigger
                             key={value}
                             value={value}
-                            // Below `sm` the three labels fill the row, so the icons are hidden.
+                            // Below `sm` the labels fill the row, so the icons are hidden.
                             icon={
                                 <Icon
                                     aria-hidden="true"
@@ -173,6 +180,12 @@ export function ContentFormLayout({
                         onChange={onCodeChange}
                         error={errorsOfTab(errors, 'code').code}
                     />
+                </TabContent>
+            )}
+
+            {socialTab && (
+                <TabContent value="social" className="pb-0">
+                    {socialTab.content}
                 </TabContent>
             )}
         </TabRoot>

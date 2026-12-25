@@ -834,6 +834,14 @@ return [
     ],
 
     'posts' => [
+        'social' => [
+            'tab' => 'Linked post',
+            'help' => 'Show a post from a social network on the page of this blog post.',
+            'network' => 'Social network',
+            'none' => 'None',
+            'url' => 'Post URL',
+            'url_help' => 'Open the post on the network and copy its full address. The post must be public.',
+        ],
         'title' => 'Posts',
         'all' => 'All posts',
         'new' => 'New post',

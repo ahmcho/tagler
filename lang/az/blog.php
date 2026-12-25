@@ -2,6 +2,8 @@
 
 return [
     'fields' => [
+        'social_network' => 'sosial şəbəkə',
+        'social_url' => 'əlaqəli paylaşımın URL-i',
         'parent_category' => 'ana kateqoriya',
         'cover' => 'Üz şəkli',
         'name' => 'ad (:locale)',
@@ -22,6 +24,8 @@ return [
         'category_tree_mismatch' => 'Kateqoriya ağacı dəyişib. Səhifəni yeniləyin və yenidən cəhd edin.',
         'category_parent_in_branch' => 'Kateqoriya özünün və ya öz alt kateqoriyasının altında yerləşdirilə bilməz.',
         'tag_slug_taken' => ':slug slug-ı artıq başqa teqdə istifadə olunur.',
+        'social_url_wrong_network' => 'Bu, :network linki deyil. Düzgün şəbəkəni seçin və ya :network linkini yapışdırın.',
+        'social_url_not_a_post' => ':network paylaşımının tam ünvanını yapışdırın. Profil linkləri və qısa linklər işləmir.',
     ],
 
     'messages' => [

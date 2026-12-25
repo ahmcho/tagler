@@ -6,6 +6,7 @@ use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Validation\Rule;
 use Tagler\Crud\Requests\AppFormRequest;
 use Tagler\Modules\Blog\Enums\PostStatusEnum;
+use Tagler\Modules\Blog\Enums\SocialNetworkEnum;
 use Tagler\Modules\Blog\Models\Post;
 use Tagler\Modules\Blog\Services\Contracts\PostServiceContract;
 use Tagler\Modules\Meta\Concerns\HasSeoMetaRules;
@@ -49,6 +50,8 @@ class PostRequest extends AppFormRequest
                 'tag_ids' => ['nullable', 'array'],
                 'tag_ids.*' => ['integer', 'distinct', 'exists:tags,id'],
                 ...($this->canEditCode() ? ['code' => ['nullable', 'string', new PageCodeRule]] : []),
+                'social_network' => ['nullable', 'required_with:social_url', Rule::enum(SocialNetworkEnum::class)],
+                'social_url' => ['nullable', 'required_with:social_network', 'string', 'max:2048', 'url:http,https'],
                 'translations' => ['required', 'array'],
                 ...$this->translationRules(),
             ],
@@ -96,7 +99,11 @@ class PostRequest extends AppFormRequest
      */
     public function attributes(): array
     {
-        $attributes = ['cover' => __('blog.fields.cover')];
+        $attributes = [
+            'cover' => __('blog.fields.cover'),
+            'social_network' => __('blog.fields.social_network'),
+            'social_url' => __('blog.fields.social_url'),
+        ];
 
         foreach (LocaleEnum::codes() as $locale) {
             $attributes = [...$attributes, ...$this->seoMetaAttributeNames("translations.{$locale}.meta")];
@@ -126,6 +133,7 @@ class PostRequest extends AppFormRequest
 
                 $this->checkUnsupportedLocales($validator);
                 $this->checkEachLocale($validator);
+                $this->checkSocialUrl($validator);
 
                 if ($this->isScheduled()) {
                     $this->checkPublishInFuture($validator, __('blog.errors.publish_in_past'));
@@ -189,6 +197,26 @@ class PostRequest extends AppFormRequest
             if (! LocaleEnum::isSupported((string) $locale)) {
                 $validator->errors()->add('translations', __('blog.errors.unsupported_locale', ['locale' => $locale]));
             }
+        }
+    }
+
+    /**
+     * The address must be one post of the selected network, because the public page embeds it.
+     */
+    private function checkSocialUrl(Validator $validator): void
+    {
+        $network = $this->enum('social_network', SocialNetworkEnum::class);
+
+        if ($network === null || ! $this->filled('social_url') || $validator->errors()->has('social_url')) {
+            return;
+        }
+
+        $url = $this->string('social_url')->toString();
+
+        if (! $network->ownsUrl($url)) {
+            $validator->errors()->add('social_url', __('blog.errors.social_url_wrong_network', ['network' => $network->label()]));
+        } elseif ($network->embedUrl($url) === null) {
+            $validator->errors()->add('social_url', __('blog.errors.social_url_not_a_post', ['network' => $network->label()]));
         }
     }
 

@@ -12,6 +12,7 @@ use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 use Tagler\Modules\Auth\Concerns\RendersSearchResults;
 use Tagler\Modules\Blog\Concerns\HasPostFormValues;
+use Tagler\Modules\Blog\Enums\SocialNetworkEnum;
 use Tagler\Modules\Blog\Models\Post;
 use Tagler\Modules\Blog\Models\PostRevision;
 use Tagler\Modules\Blog\Requests\PostRequest;
@@ -229,6 +230,11 @@ class PostController extends Controller
             'defaultLocale' => LocaleEnum::default(),
             'excerptMaxLength' => config('modules.blog.excerpt_max_length'),
             'codeField' => $this->codeField(),
+            'socialNetworks' => array_map(fn (SocialNetworkEnum $network): array => [
+                'value' => $network->value,
+                'label' => $network->label(),
+                'icon' => $network->icon(),
+            ], SocialNetworkEnum::cases()),
         ];
     }
 

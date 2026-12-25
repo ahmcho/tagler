@@ -1,12 +1,16 @@
 /** Which tab, and which language in it, shows a validation error of the page and post forms. */
 
-export type ContentFormTab = 'content' | 'search' | 'code';
+export type ContentFormTab = 'content' | 'search' | 'code' | 'social';
 
-const TAB_ORDER: ContentFormTab[] = ['content', 'search', 'code'];
+const TAB_ORDER: ContentFormTab[] = ['content', 'search', 'code', 'social'];
 
 function tabOf(errorKey: string): ContentFormTab {
     if (errorKey === 'code') {
         return 'code';
+    }
+
+    if (errorKey === 'social_network' || errorKey === 'social_url') {
+        return 'social';
     }
 
     return /^translations\.[^.]+\.meta(\.|$)/.test(errorKey)

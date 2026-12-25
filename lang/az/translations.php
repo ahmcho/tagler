@@ -834,6 +834,14 @@ return [
     ],
 
     'posts' => [
+        'social' => [
+            'tab' => 'Əlaqəli paylaşım',
+            'help' => 'Bu yazının səhifəsində sosial şəbəkədən bir paylaşım göstərin.',
+            'network' => 'Sosial şəbəkə',
+            'none' => 'Yoxdur',
+            'url' => 'Paylaşımın URL-i',
+            'url_help' => 'Paylaşımı şəbəkədə açın və tam ünvanını kopyalayın. Paylaşım hamıya açıq olmalıdır.',
+        ],
         'title' => 'Yazılar',
         'all' => 'Bütün yazılar',
         'new' => 'Yeni yazı',
