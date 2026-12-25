@@ -3,6 +3,7 @@ import { router, useHttp, usePage } from '@inertiajs/react';
 import { useEcho } from '@laravel/echo-react';
 import { useCallback, useEffect, useState } from 'react';
 import { analyze, cancel, start, state, test } from '@/routes/posts/import';
+import { drop } from '@/routes/posts/import/dump';
 import {
     BlogImportDriverEnum,
     BlogImportErrorEnum,
@@ -60,10 +61,13 @@ export type BlogImportResult = {
     images: number;
     missing_images: number;
     skipped_count: number;
+    /** The loaded dump that the import used. Null for another database. */
+    dump_id: number | null;
 };
 
 type RunBase = {
     id: string;
+    source: BlogImportSourceEnum;
     status: BlogImportStatusEnum;
     step: BlogImportStepEnum;
     current: number;
@@ -73,6 +77,7 @@ type RunBase = {
 
 export type BlogImportRun = RunBase &
     (
+        | { kind: BlogImportKindEnum.Dump; summary: null }
         | { kind: BlogImportKindEnum.Analysis; summary: BlogAnalysis | null }
         | { kind: BlogImportKindEnum.Import; summary: BlogImportResult | null }
     );
@@ -87,6 +92,15 @@ const POLL_MS = 5000;
 
 export const isRunning = (run: BlogImportRun | null): boolean =>
     run?.status === BlogImportStatusEnum.Running;
+
+export const errorOf = (error: unknown): BlogImportError =>
+    error instanceof HttpResponseError && error.response.status === 409
+        ? BlogImportErrorEnum.Busy
+        : 'request';
+
+/** The default prefix of a new WordPress site. OctoberCMS has none. */
+export const defaultPrefix = (source: BlogImportSourceEnum): string =>
+    source === BlogImportSourceEnum.WordPress ? 'wp_' : '';
 
 /**
  * The requests of the import dialog and the current run. The run comes from Reverb events and from the state route.
@@ -103,7 +117,7 @@ export function useBlogImport(watchedRunId: string | null) {
         database: '',
         username: '',
         password: '',
-        prefix: 'wp_',
+        prefix: defaultPrefix(BlogImportSourceEnum.WordPress),
         site_url: '',
         confirmed: false,
     });
@@ -139,7 +153,12 @@ export function useBlogImport(watchedRunId: string | null) {
     useEffect(() => {
         fetchRun()
             .then((last) => {
-                if (isRunning(last) || last?.id === watchedRunId) {
+                if (last && (isRunning(last) || last.id === watchedRunId)) {
+                    form.setData((data) => ({
+                        ...data,
+                        source: last.source,
+                        prefix: defaultPrefix(last.source),
+                    }));
                     receive(last);
                 }
             })
@@ -175,11 +194,6 @@ export function useBlogImport(watchedRunId: string | null) {
             router.reload();
         }
     }, [isImported]);
-
-    const errorOf = (error: unknown): BlogImportError =>
-        error instanceof HttpResponseError && error.response.status === 409
-            ? BlogImportErrorEnum.Busy
-            : 'request';
 
     /** `true` when the run started, else the error. Null means that the fields show it. */
     const startRun = async (
@@ -227,5 +241,27 @@ export function useBlogImport(watchedRunId: string | null) {
         }
     };
 
-    return { form, run, isLoaded, startRun, testConnection, cancelRun };
+    /** Deletes the loaded dump that the last import used. Null when it is gone. */
+    const dropDump = async (): Promise<BlogImportError | null> => {
+        try {
+            const response = (await submit(drop())) as {
+                error: BlogImportErrorEnum | null;
+            };
+
+            return response.error;
+        } catch (error) {
+            return errorOf(error);
+        }
+    };
+
+    return {
+        form,
+        run,
+        setRun,
+        isLoaded,
+        startRun,
+        testConnection,
+        cancelRun,
+        dropDump,
+    };
 }

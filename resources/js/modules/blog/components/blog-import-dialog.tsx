@@ -16,12 +16,21 @@ import {
 } from '@/components/tailgrids/core/dialog';
 import { useTranslations } from '@/hooks/use-translations';
 import {
+    DropDump,
+    DumpPanel,
+} from '@/modules/blog/components/blog-import-dump';
+import {
     AnalysisSummary,
     ConnectionFields,
     ImportSteps,
+    MethodChoice,
+    SiteUrlField,
     SourceChoice,
 } from '@/modules/blog/components/blog-import-parts';
+import type { BlogImportMethod } from '@/modules/blog/components/blog-import-parts';
+import { useBlogDump } from '@/modules/blog/components/use-blog-dump';
 import {
+    defaultPrefix,
     isRunning,
     useBlogImport,
 } from '@/modules/blog/components/use-blog-import';
@@ -31,21 +40,38 @@ import type {
     BlogImportRun,
     BlogImportSettings,
 } from '@/modules/blog/components/use-blog-import';
-import { BlogImportKindEnum, BlogImportStatusEnum } from '@/types/generated';
+import {
+    BlogImportDriverEnum,
+    BlogImportKindEnum,
+    BlogImportStatusEnum,
+} from '@/types/generated';
 
-const STEPS = [
+type Step =
+    | 'source'
+    | 'method'
+    | BlogImportMethod
+    | 'analysis'
+    | 'warning'
+    | 'import';
+
+const stepsOf = (method: BlogImportMethod): Step[] => [
     'source',
-    'connection',
+    'method',
+    method,
     'analysis',
     'warning',
     'import',
-] as const;
+];
 
-type Step = (typeof STEPS)[number];
+const STEP_OF_KIND: Record<BlogImportKindEnum, Step> = {
+    [BlogImportKindEnum.Dump]: 'dump',
+    [BlogImportKindEnum.Analysis]: 'analysis',
+    [BlogImportKindEnum.Import]: 'import',
+};
 
-/** Only the steps that show a run can be done or stopped. A completed analysis still waits for the user. */
+/** Only the step of the run can be done or stopped. A completed load or analysis still waits for the user. */
 const indicatorStatus = (step: Step, run: BlogImportRun | null) => {
-    if (!run || isRunning(run) || (step !== 'analysis' && step !== 'import')) {
+    if (!run || isRunning(run) || step !== STEP_OF_KIND[run.kind]) {
         return 'active';
     }
 
@@ -102,7 +128,13 @@ function DeleteWarning({
 }
 
 /** The end of a run: finished, cancelled or failed. */
-function RunResult({ run }: { run: BlogImportRun }) {
+function RunResult({
+    run,
+    onDrop,
+}: {
+    run: BlogImportRun;
+    onDrop: () => Promise<BlogImportError | null>;
+}) {
     const t = useTranslations();
 
     if (run.status === BlogImportStatusEnum.Cancelled) {
@@ -153,6 +185,7 @@ function RunResult({ run }: { run: BlogImportRun }) {
                         })}
                     </p>
                 )}
+                {run.summary.dump_id != null && <DropDump onDrop={onDrop} />}
             </div>
         )
     );
@@ -161,8 +194,17 @@ function RunResult({ run }: { run: BlogImportRun }) {
 /** Mounted while the dialog is open, so the password is gone when it closes. */
 function BlogImportContent({ watchedRunId, onWatch, onClose }: ContentProps) {
     const t = useTranslations();
-    const { form, run, isLoaded, startRun, testConnection, cancelRun } =
-        useBlogImport(watchedRunId);
+    const {
+        form,
+        run,
+        setRun,
+        isLoaded,
+        startRun,
+        testConnection,
+        cancelRun,
+        dropDump,
+    } = useBlogImport(watchedRunId);
+    const [method, setMethod] = useState<BlogImportMethod>('dump');
     const [chosenStep, setChosenStep] = useState<Step | null>(null);
     const [testResult, setTestResult] = useState<true | BlogImportError | null>(
         null,
@@ -171,9 +213,8 @@ function BlogImportContent({ watchedRunId, onWatch, onClose }: ContentProps) {
     const [cancelledRunId, setCancelledRunId] = useState<string | null>(null);
 
     // A run that was active before the dialog opened decides the step until the user moves on.
-    const runStep: Step =
-        run?.kind === BlogImportKindEnum.Import ? 'import' : 'analysis';
-    const step = chosenStep ?? (run ? runStep : 'source');
+    const step = chosenStep ?? (run ? STEP_OF_KIND[run.kind] : 'source');
+    const steps = stepsOf(method);
     const running = isRunning(run);
     const isCancelling = running && cancelledRunId === run?.id;
     const analysis =
@@ -191,9 +232,44 @@ function BlogImportContent({ watchedRunId, onWatch, onClose }: ContentProps) {
         setError(null);
     };
 
+    // The dump path fills the same data as the connection fields, so the next steps are the same.
+    const dump = useBlogDump(
+        form.data.source,
+        run,
+        setRun,
+        ({ driver, host, port, database, username, password, prefix }) =>
+            change({
+                driver,
+                host,
+                port,
+                database,
+                username,
+                password,
+                prefix,
+            }),
+    );
+
     const goTo = (next: Step) => {
         setError(null);
         setChosenStep(next);
+
+        if (next === 'dump') {
+            void dump.read();
+        }
+    };
+
+    const chooseMethod = (next: BlogImportMethod) => {
+        setMethod(next);
+        // The data of a dump must not stay in the connection fields.
+        change({
+            driver: BlogImportDriverEnum.MySql,
+            host: '',
+            port: '',
+            database: '',
+            username: '',
+            password: '',
+            prefix: defaultPrefix(form.data.source),
+        });
     };
 
     const start = async (kind: BlogImportKindEnum) => {
@@ -201,16 +277,21 @@ function BlogImportContent({ watchedRunId, onWatch, onClose }: ContentProps) {
         const result = await startRun(kind);
 
         if (result === true) {
-            setChosenStep(
-                kind === BlogImportKindEnum.Import ? 'import' : 'analysis',
-            );
+            setChosenStep(STEP_OF_KIND[kind]);
         } else if (result === null) {
             // After a page reload the connection data is gone, and the fields say so.
-            setChosenStep('connection');
+            goTo(method);
         } else {
             setError(result);
         }
     };
+
+    const isDumpRun = run?.kind === BlogImportKindEnum.Dump;
+    const canUseDump =
+        Boolean(dump.info?.dump) &&
+        !dump.info?.error &&
+        !dump.uploading &&
+        !(isDumpRun && running);
 
     const submit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -220,8 +301,10 @@ function BlogImportContent({ watchedRunId, onWatch, onClose }: ContentProps) {
         }
 
         if (step === 'source') {
-            goTo('connection');
-        } else if (step === 'connection') {
+            goTo('method');
+        } else if (step === 'method') {
+            goTo(method);
+        } else if (step === 'connection' || (step === 'dump' && canUseDump)) {
             void start(BlogImportKindEnum.Analysis);
         } else if (step === 'analysis' && analysis) {
             form.setData('confirmed', false);
@@ -276,11 +359,17 @@ function BlogImportContent({ watchedRunId, onWatch, onClose }: ContentProps) {
                 <ImportSteps run={run} />
             )}
             {running ? (
-                run.kind === BlogImportKindEnum.Import && (
-                    <p>{t('posts.import.can_close')}</p>
+                run.kind !== BlogImportKindEnum.Analysis && (
+                    <p>
+                        {t(
+                            isDumpRun
+                                ? 'posts.import.dump.can_close'
+                                : 'posts.import.can_close',
+                        )}
+                    </p>
                 )
             ) : (
-                <RunResult run={run} />
+                <RunResult run={run} onDrop={dropDump} />
             )}
         </div>
     );
@@ -299,6 +388,49 @@ function BlogImportContent({ watchedRunId, onWatch, onClose }: ContentProps) {
         source: {
             body: <SourceChoice data={form.data} onChange={change} />,
             footer: next('next', !isLoaded),
+        },
+        method: {
+            body: <MethodChoice method={method} onChange={chooseMethod} />,
+            footer: (
+                <>
+                    {back('source')}
+                    {next('next')}
+                </>
+            ),
+        },
+        dump: {
+            body: (
+                <div className="space-y-6">
+                    {isDumpRun &&
+                        !dump.uploading &&
+                        run.status !== BlogImportStatusEnum.Completed &&
+                        runBody}
+                    {!(isDumpRun && running) && <DumpPanel state={dump} />}
+                    {canUseDump && (
+                        <SiteUrlField
+                            data={form.data}
+                            errors={form.errors}
+                            onChange={change}
+                        />
+                    )}
+                </div>
+            ),
+            footer: dump.uploading ? (
+                <Button
+                    key="stop"
+                    appearance="outline"
+                    onPress={dump.stopUpload}
+                >
+                    {t('common.cancel')}
+                </Button>
+            ) : isDumpRun && running ? (
+                cancelButton
+            ) : (
+                <>
+                    {back('method')}
+                    {next('next', !canUseDump)}
+                </>
+            ),
         },
         connection: {
             body: (
@@ -344,7 +476,7 @@ function BlogImportContent({ watchedRunId, onWatch, onClose }: ContentProps) {
             ),
             footer: (
                 <>
-                    {back('source')}
+                    {back('method')}
                     {next('analyze')}
                 </>
             ),
@@ -355,7 +487,7 @@ function BlogImportContent({ watchedRunId, onWatch, onClose }: ContentProps) {
                 cancelButton
             ) : (
                 <>
-                    {back('connection')}
+                    {back(method)}
                     {analysis && next('next')}
                 </>
             ),
@@ -390,7 +522,7 @@ function BlogImportContent({ watchedRunId, onWatch, onClose }: ContentProps) {
             ) : (
                 <>
                     {run?.status !== BlogImportStatusEnum.Completed &&
-                        back('connection')}
+                        back(method)}
                     <Button onPress={close}>{t('common.close')}</Button>
                 </>
             ),
@@ -408,8 +540,8 @@ function BlogImportContent({ watchedRunId, onWatch, onClose }: ContentProps) {
                     <DialogTitle>{t('posts.import.title')}</DialogTitle>
                     <DialogDescription>
                         {t('posts.import.step_of', {
-                            current: STEPS.indexOf(step) + 1,
-                            total: STEPS.length,
+                            current: steps.indexOf(step) + 1,
+                            total: steps.length,
                             name: t(`posts.import.step_names.${step}`),
                         })}
                     </DialogDescription>
@@ -417,10 +549,10 @@ function BlogImportContent({ watchedRunId, onWatch, onClose }: ContentProps) {
                 <div className="pt-6 pb-2">
                     <StepIndicator
                         label={t('posts.import.title')}
-                        steps={STEPS.map((name) =>
+                        steps={steps.map((name) =>
                             t(`posts.import.step_names.${name}`),
                         )}
-                        current={STEPS.indexOf(step)}
+                        current={steps.indexOf(step)}
                         status={indicatorStatus(step, run)}
                     />
                 </div>

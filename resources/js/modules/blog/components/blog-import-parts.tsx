@@ -10,6 +10,7 @@ import {
 import { Input } from '@/components/tailgrids/core/input';
 import { TextField } from '@/components/tailgrids/core/text-field';
 import { useTranslations } from '@/hooks/use-translations';
+import { defaultPrefix } from '@/modules/blog/components/use-blog-import';
 import type {
     BlogAnalysis,
     BlogImportRun,
@@ -30,6 +31,50 @@ type SettingsProps = {
     onChange: (changes: Partial<BlogImportSettings>) => void;
 };
 
+/** One choice of a few, each in its own box. */
+function ChoiceList<Value extends string>({
+    name,
+    legend,
+    options,
+    value,
+    onChange,
+}: {
+    name: string;
+    legend: string;
+    options: { value: Value; label: string; help?: string }[];
+    value: Value;
+    onChange: (value: Value) => void;
+}) {
+    return (
+        <fieldset className="space-y-3">
+            <legend className="sr-only">{legend}</legend>
+            {options.map((option) => (
+                <label
+                    key={option.value}
+                    className="flex cursor-pointer items-center gap-3 rounded-lg border border-base-200 px-4 py-3 text-sm font-medium text-title-50 has-checked:border-primary-500 has-focus-visible:ring-4 has-focus-visible:ring-primary-500/20"
+                >
+                    <input
+                        type="radio"
+                        name={name}
+                        value={option.value}
+                        checked={value === option.value}
+                        onChange={() => onChange(option.value)}
+                        className="size-4 shrink-0 accent-primary-500 outline-none"
+                    />
+                    <span>
+                        {option.label}
+                        {option.help && (
+                            <span className="block font-normal text-text-50">
+                                {option.help}
+                            </span>
+                        )}
+                    </span>
+                </label>
+            ))}
+        </fieldset>
+    );
+}
+
 export function SourceChoice({
     data,
     onChange,
@@ -37,34 +82,70 @@ export function SourceChoice({
     const t = useTranslations();
 
     return (
-        <fieldset className="space-y-3">
-            <legend className="sr-only">{t('posts.import.source')}</legend>
-            {Object.values(BlogImportSourceEnum).map((source) => (
-                <label
-                    key={source}
-                    className="flex cursor-pointer items-center gap-3 rounded-lg border border-base-200 px-4 py-3 text-sm font-medium text-title-50 has-checked:border-primary-500 has-focus-visible:ring-4 has-focus-visible:ring-primary-500/20"
-                >
-                    <input
-                        type="radio"
-                        name="source"
-                        value={source}
-                        checked={data.source === source}
-                        onChange={() =>
-                            onChange({
-                                source,
-                                // The default prefix of a new WordPress site. OctoberCMS has none.
-                                prefix:
-                                    source === BlogImportSourceEnum.WordPress
-                                        ? 'wp_'
-                                        : '',
-                            })
-                        }
-                        className="size-4 accent-primary-500 outline-none"
-                    />
-                    {t(`posts.import.source_${source}`)}
-                </label>
-            ))}
-        </fieldset>
+        <ChoiceList
+            name="source"
+            legend={t('posts.import.source')}
+            options={Object.values(BlogImportSourceEnum).map((source) => ({
+                value: source,
+                label: t(`posts.import.source_${source}`),
+            }))}
+            value={data.source}
+            onChange={(source) =>
+                onChange({ source, prefix: defaultPrefix(source) })
+            }
+        />
+    );
+}
+
+/** Where the data comes from: an uploaded dump or a database that runs. */
+export type BlogImportMethod = 'dump' | 'connection';
+
+export function MethodChoice({
+    method,
+    onChange,
+}: {
+    method: BlogImportMethod;
+    onChange: (method: BlogImportMethod) => void;
+}) {
+    const t = useTranslations();
+
+    return (
+        <ChoiceList
+            name="method"
+            legend={t('posts.import.step_names.method')}
+            options={(['dump', 'connection'] as const).map((value) => ({
+                value,
+                label: t(`posts.import.method_${value}`),
+                help: t(`posts.import.method_${value}_help`),
+            }))}
+            value={method}
+            onChange={onChange}
+        />
+    );
+}
+
+/** The images come from this address, so both methods need it. */
+export function SiteUrlField({ data, errors, onChange }: SettingsProps) {
+    const t = useTranslations();
+
+    return (
+        <TextField
+            value={data.site_url}
+            onChange={(site_url) => onChange({ site_url })}
+            invalid={Boolean(errors.site_url)}
+            className="flex w-full flex-col gap-1.5 sm:col-span-2"
+        >
+            <FieldLabel>{t('posts.import.site_url')}</FieldLabel>
+            <Input
+                placeholder="https://old-site.example"
+                autoComplete="off"
+                className="w-full"
+            />
+            <FieldDescription>
+                {t('posts.import.site_url_help')}
+            </FieldDescription>
+            <FieldError>{errors.site_url}</FieldError>
+        </TextField>
     );
 }
 
@@ -73,7 +154,7 @@ export function ConnectionFields({ data, errors, onChange }: SettingsProps) {
     const isSqlite = data.driver === BlogImportDriverEnum.Sqlite;
 
     const field = (
-        name: 'host' | 'port' | 'database' | 'username' | 'prefix' | 'site_url',
+        name: 'host' | 'port' | 'database' | 'username' | 'prefix',
         options: {
             label?: string;
             help?: string;
@@ -151,14 +232,16 @@ export function ConnectionFields({ data, errors, onChange }: SettingsProps) {
                 </>
             )}
             {field('prefix', { wide: isSqlite })}
-            {field('site_url', {
-                help: t('posts.import.site_url_help'),
-                placeholder: 'https://old-site.example',
-                wide: true,
-            })}
+            <SiteUrlField data={data} errors={errors} onChange={onChange} />
         </div>
     );
 }
+
+const DUMP_STEPS = [
+    BlogImportStepEnum.Connecting,
+    BlogImportStepEnum.Loading,
+    BlogImportStepEnum.Checking,
+];
 
 const ANALYSIS_STEPS = [
     BlogImportStepEnum.Connecting,
@@ -173,15 +256,19 @@ const IMPORT_STEPS = [
     BlogImportStepEnum.Saving,
 ];
 
-/** The live steps of the import. A cancelled run stops at its step, as a failed one does. */
+const STEPS_OF_KIND: Record<BlogImportKindEnum, BlogImportStepEnum[]> = {
+    [BlogImportKindEnum.Dump]: DUMP_STEPS,
+    [BlogImportKindEnum.Analysis]: ANALYSIS_STEPS,
+    [BlogImportKindEnum.Import]: IMPORT_STEPS,
+};
+
+/** The live steps of a run. A cancelled run stops at its step, as a failed one does. */
 export function ImportSteps({ run }: { run: BlogImportRun }) {
     const t = useTranslations();
-    const steps =
-        run.kind === BlogImportKindEnum.Import ? IMPORT_STEPS : ANALYSIS_STEPS;
 
     return (
         <RunSteps
-            steps={steps.map((step) => ({
+            steps={STEPS_OF_KIND[run.kind].map((step) => ({
                 value: step,
                 label: t(`posts.import.steps.${step}`),
             }))}
@@ -196,10 +283,14 @@ export function ImportSteps({ run }: { run: BlogImportRun }) {
             }
             current={run.current}
             total={run.total}
-            countLabel={t('posts.import.progress', {
-                current: run.current,
-                total: run.total,
-            })}
+            countLabel={
+                run.kind === BlogImportKindEnum.Dump
+                    ? `${run.current}%`
+                    : t('posts.import.progress', {
+                          current: run.current,
+                          total: run.total,
+                      })
+            }
         />
     );
 }
