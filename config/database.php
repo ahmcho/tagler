@@ -99,6 +99,34 @@ return [
             'sslmode' => env('DB_SSLMODE', 'prefer'),
         ],
 
+        // The server that holds the uploaded dumps of old OctoberCMS sites. The import creates a database for each dump.
+        'october_connection' => [
+            'driver' => 'mariadb',
+            'host' => env('BLOG_IMPORT_DB_HOST'),
+            'port' => env('BLOG_IMPORT_DB_PORT', '3306'),
+            'database' => '',
+            'username' => env('BLOG_IMPORT_DB_USERNAME', 'root'),
+            'password' => env('BLOG_IMPORT_DB_PASSWORD', ''),
+            'charset' => 'utf8mb4',
+            'prefix' => '',
+            'strict' => true,
+            'options' => [PDO::ATTR_TIMEOUT => 5],
+        ],
+
+        // The server that holds the uploaded dumps of old WordPress sites. The import creates a database for each dump.
+        'wordpress_connection' => [
+            'driver' => 'mariadb',
+            'host' => env('BLOG_IMPORT_DB_HOST'),
+            'port' => env('BLOG_IMPORT_DB_PORT', '3306'),
+            'database' => '',
+            'username' => env('BLOG_IMPORT_DB_USERNAME', 'root'),
+            'password' => env('BLOG_IMPORT_DB_PASSWORD', ''),
+            'charset' => 'utf8mb4',
+            'prefix' => '',
+            'strict' => true,
+            'options' => [PDO::ATTR_TIMEOUT => 5],
+        ],
+
         'mongodb' => [
             'driver' => 'mongodb',
             'dsn' => sprintf(

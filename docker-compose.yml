@@ -36,6 +36,7 @@ services:
     networks:
       tagler-cms:
         ipv4_address: ${NETWORK_PREFIX:-172.60.0}.10
+      tagler-cms-import:
 
   tagler-cms-queue:
     container_name: tagler-cms-queue
@@ -75,6 +76,7 @@ services:
     networks:
       tagler-cms:
         ipv4_address: ${NETWORK_PREFIX:-172.60.0}.17
+      tagler-cms-import:
 
   tagler-cms-schedule:
     container_name: tagler-cms-schedule
@@ -158,6 +160,25 @@ services:
       tagler-cms:
         ipv4_address: ${NETWORK_PREFIX:-172.60.0}.15
 
+  # Holds the uploaded dumps of old sites. Only the app and the import worker can reach it.
+  tagler-cms-import-db:
+    image: mariadb:11.8
+    container_name: tagler-cms-import-db
+    command: --local-infile=0 --max-allowed-packet=1G --skip-log-bin
+    environment:
+      MARIADB_ROOT_PASSWORD: "${BLOG_IMPORT_DB_PASSWORD:?set BLOG_IMPORT_DB_PASSWORD in .env}"
+    volumes:
+      - tagler-cms-import-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 15s
+    restart: unless-stopped
+    networks:
+      tagler-cms-import:
+
   tagler-cms-pgadmin:
     image: dpage/pgadmin4:9.19
     container_name: tagler-cms-pgadmin
@@ -183,6 +204,13 @@ networks:
     ipam:
       config:
         - subnet: ${NETWORK_SUBNET:-172.60.0.0/24}
+  # The blog import accepts only private addresses (RFC 1918), and the network above is not one.
+  tagler-cms-import:
+    name: tagler-cms-import_network
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${IMPORT_NETWORK_SUBNET:-10.60.0.0/24}
 
 volumes:
   tagler-cms-postgres:
@@ -190,6 +218,9 @@ volumes:
     driver: local
   tagler-cms-mongo:
     name: tagler-cms_mongo
+    driver: local
+  tagler-cms-import-db:
+    name: tagler-cms_import_db
     driver: local
   tagler-cms-pgadmin:
     name: tagler-cms_pgadmin
