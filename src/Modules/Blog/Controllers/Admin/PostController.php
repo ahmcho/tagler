@@ -16,6 +16,7 @@ use Tagler\Modules\Blog\Enums\SocialNetworkEnum;
 use Tagler\Modules\Blog\Models\Post;
 use Tagler\Modules\Blog\Models\PostRevision;
 use Tagler\Modules\Blog\Requests\PostRequest;
+use Tagler\Modules\Blog\Requests\SocialPostPreviewRequest;
 use Tagler\Modules\Blog\Resources\AuthorSearchResource;
 use Tagler\Modules\Blog\Resources\CategorySearchResource;
 use Tagler\Modules\Blog\Resources\PostResource;
@@ -159,6 +160,22 @@ class PostController extends Controller
     }
 
     /**
+     * The iframe address and the shape of a linked post for the form. Both are null when the address is not one post
+     * of the network.
+     */
+    public function socialPreview(SocialPostPreviewRequest $request): JsonResponse
+    {
+        $payload = $request->validated();
+        $network = SocialNetworkEnum::from($payload['network']);
+        $embedUrl = $network->embedUrl($payload['url']);
+
+        return response()->json([
+            'embed_url' => $embedUrl,
+            'format' => $embedUrl === null ? null : $network->format($payload['url']),
+        ]);
+    }
+
+    /**
      * Redirects to a fresh signed preview link for one locale. The link expires after the configured minutes.
      */
     public function preview(Post $post, string $locale): RedirectResponse
@@ -207,6 +224,7 @@ class PostController extends Controller
             'seriesSearch' => 'viewAny',
             'categoriesSearch' => 'viewAny',
             'tagsSearch' => 'viewAny',
+            'socialPreview' => 'previewSocialPost',
         ]);
     }
 
@@ -215,7 +233,7 @@ class PostController extends Controller
      */
     protected function resourceMethodsWithoutModels(): array
     {
-        return array_merge(parent::resourceMethodsWithoutModels(), ['authorsSearch', 'seriesSearch', 'categoriesSearch', 'tagsSearch']);
+        return array_merge(parent::resourceMethodsWithoutModels(), ['authorsSearch', 'seriesSearch', 'categoriesSearch', 'tagsSearch', 'socialPreview']);
     }
 
     /**
@@ -235,6 +253,7 @@ class PostController extends Controller
                 'value' => $network->value,
                 'label' => $network->label(),
                 'icon' => $network->icon(),
+                'hostPattern' => $network->hostPattern(),
             ], SocialNetworkEnum::cases()),
         ];
     }

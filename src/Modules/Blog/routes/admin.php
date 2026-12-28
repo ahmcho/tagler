@@ -15,6 +15,7 @@ Route::prefix('admin')->middleware(['auth', 'verified'])->group(function (): voi
     Route::get('posts-series-search', [PostController::class, 'seriesSearch'])->name('posts.series-search');
     Route::get('posts-categories-search', [PostController::class, 'categoriesSearch'])->name('posts.categories-search');
     Route::get('posts-tags-search', [PostController::class, 'tagsSearch'])->name('posts.tags-search');
+    Route::get('posts-social-preview', [PostController::class, 'socialPreview'])->name('posts.social-preview');
 
     Route::post('posts/batch/status', [PostBatchController::class, 'status'])->name('posts.batch.status');
     Route::post('posts/batch/delete', [PostBatchController::class, 'delete'])->name('posts.batch.delete');

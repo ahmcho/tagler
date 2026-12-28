@@ -94,5 +94,8 @@ return [
         'related' => 'Related posts',
         'previous_post' => 'Previous post',
         'next_post' => 'Next post',
+        'social_notice' => 'If you show this post, :network gets data about your visit and can set cookies.',
+        'social_show' => 'Show the :network post',
+        'social_view_on' => 'View on :network',
     ],
 ];

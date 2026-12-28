@@ -45,7 +45,16 @@ enum SocialNetworkEnum: string
             return false;
         }
 
-        return preg_match('/(^|\.)('.$this->hostPattern().')$/', self::host($url)) === 1;
+        return preg_match('/'.$this->hostPattern().'/', self::host($url)) === 1;
+    }
+
+    /**
+     * The domains of the network and their subdomains, as a regex for a lowercase host name. The form uses it in
+     * JavaScript to find the network of an address, so keep to the syntax that both languages know.
+     */
+    public function hostPattern(): string
+    {
+        return '(^|\.)('.$this->domains().')$';
     }
 
     /**
@@ -75,10 +84,27 @@ enum SocialNetworkEnum: string
     }
 
     /**
+     * The shape of the post at this address. Only the address tells a vertical video from a normal one.
+     */
+    public function format(string $url): SocialPostFormatEnum
+    {
+        $path = trim((string) parse_url($url, PHP_URL_PATH), '/');
+
+        return match (true) {
+            $this === self::TikTok,
+            $this === self::YouTube && str_starts_with($path, 'shorts/'),
+            $this === self::Facebook && str_starts_with($path, 'reel/'),
+            $this === self::Instagram && preg_match('~^(?:[\w.]+/)?reel/~', $path) === 1 => SocialPostFormatEnum::Portrait,
+            $this === self::YouTube, $this === self::Vimeo => SocialPostFormatEnum::Landscape,
+            default => SocialPostFormatEnum::Card,
+        };
+    }
+
+    /**
      * The domains of the network as a regex. The short-link domains are here too, so their error asks for the full
      * address and does not name a wrong network.
      */
-    private function hostPattern(): string
+    private function domains(): string
     {
         return match ($this) {
             self::YouTube => 'youtube\.com|youtu\.be',

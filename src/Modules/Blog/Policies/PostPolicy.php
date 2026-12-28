@@ -39,6 +39,14 @@ class PostPolicy
     }
 
     /**
+     * Previewing a linked social media post in the create or the edit form.
+     */
+    public function previewSocialPost(User $user): Response
+    {
+        return $this->check(allowed: $user->canAny(['blog.store', 'blog.update']));
+    }
+
+    /**
      * Deleting a batch of posts, where there is no single post to check.
      */
     public function deleteAny(User $user): Response

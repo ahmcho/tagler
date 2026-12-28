@@ -24,6 +24,7 @@
             {% for social_post in post.social_posts %}
                 {% partial 'social-post' with {social_post: social_post} only %}
             {% endfor %}
+            {% if post.social_posts %}<script src="{{ asset('js/social-post.js') }}" defer></script>{% endif %}
 
             <div class="theme-default__terms">
                 {% partial 'term-links' with {label: 'categories'|trans, terms: post.categories} only %}

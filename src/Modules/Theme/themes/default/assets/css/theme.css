@@ -96,23 +96,82 @@
     padding-left: 1.25rem;
 }
 
-/* An iframe of another site cannot fit its height to its content, so each network has a fixed one and scrolls. */
+/*
+ * Linked social media posts. social-post.js puts the iframe in the frame after a click, and fits the height for the
+ * networks that report it. The heights here are the start value, or the fixed value for the other networks.
+ */
 .theme-default__social {
-    margin: 1.5rem 0;
+    max-width: 550px;
+    margin: 1.5rem auto;
+}
+
+.theme-default__social--landscape {
+    max-width: none;
+}
+
+.theme-default__social--portrait {
+    max-width: 360px;
+}
+
+.theme-default__social-placeholder {
+    padding: 2rem 1.25rem;
+    border: 1px solid #e4e7eb;
+    border-radius: 0.5rem;
+    text-align: center;
+}
+
+.theme-default__social-name {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    font-weight: 600;
+}
+
+.theme-default__social-placeholder button {
+    padding: 0.6rem 1.25rem;
+    border: 0;
+    border-radius: 0.375rem;
+    font: inherit;
+    color: #ffffff;
+    background: var(--theme-primary-color, #2563eb);
+    cursor: pointer;
+}
+
+.theme-default__social-placeholder button:focus-visible {
+    outline: 3px solid var(--theme-text-color, #1f2933);
+    outline-offset: 2px;
 }
 
 .theme-default__social iframe {
     display: block;
     width: 100%;
-    max-width: 550px;
     height: 700px;
-    margin: 0 auto;
     border: 0;
 }
 
 .theme-default__social--youtube iframe,
 .theme-default__social--vimeo iframe {
-    max-width: none;
     height: auto;
     aspect-ratio: 16 / 9;
+}
+
+.theme-default__social--youtube.theme-default__social--portrait iframe {
+    aspect-ratio: 9 / 16;
+}
+
+.theme-default__social--tiktok iframe {
+    height: 750px;
+}
+
+.theme-default__social-link {
+    margin: 0.5rem 0 0;
+    text-align: center;
+}
+
+.theme-default__social-link a {
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
 }

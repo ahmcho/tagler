@@ -7,6 +7,8 @@ import {
 import { Input } from '@/components/tailgrids/core/input';
 import { TextField } from '@/components/tailgrids/core/text-field';
 import { useTranslations } from '@/hooks/use-translations';
+import { socialNetworkOfUrl } from '@/modules/blog/components/social-network-of-url';
+import { SocialPostPreview } from '@/modules/blog/components/social-post-preview';
 import { ErrorMessage } from '@/modules/pages/components/content-form-fields';
 import type { SocialNetworkEnum } from '@/types/generated';
 
@@ -15,6 +17,8 @@ export type SocialNetworkOption = {
     value: SocialNetworkEnum;
     label: string;
     icon: string;
+    /** A regex for the host names of the network. */
+    hostPattern: string;
 };
 
 /** One linked post. A new one has no network yet. */
@@ -30,14 +34,38 @@ type Props = {
     errors: Partial<Record<keyof SocialPostValue, string>>;
 };
 
-/** The fields of one linked post of a social network. */
+/**
+ * The fields of one linked post of a social network. The address selects its network, and the user can select another.
+ */
 export function SocialPostFields({ networks, value, onChange, errors }: Props) {
     const t = useTranslations();
     // Each linked post needs its own radio group.
     const groupName = useId();
+    const selected = networks.find(({ value: id }) => id === value.network);
 
     return (
         <div className="flex flex-col gap-6">
+            <TextField
+                type="url"
+                value={value.url}
+                onChange={(url) =>
+                    onChange({
+                        network:
+                            socialNetworkOfUrl(networks, url) ?? value.network,
+                        url,
+                    })
+                }
+                invalid={Boolean(errors.url)}
+                className="flex w-full flex-col gap-1.5"
+            >
+                <FieldLabel>{t('posts.social.url')}</FieldLabel>
+                <Input className="w-full" placeholder="https://" />
+                <FieldDescription>
+                    {t('posts.social.url_detect_help')}
+                </FieldDescription>
+                <FieldError>{errors.url}</FieldError>
+            </TextField>
+
             <fieldset
                 className="flex min-w-0 flex-col gap-1.5"
                 aria-invalid={Boolean(errors.network)}
@@ -78,21 +106,13 @@ export function SocialPostFields({ networks, value, onChange, errors }: Props) {
                 <ErrorMessage message={errors.network} />
             </fieldset>
 
-            <TextField
-                type="url"
-                value={value.url}
-                onChange={(url) => onChange({ ...value, url })}
-                invalid={Boolean(errors.url)}
-                disabled={value.network === null}
-                className="flex w-full flex-col gap-1.5"
-            >
-                <FieldLabel>{t('posts.social.url')}</FieldLabel>
-                <Input className="w-full" placeholder="https://" />
-                <FieldDescription>
-                    {t('posts.social.url_help')}
-                </FieldDescription>
-                <FieldError>{errors.url}</FieldError>
-            </TextField>
+            {selected && value.url !== '' && (
+                <SocialPostPreview
+                    key={`${selected.value} ${value.url}`}
+                    network={selected}
+                    url={value.url}
+                />
+            )}
         </div>
     );
 }

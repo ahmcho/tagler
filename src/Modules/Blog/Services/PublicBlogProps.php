@@ -249,7 +249,7 @@ class PublicBlogProps
     /**
      * The linked posts of social networks, in display order. One that cannot be embedded is left out.
      *
-     * @return list<array{network: string, label: string, icon: string, url: string, embed_url: string}>
+     * @return list<array{network: string, label: string, icon: string, url: string, embed_url: string, format: string}>
      */
     private function socialPosts(Post $post): array
     {
@@ -266,6 +266,7 @@ class PublicBlogProps
                     'icon' => $network->icon(),
                     'url' => $url,
                     'embed_url' => $embedUrl,
+                    'format' => $network->format($url)->value,
                 ];
             }
         }

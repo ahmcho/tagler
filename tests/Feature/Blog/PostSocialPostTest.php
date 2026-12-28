@@ -3,8 +3,10 @@
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
 use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
 use Tagler\Modules\Blog\Enums\SocialNetworkEnum;
+use Tagler\Modules\Blog\Enums\SocialPostFormatEnum;
 use Tagler\Modules\Blog\Models\Post;
 use Tagler\Modules\Blog\Models\PostRevision;
 use Tagler\Modules\Theme\Contracts\ThemeServiceContract;
@@ -211,6 +213,7 @@ test('the theme gets the linked posts in order, without one that cannot be embed
         'icon' => '/modules/blog/icons/social/youtube.svg',
         'url' => SOCIAL_VIDEO,
         'embed_url' => 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ',
+        'format' => 'landscape',
     ];
 
     $context = ThemeFixtures::context($this->get("/{$this->locale}/blog/hello"))['post'];
@@ -221,17 +224,85 @@ test('the theme gets the linked posts in order, without one that cannot be embed
         ->and($context['social_posts'][1]['url'])->toBe(SOCIAL_TWEET);
 });
 
-test('the default theme embeds each linked post in an iframe, in order', function (): void {
+test('the default theme shows each linked post in order, and loads no iframe before a click', function (): void {
     $themes = app(ThemeServiceContract::class);
     $themes->activate($themes->install(app(ThemePackageReader::class)->read(config('modules.theme.path').'/default'))->slug);
     $post = Post::factory()->withTranslation($this->locale, ['title' => 'Hello', 'slug' => 'hello'])->create();
 
-    $this->get("/{$this->locale}/blog/hello")->assertOk()->assertDontSee('<iframe', false);
+    $this->get("/{$this->locale}/blog/hello")->assertOk()
+        ->assertDontSee('data-social-post', false)
+        ->assertDontSee('js/social-post.js', false);
 
-    $post->update(['social_posts' => [['network' => 'x', 'url' => SOCIAL_TWEET], ['network' => 'youtube', 'url' => SOCIAL_VIDEO]]]);
+    $post->update(['social_posts' => [
+        ['network' => 'x', 'url' => SOCIAL_TWEET],
+        ['network' => 'youtube', 'url' => 'https://www.youtube.com/shorts/dQw4w9WgXcQ'],
+    ]]);
 
-    $this->get("/{$this->locale}/blog/hello")->assertOk()->assertSeeInOrder([
-        '<iframe src="https://platform.twitter.com/embed/Tweet.html?id=20"',
-        '<iframe src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"',
-    ], false);
+    $this->get("/{$this->locale}/blog/hello")->assertOk()
+        ->assertSeeInOrder([
+            'theme-default__social--x theme-default__social--card',
+            'data-embed-url="https://platform.twitter.com/embed/Tweet.html?id=20"',
+            '<a href="'.SOCIAL_TWEET.'" target="_blank" rel="noopener noreferrer">',
+            __('theme.default.social_view_on', ['network' => 'X']),
+            'theme-default__social--youtube theme-default__social--portrait',
+            'data-embed-url="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"',
+            'js/social-post.js',
+        ], false)
+        ->assertDontSee('<iframe', false)
+        ->assertDontSee(' src="https://', false);
 });
+
+test('the address gives the format of the post', function (SocialNetworkEnum $network, string $url, SocialPostFormatEnum $format): void {
+    expect($network->embedUrl($url))->not->toBeNull()
+        ->and($network->format($url))->toBe($format);
+})->with([
+    [SocialNetworkEnum::YouTube, SOCIAL_VIDEO, SocialPostFormatEnum::Landscape],
+    [SocialNetworkEnum::YouTube, 'https://m.youtube.com/shorts/dQw4w9WgXcQ', SocialPostFormatEnum::Portrait],
+    [SocialNetworkEnum::Vimeo, 'https://vimeo.com/76979871', SocialPostFormatEnum::Landscape],
+    [SocialNetworkEnum::TikTok, 'https://www.tiktok.com/@scout2015/video/6718335390845095173', SocialPostFormatEnum::Portrait],
+    [SocialNetworkEnum::Instagram, 'https://www.instagram.com/some.user/reel/CUbHfhpswxt/', SocialPostFormatEnum::Portrait],
+    [SocialNetworkEnum::Instagram, 'https://www.instagram.com/p/CUbHfhpswxt/', SocialPostFormatEnum::Card],
+    [SocialNetworkEnum::Facebook, 'https://www.facebook.com/reel/1166893887526553', SocialPostFormatEnum::Portrait],
+    [SocialNetworkEnum::X, SOCIAL_TWEET, SocialPostFormatEnum::Card],
+]);
+
+test('the form gets the host pattern of each network', function (): void {
+    $this->actingAs($this->admin)
+        ->get(route('posts.create'))
+        ->assertInertia(fn (Assert $inertia) => $inertia
+            ->where('socialNetworks', fn ($networks): bool => collect($networks)
+                ->filter(fn (array $network): bool => preg_match('/'.$network['hostPattern'].'/', 'm.youtube.com') === 1)
+                ->pluck('value')->all() === ['youtube']));
+});
+
+test('the preview gives the iframe address, or null for an address that is not one post', function (string $url, ?string $embedUrl, ?string $format): void {
+    $this->actingAs($this->admin)
+        ->getJson(route('posts.social-preview', ['network' => 'youtube', 'url' => $url]))
+        ->assertOk()
+        ->assertExactJson(['embed_url' => $embedUrl, 'format' => $format]);
+})->with([
+    'a Short' => ['https://www.youtube.com/shorts/dQw4w9WgXcQ', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ', 'portrait'],
+    'a channel' => ['https://www.youtube.com/@channel', null, null],
+    'another site' => ['https://evil.com/watch?v=dQw4w9WgXcQ', null, null],
+    'incomplete' => ['https://', null, null],
+    'script address' => ['javascript:alert(1)//youtube.com', null, null],
+]);
+
+test('the preview refuses an unknown network', function (): void {
+    $this->actingAs($this->admin)
+        ->getJson(route('posts.social-preview', ['network' => 'myspace', 'url' => SOCIAL_VIDEO]))
+        ->assertUnprocessable();
+});
+
+test('the preview needs the permission to create or edit posts', function (array $permissions, int $status): void {
+    $user = User::factory()->create();
+    $user->givePermissionTo($permissions);
+
+    $this->actingAs($user)
+        ->getJson(route('posts.social-preview', ['network' => 'youtube', 'url' => SOCIAL_VIDEO]))
+        ->assertStatus($status);
+})->with([
+    'list only' => [['blog.index'], HttpResponse::HTTP_FORBIDDEN],
+    'create' => [['blog.store'], HttpResponse::HTTP_OK],
+    'edit' => [['blog.update'], HttpResponse::HTTP_OK],
+]);

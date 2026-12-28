@@ -94,5 +94,8 @@ return [
         'related' => 'Oxşar yazılar',
         'previous_post' => 'Əvvəlki yazı',
         'next_post' => 'Növbəti yazı',
+        'social_notice' => 'Bu paylaşımı göstərsəniz, :network ziyarətiniz haqqında məlumat alır və kukilər yerləşdirə bilər.',
+        'social_show' => ':network paylaşımını göstər',
+        'social_view_on' => ':network səhifəsində bax',
     ],
 ];

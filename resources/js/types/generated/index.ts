@@ -268,6 +268,11 @@ export enum SocialNetworkEnum {
     Threads = 'threads',
     Pinterest = 'pinterest',
 }
+export enum SocialPostFormatEnum {
+    Landscape = 'landscape',
+    Portrait = 'portrait',
+    Card = 'card',
+}
 export enum ThemeAuditEventEnum {
     Imported = 'imported',
     Activated = 'activated',

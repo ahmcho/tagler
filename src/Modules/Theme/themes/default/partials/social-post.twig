@@ -1,4 +1,16 @@
-{# The linked post of a social network, in the iframe of that network. #}
-<div class="theme-default__social theme-default__social--{{ social_post.network }}">
-    <iframe src="{{ social_post.embed_url }}" title="{{ social_post.label }}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+{#
+    One linked post of a social network. The iframe loads only after a click (js/social-post.js), so the network gets
+    no data about the visitor before that. Without JavaScript the link to the post stays.
+#}
+<div class="theme-default__social theme-default__social--{{ social_post.network }} theme-default__social--{{ social_post.format }}">
+    <div data-social-post data-embed-url="{{ social_post.embed_url }}" data-title="{{ social_post.label }}">
+        <div class="theme-default__social-placeholder">
+            <p class="theme-default__social-name"><img src="{{ social_post.icon }}" alt="" width="24" height="24">{{ social_post.label }}</p>
+            <div data-social-post-consent hidden>
+                <p>{{ 'social_notice'|trans({network: social_post.label}) }}</p>
+                <button type="button">{{ 'social_show'|trans({network: social_post.label}) }}</button>
+            </div>
+        </div>
+    </div>
+    <p class="theme-default__social-link"><a href="{{ social_post.url }}" target="_blank" rel="noopener noreferrer"><img src="{{ social_post.icon }}" alt="" width="16" height="16">{{ 'social_view_on'|trans({network: social_post.label}) }}</a></p>
 </div>
