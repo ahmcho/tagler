@@ -31,6 +31,11 @@ return [
     'excerpt_max_length' => (int) env('BLOG_EXCERPT_MAX_LENGTH', 500),
 
     /*
+     * The most linked social media posts a post may have.
+     */
+    'social_posts_max' => 10,
+
+    /*
      * The most related posts a post shows, and the most posts the RSS feed lists.
      */
     'public' => [

@@ -7,6 +7,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Tagler\Modules\Auth\Enums\MediaCollectionEnum;
+use Tagler\Modules\Blog\Enums\SocialNetworkEnum;
 use Tagler\Modules\Blog\Models\Category;
 use Tagler\Modules\Blog\Models\Post;
 use Tagler\Modules\Blog\Models\Tag;
@@ -217,6 +218,7 @@ class PublicBlogProps
         $translation = $post->translationFor($locale);
         $seo = $this->seo->resolve($post, $locale);
         $canonicalUrl = Arr::pull($seo, 'canonical_url');
+        $socialPosts = $this->socialPosts($post);
 
         return [
             'page' => [
@@ -236,33 +238,39 @@ class PublicBlogProps
                 'excerpt' => $translation?->excerpt,
                 'url' => (string) $post->publicUrl($locale),
                 'cover' => $this->image($post->coverImage(), (string) $translation?->title),
-                'social_post' => $this->socialPost($post),
+                'social_posts' => $socialPosts,
+                // The first one, for themes that show one linked post.
+                'social_post' => $socialPosts[0] ?? null,
             ],
             'body' => $post->renderedBody($locale),
         ];
     }
 
     /**
-     * The linked post of a social network, or null when there is none or its address cannot be embedded.
+     * The linked posts of social networks, in display order. One that cannot be embedded is left out.
      *
-     * @return array{network: string, label: string, icon: string, url: string, embed_url: string}|null
+     * @return list<array{network: string, label: string, icon: string, url: string, embed_url: string}>
      */
-    private function socialPost(Post $post): ?array
+    private function socialPosts(Post $post): array
     {
-        $network = $post->social_network;
-        $embedUrl = $network?->embedUrl((string) $post->social_url);
+        $socialPosts = [];
 
-        if ($network === null || $embedUrl === null) {
-            return null;
+        foreach ($post->social_posts ?? [] as ['network' => $value, 'url' => $url]) {
+            $network = SocialNetworkEnum::tryFrom($value);
+            $embedUrl = $network?->embedUrl($url);
+
+            if ($network !== null && $embedUrl !== null) {
+                $socialPosts[] = [
+                    'network' => $network->value,
+                    'label' => $network->label(),
+                    'icon' => $network->icon(),
+                    'url' => $url,
+                    'embed_url' => $embedUrl,
+                ];
+            }
         }
 
-        return [
-            'network' => $network->value,
-            'label' => $network->label(),
-            'icon' => $network->icon(),
-            'url' => (string) $post->social_url,
-            'embed_url' => $embedUrl,
-        ];
+        return $socialPosts;
     }
 
     /**

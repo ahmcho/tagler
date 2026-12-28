@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tagler\Modules\Auth\Database\Seeders\RolesAndPermissionsSeeder;
 use Tagler\Modules\Blog\Enums\SocialNetworkEnum;
@@ -11,6 +12,8 @@ use Tagler\Modules\Theme\Support\ThemePackageReader;
 use Tests\Support\ThemeFixtures;
 
 const SOCIAL_VIDEO = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+
+const SOCIAL_TWEET = 'https://x.com/jack/status/20';
 
 beforeEach(function (): void {
     (new RolesAndPermissionsSeeder)->run();
@@ -66,8 +69,8 @@ test('the address of one post gives its iframe address', function (SocialNetwork
 
 test('an address of another site is refused', function (string $network, string $url): void {
     $this->actingAs($this->admin)
-        ->post(route('posts.store'), socialPostPayload(['social_network' => $network, 'social_url' => $url]))
-        ->assertSessionHasErrors(['social_url' => __('blog.errors.social_url_wrong_network', ['network' => SocialNetworkEnum::from($network)->label()])]);
+        ->post(route('posts.store'), socialPostPayload(['social_posts' => [['network' => $network, 'url' => $url]]]))
+        ->assertSessionHasErrors(['social_posts.0.url' => __('blog.errors.social_url_wrong_network', ['network' => SocialNetworkEnum::from($network)->label()])]);
 
     expect(Post::query()->count())->toBe(0);
 })->with([
@@ -80,8 +83,8 @@ test('an address of another site is refused', function (string $network, string 
 
 test('an address that is not one post is refused', function (string $network, string $url): void {
     $this->actingAs($this->admin)
-        ->post(route('posts.store'), socialPostPayload(['social_network' => $network, 'social_url' => $url]))
-        ->assertSessionHasErrors(['social_url' => __('blog.errors.social_url_not_a_post', ['network' => SocialNetworkEnum::from($network)->label()])]);
+        ->post(route('posts.store'), socialPostPayload(['social_posts' => [['network' => $network, 'url' => $url]]]))
+        ->assertSessionHasErrors(['social_posts.0.url' => __('blog.errors.social_url_not_a_post', ['network' => SocialNetworkEnum::from($network)->label()])]);
 })->with([
     ['youtube', 'https://www.youtube.com/@channel'],
     ['vimeo', 'https://vimeo.com/staff'],
@@ -95,68 +98,140 @@ test('an address that is not one post is refused', function (string $network, st
     ['pinterest', 'https://pin.it/abc123'],
 ]);
 
-test('invalid pairs of network and address are refused', function (array $fields, string $errorField): void {
+test('an invalid list is refused, with the error on the item that is wrong', function (mixed $socialPosts, string $errorField): void {
     $this->actingAs($this->admin)
-        ->post(route('posts.store'), socialPostPayload($fields))
+        ->post(route('posts.store'), socialPostPayload(['social_posts' => $socialPosts]))
         ->assertSessionHasErrors($errorField);
+
+    expect(Post::query()->count())->toBe(0);
 })->with([
-    'no address' => [['social_network' => 'youtube', 'social_url' => ''], 'social_url'],
-    'no network' => [['social_network' => null, 'social_url' => SOCIAL_VIDEO], 'social_network'],
-    'unknown network' => [['social_network' => 'myspace', 'social_url' => SOCIAL_VIDEO], 'social_network'],
-    'script address' => [['social_network' => 'youtube', 'social_url' => 'javascript:alert(1)//youtube.com'], 'social_url'],
+    'no address' => [[['network' => 'youtube', 'url' => '']], 'social_posts.0.url'],
+    'no network' => [[['network' => null, 'url' => SOCIAL_VIDEO]], 'social_posts.0.network'],
+    'unknown network' => [[['network' => 'myspace', 'url' => SOCIAL_VIDEO]], 'social_posts.0.network'],
+    'network is a list' => [[['network' => ['x'], 'url' => SOCIAL_VIDEO]], 'social_posts.0.network'],
+    'script address' => [[['network' => 'youtube', 'url' => 'javascript:alert(1)//youtube.com']], 'social_posts.0.url'],
+    'second item' => [[['network' => 'youtube', 'url' => SOCIAL_VIDEO], ['network' => 'x', 'url' => SOCIAL_VIDEO]], 'social_posts.1.url'],
+    'item is a string' => [[SOCIAL_VIDEO], 'social_posts.0'],
+    'not a list' => [SOCIAL_VIDEO, 'social_posts'],
+    'same address twice' => [[['network' => 'youtube', 'url' => SOCIAL_VIDEO], ['network' => 'youtube', 'url' => SOCIAL_VIDEO]], 'social_posts.1.url'],
+    'same post with another address' => [[['network' => 'youtube', 'url' => SOCIAL_VIDEO], ['network' => 'youtube', 'url' => 'https://youtu.be/dQw4w9WgXcQ']], 'social_posts.1.url'],
 ]);
 
-test('the linked post is saved, kept in the revision, sent to the form, and removed', function (): void {
+test('a post has no more linked posts than the maximum', function (): void {
+    $socialPosts = array_map(fn (int $id): array => ['network' => 'x', 'url' => "https://x.com/jack/status/{$id}"], range(1, config('modules.blog.social_posts_max') + 1));
+
     $this->actingAs($this->admin)
-        ->post(route('posts.store'), socialPostPayload(['social_network' => 'youtube', 'social_url' => SOCIAL_VIDEO]))
+        ->post(route('posts.store'), socialPostPayload(['social_posts' => $socialPosts]))
+        ->assertSessionHasErrors('social_posts');
+
+    $this->post(route('posts.store'), socialPostPayload(['social_posts' => array_slice($socialPosts, 1)]))->assertSessionHasNoErrors();
+
+    expect(Post::query()->firstOrFail()->social_posts)->toBe(array_slice($socialPosts, 1));
+});
+
+test('the linked posts are saved in order, reordered, kept in the revision, sent to the form, and removed', function (): void {
+    $video = ['network' => 'youtube', 'url' => SOCIAL_VIDEO];
+    $tweet = ['network' => 'x', 'url' => SOCIAL_TWEET];
+
+    $this->actingAs($this->admin)
+        ->post(route('posts.store'), socialPostPayload(['social_posts' => [$video, $tweet]]))
         ->assertSessionHasNoErrors();
 
     $post = Post::query()->firstOrFail();
     $revision = PostRevision::query()->where('post_id', $post->id)->firstOrFail();
 
-    expect($post->social_network)->toBe(SocialNetworkEnum::YouTube)
-        ->and($revision->snapshot)->toMatchArray(['social_network' => 'youtube', 'social_url' => SOCIAL_VIDEO]);
+    expect($post->social_posts)->toBe([$video, $tweet])
+        ->and($revision->snapshot['social_posts'])->toEqual([$video, $tweet]);
+
+    $this->put(route('posts.update', $post), socialPostPayload(['social_posts' => [$tweet, $video]]))->assertSessionHasNoErrors();
+    expect($post->fresh()->social_posts)->toBe([$tweet, $video]);
 
     $this->put(route('posts.update', $post), socialPostPayload())->assertSessionHasNoErrors();
+    expect($post->fresh()->social_posts)->toBe([$tweet, $video]);
 
-    expect($post->fresh()->social_url)->toBe(SOCIAL_VIDEO);
-
-    $this->put(route('posts.update', $post), socialPostPayload(['social_network' => null, 'social_url' => '']))->assertSessionHasNoErrors();
-
-    expect($post->fresh())->social_network->toBeNull()->social_url->toBeNull();
+    $this->put(route('posts.update', $post), socialPostPayload(['social_posts' => []]))->assertSessionHasNoErrors();
+    expect($post->fresh()->social_posts)->toBe([]);
 
     $this->get(route('posts.edit', [$post, 'revision' => $revision->id]))
         ->assertInertia(fn (Assert $inertia) => $inertia
             ->has('socialNetworks', count(SocialNetworkEnum::cases()))
-            ->where('model.social_network', 'youtube')
-            ->where('model.social_url', SOCIAL_VIDEO));
+            ->where('socialPostsMax', config('modules.blog.social_posts_max'))
+            ->has('model.social_posts', 2)
+            ->where('model.social_posts.0.url', SOCIAL_VIDEO)
+            ->where('model.social_posts.1.url', SOCIAL_TWEET));
 });
 
-test('the theme gets the linked post, or null', function (): void {
+test('a revision from before the list opens with its one linked post', function (array $oldFields, array $socialPosts): void {
+    $post = Post::factory()->create(['social_posts' => [['network' => 'x', 'url' => SOCIAL_TWEET]]]);
+    $revision = PostRevision::factory()->for($post)->create();
+    $revision->update(['snapshot' => [...$revision->snapshot, ...$oldFields]]);
+
+    $this->actingAs($this->admin)
+        ->get(route('posts.edit', [$post, 'revision' => $revision->id]))
+        ->assertInertia(fn (Assert $inertia) => $inertia->where('model.social_posts', $socialPosts));
+})->with([
+    'with a linked post' => [['social_network' => 'youtube', 'social_url' => SOCIAL_VIDEO], [['network' => 'youtube', 'url' => SOCIAL_VIDEO]]],
+    'without a linked post' => [['social_network' => null, 'social_url' => null], []],
+]);
+
+test('the migration moves the linked post to the list and back', function (): void {
+    $migration = require base_path('src/Modules/Blog/Database/Migrations/2026_12_28_152953_replace_social_post_with_social_posts_on_posts_table.php');
+    $linked = Post::factory()->create(['social_posts' => [['network' => 'youtube', 'url' => SOCIAL_VIDEO], ['network' => 'x', 'url' => SOCIAL_TWEET]]]);
+    $empty = Post::factory()->create(['social_posts' => []]);
+
+    $migration->down();
+
+    expect(DB::table('posts')->find($linked->id))->social_network->toBe('youtube')->social_url->toBe(SOCIAL_VIDEO)
+        ->and(DB::table('posts')->find($empty->id))->social_network->toBeNull()->social_url->toBeNull();
+
+    $migration->up();
+
+    expect($linked->fresh()->social_posts)->toBe([['network' => 'youtube', 'url' => SOCIAL_VIDEO]])
+        ->and($empty->fresh()->social_posts)->toBeNull();
+});
+
+test('the theme gets the linked posts in order, without one that cannot be embedded', function (): void {
     ThemeFixtures::activateProbe();
     $post = Post::factory()->withTranslation($this->locale, ['title' => 'Hello', 'slug' => 'hello'])->create();
 
-    expect(ThemeFixtures::context($this->get("/{$this->locale}/blog/hello"))['post']['social_post'])->toBeNull();
+    expect(ThemeFixtures::context($this->get("/{$this->locale}/blog/hello"))['post'])
+        ->social_posts->toBe([])
+        ->social_post->toBeNull();
 
-    $post->update(['social_network' => SocialNetworkEnum::YouTube, 'social_url' => SOCIAL_VIDEO]);
+    $post->update(['social_posts' => [
+        ['network' => 'myspace', 'url' => 'https://myspace.com/1'],
+        ['network' => 'youtube', 'url' => SOCIAL_VIDEO],
+        ['network' => 'x', 'url' => 'https://x.com/jack'],
+        ['network' => 'x', 'url' => SOCIAL_TWEET],
+    ]]);
 
-    expect(ThemeFixtures::context($this->get("/{$this->locale}/blog/hello"))['post']['social_post'])->toBe([
+    $video = [
         'network' => 'youtube',
         'label' => 'YouTube',
         'icon' => '/modules/blog/icons/social/youtube.svg',
         'url' => SOCIAL_VIDEO,
         'embed_url' => 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ',
-    ]);
+    ];
+
+    $context = ThemeFixtures::context($this->get("/{$this->locale}/blog/hello"))['post'];
+
+    expect($context['social_post'])->toBe($video)
+        ->and($context['social_posts'])->toHaveCount(2)
+        ->and($context['social_posts'][0])->toBe($video)
+        ->and($context['social_posts'][1]['url'])->toBe(SOCIAL_TWEET);
 });
 
-test('the default theme embeds the linked post in an iframe', function (): void {
+test('the default theme embeds each linked post in an iframe, in order', function (): void {
     $themes = app(ThemeServiceContract::class);
     $themes->activate($themes->install(app(ThemePackageReader::class)->read(config('modules.theme.path').'/default'))->slug);
     $post = Post::factory()->withTranslation($this->locale, ['title' => 'Hello', 'slug' => 'hello'])->create();
 
     $this->get("/{$this->locale}/blog/hello")->assertOk()->assertDontSee('<iframe', false);
 
-    $post->update(['social_network' => SocialNetworkEnum::YouTube, 'social_url' => SOCIAL_VIDEO]);
+    $post->update(['social_posts' => [['network' => 'x', 'url' => SOCIAL_TWEET], ['network' => 'youtube', 'url' => SOCIAL_VIDEO]]]);
 
-    $this->get("/{$this->locale}/blog/hello")->assertOk()->assertSee('<iframe src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"', false);
+    $this->get("/{$this->locale}/blog/hello")->assertOk()->assertSeeInOrder([
+        '<iframe src="https://platform.twitter.com/embed/Tweet.html?id=20"',
+        '<iframe src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"',
+    ], false);
 });

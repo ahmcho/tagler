@@ -21,7 +21,6 @@ use Tagler\Modules\Auth\Enums\MediaCollectionEnum;
 use Tagler\Modules\Auth\Models\ActivityLog;
 use Tagler\Modules\Blog\Database\Factories\PostFactory;
 use Tagler\Modules\Blog\Enums\PostStatusEnum;
-use Tagler\Modules\Blog\Enums\SocialNetworkEnum;
 use Tagler\Modules\Blog\Observers\PostObserver;
 use Tagler\Modules\Blog\Support\PublicPostCache;
 use Tagler\Modules\Media\Concerns\HasMedia;
@@ -49,8 +48,7 @@ use Tagler\Modules\Translation\Models\ModelTranslation;
  * @property int|null $series_id
  * @property int|null $series_position
  * @property string|null $code The PHP code section, see PageCodeRunner
- * @property SocialNetworkEnum|null $social_network The network of the linked post
- * @property string|null $social_url The address of the linked post, as the editor typed it
+ * @property list<array{network: string, url: string}>|null $social_posts The linked social media posts, in display order. `url` is the address as the editor typed it
  * @property int $view_count
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at
@@ -88,7 +86,7 @@ use Tagler\Modules\Translation\Models\ModelTranslation;
  */
 #[Table(name: 'posts')]
 #[UseFactory(PostFactory::class)]
-#[Fillable(['status', 'publish_date', 'publish_time', 'author_id', 'series_id', 'series_position', 'code', 'social_network', 'social_url'])]
+#[Fillable(['status', 'publish_date', 'publish_time', 'author_id', 'series_id', 'series_position', 'code', 'social_posts'])]
 #[ObservedBy([PostObserver::class])]
 class Post extends Model implements SeoMetableContract, TranslatableContract
 {
@@ -285,7 +283,7 @@ class Post extends Model implements SeoMetableContract, TranslatableContract
             'status' => PostStatusEnum::class,
             'publish_date' => 'date',
             'series_position' => 'integer',
-            'social_network' => SocialNetworkEnum::class,
+            'social_posts' => 'array',
             'view_count' => 'integer',
         ];
     }

@@ -387,8 +387,7 @@ class PostService extends BaseCrudService implements PostServiceContract
             'series_id' => $post->series_id,
             'series_position' => $post->series_position,
             'code' => $post->code,
-            'social_network' => $post->social_network,
-            'social_url' => $post->social_url,
+            'social_posts' => $post->social_posts ?? [],
             'cover' => $post->coverImage()?->uuid,
             'category_ids' => $post->categories->modelKeys(),
             'tag_ids' => $post->tags->modelKeys(),
@@ -409,7 +408,7 @@ class PostService extends BaseCrudService implements PostServiceContract
 
     /**
      * The post columns of a save. The code section changes only when the payload holds it, because the request
-     * leaves it out for users who may not edit it. The linked social post also stays when the payload leaves it out.
+     * leaves it out for users who may not edit it. The linked social posts also stay when the payload leaves them out.
      *
      * @param  array<string, mixed>  $payload
      * @return array<string, mixed>
@@ -425,7 +424,7 @@ class PostService extends BaseCrudService implements PostServiceContract
             'author_id' => $payload['author_id'] ?? null,
             'series_id' => $payload['series_id'] ?? null,
             ...(($payload['series_id'] ?? null) === null ? ['series_position' => null] : []),
-            ...Arr::only($payload, ['code', 'social_network', 'social_url']),
+            ...Arr::only($payload, ['code', 'social_posts']),
         ];
     }
 

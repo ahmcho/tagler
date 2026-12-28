@@ -230,6 +230,7 @@ class PostController extends Controller
             'defaultLocale' => LocaleEnum::default(),
             'excerptMaxLength' => config('modules.blog.excerpt_max_length'),
             'codeField' => $this->codeField(),
+            'socialPostsMax' => config('modules.blog.social_posts_max'),
             'socialNetworks' => array_map(fn (SocialNetworkEnum $network): array => [
                 'value' => $network->value,
                 'label' => $network->label(),

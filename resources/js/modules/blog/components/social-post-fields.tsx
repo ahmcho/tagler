@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import {
     FieldDescription,
     FieldError,
@@ -16,81 +17,73 @@ export type SocialNetworkOption = {
     icon: string;
 };
 
-type SocialPostValues = {
-    social_network: SocialNetworkEnum | null;
-    social_url: string;
+/** One linked post. A new one has no network yet. */
+export type SocialPostValue = {
+    network: SocialNetworkEnum | null;
+    url: string;
 };
 
 type Props = {
     networks: SocialNetworkOption[];
-    value: SocialPostValues;
-    onChange: (value: SocialPostValues) => void;
-    errors: Partial<Record<keyof SocialPostValues, string>>;
+    value: SocialPostValue;
+    onChange: (value: SocialPostValue) => void;
+    errors: Partial<Record<keyof SocialPostValue, string>>;
 };
 
-/** The linked post of a social network. "None" removes the link. */
+/** The fields of one linked post of a social network. */
 export function SocialPostFields({ networks, value, onChange, errors }: Props) {
     const t = useTranslations();
-    const options: {
-        value: SocialNetworkEnum | null;
-        label: string;
-        icon?: string;
-    }[] = [{ value: null, label: t('posts.social.none') }, ...networks];
+    // Each linked post needs its own radio group.
+    const groupName = useId();
 
     return (
         <div className="flex flex-col gap-6">
-            <p className="text-sm text-title-50">{t('posts.social.help')}</p>
-
             <fieldset
                 className="flex min-w-0 flex-col gap-1.5"
-                aria-invalid={Boolean(errors.social_network)}
+                aria-invalid={Boolean(errors.network)}
             >
                 <legend className="mb-1.5 text-sm font-medium text-title-50">
                     {t('posts.social.network')}
                 </legend>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-                    {options.map((option) => (
+                    {networks.map((network) => (
                         <label
-                            key={option.value ?? 'none'}
+                            key={network.value}
                             className="flex min-w-0 cursor-pointer items-center gap-2.5 rounded-lg border border-base-200 px-3 py-3 text-sm font-medium text-title-50 has-checked:border-primary-500 has-focus-visible:ring-4 has-focus-visible:ring-primary-500/20 sm:px-4"
                         >
                             <input
                                 type="radio"
-                                name="social_network"
-                                value={option.value ?? ''}
-                                checked={value.social_network === option.value}
+                                name={groupName}
+                                value={network.value}
+                                checked={value.network === network.value}
                                 onChange={() =>
                                     onChange({
-                                        social_network: option.value,
-                                        social_url: option.value
-                                            ? value.social_url
-                                            : '',
+                                        ...value,
+                                        network: network.value,
                                     })
                                 }
                                 className="size-4 shrink-0 accent-primary-500 outline-none"
                             />
-                            {option.icon && (
-                                <span
-                                    aria-hidden="true"
-                                    className="size-5 shrink-0 bg-current"
-                                    style={{
-                                        mask: `url("${option.icon}") center / contain no-repeat`,
-                                    }}
-                                />
-                            )}
-                            <span className="truncate">{option.label}</span>
+                            <span
+                                aria-hidden="true"
+                                className="size-5 shrink-0 bg-current"
+                                style={{
+                                    mask: `url("${network.icon}") center / contain no-repeat`,
+                                }}
+                            />
+                            <span className="truncate">{network.label}</span>
                         </label>
                     ))}
                 </div>
-                <ErrorMessage message={errors.social_network} />
+                <ErrorMessage message={errors.network} />
             </fieldset>
 
             <TextField
                 type="url"
-                value={value.social_url}
-                onChange={(url) => onChange({ ...value, social_url: url })}
-                invalid={Boolean(errors.social_url)}
-                disabled={value.social_network === null}
+                value={value.url}
+                onChange={(url) => onChange({ ...value, url })}
+                invalid={Boolean(errors.url)}
+                disabled={value.network === null}
                 className="flex w-full flex-col gap-1.5"
             >
                 <FieldLabel>{t('posts.social.url')}</FieldLabel>
@@ -98,7 +91,7 @@ export function SocialPostFields({ networks, value, onChange, errors }: Props) {
                 <FieldDescription>
                     {t('posts.social.url_help')}
                 </FieldDescription>
-                <FieldError>{errors.social_url}</FieldError>
+                <FieldError>{errors.url}</FieldError>
             </TextField>
         </div>
     );

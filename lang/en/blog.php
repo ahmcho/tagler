@@ -2,6 +2,7 @@
 
 return [
     'fields' => [
+        'social_posts' => 'linked posts',
         'social_network' => 'social network',
         'social_url' => 'linked post URL',
         'parent_category' => 'parent category',
@@ -26,6 +27,7 @@ return [
         'tag_slug_taken' => 'The slug :slug is already used by another tag.',
         'social_url_wrong_network' => 'This link is not from :network. Select the correct network, or paste a link from :network.',
         'social_url_not_a_post' => 'Paste the full address of one :network post. Profile links and short links do not work.',
+        'social_url_duplicate' => 'This :network post is already in the list.',
     ],
 
     'messages' => [

@@ -2,6 +2,7 @@
 
 return [
     'fields' => [
+        'social_posts' => 'əlaqəli paylaşımlar',
         'social_network' => 'sosial şəbəkə',
         'social_url' => 'əlaqəli paylaşımın URL-i',
         'parent_category' => 'ana kateqoriya',
@@ -26,6 +27,7 @@ return [
         'tag_slug_taken' => ':slug slug-ı artıq başqa teqdə istifadə olunur.',
         'social_url_wrong_network' => 'Bu, :network linki deyil. Düzgün şəbəkəni seçin və ya :network linkini yapışdırın.',
         'social_url_not_a_post' => ':network paylaşımının tam ünvanını yapışdırın. Profil linkləri və qısa linklər işləmir.',
+        'social_url_duplicate' => 'Bu :network paylaşımı artıq siyahıdadır.',
     ],
 
     'messages' => [

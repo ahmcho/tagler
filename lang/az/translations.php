@@ -835,10 +835,14 @@ return [
 
     'posts' => [
         'social' => [
-            'tab' => 'Əlaqəli paylaşım',
-            'help' => 'Bu yazının səhifəsində sosial şəbəkədən bir paylaşım göstərin.',
+            'list' => 'Əlaqəli paylaşımlar',
+            'list_help' => 'Bu yazının səhifəsində sosial şəbəkələrdən paylaşımlar göstərin. Onlar bu siyahının sırası ilə göstərilir.',
+            'empty' => 'Hələ əlaqəli paylaşım yoxdur.',
+            'item' => 'Əlaqəli paylaşım :number',
+            'add' => 'Əlaqəli paylaşım əlavə et',
+            'remove' => 'Əlaqəli paylaşımı sil: :number',
+            'move' => 'Əlaqəli paylaşımı köçür: :number',
             'network' => 'Sosial şəbəkə',
-            'none' => 'Yoxdur',
             'url' => 'Paylaşımın URL-i',
             'url_help' => 'Paylaşımı şəbəkədə açın və tam ünvanını kopyalayın. Paylaşım hamıya açıq olmalıdır.',
         ],

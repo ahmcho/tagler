@@ -835,10 +835,14 @@ return [
 
     'posts' => [
         'social' => [
-            'tab' => 'Linked post',
-            'help' => 'Show a post from a social network on the page of this blog post.',
+            'list' => 'Linked posts',
+            'list_help' => 'Show posts from social networks on the page of this blog post. They show in the order of this list.',
+            'empty' => 'No linked posts yet.',
+            'item' => 'Linked post :number',
+            'add' => 'Add linked post',
+            'remove' => 'Remove linked post :number',
+            'move' => 'Move linked post :number',
             'network' => 'Social network',
-            'none' => 'None',
             'url' => 'Post URL',
             'url_help' => 'Open the post on the network and copy its full address. The post must be public.',
         ],

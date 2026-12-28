@@ -9,8 +9,8 @@ describe('errorsOfTab', () => {
             'translations.en.slug': 'b',
             'translations.en.meta.seo_title': 'c',
             code: 'd',
-            social_network: 'e',
-            social_url: 'f',
+            social_posts: 'e',
+            'social_posts.0.url': 'f',
         };
 
         expect(Object.keys(errorsOfTab(errors, 'content'))).toEqual([
@@ -22,8 +22,8 @@ describe('errorsOfTab', () => {
         ]);
         expect(Object.keys(errorsOfTab(errors, 'code'))).toEqual(['code']);
         expect(Object.keys(errorsOfTab(errors, 'social'))).toEqual([
-            'social_network',
-            'social_url',
+            'social_posts',
+            'social_posts.0.url',
         ]);
     });
 });

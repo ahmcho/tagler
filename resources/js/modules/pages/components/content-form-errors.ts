@@ -9,7 +9,7 @@ function tabOf(errorKey: string): ContentFormTab {
         return 'code';
     }
 
-    if (errorKey === 'social_network' || errorKey === 'social_url') {
+    if (/^social_posts(\.|$)/.test(errorKey)) {
         return 'social';
     }
 

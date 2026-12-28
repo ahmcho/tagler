@@ -43,8 +43,7 @@ trait HasPostFormValues
             'series_id' => $post?->series_id,
             'series_position' => $post?->series_position,
             'code' => $post?->code,
-            'social_network' => $post?->social_network,
-            'social_url' => $post?->social_url,
+            'social_posts' => $post->social_posts ?? [],
             'cover' => $post?->coverImage()?->uuid,
             'category_ids' => $post?->categories()->pluck('categories.id')->all() ?? [],
             'tag_ids' => $post?->tags()->pluck('tags.id')->all() ?? [],
@@ -93,8 +92,7 @@ trait HasPostFormValues
             'series_position' => $values['series_position'] ?? null,
             // The code may hold secrets, so only a user who may edit it receives it.
             'code' => $this->codeField() === null ? null : (string) ($values['code'] ?? ''),
-            'social_network' => $values['social_network'] ?? null,
-            'social_url' => $values['social_url'] ?? null,
+            'social_posts' => $values['social_posts'] ?? self::singleSocialPost($values),
             'categories' => $this->categoryOptions($values['category_ids'] ?? []),
             'tags' => $this->tagOptions($values['tag_ids'] ?? []),
             'cover' => $this->shareableUuid($values['cover'] ?? null),
@@ -156,6 +154,19 @@ trait HasPostFormValues
         }
 
         return $values;
+    }
+
+    /**
+     * The linked post of a revision that is older than the list, as a list.
+     *
+     * @param  array<string, mixed>  $values
+     * @return list<array{network: string, url: string}>
+     */
+    private static function singleSocialPost(array $values): array
+    {
+        return isset($values['social_network'], $values['social_url'])
+            ? [['network' => $values['social_network'], 'url' => $values['social_url']]]
+            : [];
     }
 
     private function shareableUuid(mixed $uuid): ?string

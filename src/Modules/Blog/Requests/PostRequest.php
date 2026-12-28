@@ -50,8 +50,10 @@ class PostRequest extends AppFormRequest
                 'tag_ids' => ['nullable', 'array'],
                 'tag_ids.*' => ['integer', 'distinct', 'exists:tags,id'],
                 ...($this->canEditCode() ? ['code' => ['nullable', 'string', new PageCodeRule]] : []),
-                'social_network' => ['nullable', 'required_with:social_url', Rule::enum(SocialNetworkEnum::class)],
-                'social_url' => ['nullable', 'required_with:social_network', 'string', 'max:2048', 'url:http,https'],
+                'social_posts' => ['array', 'list', 'max:'.config('modules.blog.social_posts_max')],
+                'social_posts.*' => ['array'],
+                'social_posts.*.network' => ['required', 'string', Rule::enum(SocialNetworkEnum::class)],
+                'social_posts.*.url' => ['required', 'string', 'max:2048', 'url:http,https'],
                 'translations' => ['required', 'array'],
                 ...$this->translationRules(),
             ],
@@ -101,8 +103,9 @@ class PostRequest extends AppFormRequest
     {
         $attributes = [
             'cover' => __('blog.fields.cover'),
-            'social_network' => __('blog.fields.social_network'),
-            'social_url' => __('blog.fields.social_url'),
+            'social_posts' => __('blog.fields.social_posts'),
+            'social_posts.*.network' => __('blog.fields.social_network'),
+            'social_posts.*.url' => __('blog.fields.social_url'),
         ];
 
         foreach (LocaleEnum::codes() as $locale) {
@@ -133,7 +136,7 @@ class PostRequest extends AppFormRequest
 
                 $this->checkUnsupportedLocales($validator);
                 $this->checkEachLocale($validator);
-                $this->checkSocialUrl($validator);
+                $this->checkSocialPosts($validator);
 
                 if ($this->isScheduled()) {
                     $this->checkPublishInFuture($validator, __('blog.errors.publish_in_past'));
@@ -201,22 +204,37 @@ class PostRequest extends AppFormRequest
     }
 
     /**
-     * The address must be one post of the selected network, because the public page embeds it.
+     * Each address must be one post of its network, because the public page embeds it. The same post may be there
+     * only once, also when its two addresses are different.
      */
-    private function checkSocialUrl(Validator $validator): void
+    private function checkSocialPosts(Validator $validator): void
     {
-        $network = $this->enum('social_network', SocialNetworkEnum::class);
-
-        if ($network === null || ! $this->filled('social_url') || $validator->errors()->has('social_url')) {
+        if ($validator->errors()->has('social_posts')) {
             return;
         }
 
-        $url = $this->string('social_url')->toString();
+        $embedUrls = [];
 
-        if (! $network->ownsUrl($url)) {
-            $validator->errors()->add('social_url', __('blog.errors.social_url_wrong_network', ['network' => $network->label()]));
-        } elseif ($network->embedUrl($url) === null) {
-            $validator->errors()->add('social_url', __('blog.errors.social_url_not_a_post', ['network' => $network->label()]));
+        foreach ((array) $this->input('social_posts', []) as $index => $socialPost) {
+            if ($validator->errors()->hasAny(["social_posts.{$index}", "social_posts.{$index}.*"])) {
+                continue;
+            }
+
+            $network = SocialNetworkEnum::from($socialPost['network']);
+            $embedUrl = $network->embedUrl($socialPost['url']);
+
+            $error = match (true) {
+                ! $network->ownsUrl($socialPost['url']) => 'social_url_wrong_network',
+                $embedUrl === null => 'social_url_not_a_post',
+                in_array($embedUrl, $embedUrls, true) => 'social_url_duplicate',
+                default => null,
+            };
+
+            if ($error !== null) {
+                $validator->errors()->add("social_posts.{$index}.url", __("blog.errors.{$error}", ['network' => $network->label()]));
+            }
+
+            $embedUrls[] = $embedUrl;
         }
     }
 

@@ -2,6 +2,7 @@
 
 return [
     'fields' => [
+        'social_posts' => 'связанные публикации',
         'social_network' => 'социальная сеть',
         'social_url' => 'URL связанной публикации',
         'parent_category' => 'родительская категория',
@@ -26,6 +27,7 @@ return [
         'tag_slug_taken' => 'Slug :slug уже используется другим тегом.',
         'social_url_wrong_network' => 'Это не ссылка :network. Выберите правильную сеть или вставьте ссылку :network.',
         'social_url_not_a_post' => 'Вставьте полный адрес одной публикации :network. Ссылки на профиль и короткие ссылки не подходят.',
+        'social_url_duplicate' => 'Эта публикация :network уже есть в списке.',
     ],
 
     'messages' => [
