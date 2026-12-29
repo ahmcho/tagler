@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/react';
-import { Close } from '@tailgrids/icons';
+import { X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Toaster, toast } from 'sonner';
 import {
@@ -38,7 +38,7 @@ function FlashToast({ id, status, message }: FlashToastProps) {
                     aria-label={t('common.close')}
                     onPress={() => toast.dismiss(id)}
                 >
-                    <Close />
+                    <X />
                 </Button>
             </Alert>
         </div>

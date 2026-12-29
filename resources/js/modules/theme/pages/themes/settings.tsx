@@ -1,5 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
-import { Eye, Palette, Save, X } from 'lucide-react';
+import { ArrowLeft, Eye, Palette, Save } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { ResourcePage } from '@/components/resource/resource-page';
 import { Button } from '@/components/tailgrids/core/button';
@@ -181,7 +181,7 @@ export default function Settings({
                             appearance="outline"
                             onPress={() => router.visit(index.url())}
                         >
-                            <X className="size-4" />
+                            <ArrowLeft />
                             {t('common.back')}
                         </Button>
                         <Button

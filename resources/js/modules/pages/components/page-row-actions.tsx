@@ -70,7 +70,6 @@ export function pageRowActions(
                       key: 'edit',
                       label: t('common.edit'),
                       icon: <Pencil className="size-4" />,
-                      tone: 'success' as const,
                       onAction: () => router.visit(edit.url(page.id)),
                   },
               ]

@@ -115,7 +115,6 @@ export default function Index({ records, groups, tables, filters }: Props) {
                         key: 'edit',
                         label: t('common.edit'),
                         icon: <Pencil className="size-4" />,
-                        tone: 'success',
                         permission: 'translations.update',
                         onAction: () =>
                             router.visit(

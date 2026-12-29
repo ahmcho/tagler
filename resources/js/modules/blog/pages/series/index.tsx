@@ -46,7 +46,6 @@ function rowActions(
                       key: 'edit',
                       label: t('common.edit'),
                       icon: <Pencil className="size-4" />,
-                      tone: 'success' as const,
                       onAction: () => router.visit(edit.url(series.id)),
                   },
               ]

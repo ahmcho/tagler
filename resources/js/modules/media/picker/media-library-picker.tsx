@@ -1,4 +1,4 @@
-import { Check, FolderPlus, Home, Search1 } from '@tailgrids/icons';
+import { Check, FolderPlus, House, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { MouseEvent } from 'react';
 import {
@@ -156,7 +156,7 @@ function PickerContent({
         {
             href: '#media-root',
             label: t('media.media_library'),
-            icon: <Home />,
+            icon: <House />,
         },
         ...trail.map((folder) => ({
             href: `#media-folder-${folder.id}`,
@@ -257,7 +257,7 @@ function PickerContent({
                                 {searchInput && files.loading ? (
                                     <Spinner size="sm" />
                                 ) : (
-                                    <Search1 className="size-4 text-text-100" />
+                                    <Search className="size-4 text-text-100" />
                                 )}
                             </InputGroupAddon>
                             <InputGroupInput

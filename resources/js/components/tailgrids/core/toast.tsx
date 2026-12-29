@@ -1,12 +1,6 @@
-import {
-    CheckCircle1,
-    Close,
-    Envelope1,
-    InfoCircle,
-    XmarkCircle,
-} from '@tailgrids/icons';
 import { cva } from 'class-variance-authority';
 import type { VariantProps } from 'class-variance-authority';
+import { CircleCheck, CircleX, Info, Mail, TriangleAlert, X } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { Button } from './button';
 import { linkStyles } from './link';
@@ -112,7 +106,7 @@ export function Toast({
                     })}
                 >
                     <span className="sr-only">Dismiss Toast</span>
-                    <Close />
+                    <X />
                 </Button>
             </div>
         </div>
@@ -122,14 +116,14 @@ export function Toast({
 function getIcon(variant: PropsType['variant']) {
     switch (variant) {
         case 'success':
-            return <CheckCircle1 />;
+            return <CircleCheck />;
         case 'error':
-            return <XmarkCircle />;
+            return <CircleX />;
         case 'warning':
-            return <InfoCircle />;
+            return <TriangleAlert />;
         case 'info':
-            return <InfoCircle />;
+            return <Info />;
         case 'default':
-            return <Envelope1 />;
+            return <Mail />;
     }
 }

@@ -1,4 +1,3 @@
-import { Close } from '@tailgrids/icons';
 import {
     Calendar,
     Copy,
@@ -6,6 +5,7 @@ import {
     RotateCcw,
     Save,
     Trash2,
+    X,
 } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
@@ -677,7 +677,7 @@ export function MediaDetailsSheet(props: Props) {
                                 aria-label={t('common.close')}
                                 className="absolute top-4 right-4 flex size-7 items-center justify-center rounded-md text-text-100 opacity-70 transition-opacity outline-none hover:opacity-100 focus-visible:ring-2 focus-visible:ring-primary-500 [&>svg]:size-5"
                             >
-                                <Close />
+                                <X />
                                 <span className="sr-only">
                                     {t('common.close')}
                                 </span>

@@ -1,4 +1,4 @@
-import { File, FileText, Users } from 'lucide-react';
+import { FileText, Newspaper, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Card, CardContent } from '@/components/tailgrids/core/card';
 import { useTranslations } from '@/hooks/use-translations';
@@ -7,8 +7,8 @@ import type { ContentKey, DashboardProps } from '../types';
 
 const ICONS: Record<ContentKey, LucideIcon> = {
     users: Users,
-    posts: FileText,
-    pages: File,
+    posts: Newspaper,
+    pages: FileText,
 };
 
 /** The total of each content type, and how many of them are new in the period. */

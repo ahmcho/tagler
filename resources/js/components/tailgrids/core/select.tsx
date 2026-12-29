@@ -1,6 +1,7 @@
 'use client';
 
-import { ChevronDown } from '@tailgrids/icons';
+import { ChevronDown } from 'lucide-react';
+
 import type { ComponentProps, ReactNode } from 'react';
 import {
     Button as AriaButton,

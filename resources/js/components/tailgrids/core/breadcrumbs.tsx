@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { ChevronRight } from '@tailgrids/icons';
+import { ChevronRight } from 'lucide-react';
 import { cn } from '@/utils/cn';
 
 type PropsType = {

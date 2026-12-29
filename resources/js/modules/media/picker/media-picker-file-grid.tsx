@@ -1,11 +1,11 @@
 import {
     Check,
-    FileFormatPdf,
     FileImage,
     FileText,
+    FileType,
     FileVideo,
     Music,
-} from '@tailgrids/icons';
+} from 'lucide-react';
 import { GridList, GridListItem } from 'react-aria-components';
 import type { Selection } from 'react-aria-components';
 import { AspectRatio } from '@/components/tailgrids/core/aspect-ratio';
@@ -154,7 +154,7 @@ function FileTypeIcon({ file }: { file: MediaRecord }) {
     const className = 'size-10';
 
     if (file.mime_type === 'application/pdf') {
-        return <FileFormatPdf className={className} />;
+        return <FileType className={className} />;
     }
 
     switch (file.category) {

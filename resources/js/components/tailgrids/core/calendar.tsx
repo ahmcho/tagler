@@ -1,7 +1,8 @@
 'use client';
 
-import { ChevronDown, ChevronLeft, ChevronRight } from '@tailgrids/icons';
 import { cva } from 'class-variance-authority';
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+
 import { useContext, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentProps } from 'react';
 import {

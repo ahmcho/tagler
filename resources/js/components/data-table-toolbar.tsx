@@ -1,5 +1,4 @@
-import { Filter, Search1 } from '@tailgrids/icons';
-import { MoreVertical } from 'lucide-react';
+import { ListFilter, MoreVertical, Search } from 'lucide-react';
 import type { FormEvent, ReactNode } from 'react';
 import {
     DataTableMenuItems,
@@ -71,7 +70,7 @@ function DataTableSearchForm({
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-y-0 left-3 z-10 flex items-center text-text-100 [&>svg]:size-5"
             >
-                <Search1 />
+                <Search />
             </span>
             <TextField
                 aria-label={search.label ?? t('common.search')}
@@ -104,7 +103,7 @@ function DataTableFilterControl({
     return (
         <>
             <Button appearance="outline" onPress={() => onOpenChange(true)}>
-                <Filter aria-hidden />
+                <ListFilter aria-hidden />
                 {t('common.filter')}
                 {(filter.activeCount ?? 0) > 0 && (
                     <span className="rounded-full bg-primary-500 px-1.5 text-xs leading-5 font-medium text-white">

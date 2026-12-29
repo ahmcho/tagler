@@ -1,4 +1,4 @@
-import { FileImage } from '@tailgrids/icons';
+import { FileImage } from 'lucide-react';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { Button } from '@/components/tailgrids/core/button';
 import {

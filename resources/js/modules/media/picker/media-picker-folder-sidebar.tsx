@@ -1,4 +1,4 @@
-import { ChevronRight, Folder1, Home } from '@tailgrids/icons';
+import { ChevronRight, Folder, House } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/tailgrids/core/button';
@@ -88,7 +88,7 @@ export function MediaPickerFolderSidebar({
                             aria-current={active ? 'true' : undefined}
                             onPress={() => onSelect(folder.id)}
                         >
-                            <Folder1 className="size-4 shrink-0" />
+                            <Folder className="size-4 shrink-0" />
                             <span className="truncate">{folder.name}</span>
                         </Button>
                     </div>
@@ -127,7 +127,7 @@ export function MediaPickerFolderSidebar({
                                 }
                                 onPress={() => onSelect(null)}
                             >
-                                <Home className="size-4 shrink-0" />
+                                <House className="size-4 shrink-0" />
                                 {t('media.media_library')}
                             </Button>
                         </li>

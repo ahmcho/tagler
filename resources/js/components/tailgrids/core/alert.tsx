@@ -1,13 +1,8 @@
 'use client';
 
-import {
-    CheckCircle1,
-    InfoCircle,
-    InfoTriangle,
-    Xmark,
-} from '@tailgrids/icons';
 import { cva } from 'class-variance-authority';
 import type { VariantProps } from 'class-variance-authority';
+import { CircleCheck, CircleX, Info, TriangleAlert } from 'lucide-react';
 import { createContext, use } from 'react';
 import type { HeadingProps } from 'react-aria-components';
 import { Heading } from 'react-aria-components';
@@ -103,14 +98,14 @@ export function AlertIndicator({
     const loadIcon = () => {
         switch (status) {
             case 'success':
-                return <CheckCircle1 aria-hidden="true" focusable="false" />;
+                return <CircleCheck aria-hidden="true" focusable="false" />;
             case 'warning':
-                return <InfoTriangle aria-hidden="true" focusable="false" />;
+                return <TriangleAlert aria-hidden="true" focusable="false" />;
             case 'error':
-                return <Xmark aria-hidden="true" focusable="false" />;
+                return <CircleX aria-hidden="true" focusable="false" />;
             case 'info':
             default:
-                return <InfoCircle aria-hidden="true" focusable="false" />;
+                return <Info aria-hidden="true" focusable="false" />;
         }
     };
 

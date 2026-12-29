@@ -1,4 +1,4 @@
-import { Close } from '@tailgrids/icons';
+import { X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { UIEvent } from 'react';
 import {
@@ -116,7 +116,7 @@ function SearchableField({
                     onPress={onClear}
                     className="flex size-6 shrink-0 items-center justify-center rounded-md text-text-100 outline-none hover:text-title-50 focus-visible:ring-2 focus-visible:ring-primary-500 [&>svg]:size-4"
                 >
-                    <Close />
+                    <X />
                 </AriaButton>
             )}
             <SelectIndicator />

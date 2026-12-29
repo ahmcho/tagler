@@ -1,4 +1,4 @@
-import { UploadCloud } from '@tailgrids/icons';
+import { CloudUpload } from 'lucide-react';
 import { DropZone, FileTrigger } from 'react-aria-components';
 import type { FileDropItem } from 'react-aria-components';
 import { Button } from '@/components/tailgrids/core/button';
@@ -79,7 +79,7 @@ export function MediaPickerUploadArea({
                         }}
                     >
                         <Button variant="primary" appearance="outline">
-                            <UploadCloud />
+                            <CloudUpload />
                             {t('media.upload_file')}
                         </Button>
                     </FileTrigger>

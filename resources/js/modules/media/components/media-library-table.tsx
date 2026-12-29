@@ -178,7 +178,6 @@ export function MediaLibraryTable({
                                                   icon: (
                                                       <Pencil className="size-4" />
                                                   ),
-                                                  tone: 'success' as const,
                                                   onAction: () =>
                                                       onRenameFolder(folder),
                                               },

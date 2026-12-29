@@ -1,8 +1,8 @@
 'use client';
 
-import { Close } from '@tailgrids/icons';
 import { cva } from 'class-variance-authority';
 import type { VariantProps } from 'class-variance-authority';
+import { X } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import {
     Button as AriaButton,
@@ -142,7 +142,7 @@ export function SheetContent({
                                     side === 'right' && 'sm:right-0',
                                 )}
                             >
-                                <Close />
+                                <X />
                                 <span className="sr-only">
                                     {t('common.close')}
                                 </span>

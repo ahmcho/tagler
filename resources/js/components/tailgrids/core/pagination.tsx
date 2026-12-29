@@ -1,7 +1,8 @@
 'use client';
 
-import { ArrowLeft, ArrowRight } from '@tailgrids/icons';
 import { cva } from 'class-variance-authority';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+
 import type { FormEvent, ReactNode } from 'react';
 import { useId, useState } from 'react';
 import { useTranslations } from '@/hooks/use-translations';
