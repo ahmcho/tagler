@@ -45,11 +45,12 @@
     --color-white-70: #ffffffb3;
     --color-white-60: #ffffff99;
 
-    /* Border Color */
-    --border-color-base-50: #f3f4f6;
-    --border-color-base-100: #e5e7eb;
+    /* Border Color, from weak to strong. base-100: disabled. base-200: cards, tables, dividers.
+       base-300: controls the user types in or picks from, at least 3:1 on the page and the card. */
+    --border-color-base-50: #f9fafb;
+    --border-color-base-100: #f3f4f6;
     --border-color-base-200: #e5e7eb;
-    --border-color-base-300: #d1d5db;
+    --border-color-base-300: #858e9d;
 
     /* Foreground Colors */
     --color-foreground-50: #030712;
@@ -128,8 +129,8 @@
     --color-button-success-outline-focus-ring: rgba(22, 163, 74, 0.2);
 
     /* Ghost */
-    --color-button-ghost-text: #9ca3af;
-    --color-button-ghost-hover-text: #6b7280;
+    --color-button-ghost-text: #6b7280;
+    --color-button-ghost-hover-text: #374151;
     --color-button-ghost-hover-background: #f3f4f6;
 
     /* ======== Card Color =========*/
@@ -270,10 +271,10 @@
     --color-success-500: #22c55e;
     --color-warning-500: #eab308;
     --color-info-500: #0ea5e9;
-    --border-color-base-50: #1f2937;
-    --border-color-base-100: #111827;
+    --border-color-base-50: #111827;
+    --border-color-base-100: #1f2937;
     --border-color-base-200: #374151;
-    --border-color-base-300: #1f2937;
+    --border-color-base-300: #6b7280;
     --color-foreground-50: #ffffff;
     --color-foreground-100: #ffffff;
     --color-foreground-soft-50: #f9fafb;
@@ -296,8 +297,8 @@
     --color-button-primary-text: #ffffff;
     --color-button-primary-focus-ring: rgba(55, 88, 249, 0.2);
     --color-button-outline-background: #111827;
-    --color-button-outline-hover-background: #111827;
-    --color-button-outline-border: #1f2937;
+    --color-button-outline-hover-background: #1f2937;
+    --color-button-outline-border: #374151;
     --color-button-outline-focus-ring: rgba(152, 162, 179, 0.14);
     --color-button-outline-text: #e5e7eb;
     --color-button-outline-hover-text: #f3f4f6;
@@ -327,9 +328,9 @@
     --color-button-success-outline-hover-background: #22c55e26;
     --color-button-success-outline-text: #22c55e;
     --color-button-success-outline-focus-ring: rgba(22, 163, 74, 0.2);
-    --color-button-ghost-text: #6b7280;
-    --color-button-ghost-hover-text: #d1d5db;
-    --color-button-ghost-hover-background: #111827;
+    --color-button-ghost-text: #9ca3af;
+    --color-button-ghost-hover-text: #f3f4f6;
+    --color-button-ghost-hover-background: #1f2937;
     --color-card-background-50: #030712;
     --color-tab-active-background: #1f2937;
     --color-tab-secondary-active-background: #3758f91f;
@@ -487,7 +488,7 @@
     font-size: 0.875rem;
     color: var(--color-title-50);
     background: var(--color-input-background);
-    border: 1px solid var(--border-color-base-200);
+    border: 1px solid var(--border-color-base-300);
     border-radius: 0.5rem;
     outline: none;
 }

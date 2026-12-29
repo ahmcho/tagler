@@ -389,13 +389,13 @@ const SidebarMenuItem = React.forwardRef<
 SidebarMenuItem.displayName = 'SidebarMenuItem';
 
 const sidebarMenuButtonVariants = cva(
-    'peer/menu-button hover:text-title-100 flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm ring-primary-500 outline-none group-has-[[data-sidebar=menu-action]]/menu-item:pr-8 group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0 hover:bg-background-soft-50 focus-visible:bg-background-soft-50 focus-visible:ring-2 active:bg-background-soft-50 active:text-text-100 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-background-soft-200 data-[active=true]:font-medium data-[active=true]:text-title-50 [&>svg]:size-6 [&>svg]:shrink-0',
+    'peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm ring-primary-500 outline-none group-has-[[data-sidebar=menu-action]]/menu-item:pr-8 group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0 hover:bg-background-soft-50 focus-visible:bg-background-soft-50 focus-visible:ring-2 active:bg-background-soft-50 active:text-text-100 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-background-soft-200 data-[active=true]:font-medium data-[active=true]:text-title-50 [&>svg]:size-6 [&>svg]:shrink-0',
     {
         variants: {
             variant: {
                 default: 'hover:bg-background-soft-50 hover:text-text-100',
                 outline:
-                    'bg-transparent shadow-[0_0_0_1px_hsl(var(--sidebar-border))] hover:bg-background-soft-50 hover:text-text-100 hover:shadow-[0_0_0_1px_hsl(var(--sidebar-accent))]',
+                    'bg-transparent shadow-[0_0_0_1px_var(--border-color-base-200)] hover:bg-background-soft-50 hover:text-text-100 hover:shadow-[0_0_0_1px_var(--border-color-base-300)]',
             },
             size: {
                 default: 'h-8 text-sm',

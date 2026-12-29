@@ -185,7 +185,7 @@ export function InlineImageView({
                 className="h-auto max-w-full rounded-md"
             />
             {caption !== '' && (
-                <figcaption className="text-base-500 mt-1 text-sm">
+                <figcaption className="mt-1 text-sm text-text-100">
                     {caption}
                 </figcaption>
             )}

@@ -30,7 +30,7 @@ export function RevisionNotice({
     return (
         <div
             role="status"
-            className="flex flex-col gap-2 rounded-lg border border-base-300 bg-background-50 p-4 text-sm"
+            className="flex flex-col gap-2 rounded-lg border border-base-200 bg-background-50 p-4 text-sm"
         >
             <p className="text-title-50">
                 {t('pages.revision_notice', { date: createdAt })}
@@ -67,7 +67,7 @@ export function RevisionList({
                 {revisions.map((revision) => (
                     <li
                         key={revision.id}
-                        className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-base-300 px-3 py-2 text-sm"
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-base-200 px-3 py-2 text-sm"
                     >
                         <span className="text-title-50">
                             {revision.created_at}

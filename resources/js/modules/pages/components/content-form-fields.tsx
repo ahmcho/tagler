@@ -109,7 +109,7 @@ export function LocaleTabs({
                             'inline-flex items-center gap-2 rounded-lg border px-3 py-2',
                             isActive
                                 ? 'border-primary-500 bg-primary-500 text-white'
-                                : 'border-base-300 text-title-50',
+                                : 'border-base-200 text-title-50',
                             localeHasErrors(errors, locale.code) &&
                                 'border-input-error-focus-border',
                         )}

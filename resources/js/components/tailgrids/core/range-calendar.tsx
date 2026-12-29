@@ -31,7 +31,7 @@ import { useTranslations } from '@/hooks/use-translations';
 import { cn } from '@/utils/cn';
 
 const rangeCalendarStyles = cva(
-    'flex w-full max-w-full flex-col overflow-hidden rounded-3xl border border-base-100 bg-background-50 p-4 shadow-[0_20px_45px_rgba(15,23,42,0.08)] sm:p-5',
+    'flex w-full max-w-full flex-col overflow-hidden rounded-3xl border border-base-200 bg-background-50 p-4 shadow-[0_20px_45px_rgba(15,23,42,0.08)] sm:p-5',
 );
 
 export interface RangeCalendarProps<T extends DateValue> extends Omit<
@@ -409,7 +409,7 @@ export function RangeCalendarYearPicker({ className }: YearPickerProps) {
                         iconOnly: false,
                         size: 'sm',
                     }),
-                    'h-10 min-w-20 justify-between rounded-full border border-base-100 bg-background-100 px-3 text-sm font-medium text-title-50 hover:bg-background-soft-200 hover:text-title-50 focus:ring-button-primary-focus-ring sm:h-11 sm:min-w-24',
+                    'h-10 min-w-20 justify-between rounded-full border border-base-200 bg-background-100 px-3 text-sm font-medium text-title-50 hover:bg-background-soft-200 hover:text-title-50 focus:ring-button-primary-focus-ring sm:h-11 sm:min-w-24',
                     className,
                 )}
             >
@@ -428,7 +428,7 @@ export function RangeCalendarYearPicker({ className }: YearPickerProps) {
                 triggerRef={triggerRef}
                 placement="bottom"
                 offset={8}
-                className="w-56 max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-base-100 bg-dropdown-background p-0 shadow-md"
+                className="w-56 max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-base-200 bg-dropdown-background p-0 shadow-md"
             >
                 <ListBox
                     ref={listboxRef}

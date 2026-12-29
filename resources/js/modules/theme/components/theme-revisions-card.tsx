@@ -65,7 +65,7 @@ export function ThemeRevisionsCard({ slug, revisions }: Props) {
                             {t('themes.no_theme_revisions')}
                         </span>
                     ) : (
-                        <ul className="divide-stroke divide-y text-sm">
+                        <ul className="divide-y divide-base-200 text-sm">
                             {revisions.map((revision) => (
                                 <li
                                     key={revision.id}

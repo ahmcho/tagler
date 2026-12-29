@@ -67,7 +67,7 @@ export function SearchableMultiList({
                     {value.map((option) => (
                         <li
                             key={option.value}
-                            className="inline-flex items-center gap-1 rounded-full border border-base-300 py-1 pr-1 pl-3 text-sm text-title-50"
+                            className="inline-flex items-center gap-1 rounded-full border border-base-200 py-1 pr-1 pl-3 text-sm text-title-50"
                         >
                             {option.label}
                             <AriaButton

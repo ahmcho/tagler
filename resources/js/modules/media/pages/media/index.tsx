@@ -90,7 +90,7 @@ export default function MediaIndex({ upload }: Props) {
                 )}
 
                 <Card className="gap-0 rounded-2xl border border-base-200 bg-card-background-50">
-                    <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-base-100/60 p-6">
+                    <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-base-200 p-6">
                         <CardTitle className="text-lg md:text-lg">
                             {t('media.all_folders')}
                         </CardTitle>
@@ -110,7 +110,7 @@ export default function MediaIndex({ upload }: Props) {
                 </Card>
 
                 <Card className="gap-0 rounded-2xl border border-base-200 bg-card-background-50">
-                    <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-base-100/60 p-6">
+                    <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-base-200 p-6">
                         <CardTitle className="text-lg md:text-lg">
                             {t('media.recent_files')}
                         </CardTitle>

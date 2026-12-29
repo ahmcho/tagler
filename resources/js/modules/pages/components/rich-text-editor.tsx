@@ -493,7 +493,7 @@ function Toolbar() {
             <div
                 role="toolbar"
                 aria-label={t('pages.editor.text_formatting')}
-                className="flex flex-wrap items-center gap-1 border-b border-base-300 p-2"
+                className="flex flex-wrap items-center gap-1 border-b border-base-200 p-2"
             >
                 {tool(
                     t('pages.editor.bold'),
@@ -647,7 +647,7 @@ function Toolbar() {
                             insertImage(imageDraft);
                         }
                     }}
-                    className="flex flex-wrap items-end gap-2 border-b border-base-300 p-2"
+                    className="flex flex-wrap items-end gap-2 border-b border-base-200 p-2"
                 >
                     <div className="min-w-48 flex-1">
                         <Input
@@ -756,7 +756,7 @@ function Toolbar() {
                             applyLink();
                         }
                     }}
-                    className="flex flex-wrap items-start gap-2 border-b border-base-300 p-2"
+                    className="flex flex-wrap items-start gap-2 border-b border-base-200 p-2"
                 >
                     <div className="min-w-64 flex-1">
                         <Input
@@ -915,7 +915,7 @@ export function RichTextEditor({
             <div
                 role="group"
                 aria-label={t('pages.editor.body_format')}
-                className="flex items-center gap-2 border-b border-base-300 p-2"
+                className="flex items-center gap-2 border-b border-base-200 p-2"
             >
                 <Button
                     type="button"

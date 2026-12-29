@@ -7,7 +7,7 @@ import type { ComponentProps, SVGProps } from 'react';
 import { cn } from '@/utils/cn';
 
 const checkboxStyles = cva(
-    'grid place-items-center border border-base-200 bg-checkbox-background transition group-hover:border-checkbox-checked-border peer-checked:border-checkbox-checked-border! peer-checked:bg-checkbox-checked-background peer-focus:border-primary-300 peer-focus:ring-4 peer-focus:ring-checkbox-checked-border/20 peer-disabled:border-base-50 [&>svg]:hidden [&>svg]:text-checkbox-checked-icon-color peer-checked:[&>svg]:block peer-disabled:[&>svg]:text-(--border-color-base-50)',
+    'grid place-items-center border border-base-300 bg-checkbox-background transition group-hover:border-checkbox-checked-border peer-checked:border-checkbox-checked-border! peer-checked:bg-checkbox-checked-background peer-focus:border-primary-300 peer-focus:ring-4 peer-focus:ring-checkbox-checked-border/20 peer-disabled:border-base-200 [&>svg]:hidden [&>svg]:text-checkbox-checked-icon-color peer-checked:[&>svg]:block peer-disabled:[&>svg]:text-(--border-color-base-200)',
     {
         variants: {
             size: {

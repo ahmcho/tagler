@@ -228,7 +228,7 @@ export default function Settings({
                             {t('themes.no_history')}
                         </span>
                     ) : (
-                        <ul className="divide-stroke divide-y text-sm">
+                        <ul className="divide-y divide-base-200 text-sm">
                             {history.map((entry, index) => (
                                 <li
                                     key={`${entry.created_at}-${index}`}

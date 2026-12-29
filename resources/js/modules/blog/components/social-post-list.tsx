@@ -193,7 +193,7 @@ function SortableRow({
                 transition,
             }}
             className={cn(
-                'flex flex-col gap-4 rounded-lg border border-base-300 bg-background-50 p-4',
+                'flex flex-col gap-4 rounded-lg border border-base-200 bg-background-50 p-4',
                 isDragging && 'relative z-10 shadow-md',
             )}
         >

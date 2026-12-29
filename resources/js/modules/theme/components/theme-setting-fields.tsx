@@ -86,7 +86,7 @@ export function ThemeSettingFields({ fields, fontLabels, form }: Props) {
                                 onChange={(event) =>
                                     setValue(event.target.value)
                                 }
-                                className="border-stroke h-10 w-14 cursor-pointer rounded-md border bg-transparent p-1"
+                                className="h-10 w-14 cursor-pointer rounded-md border border-base-300 bg-transparent p-1"
                             />
                             <Input className="w-full" />
                         </div>

@@ -39,7 +39,7 @@ function DumpDetails({ dump }: { dump: BlogDump }) {
                     date: dump.loaded_at,
                 })}
             </p>
-            <dl className="divide-y divide-base-100">
+            <dl className="divide-y divide-base-200">
                 <div className="flex min-h-10 items-center justify-between gap-4 py-1">
                     <dt>{t('posts.import.driver')}</dt>
                     <dd className="font-medium text-title-50">

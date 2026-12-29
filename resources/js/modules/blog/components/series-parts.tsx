@@ -157,7 +157,7 @@ function SortableRow({ part, number }: { part: SeriesPart; number: number }) {
                 transition,
             }}
             className={cn(
-                'flex items-center gap-3 rounded-lg border border-base-300 bg-background-50 px-3 py-2 text-sm',
+                'flex items-center gap-3 rounded-lg border border-base-200 bg-background-50 px-3 py-2 text-sm',
                 isDragging && 'relative z-10 shadow-md',
             )}
         >

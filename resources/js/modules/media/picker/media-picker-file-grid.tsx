@@ -42,7 +42,7 @@ export function MediaPickerFileGrid({
                 {Array.from({ length: 8 }).map((_, index) => (
                     <div
                         key={index}
-                        className="overflow-hidden rounded-lg border border-base-100"
+                        className="overflow-hidden rounded-lg border border-base-200"
                     >
                         <Skeleton className="aspect-4/3 h-auto w-full rounded-none" />
                         <div className="flex flex-col gap-2 p-3">
@@ -105,7 +105,7 @@ function FileTile({ file }: { file: MediaRecord }) {
             id={file.id}
             textValue={file.name}
             className={cn(
-                'group relative flex cursor-pointer flex-col overflow-hidden rounded-lg border border-base-100 bg-background-100 transition outline-none',
+                'group relative flex cursor-pointer flex-col overflow-hidden rounded-lg border border-base-200 bg-background-100 transition outline-none',
                 'hover:border-base-300',
                 'data-focus-visible:ring-4 data-focus-visible:ring-primary-500/20',
                 'data-selected:bg-primary-500/10data-selected:ring-4 data-selected:border-primary-500 data-selected:ring-primary-500/20',

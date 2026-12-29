@@ -628,7 +628,7 @@ function SourceEditor({
                             {t('themes.no_revisions')}
                         </span>
                     ) : (
-                        <ul className="divide-stroke divide-y text-sm">
+                        <ul className="divide-y divide-base-200 text-sm">
                             {active.revisions.map((revision, position) => (
                                 <li
                                     key={revision.id}

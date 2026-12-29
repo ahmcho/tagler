@@ -89,10 +89,10 @@ const sheetDialogVariants = cva(
     {
         variants: {
             side: {
-                right: 'h-full w-full min-w-xs border-l border-base-100 pr-4 sm:max-w-sm',
-                left: 'h-full w-full min-w-xs border-r border-base-100 sm:max-w-sm',
-                top: 'w-full border-b border-base-100',
-                bottom: 'w-full border-t border-base-100',
+                right: 'h-full w-full min-w-xs border-l border-base-200 pr-4 sm:max-w-sm',
+                left: 'h-full w-full min-w-xs border-r border-base-200 sm:max-w-sm',
+                top: 'w-full border-b border-base-200',
+                bottom: 'w-full border-t border-base-200',
             },
         },
         defaultVariants: {
@@ -244,7 +244,7 @@ export function SheetFooter({
             {...props}
         >
             {showCloseButton && (
-                <SheetClose className="inline-flex h-10 items-center justify-center rounded-lg border border-base-100 bg-background-100 px-4 text-sm font-medium text-title-50 transition outline-none hover:bg-background-soft-50 focus-visible:ring-2 focus-visible:ring-primary-500">
+                <SheetClose className="inline-flex h-10 items-center justify-center rounded-lg border border-base-200 bg-background-100 px-4 text-sm font-medium text-title-50 transition outline-none hover:bg-background-soft-50 focus-visible:ring-2 focus-visible:ring-primary-500">
                     Close
                 </SheetClose>
             )}

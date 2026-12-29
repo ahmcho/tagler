@@ -234,7 +234,10 @@ function ContextMenuSeparator({
     return (
         <ContextMenuPrimitive.Separator
             data-slot="context-menu-separator"
-            className={cn('bg-dropdown-divider -mx-1 my-1 h-px', className)}
+            className={cn(
+                '-mx-1 my-1 h-px bg-(--border-color-base-200)',
+                className,
+            )}
             {...props}
         />
     );

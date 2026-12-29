@@ -133,11 +133,11 @@ export function TimePicker({
     return (
         <DialogTrigger>
             {children}
-            <Popover className="rounded-xl border border-base-100 bg-background-50 p-2 shadow-lg outline-none">
+            <Popover className="rounded-xl border border-base-200 bg-background-50 p-2 shadow-lg outline-none">
                 <Dialog aria-label="Time options" className="outline-none">
                     <div
                         className={cn(
-                            'grid max-w-fit gap-1.5 divide-x divide-base-100',
+                            'grid max-w-fit gap-1.5 divide-x divide-base-200',
                             is12Hour ? 'min-w-40 grid-cols-3' : 'grid-cols-2',
                         )}
                     >
