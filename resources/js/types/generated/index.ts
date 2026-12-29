@@ -111,6 +111,13 @@ export enum DateTimeFormatVariantEnum {
     YearMonthDayDashTimeWithSeconds = 'Y-m-d H:i:s',
     DayMonthYearSlashTime = 'd/m/Y H:i',
 }
+export enum DeliveryStatusEnum {
+    Waiting = 'waiting',
+    Queued = 'queued',
+    Sent = 'sent',
+    Failed = 'failed',
+    Cancelled = 'cancelled',
+}
 export enum ForbiddenMimeTypesEnum {
     Php = 'application/x-httpd-php',
     ServerHtml = 'text/html',
@@ -210,6 +217,21 @@ export enum ModuleEnum {
     Theme = 'theme',
     Transfer = 'transfer',
     Translation = 'translation',
+}
+export enum NotificationAudienceEnum {
+    All = 'all',
+    Selected = 'selected',
+}
+export enum NotificationChannelEnum {
+    Email = 'email',
+    Push = 'push',
+}
+export enum NotificationStatusEnum {
+    Draft = 'draft',
+    Scheduled = 'scheduled',
+    Sending = 'sending',
+    Sent = 'sent',
+    Cancelled = 'cancelled',
 }
 export enum PageCodeHookEnum {
     Init = 'onInit',

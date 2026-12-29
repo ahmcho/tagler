@@ -2,6 +2,8 @@
 
 namespace Tagler\Modules\Notifications\Services\Contracts;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Tagler\Crud\Services\Contracts\BaseCrudServiceContract;
 use Tagler\Modules\Notifications\Models\Subscriber;
@@ -9,6 +11,19 @@ use Tagler\Modules\Notifications\Models\Subscriber;
 interface SubscriberServiceContract extends BaseCrudServiceContract
 {
     public function find(int $id): ?Subscriber;
+
+    /**
+     * @param  list<int>  $ids
+     * @return Collection<int, Subscriber>
+     */
+    public function findMany(array $ids): Collection;
+
+    /**
+     * Active subscribers that match the text, for a select.
+     *
+     * @return LengthAwarePaginator<int, Subscriber>
+     */
+    public function search(string $term): LengthAwarePaginator;
 
     /**
      * Adds a contact for an admin, and asks its owner to confirm the email address.

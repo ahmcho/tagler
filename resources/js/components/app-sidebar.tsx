@@ -15,6 +15,7 @@ import {
     ShieldCheck,
     Tags,
     Users,
+    Bell,
 } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
@@ -38,6 +39,7 @@ import { dashboard } from '@/routes';
 import { index as activityLogsIndex } from '@/routes/activity-logs';
 import { index as categoriesIndex } from '@/routes/categories';
 import { index as mediaIndex } from '@/routes/media';
+import { index as notificationsIndex } from '@/routes/notifications';
 import { index as pagesIndex } from '@/routes/pages';
 import { index as permissionsIndex } from '@/routes/permissions';
 import { index as postsIndex } from '@/routes/posts';
@@ -130,6 +132,12 @@ const navigationGroups = (): NavigationGroup[] => [
                 href: mediaIndex.url(),
                 icon: <Images />,
                 ability: 'media.index',
+            },
+            {
+                label: 'notifications.title',
+                href: notificationsIndex.url(),
+                icon: <Bell />,
+                ability: 'notifications.index',
             },
             {
                 label: 'subscribers.title',

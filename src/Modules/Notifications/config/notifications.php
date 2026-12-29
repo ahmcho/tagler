@@ -9,4 +9,19 @@ return [
         'expires_days' => (int) env('NOTIFICATIONS_CONFIRMATION_DAYS', 7),
         'resend_minutes' => (int) env('NOTIFICATIONS_CONFIRMATION_RESEND_MINUTES', 10),
     ],
+
+    /*
+     * How many messages each channel may send in a minute and in 24 hours. The mail provider sets the email limits.
+     * Null is no limit. Confirmation emails and test emails do not count here.
+     */
+    'limits' => [
+        'email' => [
+            'per_minute' => (int) env('NOTIFICATIONS_EMAIL_PER_MINUTE', 20),
+            'per_day' => (int) env('NOTIFICATIONS_EMAIL_PER_DAY', 300),
+        ],
+        'push' => [
+            'per_minute' => null,
+            'per_day' => null,
+        ],
+    ],
 ];

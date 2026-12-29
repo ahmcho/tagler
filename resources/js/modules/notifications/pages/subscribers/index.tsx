@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { Contact, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Contact, Pencil, Plus, Send, Trash2 } from 'lucide-react';
 import type { DataTableColumn } from '@/components/data-table';
 import { ResourceIndexContent } from '@/components/resource/resource-index-content';
 import { ResourcePage } from '@/components/resource/resource-page';
@@ -15,6 +15,7 @@ import type { TranslateFn, Translations } from '@/hooks/use-translations';
 import { SubscriberStatusBadge } from '@/modules/notifications/components/subscriber-status-badge';
 import type { ContentLocaleOption } from '@/modules/pages/components/content-form-fields';
 import { LocaleFlag } from '@/modules/pages/components/locale-flag';
+import { create as createNotification } from '@/routes/notifications';
 import { create, destroy, edit, index } from '@/routes/subscribers';
 import { SubscriberSourceEnum, SubscriberStatusEnum } from '@/types/generated';
 
@@ -211,6 +212,25 @@ export default function Index({ subscribers, filters, locales }: Props) {
                     ],
                 }}
                 rowActions={(row) => rowActions(row, t)}
+                bulkActions={
+                    ability('notifications.store')
+                        ? [
+                              {
+                                  key: 'notify',
+                                  label: t('notifications.to_selected'),
+                                  icon: <Send className="size-4" />,
+                                  onAction: (ids) =>
+                                      router.visit(
+                                          createNotification.url({
+                                              query: {
+                                                  subscribers: ids.join(','),
+                                              },
+                                          }),
+                                      ),
+                              },
+                          ]
+                        : undefined
+                }
             />
         </ResourcePage>
     );

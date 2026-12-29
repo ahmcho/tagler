@@ -2,11 +2,14 @@
 
 namespace Tagler\Modules\Notifications\Services;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Tagler\Crud\Services\BaseCrudService;
 use Tagler\Modules\Notifications\Enums\SubscriberSourceEnum;
+use Tagler\Modules\Notifications\Enums\SubscriberStatusEnum;
 use Tagler\Modules\Notifications\Models\Subscriber;
 use Tagler\Modules\Notifications\Notifications\ConfirmSubscription;
 use Tagler\Modules\Notifications\Repositories\Contracts\SubscriberRepositoryContract;
@@ -26,6 +29,21 @@ class SubscriberService extends BaseCrudService implements SubscriberServiceCont
     {
         /** @var Subscriber|null */
         return $this->subscribers->findByIds([$id])->first();
+    }
+
+    public function findMany(array $ids): Collection
+    {
+        /** @var Collection<int, Subscriber> */
+        return $this->subscribers->findByIds($ids);
+    }
+
+    public function search(string $term): LengthAwarePaginator
+    {
+        return $this->subscribers->getAllPaginated(
+            columns: ['id', 'email'],
+            sorting: 'email',
+            customConditions: ['search' => $term, 'status' => SubscriberStatusEnum::Active->value],
+        );
     }
 
     public function create(array $payload): Model

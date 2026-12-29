@@ -2,9 +2,32 @@
 
 return [
     'messages' => [
+        'created' => 'Draft saved. Check it, then send it.',
+        'updated' => 'Message updated.',
+        'deleted' => 'Message deleted.',
+        'started' => 'The send starts within a minute.',
+        'scheduled' => 'Message scheduled.',
+        'unscheduled' => 'The message is a draft again.',
+        'cancelled' => 'The send is cancelled.',
+        'retried' => 'The failed messages go out again within a minute.',
+        'duplicated' => 'This is a copy. Change it, then save.',
+        'test_sent' => 'A test email is on its way to your address.',
         'subscriber_created' => 'Subscriber added. A confirmation email is on its way.',
         'subscriber_updated' => 'Subscriber updated.',
         'subscriber_deleted' => 'Subscriber deleted.',
+    ],
+    'test_subject' => '[Test] :title',
+    'email' => [
+        'open' => 'Open',
+        'reason' => 'You get this email because you subscribed to :site.',
+        'unsubscribe' => 'Unsubscribe',
+    ],
+    'errors' => [
+        'status' => 'The status of the message changed. Look at the message again.',
+        'no_recipients' => 'No subscriber can get this message now.',
+        'nothing_to_retry' => 'There is no failed message to send again.',
+        'schedule_in_past' => 'Choose a time after now.',
+        'no_browser' => 'The browser does not accept notifications any more.',
     ],
     'confirm_email' => [
         'subject' => 'Confirm your subscription to :site',

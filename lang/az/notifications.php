@@ -2,9 +2,32 @@
 
 return [
     'messages' => [
+        'created' => 'Qaralama saxlanıldı. Yoxlayın, sonra göndərin.',
+        'updated' => 'Mesaj yeniləndi.',
+        'deleted' => 'Mesaj silindi.',
+        'started' => 'Göndəriş bir dəqiqə ərzində başlayır.',
+        'scheduled' => 'Mesaj planlaşdırıldı.',
+        'unscheduled' => 'Mesaj yenidən qaralamadır.',
+        'cancelled' => 'Göndəriş ləğv edildi.',
+        'retried' => 'Uğursuz mesajlar bir dəqiqə ərzində yenidən göndərilir.',
+        'duplicated' => 'Bu surətdir. Dəyişin, sonra saxlayın.',
+        'test_sent' => 'Sınaq məktubu sizin ünvana göndərilir.',
         'subscriber_created' => 'Abunəçi əlavə edildi. Təsdiq məktubu göndərilir.',
         'subscriber_updated' => 'Abunəçi yeniləndi.',
         'subscriber_deleted' => 'Abunəçi silindi.',
+    ],
+    'test_subject' => '[Sınaq] :title',
+    'email' => [
+        'open' => 'Aç',
+        'reason' => 'Bu məktubu :site saytına abunə olduğunuz üçün alırsınız.',
+        'unsubscribe' => 'Abunəlikdən çıx',
+    ],
+    'errors' => [
+        'status' => 'Mesajın statusu dəyişib. Mesaja yenidən baxın.',
+        'no_recipients' => 'Hazırda bu mesajı heç bir abunəçi ala bilməz.',
+        'nothing_to_retry' => 'Yenidən göndəriləcək uğursuz mesaj yoxdur.',
+        'schedule_in_past' => 'İndidən sonrakı vaxtı seçin.',
+        'no_browser' => 'Brauzer artıq bildirişləri qəbul etmir.',
     ],
     'confirm_email' => [
         'subject' => ':site abunəliyinizi təsdiqləyin',

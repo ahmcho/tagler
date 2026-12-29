@@ -55,6 +55,14 @@ class Subscriber extends Model implements HasLocalePreference
     }
 
     /**
+     * How the admin pages name the subscriber.
+     */
+    public function label(): string
+    {
+        return $this->email ?? __('translations.subscribers.anonymous')." #{$this->id}";
+    }
+
+    /**
      * Reads `push_subscriptions_count` when the query counted it.
      */
     public function status(): SubscriberStatusEnum
