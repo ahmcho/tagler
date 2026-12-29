@@ -156,7 +156,7 @@ function FileSettingControl({
 
     return (
         <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+            <label className="mb-1.5 block text-sm font-medium text-input-label-text">
                 {field.label}
             </label>
             <div className="grid grid-cols-1 items-center gap-3 lg:grid-cols-2">
@@ -187,9 +187,7 @@ function FileSettingControl({
                     )}
                 </div>
             </div>
-            <p className="mt-1.5 text-sm text-gray-500 dark:text-gray-400">
-                {field.description}
-            </p>
+            <p className="mt-1.5 text-sm text-text-100">{field.description}</p>
             {error && (
                 <p className="mt-1.5 text-sm font-normal text-input-error">
                     {error}

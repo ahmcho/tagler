@@ -120,7 +120,7 @@ export function Pagination({
             className="w-full text-sm font-medium text-text-50"
         >
             {summary && (
-                <p className="mb-3 text-center font-normal text-gray-500 dark:text-gray-400">
+                <p className="mb-3 text-center font-normal text-text-100">
                     {summary}
                 </p>
             )}

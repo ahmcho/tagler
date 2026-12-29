@@ -75,7 +75,7 @@ export function CodeEditor({
     return (
         <div
             ref={parent}
-            className={`overflow-hidden rounded-lg border bg-white text-left dark:bg-white ${hasError ? 'border-red-500' : 'border-base-300'}`}
+            className={`overflow-hidden rounded-lg border bg-white text-left dark:bg-white ${hasError ? 'border-input-error' : 'border-base-300'}`}
         />
     );
 }

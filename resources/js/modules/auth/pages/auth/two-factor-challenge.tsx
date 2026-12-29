@@ -100,7 +100,7 @@ export default function TwoFactorChallenge() {
                             {t('auth.continue_button')}
                         </Button>
 
-                        <p className="text-center text-sm text-gray-500 dark:text-gray-400">
+                        <p className="text-center text-sm text-text-100">
                             {t('auth.or_you_can')}{' '}
                             <button
                                 type="button"

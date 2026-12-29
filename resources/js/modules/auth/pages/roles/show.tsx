@@ -46,7 +46,7 @@ export default function Show({ role }: Props) {
                                     {role.permissions.map((permission) => (
                                         <li
                                             key={permission.id}
-                                            className="rounded-md bg-gray-100 px-2 py-1 font-mono text-xs dark:bg-gray-800"
+                                            className="rounded-md bg-background-soft-200 px-2 py-1 font-mono text-xs"
                                         >
                                             {permission.name}
                                         </li>

@@ -58,7 +58,7 @@ export default function Login({ canResetPassword }: Props) {
                         />
 
                         <div className="flex items-center justify-between">
-                            <label className="flex items-center gap-3 text-sm text-gray-700 dark:text-gray-400">
+                            <label className="flex items-center gap-3 text-sm text-input-label-text">
                                 <Checkbox name="remember" tabIndex={3} />
                                 {t('auth.remember_me')}
                             </label>

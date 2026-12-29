@@ -121,7 +121,7 @@ export function MediaStorageDonut({ usage, loading, onRefresh }: Props) {
                         )}
                     </svg>
                     <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                        <span className="text-2xl font-bold text-black dark:text-white">
+                        <span className="text-2xl font-semibold text-title-50">
                             {formatBytes(used)}
                         </span>
                         <span className="text-xs text-text-100">

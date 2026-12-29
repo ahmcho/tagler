@@ -80,7 +80,7 @@ function RecoveryCodeList({ codes }: { codes: string[] }) {
 
     return (
         <div
-            className="grid gap-1 rounded-lg bg-gray-50 p-4 font-mono text-sm text-gray-800 dark:bg-white/[0.03] dark:text-white/90"
+            className="grid gap-1 rounded-lg bg-background-soft-100 p-4 font-mono text-sm text-title-50"
             role="list"
             aria-label={t('auth.recovery_codes')}
         >
@@ -91,9 +91,7 @@ function RecoveryCodeList({ codes }: { codes: string[] }) {
                     </div>
                 ))
             ) : (
-                <div className="text-gray-500 dark:text-gray-400">
-                    {t('common.loading')}
-                </div>
+                <div className="text-text-100">{t('common.loading')}</div>
             )}
         </div>
     );
@@ -123,7 +121,7 @@ function RecoveryCodesSection({ codes, errors }: RecoveryCodesSectionProps) {
                 <>
                     <RecoveryCodeList codes={codes} />
 
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                    <p className="text-xs text-text-100">
                         {hintStart}
                         <span className="font-bold">
                             {t('auth.recovery_codes_regenerate')}
@@ -163,11 +161,11 @@ export default function TwoFactorRecoveryCodes({
         <Card className="rounded-lg">
             <CardHeader>
                 <div>
-                    <h3 className="flex items-center gap-2 text-base font-semibold text-gray-800 dark:text-white/90">
+                    <h3 className="flex items-center gap-2 text-base font-semibold text-title-50">
                         <LockKeyhole size={16} aria-hidden="true" />
                         {t('auth.recovery_codes_title')}
                     </h3>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                    <p className="text-sm text-text-100">
                         {t('auth.recovery_codes_description')}
                     </p>
                 </div>

@@ -11,7 +11,7 @@ export function BrandMark({ className = '' }: { className?: string }) {
                 alt=""
                 className="h-8 max-w-32 shrink-0 object-contain"
             />
-            <span className="min-w-0 truncate text-2xl font-semibold text-gray-800 dark:text-white/90">
+            <span className="min-w-0 truncate text-2xl font-semibold text-title-50">
                 {name}
             </span>
         </div>

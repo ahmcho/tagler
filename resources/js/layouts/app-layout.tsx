@@ -15,7 +15,7 @@ export default function AppLayout({
     const { favicon } = usePage().props;
 
     return (
-        <SidebarProvider className="h-svh overflow-hidden bg-background-soft-50 dark:bg-gray-900">
+        <SidebarProvider className="h-svh overflow-hidden bg-background-soft-50">
             <AppSidebar icon={favicon} />
 
             <div className="flex min-w-0 flex-1 flex-col">

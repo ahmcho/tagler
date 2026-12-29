@@ -12,7 +12,7 @@ export default function Welcome() {
     return (
         <>
             <Head title={t('common.welcome')} />
-            <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-10 dark:bg-gray-900">
+            <main className="flex min-h-screen items-center justify-center bg-background-soft-50 px-4 py-10">
                 <div className="w-full max-w-md space-y-8">
                     <div className="flex justify-center">
                         <BrandMark />

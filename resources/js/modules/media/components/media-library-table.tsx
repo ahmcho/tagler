@@ -132,7 +132,7 @@ export function MediaLibraryTable({
                                 className="flex items-center gap-3 rounded-md text-left focus-visible:outline-2 focus-visible:outline-primary-500"
                             >
                                 <Folder
-                                    className="size-6 fill-amber-400 text-amber-500"
+                                    className="size-6 fill-warning-500/80 text-warning-500"
                                     aria-hidden
                                 />
                                 <span className="text-sm font-medium text-title-50">

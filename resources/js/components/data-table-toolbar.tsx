@@ -38,14 +38,10 @@ function DataTableHeading({
     return (
         <div className="min-w-0 break-words">
             {title !== undefined && (
-                <h2 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-                    {title}
-                </h2>
+                <h2 className="text-lg font-semibold text-title-50">{title}</h2>
             )}
             {subtitle !== undefined && (
-                <div className="text-sm text-gray-500 dark:text-gray-400">
-                    {subtitle}
-                </div>
+                <div className="text-sm text-text-100">{subtitle}</div>
             )}
         </div>
     );

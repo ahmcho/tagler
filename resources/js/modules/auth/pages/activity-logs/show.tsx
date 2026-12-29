@@ -46,7 +46,7 @@ function ChangeDiff({
     return (
         <div className="space-y-1 font-mono text-xs break-all whitespace-pre-wrap">
             {previous.exists && (
-                <div className="rounded-md bg-red-50 px-2 py-1 text-red-700 dark:bg-red-500/10 dark:text-red-400">
+                <div className="rounded-md bg-badge-error-background px-2 py-1 text-badge-error-text">
                     <span className="select-none">− </span>
                     {formatValue(
                         previous.value,
@@ -55,7 +55,7 @@ function ChangeDiff({
                 </div>
             )}
             {current.exists && (
-                <div className="rounded-md bg-green-50 px-2 py-1 text-green-700 dark:bg-green-500/10 dark:text-green-400">
+                <div className="rounded-md bg-badge-success-background px-2 py-1 text-badge-success-text">
                     <span className="select-none">+ </span>
                     {formatValue(current.value, t('activity_logs.empty_value'))}
                 </div>

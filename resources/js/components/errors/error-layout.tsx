@@ -39,7 +39,7 @@ export default function ErrorLayout({
             >
                 {artwork ? (
                     <>
-                        <h1 className="mb-8 text-2xl font-bold text-gray-900 xl:text-[64px] dark:text-white/90">
+                        <h1 className="mb-8 text-2xl font-bold text-title-50 xl:text-[64px]">
                             ERROR
                         </h1>
                         <img
@@ -54,24 +54,24 @@ export default function ErrorLayout({
                         />
                     </>
                 ) : (
-                    <h1 className="mb-8 text-6xl font-bold text-gray-900 xl:text-[96px] dark:text-white/90">
+                    <h1 className="mb-8 text-6xl font-bold text-title-50 xl:text-[96px]">
                         {code}
                     </h1>
                 )}
 
-                <p className="mt-10 mb-6 text-base text-gray-600 sm:text-lg dark:text-gray-400">
+                <p className="mt-10 mb-6 text-base text-text-100 sm:text-lg">
                     {message}
                 </p>
 
                 <Link
                     href={home()}
-                    className="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-5 py-3.5 text-sm font-medium text-gray-700 shadow-xs transition-all hover:bg-gray-50 hover:text-gray-800 focus-visible:ring-3 focus-visible:ring-gray-300/50 active:translate-y-px dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50 dark:hover:text-white"
+                    className="inline-flex min-h-10 items-center justify-center rounded-lg border border-button-outline-border bg-button-outline-background px-3.5 py-2 text-sm font-medium text-button-outline-text outline-primary-500 transition hover:bg-button-outline-hover-background hover:text-button-outline-hover-text focus-visible:outline-2 focus-visible:outline-offset-2"
                 >
                     {t('common.errors.return_home')}
                 </Link>
             </div>
 
-            <p className="absolute inset-s-1/2 bottom-6 -translate-x-1/2 text-center text-sm text-gray-500 rtl:translate-x-1/2 dark:text-gray-400">
+            <p className="absolute inset-s-1/2 bottom-6 -translate-x-1/2 text-center text-sm text-text-100 rtl:translate-x-1/2">
                 &copy; {new Date().getFullYear()}{' '}
                 {import.meta.env.VITE_APP_NAME || 'Laravel'}
             </p>

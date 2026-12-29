@@ -115,7 +115,7 @@ export default function Setup({ fields, modules }: Props) {
     };
 
     return (
-        <main className="min-h-screen bg-background-soft-50 px-4 py-8 dark:bg-gray-900">
+        <main className="min-h-screen bg-background-soft-50 px-4 py-8">
             <Head title={t('setup.title')} />
 
             <div className="mx-auto w-full max-w-3xl">

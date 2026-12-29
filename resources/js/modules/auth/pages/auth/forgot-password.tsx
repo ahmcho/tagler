@@ -47,7 +47,7 @@ export default function ForgotPassword() {
                 )}
             </Form>
 
-            <p className="mt-5 text-center text-sm text-gray-500 dark:text-gray-400">
+            <p className="mt-5 text-center text-sm text-text-100">
                 {t('auth.back_to_label')}{' '}
                 <Link
                     href={login()}

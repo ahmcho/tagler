@@ -32,7 +32,7 @@ export function AppHeader() {
     const t = useTranslations();
 
     return (
-        <header className="sticky top-0 z-10 flex h-16 w-full items-center justify-between gap-3 border-b border-base-200 bg-background-100 px-4 dark:border-gray-800 dark:bg-gray-900">
+        <header className="sticky top-0 z-10 flex h-16 w-full items-center justify-between gap-3 border-b border-base-200 bg-background-100 px-4">
             <SidebarTrigger className="size-10 rounded-lg">
                 <PanelLeft size={18} />
             </SidebarTrigger>

@@ -89,7 +89,7 @@ function MediaFileMetadata({ file }: { file: MediaRecord }) {
 
     return (
         <>
-            <div className="flex aspect-video items-center justify-center overflow-hidden rounded-lg bg-gray-50">
+            <div className="flex aspect-video items-center justify-center overflow-hidden rounded-lg bg-background-soft-50">
                 {file.thumbnail_url ? (
                     <img
                         src={file.thumbnail_url}

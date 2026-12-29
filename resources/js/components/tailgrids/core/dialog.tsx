@@ -44,7 +44,7 @@ export function Dialog({
             defaultOpen={defaultOpen}
             onOpenChange={onOpenChange}
             isDismissable={isDismissable}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 dark:bg-black/70"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 dark:bg-black/70"
         >
             <AriaModal>
                 <AriaDialog

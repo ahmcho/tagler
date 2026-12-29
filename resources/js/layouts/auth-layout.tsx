@@ -8,20 +8,18 @@ export default function AuthLayout({
     children,
 }: AuthLayoutProps) {
     return (
-        <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-10 dark:bg-gray-900">
+        <main className="flex min-h-screen items-center justify-center bg-background-soft-50 px-4 py-10">
             <div className="w-full max-w-md">
                 <div className="mb-8 flex justify-center">
                     <BrandMark />
                 </div>
 
-                <div className="rounded-2xl border border-gray-200 bg-white p-8 shadow-sm dark:border-gray-800 dark:bg-white/[0.03] dark:shadow-none">
+                <div className="rounded-2xl border border-base-200 bg-card-background-50 p-6">
                     <div className="mb-6 text-center">
-                        <h1 className="mb-2 text-2xl font-bold text-gray-900 dark:text-white">
+                        <h1 className="mb-1 text-2xl font-semibold text-title-50">
                             {title}
                         </h1>
-                        <p className="text-gray-500 dark:text-gray-400">
-                            {description}
-                        </p>
+                        <p className="text-sm text-text-100">{description}</p>
                     </div>
 
                     {children}

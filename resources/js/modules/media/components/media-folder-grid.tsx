@@ -42,7 +42,7 @@ export function MediaFolderGrid({ folders, loading, onOpen }: Props) {
                         className="block rounded-lg text-left focus-visible:outline-2 focus-visible:outline-primary-500"
                     >
                         <Folder
-                            className="size-10 fill-amber-400 text-amber-500"
+                            className="size-10 fill-warning-500/80 text-warning-500"
                             aria-hidden
                         />
                         <span className="mt-6 block truncate text-sm font-medium text-title-50">
@@ -90,7 +90,7 @@ export function MediaFolderGridSkeleton() {
                 >
                     <div>
                         <Folder
-                            className="size-10 animate-pulse fill-amber-200 text-amber-300 dark:fill-amber-900 dark:text-amber-800"
+                            className="size-10 animate-pulse fill-warning-500/30 text-warning-500/40"
                             aria-hidden
                         />
                         <MediaSkeletonBar className="mt-6 h-4 w-2/3" />

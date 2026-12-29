@@ -30,7 +30,7 @@ function QrCodeFrame({ qrCodeSvg }: { qrCodeSvg: string | null }) {
     const t = useTranslations();
 
     return (
-        <div className="mx-auto aspect-square w-64 rounded-lg border border-gray-200 p-5 dark:border-gray-800">
+        <div className="mx-auto aspect-square w-64 rounded-lg border border-base-200 p-5">
             {qrCodeSvg ? (
                 <div
                     className="aspect-square w-full rounded-lg bg-white p-2 [&_svg]:size-full"
@@ -43,7 +43,7 @@ function QrCodeFrame({ qrCodeSvg }: { qrCodeSvg: string | null }) {
                     }}
                 />
             ) : (
-                <div className="flex h-full items-center justify-center text-sm text-gray-500 dark:text-gray-400">
+                <div className="flex h-full items-center justify-center text-sm text-text-100">
                     {t('common.loading')}
                 </div>
             )}
@@ -57,12 +57,12 @@ function SetupKeyField({ manualSetupKey }: { manualSetupKey: string | null }) {
     const CopyIcon = copiedText === manualSetupKey ? Check : Copy;
 
     return (
-        <div className="flex w-full items-center gap-2 rounded-lg border border-gray-200 pr-2 dark:border-gray-800">
+        <div className="flex w-full items-center gap-2 rounded-lg border border-base-200 pr-2">
             <input
                 type="text"
                 readOnly
                 value={manualSetupKey ?? t('common.loading')}
-                className="w-full bg-transparent p-3 text-sm text-gray-800 outline-none dark:text-white/90"
+                className="w-full bg-transparent p-3 text-sm text-title-50 outline-none"
             />
             {manualSetupKey && (
                 <Button
@@ -116,7 +116,7 @@ function TwoFactorSetupStep({
                 {buttonText}
             </Button>
 
-            <p className="text-center text-sm text-gray-500 dark:text-gray-400">
+            <p className="text-center text-sm text-text-100">
                 {t('auth.two_factor_enter_code_manually')}
             </p>
 
