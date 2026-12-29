@@ -8,29 +8,45 @@ paths:
 
 Visual rules for the admin UI. Code rules live in `.ai/rules/js.md`.
 
-## Buttons
+## Scale
 
-- Every button is the TailGrids `Button` from `@/components/tailgrids/core/button`. Text and icon buttons both use size `sm`. This is the default in the core copy.
-- Icon-only buttons take `iconOnly`. They become square, 40px (`size-10`).
-- Outline text buttons use `py-[9px]` in the core copy. The 1px border then gives the same 40px height as fill buttons.
-- Do not set `size` on a button in a page unless the user asks. Do not set button height or width in px. Size comes from the Button props.
+Use only these values. The core components set most of them, so a page does not repeat them.
+
+- Space: 4, 8, 12, 16 and 24px. The card padding and the gap between cards are 24px. Label to field is 6px. Field to field is 24px.
+- Radius: 16px (`rounded-2xl`) for cards and dialogs, 8px (`rounded-lg`) for controls, inner boxes and popovers, 6px (`rounded-md`) for menu items. Pills are full.
+- Type: the font is Onest. It has the az, en and ru letters. Check `ə` and Cyrillic before you change the font. Page title 24px, card and dialog title 18px, body and fields 14px, table header 12px. Use weights 400, 500 and 600. Only the large error code uses 700.
+- Borders: `border-base-200` for cards, boxes, tables and lines. `border-base-300` only for the edge of a field (3:1 contrast). `border-base-100` is almost invisible, so do not use it for an edge.
+- Focus: buttons show a 2px `primary-500` outline with a 2px offset. Fields show the primary border and a soft ring.
+
+## Page title
+
+- Each page shows one `h1`: the `ResourcePage` title. The settings layout has its own `h1`, so settings pages pass `heading={false}`.
+- The main action (New, Upload, Import) is in `ResourcePage actions`, at the right of the title. If there is more than one action, the main one is last.
+- Breadcrumbs show only when there is more than one item.
+
+## Buttons and fields
+
+- Every button is the TailGrids `Button` from `@/components/tailgrids/core/button`, in size `sm`. This is the default in the core copy.
+- Buttons, inputs, selects, date and time fields and the account menu are 40px high.
+- Icon-only buttons take `iconOnly` and an `aria-label`. They become square, 40px.
+- Do not set `size` on a button in a page unless the user asks. Do not set button height or width in px.
 - Row action triggers: `<Button variant="ghost" iconOnly aria-label="Actions for row …">`.
-- Account menu pill in `app-header.tsx`: `h-10`, to match the 40px buttons.
+- Use `TextArea` from `core/text-area.tsx` for long text. Do not write a raw `<textarea>`.
 - Dual-list move buttons (`.rdl-btn` in `resources/css/app.css`): 2.5rem (40px).
+- Smaller by design: table sort headers, sidebar items (32px), inline text links and the small buttons in a field, for example the password eye.
 
-Known exceptions, not yet aligned to 40px. Fix them when the user asks:
+## Icons
 
-- Settings tabs: 44px (Profile, Security, Application settings, Appearance) and 36px (General).
-- Table sort headers (Name, Email, Status): text buttons, 16px tall.
-- Sidebar navigation items: 32px.
-- Inline "or you can…" text link on the two-factor challenge page.
-- Pagination page buttons: raw `<button>` in `core/pagination.tsx`, 40px.
+- Use `lucide-react` only. Do not import `@tailgrids/icons`.
+- `Button` sets its icon to 20px. Do not put a size class on the icon. Menus and tables use 16px.
+- One meaning has one icon in all places: Posts `Newspaper`, Pages `FileText`, Back `ArrowLeft`, Close `X`, New `Plus`, Save `Save`.
+- Color shows a result or a danger. Edit is neutral. Delete is `danger`.
 
 ## Cards and layout
 
-- Use `CardHeader` with `CardTitle` and `CardDescription`, `CardContent` for the body, and `CardFooter` for actions.
-- Do not write headings with `text-gray-800` or `text-gray-500`. Those are old TailAdmin classes. Use theme tokens such as `text-title-50` and `text-text-50`.
-- Do not nest bordered containers. `TabRoot` has a border and padding by default. The settings layout removes them with `className="gap-10 border-0 p-0"`.
+- `Card` sets the border, the 24px padding, the radius and the gap. Do not set them again in a page. Use `CardHeader` with `CardTitle` and `CardDescription`, `CardContent` for the body, and `CardFooter` for actions.
+- A card that holds a table edge to edge uses `gap-0 overflow-hidden p-0`, and `fullBleed` on `DataTable`.
+- Do not nest bordered containers. `TabRoot` has a border and padding by default. The settings layout removes them with `border-0 p-0`.
 - Do not cap the width of content that fills a panel. Remove `max-w-*`.
 - Use `FieldGroup` to stack fields. Put helper text in `FieldDescription` and validation text in `FieldError`. Do not write raw `<label>` or `<p>` for these.
 
@@ -58,7 +74,7 @@ Known exceptions, not yet aligned to 40px. Fix them when the user asks:
 - Filter is a button that opens a dialog.
 - Bulk actions: a vertical 3-dot menu for the checked rows. It appears only with selection.
 - Row actions: a horizontal 3-dot menu.
-- The New button sits in the page `subtitle`, guarded by its permission.
+- The New button is not in the toolbar. See "Page title".
 
 ## Dual list box
 
@@ -70,7 +86,7 @@ Known exceptions, not yet aligned to 40px. Fix them when the user asks:
 
 - Token names come from `resources/css/app.css`. Some core copies are missing theme tokens. The CLI gives light values only. Add dark values by hand in `resources/css/app.css`.
 - Tailwind drops a class silently when its token is missing. Check the rendered result.
-- Use the theme tokens in `app.css`. Do not use raw `gray-*` palette classes.
+- Use the theme tokens in `app.css`. Do not use raw palette classes such as `gray-*`, `red-*` or `amber-*`.
 
 ## Labels
 
@@ -93,7 +109,7 @@ Blocks that fit this CMS:
 - Setting Pages: profile header, then sections with an Edit action. Use for settings and profile pages.
 - Forms Layout: field spacing and footer button placement.
 - Sidebar, Horizontal Navbar, Mega Menu: app shell and navigation.
-- Page Titles: page header with breadcrumbs. Pairs with `Page.layout`.
+- Page Titles: reference for the `ResourcePage` title.
 - Tables: style reference for `ResourceIndexContent`. Use the `components/resource/` parts, not block markup.
 - Data Stats, Widget, Charts: dashboard cards and charts.
 - Modals, Drawers, Notification, Steps: dialogs, side panels, toasts and wizards.

@@ -11,9 +11,12 @@ Visual rules (sizes, spacing, layout, colors, copy style) live in `.ai/rules/des
 
 The UI comes from TailGrids (https://tailgrids.com). Its source is copied into `resources/js/components/tailgrids/core/`. It is not an npm component package. Import components from `@/components/tailgrids/core/...` and use them directly. Do not add wrappers that copy an older API. Do not edit those copies unless the user asks. Local changes to the copies, all documented here:
 
+- All copies: the icons come from `lucide-react`, and the sizes follow the scale in `.ai/rules/design.md`. If you add or update a copy, do these two changes again.
 - `dialog.tsx`: the modal is wrapped in `ModalOverlay` to draw the dimmed backdrop.
-- `button.tsx`: the defaults are `variant="primary"`, `appearance="fill"`, `size="sm"`. Outline text buttons use `py-[9px]`, so the border keeps the same height as fill buttons.
-- `input.tsx`: `ref` is added to the props type.
+- `button.tsx`: the defaults are `variant="primary"`, `appearance="fill"`, `size="sm"`. `min-h-*` sets the height, so outline and fill buttons are equal.
+- `input.tsx`: `ref` is added to the props type. `inputStyles` is exported, and `text-area.tsx` (a local file) uses it.
+- `card.tsx`: `Card` sets the border, padding, radius and gap. An empty `CardContent` is hidden.
+- `table.tsx`: `fullBleed` gives the first and last cell the 24px card padding. `DataTable` passes it.
 - `sidebar.tsx`: `useIsMobile` uses `useSyncExternalStore`.
 - `tabs.tsx`: `TabTrigger` is `type="button"`, so a tab click inside a `<form>` does not submit it. `TabRoot` takes optional `value` and `onValueChange` to control the active tab. Settings uses them to ask before it leaves a tab with unsaved changes.
 - `tooltip.tsx`: the `react-hooks/refs` lint rule is disabled for the file.
@@ -37,22 +40,22 @@ TailGrids uses react-aria. Check the source before you use a prop. For example, 
 
 `components/resource/` holds the shared parts of the resource pages. List pages use three parts:
 
-- `ResourcePage` is the shell. It sets the `Head` title, the status alert and the action bar (pass `actions`, for example "New role", or `false` to hide it). Breadcrumbs stay on the page as `Page.layout`.
+- `ResourcePage` is the shell. It sets the `Head` title, the visible `h1`, the status alert and the `actions` at the right of the title. Pass `heading={false}` when the layout already shows an `h1`. Breadcrumbs stay on the page as `Page.layout`.
 - `ResourceIndexContent` is the list. Pass `rows`, `columns`, `getRowId`, `query` (the server `filters` prop), `pagination`, and optionally `search`, `filters`, `rowActions` and `bulkActions`. It uses `DataTable` and shows the row count in the pagination bar.
 - `useResourceIndex` (in `use-resource-index.ts`) holds the Inertia requests: sort, page, apply, reset and selection. Reloads use `only: [dataKey, 'filters', 'status']`.
 
 Filters are declared as fields: `select`, `text`, or `searchable` (async, with a `loadOptions` from `useSearch`). Row and bulk actions take `onAction(target, { onSuccess })`. Set `confirm` to show the shared confirm dialog. The dialog closes only when `onSuccess` runs, so a failed request keeps it open. Selection is on only when `bulkActions` is set.
 
-On list pages, put the New button in the `subtitle` prop, guarded by the permission: `subtitle={ability('x.store') ? <Button …/> : undefined}`.
+On list pages, put the New button in `ResourcePage actions`, guarded by the permission: `actions={ability('x.store') ? <Button …/> : undefined}`. `subtitle` is only for help text.
 
 Create and edit pages use the shared form in `components/resource/`:
 
-- `ResourceForm` (`resource-form.tsx`) is the one form. It renders the card, the fields and the Back and submit buttons. The model id decides the mode: `!model.id` means create (POST to `storeUrl`), an id means update (PUT to `updateUrl`). The title, the submit label and any field that differs between the two come from that check. Use the render function `({ isCreating }) => …` for those fields. Do not pass an `isEdit` prop.
+- `ResourceForm` (`resource-form.tsx`) is the one form. It renders the card, the fields and the Back and submit buttons. The model id decides the mode: `!model.id` means create (POST to `storeUrl`), an id means update (PUT to `updateUrl`). `ResourcePage` shows the title. Pass `cardTitle` only on settings pages, where the page has no title of its own. The submit label and any field that differs between the two come from that check. Use the render function `({ isCreating }) => …` for those fields. Do not pass an `isEdit` prop.
 - `ResourceCreateContent` and `ResourceEditContent` wrap `ResourceForm` in `ResourcePage`. Use the one that matches the route. Both take the same props.
 - Pages pass the model from the controller as the `model` prop. Create sends an empty model (`new Model` with an empty relation, serialized through its Resource). Edit sends the route-bound model. Use `storeUrl` on create pages and `updateUrl` on edit pages. Pass `null` for the other.
 - Fields live in the page's feature folder (for example `modules/auth/components/role-form.tsx`). They render fields only. They do not render the `<form>` or the buttons.
 
-Show pages will go in the same folder later.
+Show pages use `ResourcePage` with `ResourceActionButtons` in `actions`, and `ResourceDetails` for the values.
 
 ## Forms
 
