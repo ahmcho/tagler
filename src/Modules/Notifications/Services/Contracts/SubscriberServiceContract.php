@@ -40,6 +40,19 @@ interface SubscriberServiceContract extends BaseCrudServiceContract
     public function update(int|Model $modelOrModelId, array $payload): Model;
 
     /**
+     * Asks the owner of the address to confirm it, unless that is done or a confirmation email went out a short time
+     * ago. With the endpoint of a browser, the confirmation also adds that browser to the subscriber.
+     */
+    public function subscribeEmail(string $email, string $locale, ?string $endpoint = null): void;
+
+    /**
+     * A browser needs no confirmation, because the person permitted the notifications in it.
+     *
+     * @param  array{p256dh: string, auth: string}  $keys
+     */
+    public function subscribeBrowser(string $endpoint, array $keys, string $locale): void;
+
+    /**
      * Starts the email messages. With a browser id, that anonymous subscriber becomes part of this one.
      */
     public function confirm(Subscriber $subscriber, ?int $anonymousId = null): void;

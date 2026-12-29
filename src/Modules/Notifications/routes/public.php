@@ -7,6 +7,9 @@ use Illuminate\Support\Facades\Route;
 use Tagler\Modules\Notifications\Controllers\Public\SubscriptionController;
 
 Route::middleware(EnsureModuleIsEnabled::class.':'.ModuleEnum::Notifications->value)->group(function (): void {
+    Route::post('subscriptions', [SubscriptionController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('subscriptions.store');
     Route::get('subscriptions/{subscriber}/confirm', [SubscriptionController::class, 'showConfirm'])
         ->whereNumber('subscriber')
         ->name('subscriptions.confirm');

@@ -7,6 +7,7 @@ use Illuminate\Support\Collection;
 use Tagler\Modules\Media\Models\Media;
 use Tagler\Modules\Media\Repositories\Contracts\MediaRepositoryContract;
 use Tagler\Modules\Media\Services\MediaUrlService;
+use Tagler\Modules\Notifications\Support\SubscribeForm;
 use Tagler\Modules\Pages\Models\Page;
 use Tagler\Modules\Pages\Repositories\Contracts\PageRepositoryContract;
 use Tagler\Modules\Pages\Support\PageHtmlSanitizer;
@@ -59,6 +60,7 @@ final class ThemeTwigExtension extends AbstractExtension
             new TwigFunction('pages', $this->pageTree(...)),
             // A form that posts to an on{Event}() handler of a page code section needs the token: `<input type="hidden" name="_token" value="{{ csrf_token() }}">`.
             new TwigFunction('csrf_token', fn (): string => csrf_token() ?? ''),
+            new TwigFunction('subscribe_form', fn (): string => SubscribeForm::render($this->locale), ['is_safe' => ['html']]),
         ];
     }
 

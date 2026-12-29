@@ -11,6 +11,17 @@ return [
     ],
 
     /*
+     * The push services of the browsers: Chrome, Edge, Firefox and Safari. A browser with another address is refused.
+     */
+    'push_hosts' => [
+        'fcm.googleapis.com',
+        'jmt17.google.com',
+        '*.push.services.mozilla.com',
+        '*.notify.windows.com',
+        '*.push.apple.com',
+    ],
+
+    /*
      * How many messages each channel may send in a minute and in 24 hours. The mail provider sets the email limits.
      * Null is no limit. Confirmation emails and test emails do not count here.
      */

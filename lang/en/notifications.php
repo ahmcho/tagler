@@ -23,11 +23,25 @@ return [
         'unsubscribe' => 'Unsubscribe',
     ],
     'errors' => [
+        'push_service' => 'This browser is not supported.',
         'status' => 'The status of the message changed. Look at the message again.',
         'no_recipients' => 'No subscriber can get this message now.',
         'nothing_to_retry' => 'There is no failed message to send again.',
         'schedule_in_past' => 'Choose a time after now.',
         'no_browser' => 'The browser does not accept notifications any more.',
+    ],
+    'form' => [
+        'title' => 'Get our news',
+        'email' => 'Email',
+        'submit' => 'Subscribe',
+        'check_email' => 'Look in your mailbox. If the address is not confirmed yet, we sent a link to confirm it.',
+        'push_turn_on' => 'Get notifications in this browser',
+        'push_turn_off' => 'Stop notifications in this browser',
+        'push_is_on' => 'Notifications are on in this browser.',
+        'push_is_off' => 'Notifications are off in this browser.',
+        'push_denied' => 'The browser blocks notifications for this site. Permit them in the browser settings.',
+        'error' => 'Something went wrong. Try again later.',
+        'too_many' => 'Too many tries. Wait a minute.',
     ],
     'confirm_email' => [
         'subject' => 'Confirm your subscription to :site',
@@ -37,6 +51,10 @@ return [
         'ignore' => 'If it was not you, ignore this email. We delete the address after :days days.',
     ],
     'public' => [
+        'check_email' => [
+            'title' => 'Look in your mailbox',
+            'text' => 'Look in your mailbox. If the address is not confirmed yet, we sent a link to confirm it.',
+        ],
         'confirm' => [
             'title' => 'Confirm your subscription',
             'text' => 'Press the button to get our messages by email.',

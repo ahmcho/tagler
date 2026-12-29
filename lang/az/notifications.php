@@ -23,11 +23,25 @@ return [
         'unsubscribe' => 'Abunəlikdən çıx',
     ],
     'errors' => [
+        'push_service' => 'Bu brauzer dəstəklənmir.',
         'status' => 'Mesajın statusu dəyişib. Mesaja yenidən baxın.',
         'no_recipients' => 'Hazırda bu mesajı heç bir abunəçi ala bilməz.',
         'nothing_to_retry' => 'Yenidən göndəriləcək uğursuz mesaj yoxdur.',
         'schedule_in_past' => 'İndidən sonrakı vaxtı seçin.',
         'no_browser' => 'Brauzer artıq bildirişləri qəbul etmir.',
+    ],
+    'form' => [
+        'title' => 'Yeniliklərimizi alın',
+        'email' => 'E-poçt',
+        'submit' => 'Abunə ol',
+        'check_email' => 'E-poçt qutunuza baxın. Ünvan hələ təsdiqlənməyibsə, təsdiq keçidini göndərdik.',
+        'push_turn_on' => 'Bu brauzerdə bildiriş al',
+        'push_turn_off' => 'Bu brauzerdə bildirişləri dayandır',
+        'push_is_on' => 'Bu brauzerdə bildirişlər aktivdir.',
+        'push_is_off' => 'Bu brauzerdə bildirişlər söndürülüb.',
+        'push_denied' => 'Brauzer bu sayt üçün bildirişləri bloklayır. Brauzer ayarlarında icazə verin.',
+        'error' => 'Xəta baş verdi. Sonra yenidən cəhd edin.',
+        'too_many' => 'Həddən çox cəhd. Bir dəqiqə gözləyin.',
     ],
     'confirm_email' => [
         'subject' => ':site abunəliyinizi təsdiqləyin',
@@ -37,6 +51,10 @@ return [
         'ignore' => 'Bunu siz etməmisinizsə, bu məktuba əhəmiyyət verməyin. Ünvan :days gündən sonra silinəcək.',
     ],
     'public' => [
+        'check_email' => [
+            'title' => 'E-poçt qutunuza baxın',
+            'text' => 'E-poçt qutunuza baxın. Ünvan hələ təsdiqlənməyibsə, təsdiq keçidini göndərdik.',
+        ],
         'confirm' => [
             'title' => 'Abunəliyinizi təsdiqləyin',
             'text' => 'Mesajlarımızı e-poçtla almaq üçün düyməni basın.',

@@ -12,7 +12,7 @@ use Tagler\Modules\Pages\Resources\PublicPageResource;
 use Tagler\Modules\Theme\Support\PublicThemeView;
 
 /**
- * A small page of the active theme for the links in the emails: a title, a text and an optional button that posts to
+ * A small page of the active theme for the links in the emails and for the form without JavaScript: a title, a text and an optional button that posts to
  * the same address. Links only show the button, because mail scanners open every link of an email.
  */
 final readonly class SubscriptionPage
@@ -46,6 +46,8 @@ final readonly class SubscriptionPage
                 'text' => __("notifications.public.{$key}.text"),
                 'button' => $withButton ? __("notifications.public.{$key}.button") : null,
                 'action' => $request->getRequestUri(),
+                // The browser itself must forget its subscription too.
+                'script' => $key === 'unsubscribed' ? SubscribeForm::scriptUrl() : null,
             ])->render(),
             'children' => [],
         ], $status);

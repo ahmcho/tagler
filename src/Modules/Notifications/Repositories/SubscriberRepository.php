@@ -5,6 +5,7 @@ namespace Tagler\Modules\Notifications\Repositories;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Tagler\Crud\Repositories\EloquentRepository;
+use Tagler\Modules\Notifications\Enums\SubscriberSourceEnum;
 use Tagler\Modules\Notifications\Enums\SubscriberStatusEnum;
 use Tagler\Modules\Notifications\Models\Subscriber;
 use Tagler\Modules\Notifications\Repositories\Contracts\SubscriberRepositoryContract;
@@ -14,6 +15,26 @@ class SubscriberRepository extends EloquentRepository implements SubscriberRepos
     public function __construct(Subscriber $model)
     {
         parent::__construct($model);
+    }
+
+    public function firstOrCreateByEmail(string $email, string $locale): Subscriber
+    {
+        return $this->model->newQuery()->firstOrCreate(['email' => $email], ['locale' => $locale, 'source' => SubscriberSourceEnum::Form]);
+    }
+
+    public function createForBrowser(string $locale): Subscriber
+    {
+        return $this->model->newQuery()->create(['locale' => $locale, 'source' => SubscriberSourceEnum::Browser]);
+    }
+
+    public function findByEndpoint(string $endpoint): ?Subscriber
+    {
+        return $this->model->newQuery()->whereRelation('pushSubscriptions', 'endpoint', $endpoint)->first();
+    }
+
+    public function saveBrowser(Subscriber $subscriber, string $endpoint, array $keys): void
+    {
+        $subscriber->updatePushSubscription($endpoint, $keys['p256dh'], $keys['auth']);
     }
 
     public function moveBrowsers(Subscriber $from, Subscriber $to): void

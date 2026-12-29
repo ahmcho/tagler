@@ -19,6 +19,10 @@
             {% endif %}
             {% partial 'child-pages' with {items: page.children} only %}
         {% endblock %}
+        {% set subscribe = subscribe_form() %}
+        {% if subscribe %}
+            <div class="theme-default__subscribe">{{ subscribe|raw }}</div>
+        {% endif %}
     </main>
 </body>
 </html>

@@ -91,6 +91,31 @@ class SubscriberService extends BaseCrudService implements SubscriberServiceCont
         });
     }
 
+    public function subscribeEmail(string $email, string $locale, ?string $endpoint = null): void
+    {
+        $subscriber = $this->subscribers->firstOrCreateByEmail($email, $locale);
+        $browserOwner = $endpoint === null ? null : $this->subscribers->findByEndpoint($endpoint);
+        $newBrowserId = $browserOwner?->email === null ? $browserOwner?->id : null;
+        $resendAfter = $subscriber->confirmation_sent_at?->addMinutes((int) config('modules.notifications.confirmation.resend_minutes'));
+
+        if ($subscriber->email_confirmed_at !== null && $newBrowserId === null) {
+            return;
+        }
+
+        if ($resendAfter === null || $resendAfter->isPast()) {
+            $this->sendConfirmation($subscriber, $newBrowserId);
+        }
+    }
+
+    public function subscribeBrowser(string $endpoint, array $keys, string $locale): void
+    {
+        DB::transaction(function () use ($endpoint, $keys, $locale): void {
+            $subscriber = $this->subscribers->findByEndpoint($endpoint) ?? $this->subscribers->createForBrowser($locale);
+
+            $this->subscribers->saveBrowser($subscriber, $endpoint, $keys);
+        });
+    }
+
     public function confirm(Subscriber $subscriber, ?int $anonymousId = null): void
     {
         DB::transaction(function () use ($subscriber, $anonymousId): void {

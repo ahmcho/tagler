@@ -6,12 +6,13 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Tagler\Modules\Notifications\Models\Subscriber;
+use Tagler\Modules\Notifications\Requests\SubscribeRequest;
 use Tagler\Modules\Notifications\Services\Contracts\SubscriberServiceContract;
 use Tagler\Modules\Notifications\Support\SubscriptionLink;
 use Tagler\Modules\Notifications\Support\SubscriptionPage;
 
 /**
- * The links in the emails. The signature of the address is the authorization, so a visitor needs no account.
+ * The public form, and the links in the emails. The signature of a link is the authorization, so a visitor needs no account.
  */
 class SubscriptionController extends Controller
 {
@@ -19,6 +20,27 @@ class SubscriptionController extends Controller
         private readonly SubscriberServiceContract $service,
         private readonly SubscriptionPage $page,
     ) {}
+
+    /**
+     * The answer to an email address is always the same. If not, a visitor could find out who is a subscriber.
+     */
+    public function store(SubscribeRequest $request): Response
+    {
+        $payload = $request->validated();
+        $hasEmail = isset($payload['email']);
+
+        if (! $request->isFromBot()) {
+            $hasEmail
+                ? $this->service->subscribeEmail($payload['email'], $payload['locale'], $payload['endpoint'] ?? null)
+                : $this->service->subscribeBrowser($payload['endpoint'], $payload['keys'], $payload['locale']);
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json(['message' => __($hasEmail ? 'notifications.form.check_email' : 'notifications.form.push_is_on')]);
+        }
+
+        return $this->page->respond($request, 'check_email');
+    }
 
     public function showConfirm(Request $request, int $subscriber): Response
     {
