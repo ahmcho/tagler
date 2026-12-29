@@ -661,6 +661,8 @@ return [
         'no_data' => 'Bu dövrdə məlumat yoxdur.',
         'no_content' => 'Hələ məzmun yoxdur.',
         'no_access' => 'Heç bir statistikaya girişiniz yoxdur. Bölmələrinizi açmaq üçün menyudan istifadə edin.',
+        'totals' => 'Ümumi saylar',
+        'move_widget' => 'Vidceti köçür: :name',
     ],
 
     'ui_kit' => [

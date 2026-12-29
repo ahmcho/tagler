@@ -661,6 +661,8 @@ return [
         'no_data' => 'No data in this period.',
         'no_content' => 'No content yet.',
         'no_access' => 'You do not have access to any statistics. Use the menu to open your sections.',
+        'totals' => 'Totals',
+        'move_widget' => 'Move widget: :name',
     ],
 
     'ui_kit' => [

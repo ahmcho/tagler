@@ -17,8 +17,7 @@ import { DashboardCard } from './dashboard-card';
 export function TimelineChart({
     counts,
     timeline,
-    className,
-}: Pick<DashboardProps, 'counts' | 'timeline'> & { className?: string }) {
+}: Pick<DashboardProps, 'counts' | 'timeline'>) {
     const { dateFormat } = usePage().props;
     const t = useTranslations();
     const series = CONTENT.filter(({ key }) => counts[key] !== undefined);
@@ -31,7 +30,6 @@ export function TimelineChart({
             title={t('dashboard.content_over_time')}
             description={t('dashboard.content_over_time_hint')}
             emptyText={isEmpty && t('dashboard.no_data')}
-            className={className}
         >
             <ChartContainer
                 width="100%"

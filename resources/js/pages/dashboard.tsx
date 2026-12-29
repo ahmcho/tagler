@@ -5,9 +5,11 @@ import { translate, useTranslations } from '@/hooks/use-translations';
 import type { Translations } from '@/hooks/use-translations';
 import { ActivityChart } from '@/modules/dashboard/components/activity-chart';
 import { CountCards } from '@/modules/dashboard/components/count-cards';
+import { SortableWidgets } from '@/modules/dashboard/components/sortable-widgets';
 import { StatusBars } from '@/modules/dashboard/components/status-bars';
 import { TimelineChart } from '@/modules/dashboard/components/timeline-chart';
 import { TopPosts } from '@/modules/dashboard/components/top-posts';
+import { useWidgetOrder } from '@/modules/dashboard/lib/widget-order';
 import type { DashboardProps } from '@/modules/dashboard/types';
 import { MediaStorageDonut } from '@/modules/media/components/media-storage-donut';
 import { dashboard } from '@/routes';
@@ -24,6 +26,7 @@ export default function Dashboard({
 }: DashboardProps) {
     const { auth } = usePage().props;
     const t = useTranslations();
+    const [order, setOrder] = useWidgetOrder(auth.user.id);
 
     const hasCounts = Object.keys(counts).length > 0;
     const hasStatuses = Object.keys(statuses).length > 0;
@@ -74,31 +77,57 @@ export default function Dashboard({
                     )}
                 </div>
 
-                {hasCounts && (
-                    <CountCards counts={counts} timeline={timeline} />
-                )}
-
-                <div className="grid gap-6 xl:grid-cols-2">
-                    {hasCounts && (
-                        <TimelineChart
-                            counts={counts}
-                            timeline={timeline}
-                            className="xl:col-span-2"
-                        />
-                    )}
-                    {hasStatuses && <StatusBars statuses={statuses} />}
-                    {topPosts && <TopPosts posts={topPosts} />}
-                    {activity && <ActivityChart activity={activity} />}
-                    {mediaUsage && (
-                        <MediaStorageDonut
-                            usage={mediaUsage}
-                            loading={false}
-                            onRefresh={() =>
-                                router.reload({ only: ['mediaUsage'] })
-                            }
-                        />
-                    )}
-                </div>
+                <SortableWidgets
+                    order={order}
+                    onOrderChange={setOrder}
+                    widgets={{
+                        counts: hasCounts && {
+                            title: t('dashboard.totals'),
+                            fullWidth: true,
+                            isCardRow: true,
+                            content: (
+                                <CountCards
+                                    counts={counts}
+                                    timeline={timeline}
+                                />
+                            ),
+                        },
+                        timeline: hasCounts && {
+                            title: t('dashboard.content_over_time'),
+                            fullWidth: true,
+                            content: (
+                                <TimelineChart
+                                    counts={counts}
+                                    timeline={timeline}
+                                />
+                            ),
+                        },
+                        statuses: hasStatuses && {
+                            title: t('dashboard.status_breakdown'),
+                            content: <StatusBars statuses={statuses} />,
+                        },
+                        topPosts: topPosts && {
+                            title: t('dashboard.top_posts'),
+                            content: <TopPosts posts={topPosts} />,
+                        },
+                        activity: activity && {
+                            title: t('dashboard.activity'),
+                            content: <ActivityChart activity={activity} />,
+                        },
+                        mediaUsage: mediaUsage && {
+                            title: t('media.storage_details'),
+                            content: (
+                                <MediaStorageDonut
+                                    usage={mediaUsage}
+                                    loading={false}
+                                    onRefresh={() =>
+                                        router.reload({ only: ['mediaUsage'] })
+                                    }
+                                />
+                            ),
+                        },
+                    }}
+                />
             </div>
         </>
     );
