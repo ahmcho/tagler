@@ -110,16 +110,20 @@ function renderSearchableFilter(
     { optionValues, onOptionChange }: FilterValueProps,
 ): ReactNode {
     return (
-        <SearchableList
-            key={field.name}
-            inputId={`${field.name}-filter`}
-            placeholder={field.placeholder}
-            loadingMessage={field.loadingMessage}
-            noOptionsMessage={field.noOptionsMessage}
-            loadOptions={field.loadOptions}
-            value={optionValues[field.name] ?? null}
-            onChange={(option) => onOptionChange(field.name, option)}
-        />
+        <div key={field.name} className="flex flex-col gap-1.5">
+            <FieldLabel htmlFor={`${field.name}-filter`}>
+                {field.label}
+            </FieldLabel>
+            <SearchableList
+                inputId={`${field.name}-filter`}
+                placeholder={field.placeholder}
+                loadingMessage={field.loadingMessage}
+                noOptionsMessage={field.noOptionsMessage}
+                loadOptions={field.loadOptions}
+                value={optionValues[field.name] ?? null}
+                onChange={(option) => onOptionChange(field.name, option)}
+            />
+        </div>
     );
 }
 
