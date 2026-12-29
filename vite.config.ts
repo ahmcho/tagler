@@ -16,8 +16,9 @@ export default defineConfig(({ mode }) => {
                 input: ['resources/css/app.css', 'resources/js/app.tsx'],
                 refresh: true,
                 fonts: [
-                    bunny('Outfit', {
+                    bunny('Onest', {
                         weights: [400, 500, 600, 700],
+                        subsets: ['latin', 'latin-ext', 'cyrillic'],
                     }),
                 ],
             }),
