@@ -81,7 +81,6 @@
         "@lexical/text": "^0.53.0",
         "@lexical/utils": "^0.53.0",
         "@lexical/yjs": "^0.53.0",
-        "@tailgrids/icons": "^2.0.1",
         "@tailwindcss/vite": "^4.1.11",
         "@types/react": "^19.2.0",
         "@types/react-dom": "^19.2.0",
