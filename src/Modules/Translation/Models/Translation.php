@@ -4,9 +4,11 @@ namespace Tagler\Modules\Translation\Models;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Tagler\Modules\Settings\Concerns\HasLocalDates;
+use Tagler\Modules\Translation\Observers\TranslationObserver;
 
 /**
  * @property int $id
@@ -33,6 +35,7 @@ use Tagler\Modules\Settings\Concerns\HasLocalDates;
  * @mixin \Eloquent
  */
 #[Fillable(['lang', 'group', 'table', 'key', 'value'])]
+#[ObservedBy([TranslationObserver::class])]
 class Translation extends Model
 {
     use HasLocalDates;

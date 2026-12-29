@@ -9,8 +9,6 @@ use Laravel\Octane\Events\RequestReceived;
 use Tagler\Crud\Providers\ModuleServiceProvider;
 use Tagler\Modules\Auth\Support\AbilityRegistry;
 use Tagler\Modules\Translation\Console\Commands\SyncFileTranslationsToDatabase;
-use Tagler\Modules\Translation\Models\Translation;
-use Tagler\Modules\Translation\Observers\TranslationObserver;
 use Tagler\Modules\Translation\Repositories\Contracts\TranslationRepositoryContract;
 use Tagler\Modules\Translation\Repositories\TranslationRepository;
 use Tagler\Modules\Translation\Services\Contracts\TranslationServiceContract;
@@ -46,8 +44,6 @@ class TranslationServiceProvider extends ModuleServiceProvider
             new DatabaseTranslationLoader($fileLoader, $app['db']),
             $app,
         ));
-
-        Translation::observe(TranslationObserver::class);
 
         Event::listen(RequestReceived::class, fn () => $this->refreshLoadedTranslations());
         Queue::before(fn () => $this->refreshLoadedTranslations());
