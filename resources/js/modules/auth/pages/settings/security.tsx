@@ -179,7 +179,7 @@ export default function Security({
                                     </FieldGroup>
                                 </CardContent>
 
-                                <CardFooter className="flex justify-end pt-6">
+                                <CardFooter>
                                     <Button
                                         type="submit"
                                         disabled={processing}
@@ -206,7 +206,7 @@ export default function Security({
                                 twoFactorEnabled ? undefined : twoFactorAction
                             }
                         />
-                        <CardContent className="space-y-6 pb-5">
+                        <CardContent className="space-y-6">
                             {twoFactorEnabled ? (
                                 <>
                                     <p className="text-sm text-text-100">

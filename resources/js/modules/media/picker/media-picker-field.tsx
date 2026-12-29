@@ -91,7 +91,7 @@ export function MediaPickerField({
     return (
         <div className="flex flex-col gap-2">
             <FieldLabel>{label}</FieldLabel>
-            <div className="flex flex-wrap items-center gap-4 rounded-xl border border-base-200 bg-background-100 p-3">
+            <div className="flex flex-wrap items-center gap-4 rounded-lg border border-base-200 bg-background-100 p-3">
                 <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-background-soft-100 text-text-200">
                     {previewUrl ? (
                         <img

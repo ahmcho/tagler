@@ -71,7 +71,7 @@ export function MediaStorageDonut({ usage, loading, onRefresh }: Props) {
                 <DropdownMenu>
                     <DropdownMenuTrigger
                         aria-label={t('media.storage_actions')}
-                        className="flex size-10 items-center justify-center rounded-[10px] text-text-100 hover:bg-background-soft-50"
+                        className="flex size-10 items-center justify-center rounded-lg text-text-100 hover:bg-background-soft-50"
                     >
                         <MoreHorizontal className="size-5" />
                     </DropdownMenuTrigger>
@@ -181,7 +181,7 @@ export function MediaStorageDonutSkeleton() {
                     </h3>
                     <MediaSkeletonBar className="mt-2 w-40" />
                 </div>
-                <div className="size-10 animate-pulse rounded-[10px] bg-background-soft-400" />
+                <div className="size-10 animate-pulse rounded-lg bg-background-soft-400" />
             </div>
 
             <div className="flex flex-1 flex-col gap-6 px-6 pb-6">

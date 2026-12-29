@@ -56,7 +56,7 @@ export default function DeleteUser() {
                 </Alert>
             </CardContent>
 
-            <CardFooter className="flex justify-end pt-6">
+            <CardFooter>
                 <Button
                     variant="danger"
                     onPress={() => setIsOpen(true)}

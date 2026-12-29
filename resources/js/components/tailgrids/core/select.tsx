@@ -140,7 +140,7 @@ export function SelectContent({
     return (
         <AriaPopover
             className={cn(
-                'min-w-(--trigger-width) overflow-auto rounded-xl bg-dropdown-background shadow-md outline-hidden',
+                'min-w-(--trigger-width) overflow-auto rounded-lg border border-base-200 bg-dropdown-background shadow-md outline-hidden',
                 className,
             )}
             {...props}

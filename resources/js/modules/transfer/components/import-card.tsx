@@ -195,7 +195,7 @@ export function ImportCard({
                     />
                 )}
             </CardContent>
-            <CardFooter className="space-y-3">
+            <CardFooter className="items-center">
                 <input
                     ref={input}
                     type="file"
@@ -211,6 +211,9 @@ export function ImportCard({
                         }
                     }}
                 />
+                <p className="text-sm text-text-100 sm:mr-auto">
+                    {t('transfer.hint', { size: formatBytes(maxBytes) })}
+                </p>
                 <div className="flex flex-wrap gap-3">
                     <Button
                         appearance="outline"
@@ -234,9 +237,6 @@ export function ImportCard({
                         </Button>
                     )}
                 </div>
-                <p className="text-sm text-text-100">
-                    {t('transfer.hint', { size: formatBytes(maxBytes) })}
-                </p>
             </CardFooter>
             <ResourceConfirmDialog
                 pending={

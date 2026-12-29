@@ -49,7 +49,7 @@ export function Dialog({
             <AriaModal>
                 <AriaDialog
                     className={cn(
-                        'fixed top-1/2 left-1/2 w-full max-w-[400px] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-base-200 bg-background-100 p-6 shadow-[0_12px_16px_-4px_rgb(16_24_40/0.08),0_4px_6px_-2px_rgb(16_24_40/0.03)] outline-none max-sm:max-w-[calc(100%-2rem)] dark:border-base-200 dark:shadow-[0_12px_16px_-4px_rgb(0_0_0/0.5)]',
+                        'fixed top-1/2 left-1/2 w-full max-w-[400px] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-base-200 bg-background-100 p-6 shadow-[0_12px_16px_-4px_rgb(16_24_40/0.08),0_4px_6px_-2px_rgb(16_24_40/0.03)] outline-none max-sm:max-w-[calc(100%-2rem)] dark:border-base-200 dark:shadow-[0_12px_16px_-4px_rgb(0_0_0/0.5)]',
                         className,
                     )}
                     {...props}

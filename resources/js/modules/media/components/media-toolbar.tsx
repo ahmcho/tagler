@@ -168,7 +168,7 @@ export function MediaLibraryTools({
                 <Popover
                     placement="bottom end"
                     className={cn(
-                        'rounded-xl bg-dropdown-background',
+                        'rounded-lg border border-base-200 bg-dropdown-background',
                         menuContentClassName,
                     )}
                 >

@@ -89,11 +89,9 @@ export default function MediaIndex({ upload }: Props) {
                     </Alert>
                 )}
 
-                <Card className="gap-0 rounded-2xl border border-base-200 bg-card-background-50">
+                <Card className="gap-0 overflow-hidden p-0">
                     <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-base-200 p-6">
-                        <CardTitle className="text-lg md:text-lg">
-                            {t('media.all_folders')}
-                        </CardTitle>
+                        <CardTitle>{t('media.all_folders')}</CardTitle>
                         <ViewAllLink />
                     </CardHeader>
                     <CardContent className="p-6">
@@ -109,14 +107,12 @@ export default function MediaIndex({ upload }: Props) {
                     </CardContent>
                 </Card>
 
-                <Card className="gap-0 rounded-2xl border border-base-200 bg-card-background-50">
-                    <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-base-200 p-6">
-                        <CardTitle className="text-lg md:text-lg">
-                            {t('media.recent_files')}
-                        </CardTitle>
+                <Card className="gap-0 overflow-hidden p-0">
+                    <CardHeader className="flex flex-row items-center justify-between gap-3 p-6">
+                        <CardTitle>{t('media.recent_files')}</CardTitle>
                         <ViewAllLink />
                     </CardHeader>
-                    <CardContent className="p-0">
+                    <CardContent>
                         {filesLoading ? (
                             <div className="overflow-x-auto">
                                 <MediaFileTableSkeleton rows={RECENT_LIMIT} />

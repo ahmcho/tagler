@@ -255,7 +255,7 @@ function StatusHelp({ text }: { text: string }) {
                 </InputGroupButton>
                 <Popover
                     placement="bottom end"
-                    className="max-w-72 rounded-xl bg-dropdown-background p-3 text-sm text-title-50 shadow-md outline-hidden"
+                    className="max-w-72 rounded-lg border border-base-200 bg-dropdown-background p-3 text-sm text-title-50 shadow-md outline-hidden"
                 >
                     <Dialog
                         aria-label={t('pages.about_scheduling')}

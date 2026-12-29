@@ -34,7 +34,7 @@ export function MediaFolderGrid({ folders, loading, onOpen }: Props) {
             {folders.map((folder) => (
                 <li
                     key={folder.id}
-                    className="relative flex min-h-46 flex-col justify-between rounded-2xl border border-base-200 bg-background-soft-50 p-6"
+                    className="relative flex min-h-46 flex-col justify-between rounded-lg border border-base-200 bg-background-soft-50 p-6"
                 >
                     <button
                         type="button"
@@ -86,7 +86,7 @@ export function MediaFolderGridSkeleton() {
             {Array.from({ length: SKELETON_CARD_COUNT }, (_, index) => (
                 <li
                     key={index}
-                    className="flex min-h-46 flex-col justify-between rounded-2xl border border-base-200 bg-background-soft-50 p-6"
+                    className="flex min-h-46 flex-col justify-between rounded-lg border border-base-200 bg-background-soft-50 p-6"
                 >
                     <div>
                         <Folder

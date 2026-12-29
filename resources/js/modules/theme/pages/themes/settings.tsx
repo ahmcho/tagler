@@ -83,7 +83,7 @@ export default function Settings({
 
     return (
         <ResourcePage title={t('themes.settings_title', { name: theme.name })}>
-            <Card className="mb-6">
+            <Card>
                 <CardHeader>
                     <CardTitle>{t('themes.details')}</CardTitle>
                     <CardDescription>
@@ -128,7 +128,7 @@ export default function Settings({
                         </FieldGroup>
                     </CardContent>
 
-                    <CardFooter className="flex justify-end pt-6">
+                    <CardFooter>
                         <Button
                             type="submit"
                             disabled={details.processing}
@@ -178,7 +178,7 @@ export default function Settings({
                         )}
                     </CardContent>
 
-                    <CardFooter className="flex flex-wrap justify-end gap-2 pt-6">
+                    <CardFooter>
                         <Button
                             type="button"
                             appearance="outline"
@@ -215,7 +215,7 @@ export default function Settings({
                 </form>
             </Card>
 
-            <Card className="mt-6">
+            <Card>
                 <CardHeader>
                     <CardTitle>{t('themes.history')}</CardTitle>
                     <CardDescription>

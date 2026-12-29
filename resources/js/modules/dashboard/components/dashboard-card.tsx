@@ -6,7 +6,6 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/tailgrids/core/card';
-import { cn } from '@/utils/cn';
 
 type Props = {
     title: string;
@@ -26,19 +25,12 @@ export function DashboardCard({
     children,
 }: Props) {
     return (
-        <Card
-            className={cn(
-                'gap-6 border border-base-200 pb-6 md:min-w-0',
-                className,
-            )}
-        >
-            <CardHeader className="px-6 pt-6">
-                <CardTitle className="text-lg md:text-lg">{title}</CardTitle>
-                <CardDescription className="text-sm">
-                    {description}
-                </CardDescription>
+        <Card className={className}>
+            <CardHeader>
+                <CardTitle>{title}</CardTitle>
+                <CardDescription>{description}</CardDescription>
             </CardHeader>
-            <CardContent className="flex-1 px-6">
+            <CardContent className="flex-1">
                 {emptyText ? (
                     <p className="py-10 text-center text-sm">{emptyText}</p>
                 ) : (

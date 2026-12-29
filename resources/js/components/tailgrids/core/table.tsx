@@ -8,7 +8,7 @@ const tableRootStyles = cva(
     {
         variants: {
             fullBleed: {
-                true: 'border-y',
+                true: 'border-y [&_tr>*:first-child]:pl-6 [&_tr>*:last-child]:pr-6',
                 false: 'rounded-lg border',
             },
         },

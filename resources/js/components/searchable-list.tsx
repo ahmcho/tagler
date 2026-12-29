@@ -267,7 +267,7 @@ export function SearchableList({
                 onClear={handleClear}
             />
             <Popover
-                className="w-(--trigger-width) overflow-auto rounded-xl bg-dropdown-background shadow-md outline-hidden"
+                className="w-(--trigger-width) overflow-auto rounded-lg border border-base-200 bg-dropdown-background shadow-md outline-hidden"
                 onScrollCapture={handleMenuScroll}
             >
                 <ListBox

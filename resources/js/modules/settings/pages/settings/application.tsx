@@ -160,7 +160,7 @@ export default function Application({ tabs, fields, modules }: Props) {
             <Head title={t('settings.app_settings_title')} />
 
             <form noValidate onSubmit={submit}>
-                <Card className="md:min-w-0">
+                <Card className="gap-0 p-0">
                     <TabRoot
                         defaultValue={tabs[0]?.value ?? ''}
                         value={activeTab}
@@ -187,7 +187,7 @@ export default function Application({ tabs, fields, modules }: Props) {
 
                         {tabs.map((tab) => (
                             <TabContent key={tab.value} value={tab.value}>
-                                <CardContent className="pt-5">
+                                <CardContent>
                                     <FieldGroup>
                                         {fields
                                             .filter(
@@ -225,7 +225,7 @@ export default function Application({ tabs, fields, modules }: Props) {
                         ))}
 
                         <TabContent value={MODULES_TAB}>
-                            <CardContent className="py-5">
+                            <CardContent>
                                 <ModuleCards
                                     modules={modules}
                                     onToggle={toggleModule}
@@ -235,7 +235,7 @@ export default function Application({ tabs, fields, modules }: Props) {
                     </TabRoot>
 
                     {activeTab !== MODULES_TAB && (
-                        <CardFooter className="flex justify-end pt-6">
+                        <CardFooter className="px-6 pb-6">
                             <Button
                                 type="submit"
                                 disabled={form.processing}

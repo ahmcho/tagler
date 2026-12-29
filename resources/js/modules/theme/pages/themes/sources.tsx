@@ -193,8 +193,8 @@ export default function Sources({
                 ))}
             </div>
 
-            <div className="mt-6 grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
-                <Card className="md:min-w-0">
+            <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+                <Card>
                     <CardHeader className="flex flex-row items-center justify-between gap-2">
                         <CardTitle>{typeLabel(t, type)}</CardTitle>
                         {can_create && (
@@ -559,7 +559,7 @@ function SourceEditor({
                         ))}
                     </CardContent>
 
-                    <CardFooter className="flex flex-wrap justify-end gap-2 pt-6">
+                    <CardFooter>
                         {previewPages.length > 0 && (
                             <div className="w-full sm:w-auto sm:max-w-64 sm:min-w-40 sm:flex-1">
                                 <SelectField

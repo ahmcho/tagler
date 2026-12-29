@@ -18,7 +18,7 @@ export default function Welcome() {
                         <BrandMark />
                     </div>
 
-                    <Card className="space-y-6 p-8 text-center">
+                    <Card className="text-center">
                         <div className="space-y-2">
                             <h1 className="text-3xl font-semibold text-gray-800 dark:text-white/90">
                                 {t('common.welcome')}

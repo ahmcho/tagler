@@ -235,9 +235,10 @@ export function ResourceIndexContent<Row>({
 
     return (
         <>
-            <Card>
-                <CardContent className="py-5">
+            <Card className="gap-0 overflow-hidden p-0">
+                <CardContent>
                     <DataTable
+                        fullBleed
                         caption={caption}
                         subtitle={subtitle}
                         search={toDataTableSearch(search, index)}

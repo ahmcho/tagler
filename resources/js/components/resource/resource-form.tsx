@@ -105,7 +105,7 @@ export function ResourceForm<TData extends Record<string, unknown>>({
                     </FieldGroup>
                 </CardContent>
 
-                <CardFooter className="flex flex-wrap justify-end gap-2 pt-6">
+                <CardFooter>
                     {footerStart && (
                         <div className="mr-auto">{footerStart}</div>
                     )}

@@ -210,23 +210,29 @@ export function DataTable<Row>({
     };
 
     return (
-        <div className={cn('space-y-6', className)}>
+        <div className={cn(!fullBleed && 'space-y-6', className)}>
             {hasToolbar && (
-                <DataTableToolbar
-                    title={title}
-                    subtitle={subtitle}
-                    search={search}
-                    onSearchSubmit={handleSearchSubmit}
-                    toolbarActions={toolbarActions}
-                    filter={filter}
-                    isFilterOpen={isFilterOpen}
-                    onFilterOpenChange={setIsFilterOpen}
-                    selection={selection}
-                    bulkActions={visibleBulkActions}
-                />
+                <div className={cn(fullBleed && 'p-6')}>
+                    <DataTableToolbar
+                        title={title}
+                        subtitle={subtitle}
+                        search={search}
+                        onSearchSubmit={handleSearchSubmit}
+                        toolbarActions={toolbarActions}
+                        filter={filter}
+                        isFilterOpen={isFilterOpen}
+                        onFilterOpenChange={setIsFilterOpen}
+                        selection={selection}
+                        bulkActions={visibleBulkActions}
+                    />
+                </div>
             )}
 
-            <TableRoot aria-label={caption} fullBleed={fullBleed}>
+            <TableRoot
+                aria-label={caption}
+                fullBleed={fullBleed}
+                className={cn(fullBleed && !hasToolbar && 'border-t-0')}
+            >
                 <DataTableHeader
                     columns={columns}
                     sort={sort}
@@ -255,7 +261,11 @@ export function DataTable<Row>({
                 />
             </TableRoot>
 
-            {pagination && <DataTablePaginationBar pagination={pagination} />}
+            {pagination && (
+                <div className={cn(fullBleed && 'p-6')}>
+                    <DataTablePaginationBar pagination={pagination} />
+                </div>
+            )}
         </div>
     );
 }

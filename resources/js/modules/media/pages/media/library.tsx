@@ -257,11 +257,11 @@ function MediaLibraryContent({
     return (
         <CardContent className="space-y-6 p-6">
             {initialLoading ? (
-                <div className="overflow-x-auto rounded-2xl border border-base-200">
+                <div className="overflow-x-auto rounded-lg border border-base-200">
                     <MediaLibraryTableSkeleton />
                 </div>
             ) : files && hasRows ? (
-                <div className="overflow-x-auto rounded-2xl border border-base-200">
+                <div className="overflow-x-auto rounded-lg border border-base-200">
                     <MediaLibraryTable
                         folders={folderRows}
                         files={files.data}
@@ -275,7 +275,7 @@ function MediaLibraryContent({
                     />
                 </div>
             ) : files ? (
-                <p className="rounded-2xl border border-dashed border-base-200 p-10 text-center text-sm text-text-100">
+                <p className="rounded-lg border border-dashed border-base-200 p-10 text-center text-sm text-text-100">
                     {t(emptyLibraryMessage(trashed))}
                 </p>
             ) : null}
@@ -516,7 +516,7 @@ export default function MediaLibrary({ upload }: Props) {
                     </Alert>
                 )}
 
-                <Card className="gap-0 rounded-2xl border border-base-200 bg-card-background-50">
+                <Card className="gap-0 p-0">
                     <CardHeader className="flex flex-col gap-3 border-b border-base-200 p-6">
                         <FolderPathNav
                             path={path}

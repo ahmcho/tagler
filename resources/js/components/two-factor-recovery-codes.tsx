@@ -160,7 +160,7 @@ export default function TwoFactorRecoveryCodes({
     }, [recoveryCodesList.length, fetchRecoveryCodes]);
 
     return (
-        <Card className="border border-gray-200 shadow-none dark:border-gray-800">
+        <Card className="rounded-lg">
             <CardHeader>
                 <div>
                     <h3 className="flex items-center gap-2 text-base font-semibold text-gray-800 dark:text-white/90">

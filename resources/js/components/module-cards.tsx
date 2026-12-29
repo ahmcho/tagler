@@ -29,26 +29,19 @@ type Props = {
  */
 export function ModuleCards({ modules, onToggle }: Props) {
     return (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(16rem,100%),1fr))] gap-5">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(16rem,100%),1fr))] gap-6">
             {modules.map((module) => (
-                <Card
-                    key={module.name}
-                    className="gap-0 border border-base-200 md:min-w-0"
-                >
-                    <CardContent className="flex-1 pt-5 pb-9">
+                <Card key={module.name} className="gap-0 rounded-lg p-0">
+                    <CardContent className="flex-1 p-6">
                         <NamedIcon
                             name={module.icon}
                             aria-hidden
                             className="size-10 text-primary-500"
                         />
-                        <CardTitle className="mt-5 text-lg md:text-lg">
-                            {module.title}
-                        </CardTitle>
-                        <CardDescription className="mt-3 text-sm">
-                            {module.description}
-                        </CardDescription>
+                        <CardTitle className="mt-4">{module.title}</CardTitle>
+                        <CardDescription>{module.description}</CardDescription>
                     </CardContent>
-                    <CardFooter className="flex justify-end border-t border-base-200 py-5">
+                    <CardFooter className="border-t border-base-200 px-6 py-4">
                         <Toggle
                             size="md"
                             aria-label={module.title}

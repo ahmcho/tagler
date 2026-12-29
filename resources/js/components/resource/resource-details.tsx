@@ -32,19 +32,17 @@ export function ResourceDetails({
     const t = useTranslations();
 
     return (
-        <Card className="border border-base-200 bg-white dark:border-gray-800 dark:bg-white/3">
-            <CardHeader className="px-6 pt-6">
+        <Card>
+            <CardHeader>
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <CardTitle className="text-lg tracking-normal md:text-lg dark:text-white/90">
-                        {title ?? t('common.details')}
-                    </CardTitle>
+                    <CardTitle>{title ?? t('common.details')}</CardTitle>
 
                     {actions && <div className="min-w-0">{actions}</div>}
                 </div>
             </CardHeader>
 
-            <CardContent className="px-6 pt-2 pb-6">
-                <dl className="divide-y divide-gray-100 dark:divide-gray-800">
+            <CardContent>
+                <dl className="divide-y divide-base-200">
                     {items.map((item) => (
                         <div
                             key={item.label}

@@ -208,7 +208,7 @@ export default function Profile({
                                     </FieldGroup>
                                 </CardContent>
 
-                                <CardFooter className="flex justify-end pt-6">
+                                <CardFooter>
                                     <Button
                                         type="submit"
                                         disabled={processing}

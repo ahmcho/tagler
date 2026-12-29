@@ -42,7 +42,7 @@ export function BulkActionBar({
         <div
             role="toolbar"
             aria-label={t('common.checked_items')}
-            className="flex flex-col gap-3 rounded-2xl border border-primary-200 bg-primary-50 px-4 py-3 md:flex-row md:items-center md:justify-between dark:border-primary-500/30 dark:bg-primary-500/10"
+            className="flex flex-col gap-3 rounded-lg border border-primary-200 bg-primary-50 px-4 py-3 md:flex-row md:items-center md:justify-between dark:border-primary-500/30 dark:bg-primary-500/10"
         >
             <p className="text-sm font-medium text-title-50">
                 {t('common.selected_count', { count })}

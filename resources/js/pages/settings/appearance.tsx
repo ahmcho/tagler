@@ -39,7 +39,7 @@ export default function Appearance() {
                         {t('settings.appearance_settings_description')}
                     </CardDescription>
                 </CardHeader>
-                <CardContent className="flex flex-wrap gap-3 pb-5">
+                <CardContent className="flex flex-wrap gap-2">
                     {appearanceOptions.map(({ value, label, icon: Icon }) => (
                         <Button
                             key={value}

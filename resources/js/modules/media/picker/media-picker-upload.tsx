@@ -37,7 +37,7 @@ export function MediaPickerUploadArea({
             }}
             className={({ isDropTarget }) =>
                 cn(
-                    'flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-base-300 bg-background-soft-50 p-4 transition outline-none',
+                    'flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed border-base-300 bg-background-soft-50 p-4 transition outline-none',
                     isDropTarget && 'border-primary-500 bg-primary-50',
                 )
             }

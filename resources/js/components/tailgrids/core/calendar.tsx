@@ -32,7 +32,7 @@ import { useTranslations } from '@/hooks/use-translations';
 import { cn } from '@/utils/cn';
 
 const calendarStyles = cva(
-    'flex w-full flex-col rounded-3xl border border-base-200 bg-background-50 p-4 shadow-[0_20px_45px_rgba(15,23,42,0.08)] sm:p-5',
+    'flex w-full flex-col rounded-lg border border-base-200 bg-background-50 p-4 shadow-md sm:p-5',
 );
 
 export interface CalendarProps<T extends DateValue> extends Omit<
@@ -225,7 +225,7 @@ export function CalendarYearPicker({ className }: YearPickerProps) {
                 triggerRef={triggerRef}
                 placement="bottom"
                 offset={8}
-                className="w-56 overflow-hidden rounded-xl border border-base-200 bg-dropdown-background p-0 shadow-md"
+                className="w-56 overflow-hidden rounded-lg border border-base-200 bg-dropdown-background p-0 shadow-md"
             >
                 <ListBox
                     ref={listboxRef}

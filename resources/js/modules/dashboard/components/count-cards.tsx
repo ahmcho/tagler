@@ -34,11 +34,8 @@ export function CountCards({
                 );
 
                 return (
-                    <Card
-                        key={key}
-                        className="border border-base-200 py-6 md:min-w-0"
-                    >
-                        <CardContent className="flex items-start justify-between gap-4 px-6">
+                    <Card key={key}>
+                        <CardContent className="flex items-start justify-between gap-4">
                             <div className="min-w-0">
                                 <p className="text-sm font-medium">
                                     {t(label)}
@@ -52,7 +49,7 @@ export function CountCards({
                                     })}
                                 </p>
                             </div>
-                            <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-badge-primary-background text-badge-primary-text">
+                            <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-badge-primary-background text-badge-primary-text">
                                 <Icon className="size-6" aria-hidden />
                             </span>
                         </CardContent>

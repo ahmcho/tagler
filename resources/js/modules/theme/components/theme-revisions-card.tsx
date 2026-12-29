@@ -52,7 +52,7 @@ export function ThemeRevisionsCard({ slug, revisions }: Props) {
 
     return (
         <>
-            <Card className="mt-6">
+            <Card>
                 <CardHeader>
                     <CardTitle>{t('themes.theme_revisions')}</CardTitle>
                     <CardDescription>

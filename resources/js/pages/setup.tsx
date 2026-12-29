@@ -175,14 +175,14 @@ export default function Setup({ fields, modules }: Props) {
                 <form noValidate onSubmit={submit}>
                     {/* Hidden, not removed: a file input loses its file when it leaves the page. */}
                     <div hidden={step !== 'settings'} className="space-y-6">
-                        <Card className="md:min-w-0">
+                        <Card>
                             <CardHeader>
                                 <CardTitle>{t('setup.admin_title')}</CardTitle>
                                 <CardDescription>
                                     {t('setup.admin_description')}
                                 </CardDescription>
                             </CardHeader>
-                            <CardContent className="pb-5">
+                            <CardContent>
                                 <FieldGroup>
                                     <TextField
                                         name="token"
@@ -267,7 +267,7 @@ export default function Setup({ fields, modules }: Props) {
                             </CardContent>
                         </Card>
 
-                        <Card className="md:min-w-0">
+                        <Card>
                             <CardHeader>
                                 <CardTitle>{t('setup.app_title')}</CardTitle>
                                 <CardDescription>
@@ -297,7 +297,7 @@ export default function Setup({ fields, modules }: Props) {
                                     ))}
                                 </FieldGroup>
                             </CardContent>
-                            <CardFooter className="flex justify-end pt-6">
+                            <CardFooter>
                                 <Button
                                     type="submit"
                                     disabled={form.processing}
@@ -311,7 +311,7 @@ export default function Setup({ fields, modules }: Props) {
                     </div>
 
                     {step === 'modules' && (
-                        <Card className="md:min-w-0">
+                        <Card>
                             <CardHeader>
                                 <CardTitle>{t('setup.step_modules')}</CardTitle>
                                 <CardDescription>
@@ -333,7 +333,7 @@ export default function Setup({ fields, modules }: Props) {
                                     }
                                 />
                             </CardContent>
-                            <CardFooter className="flex justify-between gap-3 pt-6">
+                            <CardFooter className="justify-between">
                                 <Button
                                     type="button"
                                     appearance="outline"

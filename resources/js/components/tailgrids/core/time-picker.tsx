@@ -133,7 +133,7 @@ export function TimePicker({
     return (
         <DialogTrigger>
             {children}
-            <Popover className="rounded-xl border border-base-200 bg-background-50 p-2 shadow-lg outline-none">
+            <Popover className="rounded-lg border border-base-200 bg-background-50 p-2 shadow-md outline-none">
                 <Dialog aria-label="Time options" className="outline-none">
                     <div
                         className={cn(

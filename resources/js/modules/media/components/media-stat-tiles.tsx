@@ -87,10 +87,10 @@ function StatTile({
     const t = useTranslations();
 
     return (
-        <div className="flex items-center justify-between gap-4 rounded-2xl border border-base-200 bg-card-background-50 p-4 pr-5">
+        <div className="flex items-center justify-between gap-4 rounded-2xl border border-base-200 bg-card-background-50 p-6">
             <div className="flex min-w-0 items-center gap-4">
                 <span
-                    className={`flex size-13 shrink-0 items-center justify-center rounded-xl ${chipClass}`}
+                    className={`flex size-13 shrink-0 items-center justify-center rounded-lg ${chipClass}`}
                 >
                     <Icon className="size-6" />
                 </span>

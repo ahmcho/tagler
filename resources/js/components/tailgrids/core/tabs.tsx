@@ -29,7 +29,7 @@ function useTabsContext() {
     return context;
 }
 
-const tabRootStyles = cva('max-w-full rounded-xl border border-base-200', {
+const tabRootStyles = cva('max-w-full rounded-lg border border-base-200', {
     variants: {
         variant: {
             default: '',

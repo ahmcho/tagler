@@ -302,7 +302,7 @@ export function MediaLibraryTableSkeleton() {
                             <MediaSkeletonBar className="w-24" />
                         </TableCell>
                         <TableCell className="py-3 pr-6 text-right">
-                            <div className="ml-auto size-10 animate-pulse rounded-[10px] bg-background-soft-400" />
+                            <div className="ml-auto size-10 animate-pulse rounded-lg bg-background-soft-400" />
                         </TableCell>
                     </TableRow>
                 ))}
