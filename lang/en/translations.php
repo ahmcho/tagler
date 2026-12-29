@@ -1063,6 +1063,37 @@ return [
         'fields_intro' => 'The tag page lives at /language/blog/tag/slug. Leave a language empty to give the tag no page in it.',
     ],
 
+    'subscribers' => [
+        'title' => 'Subscribers',
+        'new' => 'New subscriber',
+        'edit_named' => 'Edit subscriber :name',
+        'empty' => 'No subscribers yet.',
+        'email' => 'Email',
+        'language' => 'Language',
+        'source' => 'Source',
+        'sources' => [
+            'form' => 'Site form',
+            'browser' => 'Browser',
+            'admin' => 'Admin',
+        ],
+        'statuses' => [
+            'active' => 'Active',
+            'unconfirmed' => 'Not confirmed',
+            'unsubscribed' => 'Unsubscribed',
+        ],
+        'browsers' => 'Browsers',
+        'anonymous' => 'Browser without email',
+        'email_not_confirmed' => 'Email not confirmed',
+        'search_placeholder' => 'Search by email or name',
+        'filter_title' => 'Filter subscribers',
+        'filter_description' => 'Show only subscribers with one status or source.',
+        'all_sources' => 'All sources',
+        'email_help' => 'The person gets an email with a link. Messages start after the person confirms the address.',
+        'language_help' => 'The language of the confirmation email and of the fixed texts in the messages.',
+        'delete_title' => 'Delete subscriber',
+        'delete_description' => 'Delete ":name" and all data of this subscriber? If the person unsubscribed, the CMS does not remember it any more.',
+    ],
+
     'media' => [
         'title' => 'Media',
         'file_manager' => 'File Manager',

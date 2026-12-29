@@ -1,6 +1,7 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import {
     ChevronRight,
+    Contact,
     FileText,
     History,
     Images,
@@ -42,6 +43,7 @@ import { index as permissionsIndex } from '@/routes/permissions';
 import { index as postsIndex } from '@/routes/posts';
 import { index as rolesIndex } from '@/routes/roles';
 import { index as seriesIndex } from '@/routes/series';
+import { index as subscribersIndex } from '@/routes/subscribers';
 import { index as tagsIndex } from '@/routes/tags';
 import { index as themesIndex } from '@/routes/themes';
 import { index as usersIndex } from '@/routes/users';
@@ -128,6 +130,12 @@ const navigationGroups = (): NavigationGroup[] => [
                 href: mediaIndex.url(),
                 icon: <Images />,
                 ability: 'media.index',
+            },
+            {
+                label: 'subscribers.title',
+                href: subscribersIndex.url(),
+                icon: <Contact />,
+                ability: 'subscribers.index',
             },
         ],
     },

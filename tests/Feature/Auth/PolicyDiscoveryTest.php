@@ -17,6 +17,8 @@ use Tagler\Modules\Media\Models\Media;
 use Tagler\Modules\Media\Models\MediaFolder;
 use Tagler\Modules\Media\Policies\MediaFolderPolicy;
 use Tagler\Modules\Media\Policies\MediaPolicy;
+use Tagler\Modules\Notifications\Models\Subscriber;
+use Tagler\Modules\Notifications\Policies\SubscriberPolicy;
 use Tagler\Modules\Pages\Models\Page;
 use Tagler\Modules\Pages\Policies\PagePolicy;
 use Tagler\Modules\Settings\Models\Setting;
@@ -36,6 +38,7 @@ test('each model resolves to its policy without a manual registration', function
     [Page::class, PagePolicy::class],
     [Post::class, PostPolicy::class],
     [Series::class, SeriesPolicy::class],
+    [Subscriber::class, SubscriberPolicy::class],
     [Setting::class, SettingPolicy::class],
     [Translation::class, TranslationPolicy::class],
 ]);

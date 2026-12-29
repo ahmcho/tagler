@@ -1063,6 +1063,37 @@ return [
         'fields_intro' => 'Teq səhifəsi /dil/blog/tag/slaq ünvanındadır. Bu dildə teqə səhifə verməmək üçün dili boş saxlayın.',
     ],
 
+    'subscribers' => [
+        'title' => 'Abunəçilər',
+        'new' => 'Yeni abunəçi',
+        'edit_named' => 'Abunəçini redaktə et: :name',
+        'empty' => 'Hələ abunəçi yoxdur.',
+        'email' => 'E-poçt',
+        'language' => 'Dil',
+        'source' => 'Mənbə',
+        'sources' => [
+            'form' => 'Sayt forması',
+            'browser' => 'Brauzer',
+            'admin' => 'Admin',
+        ],
+        'statuses' => [
+            'active' => 'Aktiv',
+            'unconfirmed' => 'Təsdiqlənməyib',
+            'unsubscribed' => 'Abunəlikdən çıxıb',
+        ],
+        'browsers' => 'Brauzerlər',
+        'anonymous' => 'E-poçtsuz brauzer',
+        'email_not_confirmed' => 'E-poçt təsdiqlənməyib',
+        'search_placeholder' => 'E-poçt və ya ad üzrə axtarış',
+        'filter_title' => 'Abunəçiləri filtrlə',
+        'filter_description' => 'Yalnız bir status və ya mənbədən olan abunəçiləri göstər.',
+        'all_sources' => 'Bütün mənbələr',
+        'email_help' => 'Şəxs keçidi olan məktub alır. Mesajlar ünvan təsdiqləndikdən sonra başlayır.',
+        'language_help' => 'Təsdiq məktubunun və mesajlardakı sabit mətnlərin dili.',
+        'delete_title' => 'Abunəçini sil',
+        'delete_description' => '":name" və bu abunəçinin bütün məlumatları silinsin? Şəxs abunəlikdən çıxıbsa, CMS bunu artıq yadda saxlamayacaq.',
+    ],
+
     'media' => [
         'title' => 'Media',
         'file_manager' => 'Fayl meneceri',

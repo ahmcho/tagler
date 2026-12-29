@@ -1,0 +1,41 @@
+<?php
+
+namespace Tagler\Modules\Notifications\Services\Contracts;
+
+use Illuminate\Database\Eloquent\Model;
+use Tagler\Crud\Services\Contracts\BaseCrudServiceContract;
+use Tagler\Modules\Notifications\Models\Subscriber;
+
+interface SubscriberServiceContract extends BaseCrudServiceContract
+{
+    public function find(int $id): ?Subscriber;
+
+    /**
+     * Adds a contact for an admin, and asks its owner to confirm the email address.
+     *
+     * @param  array<string, mixed>  $payload  Validated input: email, name and locale
+     */
+    public function create(array $payload): Model;
+
+    /**
+     * A new email address must be confirmed again.
+     *
+     * @param  array<string, mixed>  $payload  Validated input: email, name and locale
+     */
+    public function update(int|Model $modelOrModelId, array $payload): Model;
+
+    /**
+     * Starts the email messages. With a browser id, that anonymous subscriber becomes part of this one.
+     */
+    public function confirm(Subscriber $subscriber, ?int $anonymousId = null): void;
+
+    /**
+     * Stops email and push. The row stays, so nobody adds the person again by mistake.
+     */
+    public function unsubscribe(Subscriber $subscriber): void;
+
+    /**
+     * Removes the addresses that nobody confirmed in time, and the subscribers that no message can reach.
+     */
+    public function purge(): int;
+}

@@ -274,6 +274,16 @@ export enum SocialPostFormatEnum {
     Portrait = 'portrait',
     Card = 'card',
 }
+export enum SubscriberSourceEnum {
+    Form = 'form',
+    Browser = 'browser',
+    Admin = 'admin',
+}
+export enum SubscriberStatusEnum {
+    Active = 'active',
+    Unconfirmed = 'unconfirmed',
+    Unsubscribed = 'unsubscribed',
+}
 export enum ThemeAuditEventEnum {
     Imported = 'imported',
     Activated = 'activated',
