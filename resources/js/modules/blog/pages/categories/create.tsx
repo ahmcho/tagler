@@ -28,7 +28,6 @@ export default function Create({
             form={form}
             storeUrl={store.url()}
             updateUrl={null}
-            titles={{ create: t('categories.new'), edit: t('categories.edit') }}
             backHref={index.url()}
         >
             <CategoryFields

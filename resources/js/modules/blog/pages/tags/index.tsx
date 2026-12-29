@@ -121,17 +121,19 @@ export default function Index({ tags, filters, locales }: Props) {
     ];
 
     return (
-        <ResourcePage title={t('tags.title')}>
+        <ResourcePage
+            title={t('tags.title')}
+            actions={
+                ability('tags.store') ? (
+                    <Button onPress={() => router.visit(create.url())}>
+                        <Plus />
+                        {t('tags.new')}
+                    </Button>
+                ) : undefined
+            }
+        >
             <ResourceIndexContent<TagRecord>
                 caption={t('tags.title')}
-                subtitle={
-                    ability('tags.store') ? (
-                        <Button onPress={() => router.visit(create.url())}>
-                            <Plus />
-                            {t('tags.new')}
-                        </Button>
-                    ) : undefined
-                }
                 indexUrl={index.url()}
                 dataKey="tags"
                 query={filters}

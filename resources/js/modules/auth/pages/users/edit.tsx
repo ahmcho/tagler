@@ -40,7 +40,6 @@ export default function Edit({ model, roles }: Props) {
             form={form}
             storeUrl={null}
             updateUrl={update.url(model.id)}
-            titles={{ create: t('users.new'), edit: t('users.edit') }}
             backHref={index.url()}
             submitOptions={{
                 onFinish: () => form.reset('password', 'password_confirmation'),

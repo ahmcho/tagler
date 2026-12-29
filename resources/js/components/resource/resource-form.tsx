@@ -37,8 +37,8 @@ export type ResourceFormProps<TData extends Record<string, unknown>> = {
     storeUrl: string | null;
     /** PUT target for a saved model. `null` on create pages. */
     updateUrl: string | null;
-    /** Card titles, already translated. The model id picks one, for example "New role" or "Edit role". */
-    titles: { create: string; edit: string };
+    /** Only for a page without its own title, such as a settings page. Other pages show `pageTitle` above the card. */
+    cardTitle?: string;
     description?: ReactNode;
     backHref: string;
     submitOptions?: ResourceSubmitOptions;
@@ -49,7 +49,7 @@ export type ResourceFormProps<TData extends Record<string, unknown>> = {
 
 export type ResourceContentProps<TData extends Record<string, unknown>> =
     ResourceFormProps<TData> & {
-        /** Document title, for example "New role". */
+        /** Document title and visible page title, for example "New role". */
         pageTitle: string;
     };
 
@@ -64,7 +64,7 @@ export function ResourceForm<TData extends Record<string, unknown>>({
     form,
     storeUrl,
     updateUrl,
-    titles,
+    cardTitle,
     description,
     backHref,
     submitOptions,
@@ -87,14 +87,14 @@ export function ResourceForm<TData extends Record<string, unknown>>({
 
     return (
         <Card>
-            <CardHeader>
-                <CardTitle>
-                    {isCreating ? titles.create : titles.edit}
-                </CardTitle>
-                {description && (
-                    <CardDescription>{description}</CardDescription>
-                )}
-            </CardHeader>
+            {(cardTitle || description) && (
+                <CardHeader>
+                    {cardTitle && <CardTitle>{cardTitle}</CardTitle>}
+                    {description && (
+                        <CardDescription>{description}</CardDescription>
+                    )}
+                </CardHeader>
+            )}
 
             <form noValidate onSubmit={submit}>
                 <CardContent>

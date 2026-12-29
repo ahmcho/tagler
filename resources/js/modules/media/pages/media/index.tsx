@@ -66,20 +66,18 @@ export default function MediaIndex({ upload }: Props) {
     };
 
     return (
-        <ResourcePage title={t('media.file_manager')}>
+        <ResourcePage
+            title={t('media.file_manager')}
+            actions={
+                <MediaUploadAction
+                    limits={upload}
+                    folder="root"
+                    canUpload={ability('media.store')}
+                    onUploaded={() => library.refresh()}
+                />
+            }
+        >
             <div className="space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h1 className="text-xl font-semibold text-title-50">
-                        {t('media.file_manager')}
-                    </h1>
-                    <MediaUploadAction
-                        limits={upload}
-                        folder="root"
-                        canUpload={ability('media.store')}
-                        onUploaded={() => library.refresh()}
-                    />
-                </div>
-
                 {library.error && (
                     <Alert status="error" className="max-w-none">
                         <AlertIndicator />

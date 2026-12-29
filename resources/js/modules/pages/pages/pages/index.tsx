@@ -135,7 +135,36 @@ export default function Index({ pages, filters, locales }: Props) {
     );
 
     return (
-        <ResourcePage title={t('pages.title')}>
+        <ResourcePage
+            title={t('pages.title')}
+            actions={
+                ability('pages.store') || ability('pages.clear-cache') ? (
+                    <div className="flex flex-wrap items-center gap-3">
+                        {ability('pages.clear-cache') ? (
+                            <Button
+                                appearance="outline"
+                                onPress={() =>
+                                    router.post(
+                                        clearCache.url(),
+                                        {},
+                                        { preserveScroll: true },
+                                    )
+                                }
+                            >
+                                <DatabaseZap />
+                                {t('common.nav.clear_cache')}
+                            </Button>
+                        ) : null}
+                        {ability('pages.store') ? (
+                            <Button onPress={() => router.visit(create.url())}>
+                                <Plus />
+                                {t('pages.new')}
+                            </Button>
+                        ) : null}
+                    </div>
+                ) : undefined
+            }
+        >
             {actionErrors.map((message) => (
                 <Alert key={message} status="error" className="max-w-none">
                     <AlertIndicator />
@@ -147,35 +176,6 @@ export default function Index({ pages, filters, locales }: Props) {
 
             <ResourceIndexContent<PageRecord>
                 caption={t('pages.title')}
-                subtitle={
-                    ability('pages.store') || ability('pages.clear-cache') ? (
-                        <div className="flex flex-wrap items-center gap-3">
-                            {ability('pages.clear-cache') ? (
-                                <Button
-                                    appearance="outline"
-                                    onPress={() =>
-                                        router.post(
-                                            clearCache.url(),
-                                            {},
-                                            { preserveScroll: true },
-                                        )
-                                    }
-                                >
-                                    <DatabaseZap />
-                                    {t('common.nav.clear_cache')}
-                                </Button>
-                            ) : null}
-                            {ability('pages.store') ? (
-                                <Button
-                                    onPress={() => router.visit(create.url())}
-                                >
-                                    <Plus />
-                                    {t('pages.new')}
-                                </Button>
-                            ) : null}
-                        </div>
-                    ) : undefined
-                }
                 indexUrl={index.url()}
                 dataKey="pages"
                 query={filters}

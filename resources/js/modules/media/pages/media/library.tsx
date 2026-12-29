@@ -503,10 +503,6 @@ export default function MediaLibrary({ upload }: Props) {
     return (
         <ResourcePage title={t('media.library')}>
             <div className="space-y-6">
-                <h1 className="text-xl font-semibold text-title-50">
-                    {t('media.library')}
-                </h1>
-
                 {library.error && (
                     <Alert status="error" className="max-w-none">
                         <AlertIndicator />

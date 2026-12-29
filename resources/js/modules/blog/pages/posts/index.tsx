@@ -161,17 +161,19 @@ export default function Index({
     };
 
     return (
-        <ResourcePage title={t('posts.title')}>
+        <ResourcePage
+            title={t('posts.title')}
+            actions={
+                ability('blog.store') ? (
+                    <Button onPress={() => router.visit(create.url())}>
+                        <Plus />
+                        {t('posts.new')}
+                    </Button>
+                ) : undefined
+            }
+        >
             <ResourceIndexContent<PostRecord>
                 caption={t('posts.title')}
-                subtitle={
-                    ability('blog.store') ? (
-                        <Button onPress={() => router.visit(create.url())}>
-                            <Plus />
-                            {t('posts.new')}
-                        </Button>
-                    ) : undefined
-                }
                 toolbarActions={
                     ability('blog.import') ? <BlogImportButton /> : undefined
                 }

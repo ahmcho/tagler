@@ -33,7 +33,6 @@ export default function Create({ model, permissions }: Props) {
             form={form}
             storeUrl={store.url()}
             updateUrl={null}
-            titles={{ create: t('roles.new'), edit: t('roles.edit') }}
             backHref={index.url()}
         >
             <RoleFields form={form} permissions={permissions} />

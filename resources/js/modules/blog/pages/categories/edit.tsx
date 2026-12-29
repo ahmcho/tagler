@@ -31,7 +31,6 @@ export default function Edit(props: Props) {
             form={form}
             storeUrl={null}
             updateUrl={update.url(model.id)}
-            titles={{ create: t('categories.new'), edit: t('categories.edit') }}
             backHref={index.url()}
         >
             <CategoryFields

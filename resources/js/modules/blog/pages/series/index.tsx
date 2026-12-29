@@ -119,17 +119,19 @@ export default function Index({ series, filters, locales }: Props) {
     ];
 
     return (
-        <ResourcePage title={t('series.title')}>
+        <ResourcePage
+            title={t('series.title')}
+            actions={
+                ability('series.store') ? (
+                    <Button onPress={() => router.visit(create.url())}>
+                        <Plus />
+                        {t('series.new')}
+                    </Button>
+                ) : undefined
+            }
+        >
             <ResourceIndexContent<SeriesRecord>
                 caption={t('series.title')}
-                subtitle={
-                    ability('series.store') ? (
-                        <Button onPress={() => router.visit(create.url())}>
-                            <Plus />
-                            {t('series.new')}
-                        </Button>
-                    ) : undefined
-                }
                 indexUrl={index.url()}
                 dataKey="series"
                 query={filters}

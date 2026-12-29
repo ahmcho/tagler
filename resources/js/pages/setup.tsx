@@ -127,7 +127,7 @@ export default function Setup({ fields, modules }: Props) {
                 <h1
                     ref={titleRef}
                     tabIndex={-1}
-                    className="text-2xl font-bold text-title-50 outline-none"
+                    className="text-2xl font-semibold text-title-50 outline-none"
                 >
                     {t('setup.title')}
                 </h1>

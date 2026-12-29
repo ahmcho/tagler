@@ -20,10 +20,10 @@ export default function Welcome() {
 
                     <Card className="text-center">
                         <div className="space-y-2">
-                            <h1 className="text-3xl font-semibold text-gray-800 dark:text-white/90">
+                            <h1 className="text-2xl font-semibold text-title-50">
                                 {t('common.welcome')}
                             </h1>
-                            <p className="text-sm text-gray-500 dark:text-gray-400">
+                            <p className="text-sm text-text-100">
                                 {t('common.welcome_description')}
                             </p>
                         </div>

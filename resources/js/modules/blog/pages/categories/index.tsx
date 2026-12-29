@@ -8,7 +8,6 @@ import type {
     ResourceRowAction,
 } from '@/components/resource/types';
 import { Button } from '@/components/tailgrids/core/button';
-import { FieldDescription } from '@/components/tailgrids/core/field';
 import { useAbility } from '@/hooks/use-ability';
 import { translate, useTranslations } from '@/hooks/use-translations';
 import type { TranslateFn, Translations } from '@/hooks/use-translations';
@@ -158,43 +157,35 @@ export default function Index({ categories, filters, locales }: Props) {
     ];
 
     return (
-        <ResourcePage title={t('categories.title')}>
+        <ResourcePage
+            title={t('categories.title')}
+            actions={
+                <>
+                    {canReorder && (
+                        <Button
+                            appearance="outline"
+                            onPress={tree.save}
+                            disabled={!tree.isChanged || tree.isSaving}
+                            pending={tree.isSaving}
+                        >
+                            <Save />
+                            {t('categories.save_order')}
+                        </Button>
+                    )}
+                    {ability('categories.store') && (
+                        <Button onPress={() => router.visit(create.url())}>
+                            <Plus />
+                            {t('categories.new')}
+                        </Button>
+                    )}
+                </>
+            }
+        >
             <CategoryTreeDnd tree={tree}>
                 <ResourceIndexContent<CategoryRecord>
                     caption={t('categories.title')}
                     subtitle={
-                        <div className="flex flex-col gap-3">
-                            <div className="flex flex-wrap gap-2">
-                                {ability('categories.store') && (
-                                    <Button
-                                        onPress={() =>
-                                            router.visit(create.url())
-                                        }
-                                    >
-                                        <Plus />
-                                        {t('categories.new')}
-                                    </Button>
-                                )}
-                                {canReorder && (
-                                    <Button
-                                        appearance="outline"
-                                        onPress={tree.save}
-                                        disabled={
-                                            !tree.isChanged || tree.isSaving
-                                        }
-                                        pending={tree.isSaving}
-                                    >
-                                        <Save />
-                                        {t('categories.save_order')}
-                                    </Button>
-                                )}
-                            </div>
-                            {canReorder && (
-                                <FieldDescription>
-                                    {t('categories.tree_help')}
-                                </FieldDescription>
-                            )}
-                        </div>
+                        canReorder ? t('categories.tree_help') : undefined
                     }
                     indexUrl={index.url()}
                     dataKey="categories"

@@ -33,7 +33,6 @@ export default function Edit({ model, permissions }: Props) {
             form={form}
             storeUrl={null}
             updateUrl={update.url(model.id)}
-            titles={{ create: t('roles.new'), edit: t('roles.edit') }}
             backHref={index.url()}
         >
             <RoleFields form={form} permissions={permissions} />

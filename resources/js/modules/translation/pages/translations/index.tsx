@@ -70,7 +70,7 @@ export default function Index({ records, groups, tables, filters }: Props) {
     };
 
     return (
-        <ResourcePage title={t('translations.title')}>
+        <ResourcePage title={t('translations.title')} heading={false}>
             <ResourceIndexContent<TranslationRecord>
                 caption={t('translations.title')}
                 indexUrl={index.url()}

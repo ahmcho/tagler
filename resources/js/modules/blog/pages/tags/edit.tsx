@@ -30,7 +30,6 @@ export default function Edit(props: Props) {
             form={form}
             storeUrl={null}
             updateUrl={update.url(model.id)}
-            titles={{ create: t('tags.new'), edit: t('tags.edit') }}
             backHref={index.url()}
         >
             <TagFields

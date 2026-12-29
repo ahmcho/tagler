@@ -11,7 +11,7 @@ export function ResourceEditContent<TData extends Record<string, unknown>>({
     ...formProps
 }: ResourceContentProps<TData>) {
     return (
-        <ResourcePage title={pageTitle}>
+        <ResourcePage title={pageTitle} heading={!formProps.cardTitle}>
             <ResourceForm<TData> {...formProps} />
         </ResourcePage>
     );

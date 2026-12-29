@@ -54,10 +54,7 @@ export default function Edit({
             form={form}
             storeUrl={null}
             updateUrl={update.url([group, translationKey])}
-            titles={{
-                create: t('translations.edit_title'),
-                edit: t('translations.edit_title'),
-            }}
+            cardTitle={t('translations.edit_title')}
             description={
                 <span className="font-mono">
                     {group}.{translationKey}

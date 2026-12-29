@@ -18,7 +18,7 @@ export default defineConfig(({ mode }) => {
                 fonts: [
                     bunny('Onest', {
                         weights: [400, 500, 600, 700],
-                        subsets: ['latin', 'latin-ext', 'cyrillic'],
+                        preload: false,
                     }),
                 ],
             }),

@@ -21,7 +21,6 @@ export default function Create(props: PostFormProps) {
             form={form}
             storeUrl={store.url()}
             updateUrl={null}
-            titles={{ create: t('posts.new'), edit: t('posts.edit') }}
             backHref={index.url()}
         >
             <PostFields form={form} {...props} />

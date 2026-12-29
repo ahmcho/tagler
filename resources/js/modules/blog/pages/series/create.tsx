@@ -25,7 +25,6 @@ export default function Create({
             form={form}
             storeUrl={store.url()}
             updateUrl={null}
-            titles={{ create: t('series.new'), edit: t('series.edit') }}
             backHref={index.url()}
         >
             <SeriesFields

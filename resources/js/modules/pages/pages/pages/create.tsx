@@ -48,7 +48,6 @@ export default function Create({
             form={form}
             storeUrl={store.url()}
             updateUrl={null}
-            titles={{ create: t('pages.new'), edit: t('pages.edit') }}
             backHref={index.url()}
         >
             <PageFields

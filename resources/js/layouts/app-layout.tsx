@@ -23,7 +23,8 @@ export default function AppLayout({
 
                 <main className="relative flex-1 overflow-y-auto">
                     <div className="mx-auto max-w-screen-2xl p-4 md:p-6">
-                        {breadcrumbs.length > 0 && (
+                        {/* One item only repeats the page title. */}
+                        {breadcrumbs.length > 1 && (
                             <nav
                                 aria-label={t('common.breadcrumb')}
                                 className="mb-6"

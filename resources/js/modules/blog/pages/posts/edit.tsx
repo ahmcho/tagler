@@ -49,7 +49,6 @@ function EditForm({ revisions, loadedRevision, ...props }: Props) {
             form={form}
             storeUrl={null}
             updateUrl={update.url(props.model.id)}
-            titles={{ create: t('posts.new'), edit: t('posts.edit') }}
             backHref={index.url()}
         >
             {loadedRevision && (

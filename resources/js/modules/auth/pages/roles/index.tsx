@@ -69,17 +69,19 @@ export default function Index({ roles, filters, selectedPermission }: Props) {
     });
 
     return (
-        <ResourcePage title={t('roles.title')}>
+        <ResourcePage
+            title={t('roles.title')}
+            actions={
+                ability('roles.store') ? (
+                    <Button onPress={() => router.visit(create.url())}>
+                        <Plus />
+                        {t('roles.new')}
+                    </Button>
+                ) : undefined
+            }
+        >
             <ResourceIndexContent<RoleRecord>
                 caption={t('roles.title')}
-                subtitle={
-                    ability('roles.store') ? (
-                        <Button onPress={() => router.visit(create.url())}>
-                            <Plus />
-                            {t('roles.new')}
-                        </Button>
-                    ) : undefined
-                }
                 indexUrl={index.url()}
                 dataKey="roles"
                 query={filters}

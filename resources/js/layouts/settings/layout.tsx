@@ -88,10 +88,10 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
     return (
         <div className="space-y-6">
             <div>
-                <h1 className="text-3xl font-semibold text-gray-800 dark:text-white/90">
+                <h1 className="text-2xl font-semibold text-title-50">
                     {t('settings.title')}
                 </h1>
-                <p className="text-sm text-gray-500 dark:text-gray-400">
+                <p className="mt-1 text-sm text-text-100">
                     {t('settings.description')}
                 </p>
             </div>
@@ -100,7 +100,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                 key={activeItem.href}
                 direction="horizontal"
                 defaultValue={activeItem.value}
-                className="gap-10 border-0 p-0"
+                className="gap-6 border-0 p-0"
             >
                 <TabList>
                     {navigationItems.map((item) => (

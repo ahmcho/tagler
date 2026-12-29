@@ -27,7 +27,6 @@ export default function Create({
             form={form}
             storeUrl={store.url()}
             updateUrl={null}
-            titles={{ create: t('tags.new'), edit: t('tags.edit') }}
             backHref={index.url()}
         >
             <TagFields

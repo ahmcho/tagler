@@ -1,6 +1,6 @@
-import { Head } from '@inertiajs/react';
 import { History } from 'lucide-react';
 import { ResourceDetails } from '@/components/resource/resource-details';
+import { ResourcePage } from '@/components/resource/resource-page';
 import { translate, useTranslations } from '@/hooks/use-translations';
 import type { Translations } from '@/hooks/use-translations';
 import { activityEventLabel } from '@/modules/auth/components/activity-log-action';
@@ -92,56 +92,52 @@ export default function Show({ log }: Props) {
     }));
 
     return (
-        <>
-            <Head
-                title={`${t('activity_logs.show_prefix')}${log.id} ${activityEventLabel(t, log.event)}`}
+        <ResourcePage
+            title={`${t('activity_logs.show_prefix')}${log.id} ${activityEventLabel(t, log.event)}`}
+        >
+            <ResourceDetails
+                items={[
+                    {
+                        label: t('activity_logs.date'),
+                        value: log.created_at,
+                    },
+                    {
+                        label: t('activity_logs.event'),
+                        value: activityEventLabel(t, log.event),
+                    },
+                    {
+                        label: t('activity_logs.subject_type'),
+                        value: log.subject_type ?? '—',
+                    },
+                    {
+                        label: t('activity_logs.subject_id'),
+                        value: log.subject_id ?? '—',
+                    },
+                    {
+                        label: t('activity_logs.causer'),
+                        value: log.causer ?? '—',
+                    },
+                    {
+                        label: t('activity_logs.ip_address'),
+                        value: log.ip_address ?? '—',
+                    },
+                ]}
             />
 
-            <div className="space-y-6">
-                <ResourceDetails
-                    items={[
-                        {
-                            label: t('activity_logs.date'),
-                            value: log.created_at,
-                        },
-                        {
-                            label: t('activity_logs.event'),
-                            value: activityEventLabel(t, log.event),
-                        },
-                        {
-                            label: t('activity_logs.subject_type'),
-                            value: log.subject_type ?? '—',
-                        },
-                        {
-                            label: t('activity_logs.subject_id'),
-                            value: log.subject_id ?? '—',
-                        },
-                        {
-                            label: t('activity_logs.causer'),
-                            value: log.causer ?? '—',
-                        },
-                        {
-                            label: t('activity_logs.ip_address'),
-                            value: log.ip_address ?? '—',
-                        },
-                    ]}
-                />
-
-                <ResourceDetails
-                    title={t('activity_logs.changes')}
-                    items={
-                        changeItems.length > 0
-                            ? changeItems
-                            : [
-                                  {
-                                      label: t('activity_logs.attribute'),
-                                      value: t('activity_logs.no_changes'),
-                                  },
-                              ]
-                    }
-                />
-            </div>
-        </>
+            <ResourceDetails
+                title={t('activity_logs.changes')}
+                items={
+                    changeItems.length > 0
+                        ? changeItems
+                        : [
+                              {
+                                  label: t('activity_logs.attribute'),
+                                  value: t('activity_logs.no_changes'),
+                              },
+                          ]
+                }
+            />
+        </ResourcePage>
     );
 }
 

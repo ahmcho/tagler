@@ -77,7 +77,6 @@ function EditForm({
             form={form}
             storeUrl={null}
             updateUrl={update.url(model.id)}
-            titles={{ create: t('pages.new'), edit: t('pages.edit') }}
             backHref={index.url()}
         >
             {loadedRevision && (
