@@ -255,13 +255,13 @@ function MediaLibraryContent({
         : false;
 
     return (
-        <CardContent className="space-y-6 p-6">
+        <CardContent>
             {initialLoading ? (
-                <div className="overflow-x-auto rounded-lg border border-base-200">
+                <div className="overflow-x-auto">
                     <MediaLibraryTableSkeleton />
                 </div>
             ) : files && hasRows ? (
-                <div className="overflow-x-auto rounded-lg border border-base-200">
+                <div className="overflow-x-auto">
                     <MediaLibraryTable
                         folders={folderRows}
                         files={files.data}
@@ -275,17 +275,19 @@ function MediaLibraryContent({
                     />
                 </div>
             ) : files ? (
-                <p className="rounded-lg border border-dashed border-base-200 p-10 text-center text-sm text-text-100">
+                <p className="border-t border-base-200 p-6 text-center text-sm text-text-100">
                     {t(emptyLibraryMessage(trashed))}
                 </p>
             ) : null}
 
             {files && files.meta.last_page > 1 && (
-                <Pagination
-                    currentPage={files.meta.current_page}
-                    totalPages={files.meta.last_page}
-                    onPageChange={onPageChange}
-                />
+                <div className="p-6">
+                    <Pagination
+                        currentPage={files.meta.current_page}
+                        totalPages={files.meta.last_page}
+                        onPageChange={onPageChange}
+                    />
+                </div>
             )}
         </CardContent>
     );
@@ -512,8 +514,8 @@ export default function MediaLibrary({ upload }: Props) {
                     </Alert>
                 )}
 
-                <Card className="gap-0 p-0">
-                    <CardHeader className="flex flex-col gap-3 border-b border-base-200 p-6">
+                <Card className="gap-0 overflow-hidden p-0">
+                    <CardHeader className="flex flex-col gap-3 p-6">
                         <FolderPathNav
                             path={path}
                             onOpen={(folder) => library.update({ folder })}
@@ -559,7 +561,7 @@ export default function MediaLibrary({ upload }: Props) {
                     </CardHeader>
 
                     {selection.count > 0 && (
-                        <div className="px-6 pt-6">
+                        <div className="px-6 pb-6">
                             <BulkActionBar
                                 count={selection.count}
                                 actions={batchActions}

@@ -1,6 +1,13 @@
 import { cva } from 'class-variance-authority';
 import type { VariantProps } from 'class-variance-authority';
-import { CircleCheck, CircleX, Info, Mail, TriangleAlert, X } from 'lucide-react';
+import {
+    CircleCheck,
+    CircleX,
+    Info,
+    Mail,
+    TriangleAlert,
+    X,
+} from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { Button } from './button';
 import { linkStyles } from './link';
