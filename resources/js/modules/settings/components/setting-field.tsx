@@ -167,7 +167,7 @@ function FileSettingControl({
                     onChange={(event) =>
                         onChange(event.target.files?.[0] ?? null)
                     }
-                    className="h-11 w-full min-w-0 cursor-pointer overflow-hidden rounded-lg border border-gray-300 bg-transparent text-sm text-gray-500 shadow-xs transition-colors file:me-4 file:h-full file:cursor-pointer file:border-0 file:border-e file:border-solid file:border-gray-200 file:bg-gray-50 file:px-3.5 file:py-2.5 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-100 focus:border-primary-300 focus:ring-3 focus:ring-primary-500/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400 dark:file:border-gray-800 dark:file:bg-white/5 dark:file:text-gray-300 dark:hover:file:bg-white/10 dark:focus:border-primary-500/40"
+                    className="h-10 w-full min-w-0 cursor-pointer overflow-hidden rounded-lg border border-base-300 bg-input-background text-sm text-text-100 outline-none file:me-4 file:h-full file:cursor-pointer file:border-0 file:border-e file:border-solid file:border-base-200 file:bg-background-soft-100 file:px-3.5 file:text-sm file:font-medium file:text-title-50 hover:file:bg-background-soft-400 focus-visible:border-input-primary-focus-border focus-visible:ring-4 focus-visible:ring-input-primary-focus-border/20"
                 />
                 <div className="flex min-w-0 items-center gap-3">
                     <img

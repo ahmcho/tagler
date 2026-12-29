@@ -64,7 +64,7 @@ export function DateField<T extends DateValue>({
 }
 
 const dateInputStyles = cva(
-    'peer flex max-w-full items-center gap-1 rounded-lg border bg-input-background px-4 py-2.5 text-title-50 outline-none data-disabled:cursor-not-allowed data-disabled:border-base-100 data-disabled:text-input-disabled-text data-focus-within:ring-4 data-invalid:border-input-error-focus-border data-invalid:data-focus-within:ring-input-error-focus-border/20',
+    'peer flex h-10 max-w-full items-center gap-1 rounded-lg border bg-input-background px-4 text-sm text-title-50 outline-none data-disabled:cursor-not-allowed data-disabled:border-base-200 data-disabled:text-input-disabled-text data-focus-within:ring-4 data-invalid:border-input-error-focus-border data-invalid:data-focus-within:ring-input-error-focus-border/20',
     {
         variants: {
             state: {

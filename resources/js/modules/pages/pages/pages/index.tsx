@@ -161,7 +161,7 @@ export default function Index({ pages, filters, locales }: Props) {
                                         )
                                     }
                                 >
-                                    <DatabaseZap className="size-4" />
+                                    <DatabaseZap />
                                     {t('common.nav.clear_cache')}
                                 </Button>
                             ) : null}
@@ -169,7 +169,7 @@ export default function Index({ pages, filters, locales }: Props) {
                                 <Button
                                     onPress={() => router.visit(create.url())}
                                 >
-                                    <Plus className="size-4" />
+                                    <Plus />
                                     {t('pages.new')}
                                 </Button>
                             ) : null}

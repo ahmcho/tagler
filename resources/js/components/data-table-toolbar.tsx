@@ -104,12 +104,7 @@ function DataTableFilterControl({
     return (
         <>
             <Button appearance="outline" onPress={() => onOpenChange(true)}>
-                <span
-                    aria-hidden="true"
-                    className="flex items-center [&>svg]:size-4"
-                >
-                    <Filter />
-                </span>
+                <Filter aria-hidden />
                 {t('common.filter')}
                 {(filter.activeCount ?? 0) > 0 && (
                     <span className="rounded-full bg-primary-500 px-1.5 text-xs leading-5 font-medium text-white">
@@ -191,7 +186,7 @@ function DataTableBatchMenu<Row>({
                     appearance="outline"
                     iconOnly
                 >
-                    <MoreVertical className="size-5" />
+                    <MoreVertical />
                 </Button>
 
                 <DropdownMenuContent

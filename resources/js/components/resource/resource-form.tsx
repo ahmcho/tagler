@@ -122,7 +122,7 @@ export function ResourceForm<TData extends Record<string, unknown>>({
                         disabled={form.processing}
                         pending={form.processing}
                     >
-                        <Save className="size-4" />
+                        <Save />
                         {isCreating ? t('common.create') : t('common.save')}
                     </Button>
                 </CardFooter>

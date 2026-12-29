@@ -7,7 +7,7 @@ import type { ButtonProps as AriaButtonProps } from 'react-aria-components';
 import { cn } from '@/utils/cn';
 
 export const buttonStyles = cva(
-    'flex items-center justify-center gap-3 rounded-lg font-medium transition outline-none focus:ring-3 disabled:pointer-events-none [&>svg]:text-current',
+    'flex items-center justify-center gap-2 rounded-lg font-medium outline-primary-500 transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none [&>svg]:text-current',
     {
         variants: {
             variant: {
@@ -49,42 +49,42 @@ export const buttonStyles = cva(
                 variant: 'primary',
                 appearance: 'fill',
                 className:
-                    'bg-button-primary-background text-button-primary-text hover:bg-button-primary-hover-background focus:ring-button-primary-focus-ring',
+                    'bg-button-primary-background text-button-primary-text hover:bg-button-primary-hover-background',
             },
             {
                 variant: 'primary',
                 appearance: 'outline',
                 className:
-                    'border-button-outline-border bg-button-outline-background text-button-outline-text hover:bg-button-outline-hover-background hover:text-button-outline-hover-text focus:ring-button-outline-focus-ring',
+                    'border-button-outline-border bg-button-outline-background text-button-outline-text hover:bg-button-outline-hover-background hover:text-button-outline-hover-text',
             },
             {
                 variant: 'danger',
                 appearance: 'fill',
                 className:
-                    'bg-button-error-background text-button-error-text hover:bg-button-error-hover-background focus:ring-button-error-focus-ring',
+                    'bg-button-error-background text-button-error-text hover:bg-button-error-hover-background',
             },
             {
                 variant: 'danger',
                 appearance: 'outline',
                 className:
-                    'border-button-error-outline-border bg-button-error-outline-background text-button-error-outline-text hover:bg-button-error-outline-hover-background hover:text-button-error-outline-hover-text focus:ring-button-error-outline-focus-ring',
+                    'border-button-error-outline-border bg-button-error-outline-background text-button-error-outline-text hover:bg-button-error-outline-hover-background hover:text-button-error-outline-hover-text',
             },
             {
                 variant: 'success',
                 appearance: 'fill',
                 className:
-                    'bg-button-success-background text-button-success-text hover:bg-button-success-hover-background focus:ring-button-success-focus-ring',
+                    'bg-button-success-background text-button-success-text hover:bg-button-success-hover-background',
             },
             {
                 variant: 'success',
                 appearance: 'outline',
                 className:
-                    'border-button-success-outline-border bg-button-success-outline-background text-button-success-outline-text hover:bg-button-success-outline-hover-background focus:ring-button-success-outline-focus-ring',
+                    'border-button-success-outline-border bg-button-success-outline-background text-button-success-outline-text hover:bg-button-success-outline-hover-background',
             },
             {
                 variant: 'ghost',
                 className:
-                    'text-button-ghost-text hover:bg-button-ghost-hover-background hover:text-button-ghost-hover-text focus:ring-2 focus:ring-primary-400',
+                    'text-button-ghost-text hover:bg-button-ghost-hover-background hover:text-button-ghost-hover-text',
             },
             {
                 iconOnly: true,
@@ -98,8 +98,13 @@ export const buttonStyles = cva(
             },
             {
                 iconOnly: false,
-                size: ['xs', 'sm'],
-                className: 'px-3.5',
+                size: 'xs',
+                className: 'min-h-8 px-3 py-1',
+            },
+            {
+                iconOnly: false,
+                size: 'sm',
+                className: 'min-h-10 px-3.5 py-2',
             },
             {
                 iconOnly: true,
@@ -109,7 +114,7 @@ export const buttonStyles = cva(
             {
                 iconOnly: false,
                 size: 'md',
-                className: 'px-4',
+                className: 'min-h-11 px-4 py-2',
             },
             {
                 iconOnly: true,
@@ -119,18 +124,7 @@ export const buttonStyles = cva(
             {
                 iconOnly: false,
                 size: 'lg',
-                className: 'px-5',
-            },
-            {
-                iconOnly: false,
-                appearance: 'fill',
-                className: 'py-2.5',
-            },
-            {
-                iconOnly: false,
-                appearance: 'outline',
-                // 1px border top and bottom, so the total height matches fill
-                className: 'py-[9px]',
+                className: 'min-h-12 px-5 py-2',
             },
         ],
         defaultVariants: {

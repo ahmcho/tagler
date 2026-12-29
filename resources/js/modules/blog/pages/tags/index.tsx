@@ -127,7 +127,7 @@ export default function Index({ tags, filters, locales }: Props) {
                 subtitle={
                     ability('tags.store') ? (
                         <Button onPress={() => router.visit(create.url())}>
-                            <Plus className="size-4" />
+                            <Plus />
                             {t('tags.new')}
                         </Button>
                     ) : undefined

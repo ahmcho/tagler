@@ -15,7 +15,7 @@ export function ViewOnlineButton({ url }: { url: string }) {
             appearance="outline"
             onPress={() => window.open(url, '_blank', 'noopener,noreferrer')}
         >
-            <ExternalLink className="size-4" />
+            <ExternalLink />
             {t('common.view_online')}
         </Button>
     );

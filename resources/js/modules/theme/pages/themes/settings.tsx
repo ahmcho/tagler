@@ -1,7 +1,6 @@
 import { router, useForm } from '@inertiajs/react';
 import { Eye, Palette, Save, X } from 'lucide-react';
 import type { FormEvent } from 'react';
-import { TextArea } from 'react-aria-components';
 import { ResourcePage } from '@/components/resource/resource-page';
 import { Button } from '@/components/tailgrids/core/button';
 import {
@@ -18,6 +17,7 @@ import {
     FieldLabel,
 } from '@/components/tailgrids/core/field';
 import { Input } from '@/components/tailgrids/core/input';
+import { TextArea } from '@/components/tailgrids/core/text-area';
 import { TextField } from '@/components/tailgrids/core/text-field';
 import { translate, useTranslations } from '@/hooks/use-translations';
 import type { Translations } from '@/hooks/use-translations';
@@ -117,10 +117,7 @@ export default function Settings({
                                 <FieldLabel>
                                     {t('common.description')}
                                 </FieldLabel>
-                                <TextArea
-                                    rows={3}
-                                    className="w-full max-w-full resize-y rounded-lg border border-base-300 bg-input-background px-4 py-2.5 text-title-50 outline-none placeholder:text-input-placeholder-text focus:border-input-primary-focus-border focus:ring-4 focus:ring-input-primary-focus-border/20 data-invalid:border-input-error-focus-border data-invalid:focus:ring-input-error-focus-border/20"
-                                />
+                                <TextArea rows={3} />
                                 <FieldError>
                                     {details.errors.description}
                                 </FieldError>
@@ -134,7 +131,7 @@ export default function Settings({
                             disabled={details.processing}
                             pending={details.processing}
                         >
-                            <Save className="size-4" />
+                            <Save />
                             {t('themes.save_details')}
                         </Button>
                     </CardFooter>
@@ -198,7 +195,7 @@ export default function Settings({
                                 )
                             }
                         >
-                            <Eye className="size-4" />
+                            <Eye />
                             {t('common.preview')}
                         </Button>
                         {fields.length > 0 && (
@@ -207,7 +204,7 @@ export default function Settings({
                                 disabled={form.processing}
                                 pending={form.processing}
                             >
-                                <Save className="size-4" />
+                                <Save />
                                 {t('common.save')}
                             </Button>
                         )}

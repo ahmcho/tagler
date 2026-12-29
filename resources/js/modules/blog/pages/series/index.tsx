@@ -125,7 +125,7 @@ export default function Index({ series, filters, locales }: Props) {
                 subtitle={
                     ability('series.store') ? (
                         <Button onPress={() => router.visit(create.url())}>
-                            <Plus className="size-4" />
+                            <Plus />
                             {t('series.new')}
                         </Button>
                     ) : undefined

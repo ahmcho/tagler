@@ -147,7 +147,7 @@ export function DataTableHeader<Row>({
                                 onClick={() =>
                                     onSortChange?.(nextSortFor(column, sort))
                                 }
-                                className="inline-flex items-center gap-1 rounded hover:text-title-50 focus-visible:ring-2 focus-visible:ring-primary-300 focus-visible:outline-none"
+                                className="inline-flex items-center gap-1 rounded hover:text-title-50 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none"
                             >
                                 {column.header}
                                 <SortIcon column={column} sort={sort} />

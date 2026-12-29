@@ -65,7 +65,7 @@ export default function Index({ users, filters, selectedRole }: Props) {
                 subtitle={
                     ability('users.store') ? (
                         <Button onPress={() => router.visit(create.url())}>
-                            <Plus className="size-4" />
+                            <Plus />
                             {t('users.new')}
                         </Button>
                     ) : undefined

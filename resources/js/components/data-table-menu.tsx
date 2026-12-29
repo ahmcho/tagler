@@ -82,7 +82,7 @@ export function RowActionsMenu<Row>({
                 variant="ghost"
                 iconOnly
             >
-                <MoreHorizontal className="size-5" />
+                <MoreHorizontal />
             </Button>
 
             <DropdownMenuContent

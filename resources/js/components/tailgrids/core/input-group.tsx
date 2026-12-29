@@ -17,7 +17,7 @@ export function InputGroup({ className, ...props }: InputGroupProps) {
             data-slot="input-group"
             role="group"
             className={cn(
-                'group flex w-full items-center rounded-lg border border-base-300 bg-input-background transition-all focus-within:border-input-primary-focus-border focus-within:ring-4 focus-within:ring-input-primary-focus-border/20',
+                'group flex h-10 w-full items-center rounded-lg border border-base-300 bg-input-background transition-all focus-within:border-input-primary-focus-border focus-within:ring-4 focus-within:ring-input-primary-focus-border/20',
                 className,
             )}
             {...props}
@@ -32,7 +32,7 @@ export function InputGroupInput({ className, ...props }: InputGroupInputProps) {
         <Input
             data-slot="input-group-control"
             className={cn(
-                'w-full min-w-0 flex-1 rounded-none border-none bg-transparent px-0 shadow-none group-[:has(>input:first-child)]:pl-3 group-[:has(>input:last-child)]:pr-3 focus:border-none focus:ring-0',
+                'h-full w-full min-w-0 flex-1 rounded-none border-none bg-transparent px-0 shadow-none group-[:has(>input:first-child)]:pl-3 group-[:has(>input:last-child)]:pr-3 focus:border-none focus:ring-0',
                 className,
             )}
             {...props}

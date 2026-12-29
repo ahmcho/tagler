@@ -171,7 +171,7 @@ const tabTriggerStyles = cva(
             direction: {
                 vertical: '',
                 horizontal:
-                    'rounded-lg p-3 hover:bg-tab-secondary-active-background hover:text-neutral-brand-color max-sm:w-full max-sm:justify-center',
+                    'h-10 rounded-lg px-3 hover:bg-tab-secondary-active-background hover:text-neutral-brand-color max-sm:w-full max-sm:justify-center',
             },
         },
         compoundVariants: [

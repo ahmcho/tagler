@@ -91,9 +91,8 @@ export function MediaUploadButton({ limits, folder, onUploaded }: Props) {
                 variant="primary"
                 onPress={() => input.current?.click()}
                 disabled={busy}
-                className="h-11 gap-2 bg-[#465fff] px-4 hover:bg-[#3641f5]"
             >
-                <Upload className="size-4" />
+                <Upload />
                 {busy ? t('media.uploading') : t('media.upload_files')}
             </Button>
         </>

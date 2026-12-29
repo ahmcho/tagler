@@ -45,7 +45,7 @@ function RecoveryCodesToolbar({
                 aria-expanded={codesAreVisible}
                 aria-controls="recovery-codes-section"
             >
-                <RecoveryCodeIcon size={16} aria-hidden="true" />
+                <RecoveryCodeIcon aria-hidden="true" />
                 {codesAreVisible
                     ? t('auth.recovery_codes_hide')
                     : t('auth.recovery_codes_view')}
@@ -65,7 +65,7 @@ function RecoveryCodesToolbar({
                             disabled={processing}
                             pending={processing}
                         >
-                            <RefreshCw size={16} />
+                            <RefreshCw />
                             {t('auth.recovery_codes_regenerate')}
                         </Button>
                     )}

@@ -304,7 +304,7 @@ export default function Setup({ fields, modules }: Props) {
                                     pending={form.processing}
                                 >
                                     {t('common.next')}
-                                    <ArrowRight className="size-4" />
+                                    <ArrowRight />
                                 </Button>
                             </CardFooter>
                         </Card>
@@ -340,7 +340,7 @@ export default function Setup({ fields, modules }: Props) {
                                     disabled={form.processing}
                                     onPress={() => setStep('settings')}
                                 >
-                                    <ArrowLeft className="size-4" />
+                                    <ArrowLeft />
                                     {t('common.back')}
                                 </Button>
                                 <Button
@@ -348,7 +348,7 @@ export default function Setup({ fields, modules }: Props) {
                                     disabled={form.processing}
                                     pending={form.processing}
                                 >
-                                    <Check className="size-4" />
+                                    <Check />
                                     {t('setup.finish')}
                                 </Button>
                             </CardFooter>

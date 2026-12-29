@@ -106,7 +106,7 @@ export function LocaleTabs({
                         title={locale.name}
                         onClick={() => onSelect(locale.code)}
                         className={cn(
-                            'inline-flex items-center gap-2 rounded-lg border px-3 py-2',
+                            'inline-flex h-10 items-center gap-2 rounded-lg border px-3',
                             isActive
                                 ? 'border-primary-500 bg-primary-500 text-white'
                                 : 'border-base-200 text-title-50',
@@ -189,7 +189,7 @@ export function StatusSelect({
                 <InputGroup
                     className={cn(error && 'border-input-error-focus-border')}
                 >
-                    <SelectTrigger className="flex-1 rounded-none border-none bg-transparent shadow-none focus:border-none focus:ring-0">
+                    <SelectTrigger className="h-full flex-1 rounded-none border-none bg-transparent shadow-none focus:border-none focus:ring-0">
                         <SelectValue />
                         <SelectIndicator />
                     </SelectTrigger>

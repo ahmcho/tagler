@@ -1,7 +1,6 @@
 import { Form, Head, Link, usePage } from '@inertiajs/react';
 import { Save, Settings } from 'lucide-react';
 import { useState } from 'react';
-import { TextArea } from 'react-aria-components';
 import ProfileController from '@/actions/Tagler/Modules/Auth/Controllers/Admin/ProfileController';
 import DeleteUser from '@/components/delete-user';
 import { Button } from '@/components/tailgrids/core/button';
@@ -20,6 +19,7 @@ import {
     FieldLabel,
 } from '@/components/tailgrids/core/field';
 import { Input } from '@/components/tailgrids/core/input';
+import { TextArea } from '@/components/tailgrids/core/text-area';
 import { TextField } from '@/components/tailgrids/core/text-field';
 import { translate, useTranslations } from '@/hooks/use-translations';
 import type { Translations } from '@/hooks/use-translations';
@@ -67,11 +67,7 @@ function BioField({
                 <LocaleFlag country={locale.country} label={locale.name} />
                 {t('settings.bio')} ({locale.name})
             </FieldLabel>
-            <TextArea
-                rows={4}
-                maxLength={maxLength}
-                className="w-full max-w-full resize-y rounded-lg border border-base-300 bg-input-background px-4 py-2.5 text-title-50 outline-none placeholder:text-input-placeholder-text focus:border-input-primary-focus-border focus:ring-4 focus:ring-input-primary-focus-border/20 data-invalid:border-input-error-focus-border data-invalid:focus:ring-input-error-focus-border/20"
-            />
+            <TextArea rows={4} maxLength={maxLength} />
             <FieldDescription>
                 {t('settings.bio_counter', {
                     count: Array.from(value).length,
@@ -215,7 +211,7 @@ export default function Profile({
                                         pending={processing}
                                         data-test="update-profile-button"
                                     >
-                                        <Save className="size-4" />
+                                        <Save />
                                         {t('common.save')}
                                     </Button>
                                 </CardFooter>

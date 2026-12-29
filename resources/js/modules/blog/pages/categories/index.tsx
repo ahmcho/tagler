@@ -171,7 +171,7 @@ export default function Index({ categories, filters, locales }: Props) {
                                             router.visit(create.url())
                                         }
                                     >
-                                        <Plus className="size-4" />
+                                        <Plus />
                                         {t('categories.new')}
                                     </Button>
                                 )}
@@ -184,7 +184,7 @@ export default function Index({ categories, filters, locales }: Props) {
                                         }
                                         pending={tree.isSaving}
                                     >
-                                        <Save className="size-4" />
+                                        <Save />
                                         {t('categories.save_order')}
                                     </Button>
                                 )}

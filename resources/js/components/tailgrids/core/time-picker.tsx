@@ -175,8 +175,10 @@ export function TimePickerTrigger({
     return (
         <Button
             appearance="outline"
-            size="md"
-            className={cn('outline-none', className)}
+            className={cn(
+                'border-base-300 bg-input-background px-4 font-normal',
+                className,
+            )}
             {...props}
         />
     );

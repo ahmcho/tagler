@@ -579,7 +579,7 @@ export function BlogImportButton() {
     return (
         <>
             <Button appearance="outline" onPress={() => setIsOpen(true)}>
-                <Download className="size-4" />
+                <Download />
                 {t('posts.import.button')}
             </Button>
             {isOpen && (

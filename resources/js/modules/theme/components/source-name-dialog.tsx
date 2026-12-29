@@ -104,7 +104,7 @@ export function SourceNameDialog({
                         type="submit"
                         disabled={busy || !isValid(name.trim())}
                     >
-                        <Save className="size-4" />
+                        <Save />
                         {submitLabel}
                     </Button>
                 </DialogFooter>

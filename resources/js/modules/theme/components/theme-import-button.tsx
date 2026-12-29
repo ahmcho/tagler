@@ -74,9 +74,8 @@ export function ThemeImportButton() {
                 variant="primary"
                 onPress={() => input.current?.click()}
                 disabled={busy}
-                className="gap-2"
             >
-                <Upload className="size-4" />
+                <Upload />
                 {busy ? t('themes.importing') : t('themes.import')}
             </Button>
             <ResourceConfirmDialog

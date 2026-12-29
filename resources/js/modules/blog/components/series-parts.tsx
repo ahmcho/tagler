@@ -127,7 +127,7 @@ export function SeriesParts({
                             disabled={!changed || saving}
                             pending={saving}
                         >
-                            <Save className="size-4" />
+                            <Save />
                             {t('series.save_order')}
                         </Button>
                     </div>

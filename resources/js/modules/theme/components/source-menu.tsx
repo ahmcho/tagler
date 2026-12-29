@@ -85,7 +85,7 @@ export function SourceMenu({
                     aria-label={t('themes.actions_for', { name })}
                     className="shrink-0"
                 >
-                    <MoreHorizontal className="size-4" />
+                    <MoreHorizontal />
                 </Button>
                 <DropdownMenuContent
                     placement="bottom end"

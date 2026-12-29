@@ -65,13 +65,12 @@ export function MediaSearchField({ search, onSearch, onSubmit }: SearchProps) {
                 onChange={onSearch}
                 className="w-full"
             >
-                <InputGroup className="h-11">
+                <InputGroup>
                     <InputGroupAddon>
                         <Search className="size-5 text-text-100" />
                     </InputGroupAddon>
                     <InputGroupInput
                         placeholder={t('common.search_placeholder')}
-                        className="h-11"
                         onKeyDown={(event) => {
                             if (event.key === 'Enter' && onSubmit) {
                                 event.preventDefault();
@@ -163,7 +162,7 @@ export function MediaLibraryTools({
                     aria-label={t('media.view_sort_options')}
                     className="shrink-0"
                 >
-                    <SlidersHorizontal className="size-5" />
+                    <SlidersHorizontal />
                 </Button>
                 <Popover
                     placement="bottom end"
@@ -242,9 +241,9 @@ export function MediaLibraryTools({
                 appearance={trashed ? 'fill' : 'outline'}
                 onPress={onToggleTrash}
                 aria-pressed={trashed}
-                className="h-11 shrink-0 whitespace-nowrap"
+                className="shrink-0 whitespace-nowrap"
             >
-                <Trash2 className="size-4" />
+                <Trash2 />
                 {trashed ? t('media.back_to_library') : t('media.trash')}
             </Button>
             {canCreateFolder && !trashed && (
@@ -252,9 +251,9 @@ export function MediaLibraryTools({
                     variant="primary"
                     appearance="outline"
                     onPress={onNewFolder}
-                    className="h-11 shrink-0 whitespace-nowrap"
+                    className="shrink-0 whitespace-nowrap"
                 >
-                    <FolderPlus className="size-4" />
+                    <FolderPlus />
                     {t('media.new_folder')}
                 </Button>
             )}

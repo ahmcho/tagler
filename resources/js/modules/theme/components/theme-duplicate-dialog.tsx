@@ -101,7 +101,7 @@ export function ThemeDuplicateDialog({ theme, onClose }: Props) {
                             busy || slug.trim() === '' || name.trim() === ''
                         }
                     >
-                        <Copy className="size-4" />
+                        <Copy />
                         {t('common.duplicate')}
                     </Button>
                 </DialogFooter>

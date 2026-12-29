@@ -187,7 +187,7 @@ export default function Sources({
                         appearance={option.value === type ? 'fill' : 'outline'}
                         onPress={() => visit(option.value)}
                     >
-                        <NamedIcon name={option.icon} className="size-4" />
+                        <NamedIcon name={option.icon} />
                         {typeLabel(t, option.value)}
                     </Button>
                 ))}
@@ -205,7 +205,7 @@ export default function Sources({
                                     setNameDialog({ action: 'new', name: '' })
                                 }
                             >
-                                <Plus className="size-4" />
+                                <Plus />
                                 {t('common.new')}
                             </Button>
                         )}
@@ -228,7 +228,7 @@ export default function Sources({
                                     className="justify-start"
                                     onPress={() => visit(type, option)}
                                 >
-                                    <FileCode className="size-4" />
+                                    <FileCode />
                                     {option}
                                     {!names.includes(option) && (
                                         <span className="ml-auto text-xs font-normal">
@@ -581,7 +581,7 @@ function SourceEditor({
                             pending={previewHttp.processing}
                             onPress={openPreview}
                         >
-                            <Eye className="size-4" />
+                            <Eye />
                             {t('common.preview')}
                         </Button>
                         {canDelete && active?.exists && (
@@ -591,7 +591,7 @@ function SourceEditor({
                                 appearance="outline"
                                 onPress={confirmDelete}
                             >
-                                <Trash2 className="size-4" />
+                                <Trash2 />
                                 {isContent
                                     ? t('themes.delete_locale', {
                                           locale: activeLocale,
@@ -604,7 +604,7 @@ function SourceEditor({
                             disabled={form.processing}
                             pending={form.processing}
                         >
-                            <Save className="size-4" />
+                            <Save />
                             {t('common.save')}
                         </Button>
                     </CardFooter>
@@ -647,7 +647,7 @@ function SourceEditor({
                                                 confirmRestore(revision)
                                             }
                                         >
-                                            <History className="size-4" />
+                                            <History />
                                             {t('common.restore')}
                                         </Button>
                                     )}

@@ -83,7 +83,7 @@ export default function Security({
 
     const twoFactorAction = hasSetupData ? (
         <Button onPress={() => setShowSetupModal(true)}>
-            <ShieldCheck className="size-4" />
+            <ShieldCheck />
             {t('auth.two_factor_continue_setup')}
         </Button>
     ) : (
@@ -98,7 +98,7 @@ export default function Security({
                     disabled={processing}
                     pending={processing}
                 >
-                    <ShieldCheck className="size-4" />
+                    <ShieldCheck />
                     {t('auth.two_factor_enable')}
                 </Button>
             )}
@@ -186,7 +186,7 @@ export default function Security({
                                         pending={processing}
                                         data-test="update-password-button"
                                     >
-                                        <Save className="size-4" />
+                                        <Save />
                                         {t('common.save')}
                                     </Button>
                                 </CardFooter>

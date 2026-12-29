@@ -71,7 +71,7 @@ function SetupKeyField({ manualSetupKey }: { manualSetupKey: string | null }) {
                     aria-label={t('auth.two_factor_copy_setup_key')}
                     onPress={() => copy(manualSetupKey)}
                 >
-                    <CopyIcon size={18} />
+                    <CopyIcon />
                 </Button>
             )}
         </div>

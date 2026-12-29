@@ -1,7 +1,6 @@
 import type { InertiaFormProps } from '@inertiajs/react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { TextArea } from 'react-aria-components';
 import { SearchableList } from '@/components/searchable-list';
 import type { SelectOption } from '@/components/searchable-list';
 import { SearchableMultiList } from '@/components/searchable-multi-list';
@@ -11,6 +10,7 @@ import {
     FieldLabel,
 } from '@/components/tailgrids/core/field';
 import { Input } from '@/components/tailgrids/core/input';
+import { TextArea } from '@/components/tailgrids/core/text-area';
 import { TextField } from '@/components/tailgrids/core/text-field';
 import { useSearch } from '@/hooks/use-search';
 import { useTranslations } from '@/hooks/use-translations';
@@ -442,11 +442,7 @@ function LocaleFields({
                 className="flex w-full flex-col gap-1.5"
             >
                 <FieldLabel>{t('posts.excerpt')}</FieldLabel>
-                <TextArea
-                    rows={3}
-                    maxLength={excerptMaxLength}
-                    className="w-full max-w-full resize-y rounded-lg border border-base-300 bg-input-background px-4 py-2.5 text-title-50 outline-none placeholder:text-input-placeholder-text focus:border-input-primary-focus-border focus:ring-4 focus:ring-input-primary-focus-border/20 data-invalid:border-input-error-focus-border data-invalid:focus:ring-input-error-focus-border/20"
-                />
+                <TextArea rows={3} maxLength={excerptMaxLength} />
                 <FieldDescription>
                     {t('posts.excerpt_help')}{' '}
                     {Array.from(translation.excerpt).length} /{' '}

@@ -112,9 +112,9 @@ export function DateRangePickerField({
                 <Button
                     slot="trigger"
                     appearance="outline"
-                    className="w-full justify-start"
+                    className="w-full justify-start border-base-300 bg-input-background px-4 font-normal"
                 >
-                    <CalendarIcon className="size-5" />
+                    <CalendarIcon />
                     {formatRangeLabel(
                         value,
                         t('common.select_dates'),

@@ -98,7 +98,7 @@ function SearchableField({
     return (
         <div
             className={cn(
-                'flex min-h-11 w-full items-center gap-2 rounded-lg border border-base-300 bg-input-background px-4 py-2.5 text-title-50 focus-within:border-input-primary-focus-border focus-within:ring-4 focus-within:ring-input-primary-focus-border/20',
+                'flex h-10 w-full items-center gap-2 rounded-lg border border-base-300 bg-input-background px-4 text-title-50 focus-within:border-input-primary-focus-border focus-within:ring-4 focus-within:ring-input-primary-focus-border/20',
                 hasError &&
                     'border-input-error-focus-border focus-within:ring-input-error-focus-border/20',
                 isDisabled && 'opacity-60',

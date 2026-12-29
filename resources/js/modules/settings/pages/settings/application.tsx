@@ -241,7 +241,7 @@ export default function Application({ tabs, fields, modules }: Props) {
                                 disabled={form.processing}
                                 pending={form.processing}
                             >
-                                <Save className="size-4" />
+                                <Save />
                                 {t('common.save')}
                             </Button>
                         </CardFooter>

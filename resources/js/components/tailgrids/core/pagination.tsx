@@ -271,7 +271,7 @@ function GoToPage({
                 max={totalPages}
                 value={draftPage}
                 onChange={(event) => setDraftPage(event.target.value)}
-                className="h-10 w-20 rounded-lg border border-button-outline-border bg-button-outline-background px-2 text-center text-text-100 outline-none focus:ring-3 focus:ring-button-outline-focus-ring"
+                className="h-10 w-20 rounded-lg border border-base-300 bg-input-background px-2 text-center text-sm text-title-50 outline-none focus:border-input-primary-focus-border focus:ring-4 focus:ring-input-primary-focus-border/20"
             />
             <Button type="submit" size="sm" appearance="outline">
                 {t('common.go')}

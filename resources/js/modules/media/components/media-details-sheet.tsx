@@ -262,7 +262,7 @@ function MediaDetailsForm({
                     variant="primary"
                     disabled={busy || !canSave}
                 >
-                    <Save className="size-4" />
+                    <Save />
                     {t('common.save')}
                 </Button>
             </div>
@@ -519,7 +519,7 @@ function MediaDetailsBody({
                             aria-label={t('media.copy_link')}
                             onPress={copyLink}
                         >
-                            <Copy className="size-4" />
+                            <Copy />
                         </Button>
                     </ActionTooltip>
 
@@ -527,9 +527,9 @@ function MediaDetailsBody({
                         <a
                             href={file.download_url}
                             aria-label={t('common.download')}
-                            className="inline-flex size-10 items-center justify-center rounded-lg border border-button-outline-border bg-button-outline-background text-button-outline-text transition outline-none hover:bg-button-outline-hover-background hover:text-button-outline-hover-text focus:ring-3 focus:ring-button-outline-focus-ring"
+                            className="inline-flex size-10 items-center justify-center rounded-lg border border-button-outline-border bg-button-outline-background text-button-outline-text outline-primary-500 transition hover:bg-button-outline-hover-background hover:text-button-outline-hover-text focus-visible:outline-2 focus-visible:outline-offset-2"
                         >
-                            <Download className="size-4" />
+                            <Download className="size-5" />
                         </a>
                     </ActionTooltip>
 
@@ -543,7 +543,7 @@ function MediaDetailsBody({
                                 disabled={busy}
                                 onPress={trashFile}
                             >
-                                <Trash2 className="size-4" />
+                                <Trash2 />
                             </Button>
                         </ActionTooltip>
                     )}
@@ -558,7 +558,7 @@ function MediaDetailsBody({
                                 disabled={busy}
                                 onPress={restoreFile}
                             >
-                                <RotateCcw className="size-4" />
+                                <RotateCcw />
                             </Button>
                         </ActionTooltip>
                     )}
@@ -587,7 +587,7 @@ function MediaDetailsBody({
                                         : () => setConfirmPurge(true)
                                 }
                             >
-                                <Trash2 className="size-4" />
+                                <Trash2 />
                             </Button>
                         </ActionTooltip>
                     )}

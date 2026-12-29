@@ -5,7 +5,7 @@ import * as React from 'react';
 import { cn } from '@/utils/cn';
 
 const nativeSelectStyles = cva(
-    'peer w-full appearance-none rounded-lg border border-base-300 bg-input-background px-4 py-2.5 pr-11 text-title-50 outline-none focus:border-input-primary-focus-border focus:ring-4 focus:ring-input-primary-focus-border/20 disabled:border-base-100 disabled:text-input-disabled-text disabled:placeholder:text-input-disabled-text',
+    'peer h-10 w-full appearance-none rounded-lg border border-base-300 bg-input-background px-4 pr-11 text-sm text-title-50 outline-none focus:border-input-primary-focus-border focus:ring-4 focus:ring-input-primary-focus-border/20 disabled:border-base-200 disabled:text-input-disabled-text disabled:placeholder:text-input-disabled-text',
     {
         variants: {
             variant: {

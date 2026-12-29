@@ -167,7 +167,7 @@ export default function Index({
                 subtitle={
                     ability('blog.store') ? (
                         <Button onPress={() => router.visit(create.url())}>
-                            <Plus className="size-4" />
+                            <Plus />
                             {t('posts.new')}
                         </Button>
                     ) : undefined

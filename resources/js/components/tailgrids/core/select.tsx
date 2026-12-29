@@ -85,7 +85,7 @@ export function SelectTrigger({
     return (
         <AriaButton
             className={cn(
-                'flex w-full items-center justify-between gap-2 rounded-lg border border-base-300 bg-input-background px-4 py-2.5 text-left text-title-50 outline-none focus:border-input-primary-focus-border focus:ring-4 focus:ring-input-primary-focus-border/20 data-disabled:border-base-100 data-disabled:text-input-disabled-text',
+                'flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-base-300 bg-input-background px-4 text-left text-sm text-title-50 outline-none focus:border-input-primary-focus-border focus:ring-4 focus:ring-input-primary-focus-border/20 data-disabled:border-base-200 data-disabled:text-input-disabled-text',
                 isInvalid &&
                     'border-input-error-focus-border focus:ring-input-error-focus-border/20',
                 className,

@@ -48,7 +48,7 @@ export default function Appearance() {
                             }
                             onPress={() => updateAppearance(value)}
                         >
-                            <Icon size={18} />
+                            <Icon />
                             {t(label)}
                         </Button>
                     ))}

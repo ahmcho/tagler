@@ -62,7 +62,7 @@ export default function DeleteUser() {
                     onPress={() => setIsOpen(true)}
                     data-test="delete-user-button"
                 >
-                    <Trash2 className="size-4" />
+                    <Trash2 />
                     {t('settings.delete_account_button')}
                 </Button>
             </CardFooter>

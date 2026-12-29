@@ -48,8 +48,8 @@ export function AppHeader() {
                         )
                     }
                 >
-                    <Moon size={20} className="dark:hidden" />
-                    <Sun size={20} className="hidden dark:block" />
+                    <Moon className="dark:hidden" />
+                    <Sun className="hidden dark:block" />
                 </Button>
 
                 <LocaleSwitcher />

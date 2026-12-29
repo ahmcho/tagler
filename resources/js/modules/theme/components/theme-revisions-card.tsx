@@ -85,7 +85,7 @@ export function ThemeRevisionsCard({ slug, revisions }: Props) {
                                                     confirmRestore(revision)
                                                 }
                                             >
-                                                <History className="size-4" />
+                                                <History />
                                                 {t('common.restore')}
                                             </Button>
                                         )}

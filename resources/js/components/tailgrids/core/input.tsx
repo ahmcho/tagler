@@ -7,8 +7,8 @@ import { Input as AriaInput } from 'react-aria-components';
 import type { InputProps as AriaInputProps } from 'react-aria-components';
 import { cn } from '@/utils/cn';
 
-const inputStyles = cva(
-    'peer max-w-full rounded-lg border bg-input-background px-4 py-2.5 text-title-50 outline-none placeholder:text-input-placeholder-text focus:ring-4 disabled:cursor-not-allowed disabled:border-base-100 disabled:text-input-disabled-text disabled:placeholder:text-input-disabled-text data-invalid:border-input-error-focus-border data-invalid:ring-input-error-focus-border/20',
+export const inputStyles = cva(
+    'peer h-10 max-w-full rounded-lg border bg-input-background px-4 text-sm text-title-50 outline-none placeholder:text-input-placeholder-text focus:ring-4 disabled:cursor-not-allowed disabled:border-base-200 disabled:text-input-disabled-text disabled:placeholder:text-input-disabled-text data-invalid:border-input-error-focus-border data-invalid:ring-input-error-focus-border/20',
     {
         variants: {
             state: {

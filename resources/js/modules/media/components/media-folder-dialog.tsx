@@ -82,7 +82,7 @@ export function MediaFolderDialog({
                         type="submit"
                         disabled={busy || name.trim() === ''}
                     >
-                        <Save className="size-4" />
+                        <Save />
                         {submitLabel ?? t('common.save')}
                     </Button>
                 </DialogFooter>

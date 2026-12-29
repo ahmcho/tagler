@@ -155,7 +155,7 @@ export function SocialPostList({
                         onChange([...value, { network: null, url: '' }]);
                     }}
                 >
-                    <Plus className="size-4" />
+                    <Plus />
                     {t('posts.social.add')}
                 </Button>
             </div>
@@ -217,7 +217,7 @@ function SortableRow({
                     aria-label={t('posts.social.remove', { number })}
                     onPress={onRemove}
                 >
-                    <Trash2 className="size-4" />
+                    <Trash2 />
                 </Button>
             </div>
             {children}

@@ -48,15 +48,16 @@ export function PasswordField({
                 <Button
                     variant="ghost"
                     iconOnly
+                    size="xs"
                     aria-label={
                         isVisible
                             ? t('common.hide_password')
                             : t('common.show_password')
                     }
-                    className="absolute inset-y-0 right-2 my-auto"
+                    className="absolute inset-y-0 right-1 my-auto"
                     onPress={() => setIsVisible(!isVisible)}
                 >
-                    {isVisible ? <EyeOff size={18} /> : <Eye size={18} />}
+                    {isVisible ? <EyeOff /> : <Eye />}
                 </Button>
             </div>
             <FieldError>{error}</FieldError>

@@ -54,7 +54,7 @@ function RowActions({
     return (
         <DropdownMenu>
             <Button aria-label={label} variant="ghost" iconOnly>
-                <MoreHorizontal className="size-5" />
+                <MoreHorizontal />
             </Button>
             <DropdownMenuContent
                 placement="bottom end"

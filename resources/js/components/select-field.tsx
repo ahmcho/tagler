@@ -67,7 +67,7 @@ export function SelectField({
         <SelectTrigger
             className={
                 startIcon
-                    ? 'min-w-0 flex-1 rounded-none border-0 bg-transparent py-0 pr-3 pl-0 focus:border-0 focus:ring-0'
+                    ? 'h-full min-w-0 flex-1 rounded-none border-0 bg-transparent pr-3 pl-0 focus:border-0 focus:ring-0'
                     : undefined
             }
         >
@@ -89,7 +89,7 @@ export function SelectField({
                 {label}
             </SelectLabel>
             {startIcon ? (
-                <InputGroup className="h-11">
+                <InputGroup>
                     <InputGroupAddon>{startIcon}</InputGroupAddon>
                     {trigger}
                 </InputGroup>

@@ -82,7 +82,7 @@ export function DatePickerField({
                     <DatePickerTrigger
                         aria-label={label}
                         className={cn(
-                            'static flex w-full translate-y-0 items-center justify-between gap-2 rounded-lg border bg-input-background px-4 py-2.5 text-left text-title-50 outline-none focus-visible:ring-4 focus-visible:ring-input-primary-focus-border/20',
+                            'static flex h-10 w-full translate-y-0 items-center justify-between gap-2 rounded-lg border bg-input-background px-4 text-left text-sm text-title-50 outline-none focus-visible:ring-4 focus-visible:ring-input-primary-focus-border/20',
                             error
                                 ? 'border-input-error-focus-border'
                                 : 'border-base-300 focus-visible:border-input-primary-focus-border',
