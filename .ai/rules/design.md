@@ -16,7 +16,7 @@ Use only these values. The core components set most of them, so a page does not 
 - Radius: 16px (`rounded-2xl`) for cards and dialogs, 8px (`rounded-lg`) for controls, inner boxes and popovers, 6px (`rounded-md`) for menu items. Pills are full.
 - Type: the font is Onest. It has the az, en and ru letters. Check `ə` and Cyrillic before you change the font. Page title 24px, card and dialog title 18px, body and fields 14px, table header 12px. Use weights 400, 500 and 600. Only the large error code uses 700.
 - Borders: `border-base-200` for cards, boxes, tables and lines. `border-base-300` only for the edge of a field (3:1 contrast). `border-base-100` is almost invisible, so do not use it for an edge.
-- Focus: buttons show a 2px `primary-500` outline with a 2px offset. Fields show the primary border and a soft ring.
+- Focus: the base rule in `app.css` gives each control a 2px `primary-500` outline with a 2px offset. Do not add another ring to a button. Fields use `outline-none` and show the primary border and a soft ring.
 
 ## Page title
 
@@ -39,7 +39,7 @@ Use only these values. The core components set most of them, so a page does not 
 
 - Use `lucide-react` only. Do not import `@tailgrids/icons`.
 - `Button` sets its icon to 20px. Do not put a size class on the icon. Menus and tables use 16px.
-- One meaning has one icon in all places: Posts `Newspaper`, Pages `FileText`, Back `ArrowLeft`, Close `X`, New `Plus`, Save `Save`.
+- One meaning has one icon in all places: Posts `Newspaper`, Pages `FileText`, Back `ArrowLeft`, Close `X`, New `Plus`, Save `Save`, Import and Upload `Upload`, Export and Download `Download`.
 - Color shows a result or a danger. Edit is neutral. Delete is `danger`.
 
 ## Cards and layout

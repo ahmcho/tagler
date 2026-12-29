@@ -22,8 +22,8 @@ export function DropdownMenu(props: MenuTriggerProps) {
     return <MenuTrigger {...props} />;
 }
 
-export function DropdownMenuTrigger({ className, ...props }: ButtonProps) {
-    return <Button className={cn('outline-none', className)} {...props} />;
+export function DropdownMenuTrigger(props: ButtonProps) {
+    return <Button {...props} />;
 }
 
 type DropdownContentProps = PopoverProps;

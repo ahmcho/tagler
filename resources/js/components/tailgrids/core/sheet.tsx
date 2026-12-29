@@ -138,7 +138,7 @@ export function SheetContent({
                                 onPress={close}
                                 aria-label={t('common.close')}
                                 className={cn(
-                                    'absolute top-4 right-4 flex size-7 items-center justify-center rounded-md text-text-100 opacity-70 transition-opacity outline-none hover:opacity-100 focus-visible:ring-2 focus-visible:ring-primary-500 disabled:pointer-events-none [&>svg]:size-5',
+                                    'absolute top-4 right-4 flex size-7 items-center justify-center rounded-md text-text-100 opacity-70 transition-opacity hover:opacity-100 disabled:pointer-events-none [&>svg]:size-5',
                                     side === 'right' && 'sm:right-0',
                                 )}
                             >
@@ -244,7 +244,7 @@ export function SheetFooter({
             {...props}
         >
             {showCloseButton && (
-                <SheetClose className="inline-flex h-10 items-center justify-center rounded-lg border border-base-200 bg-background-100 px-4 text-sm font-medium text-title-50 transition outline-none hover:bg-background-soft-50 focus-visible:ring-2 focus-visible:ring-primary-500">
+                <SheetClose className="inline-flex h-10 items-center justify-center rounded-lg border border-base-200 bg-background-100 px-4 text-sm font-medium text-title-50 transition hover:bg-background-soft-50">
                     Close
                 </SheetClose>
             )}

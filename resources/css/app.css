@@ -406,6 +406,12 @@
         cursor: pointer;
     }
 
+    /* The one focus style. A field with its own ring sets `outline-none`. */
+    :focus-visible {
+        outline: 2px solid var(--color-primary-500);
+        outline-offset: 2px;
+    }
+
     /* TailAdmin custom-scrollbar: 6px, thumb uses the base-200 border token (gray-200 / gray-700 in dark). */
     *::-webkit-scrollbar {
         width: 6px;

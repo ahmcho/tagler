@@ -83,7 +83,7 @@ export function SearchableMultiList({
                                         ),
                                     )
                                 }
-                                className="flex size-6 items-center justify-center rounded-full text-text-100 outline-none hover:text-title-50 focus-visible:ring-2 focus-visible:ring-primary-500 [&>svg]:size-3.5"
+                                className="flex size-6 items-center justify-center rounded-full text-text-100 hover:text-title-50 [&>svg]:size-3.5"
                             >
                                 <X />
                             </AriaButton>

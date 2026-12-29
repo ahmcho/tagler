@@ -675,7 +675,7 @@ export function MediaDetailsSheet(props: Props) {
                             <AriaButton
                                 onPress={close}
                                 aria-label={t('common.close')}
-                                className="absolute top-4 right-4 flex size-7 items-center justify-center rounded-md text-text-100 opacity-70 transition-opacity outline-none hover:opacity-100 focus-visible:ring-2 focus-visible:ring-primary-500 [&>svg]:size-5"
+                                className="absolute top-4 right-4 flex size-7 items-center justify-center rounded-md text-text-100 opacity-70 transition-opacity hover:opacity-100 [&>svg]:size-5"
                             >
                                 <X />
                                 <span className="sr-only">

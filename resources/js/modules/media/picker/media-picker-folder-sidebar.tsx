@@ -83,7 +83,8 @@ export function MediaPickerFolderSidebar({
                             variant="ghost"
                             className={cn(
                                 'min-w-0 flex-1 justify-start',
-                                active && 'bg-primary-50 text-primary-600',
+                                active &&
+                                    'bg-tab-secondary-active-background text-neutral-brand-color',
                             )}
                             aria-current={active ? 'true' : undefined}
                             onPress={() => onSelect(folder.id)}
@@ -120,7 +121,7 @@ export function MediaPickerFolderSidebar({
                                 className={cn(
                                     'w-full justify-start',
                                     activeId === null &&
-                                        'bg-primary-50 text-primary-600',
+                                        'bg-tab-secondary-active-background text-neutral-brand-color',
                                 )}
                                 aria-current={
                                     activeId === null ? 'true' : undefined
