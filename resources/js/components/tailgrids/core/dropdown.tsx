@@ -90,7 +90,7 @@ export function DropdownMenuSeparator({
     return (
         <Separator
             className={cn(
-                'h-px border-none bg-(--border-color-base-100)',
+                'h-px border-none bg-(--border-color-base-200)',
                 className,
             )}
             {...props}

@@ -91,7 +91,7 @@ export function LocaleTabs({
         <div
             role="tablist"
             aria-label={t('common.languages')}
-            className={cn('flex flex-wrap justify-center gap-2', className)}
+            className={cn('flex flex-wrap gap-2', className)}
         >
             {locales.map((locale) => {
                 const isActive = activeLocale === locale.code;

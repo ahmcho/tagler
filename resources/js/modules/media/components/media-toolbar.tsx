@@ -153,7 +153,7 @@ export function MediaLibraryTools({
     const t = useTranslations();
 
     return (
-        <div className="flex w-full items-center justify-between gap-3 md:w-auto md:justify-start">
+        <div className="flex w-full flex-wrap items-center gap-3 md:w-auto">
             <DropdownMenu>
                 <Button
                     variant="primary"

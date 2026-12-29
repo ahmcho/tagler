@@ -49,7 +49,7 @@ export function Dialog({
             <AriaModal>
                 <AriaDialog
                     className={cn(
-                        'fixed top-1/2 left-1/2 w-full max-w-[400px] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-base-200 bg-background-100 p-6 shadow-[0_12px_16px_-4px_rgb(16_24_40/0.08),0_4px_6px_-2px_rgb(16_24_40/0.03)] outline-none max-sm:max-w-[calc(100%-2rem)] dark:border-base-200 dark:shadow-[0_12px_16px_-4px_rgb(0_0_0/0.5)]',
+                        'fixed top-1/2 left-1/2 w-full max-w-[400px] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-base-200 bg-background-100 p-6 shadow-lg outline-none max-sm:max-w-[calc(100%-2rem)]',
                         className,
                     )}
                     {...props}
@@ -112,7 +112,7 @@ export function DialogHeader({ className, ...props }: DialogHeaderProps) {
         <div
             data-slot="dialog-header"
             className={cn(
-                'flex flex-col items-center gap-2 pr-8 text-center',
+                'flex flex-col items-center gap-2 px-8 text-center',
                 className,
             )}
             {...props}
@@ -129,7 +129,7 @@ export function DialogTitle({ className, ...props }: DialogTitleProps) {
         <Heading
             slot="title"
             className={cn(
-                'text-2xl leading-8 font-semibold text-title-50',
+                'text-lg leading-7 font-semibold text-title-50',
                 className,
             )}
             {...props}
@@ -145,7 +145,7 @@ export function DialogDescription({
 }: DialogDescriptionProps) {
     return (
         <Description
-            className={cn('text-base leading-6 text-text-100', className)}
+            className={cn('text-sm text-text-100', className)}
             {...props}
         />
     );

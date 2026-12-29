@@ -123,7 +123,7 @@ function RecoveryCodesSection({ codes, errors }: RecoveryCodesSectionProps) {
 
                     <p className="text-xs text-text-100">
                         {hintStart}
-                        <span className="font-bold">
+                        <span className="font-semibold">
                             {t('auth.recovery_codes_regenerate')}
                         </span>
                         {hintEnd}

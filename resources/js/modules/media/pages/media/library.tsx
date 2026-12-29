@@ -503,7 +503,17 @@ export default function MediaLibrary({ upload }: Props) {
     ];
 
     return (
-        <ResourcePage title={t('media.library')}>
+        <ResourcePage
+            title={t('media.library')}
+            actions={
+                <MediaUploadAction
+                    limits={upload}
+                    folder={query.folder}
+                    canUpload={ability('media.store') && !query.trashed}
+                    onUploaded={() => library.refresh()}
+                />
+            }
+        >
             <div className="space-y-6">
                 {library.error && (
                     <Alert status="error" className="max-w-none">
@@ -525,14 +535,6 @@ export default function MediaLibrary({ upload }: Props) {
                                 <MediaSearchField
                                     search={searchInput}
                                     onSearch={setSearchInput}
-                                />
-                                <MediaUploadAction
-                                    limits={upload}
-                                    folder={query.folder}
-                                    canUpload={
-                                        ability('media.store') && !query.trashed
-                                    }
-                                    onUploaded={() => library.refresh()}
                                 />
                             </div>
                             <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center xl:justify-end">

@@ -20,8 +20,7 @@ const menuItemToneClasses = {
     danger: 'text-error-500',
 };
 
-export const menuContentClassName =
-    'min-w-46 p-1 shadow-[0px_12px_16px_-4px_rgba(16,24,40,0.08),0px_4px_6px_-2px_rgba(16,24,40,0.03)]';
+export const menuContentClassName = 'min-w-46 p-1 shadow-lg';
 
 export function isPermitted(
     item: { permission?: string },
@@ -41,7 +40,7 @@ export function DataTableMenuItems({ items }: { items: DataTableMenuItem[] }) {
                     isDisabled={item.isDisabled}
                     onAction={item.onAction}
                     className={cn(
-                        'cursor-pointer gap-3 rounded-lg px-3 py-2 data-disabled:cursor-not-allowed data-disabled:opacity-50',
+                        'cursor-pointer gap-3 rounded-md px-3 py-2 data-disabled:cursor-not-allowed data-disabled:opacity-50',
                         item.tone &&
                             item.tone !== 'default' &&
                             menuItemToneClasses[item.tone],

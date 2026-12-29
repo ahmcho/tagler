@@ -104,7 +104,6 @@ export function ContentFormLayout({
                 activeLocale={activeLocale}
                 errors={errorsOfTab(errors, tab)}
                 onSelect={setActiveLocale}
-                className="justify-start"
             />
             <div
                 key={activeLocale}

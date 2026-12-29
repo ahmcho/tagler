@@ -123,7 +123,7 @@ const tabListStyles = cva('flex overflow-x-auto overflow-y-hidden', {
         },
         direction: {
             vertical: '',
-            horizontal: 'flex-col gap-2 max-sm:items-center sm:min-w-50',
+            horizontal: 'flex-col gap-2 sm:min-w-50',
         },
     },
     compoundVariants: [
@@ -171,7 +171,7 @@ const tabTriggerStyles = cva(
             direction: {
                 vertical: '',
                 horizontal:
-                    'h-10 rounded-lg px-3 hover:bg-tab-secondary-active-background hover:text-neutral-brand-color max-sm:w-full max-sm:justify-center',
+                    'h-10 rounded-lg px-3 hover:bg-tab-secondary-active-background hover:text-neutral-brand-color max-sm:w-full',
             },
         },
         compoundVariants: [

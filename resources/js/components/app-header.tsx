@@ -59,10 +59,12 @@ export function AppHeader() {
                         aria-label={t('common.account_menu')}
                         className="group flex h-10 items-center gap-2 rounded-full border border-base-200 bg-background-50 px-4 text-sm font-medium text-title-50 shadow-sm transition-all hover:bg-background-soft-50 focus-visible:bg-background-soft-50"
                     >
-                        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-linear-to-tr from-white-100 to-button-primary-background text-[10px] text-white-100">
+                        <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-linear-to-tr from-white-100 to-button-primary-background text-[10px] text-white-100">
                             {getInitials(auth.user.name)}
                         </div>
-                        {auth.user.name}
+                        <span className="hidden max-w-48 truncate sm:block">
+                            {auth.user.name}
+                        </span>
                         <ChevronDown className="size-4 text-text-200 transition-transform group-data-[state=open]:rotate-180" />
                     </DropdownMenuTrigger>
 
