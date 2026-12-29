@@ -104,6 +104,10 @@ class BlogImportNormalizer
                 ], filled(...));
             }
 
+            // The linked posts are the same in every language. The ones of the default language come first.
+            $defaultLocale = $this->localeOf($source->defaultLanguage) ?? LocaleEnum::default();
+            $bodies = array_column([$defaultLocale => $byLocale[$defaultLocale]] + $byLocale, 'body');
+
             $imported[] = new ImportedPost(
                 status: match (true) {
                     ! $post->isPublished => PostStatusEnum::Draft,
@@ -116,6 +120,7 @@ class BlogImportNormalizer
                 coverUrl: $post->coverUrl === null ? null : $urls->absolute($post->coverUrl),
                 categoryKeys: $post->categoryKeys,
                 tagKeys: $post->tagKeys,
+                socialPosts: SocialEmbeds::find($bodies),
                 translations: $translations,
             );
         }

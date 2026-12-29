@@ -192,6 +192,7 @@ class BlogImportWriter
             'publish_date' => $publishAt?->toDateString(),
             'publish_time' => $publishAt?->format('H:i'),
             'author_id' => $authorId,
+            'social_posts' => json_encode($post->socialPosts, JSON_THROW_ON_ERROR),
             ...($post->createdAt === null ? [] : ['created_at' => $post->createdAt]),
         ], $translations);
 

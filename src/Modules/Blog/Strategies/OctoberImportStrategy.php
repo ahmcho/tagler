@@ -125,7 +125,8 @@ class OctoberImportStrategy implements BlogImportStrategyContract
     }
 
     /**
-     * The rendered HTML. An old record can have only the Markdown source.
+     * The rendered HTML. An old record can have only the Markdown source. The renderer escapes HTML, so the iframes go
+     * after the text, where the import finds the linked posts. An iframe in a code sample is text.
      *
      * @param  array<string, string>  $fields
      */
@@ -135,7 +136,11 @@ class OctoberImportStrategy implements BlogImportStrategyContract
             return $fields['content_html'];
         }
 
-        return blank($fields['content']) ? '' : app(MarkdownRenderer::class)->render($fields['content']);
+        $pattern = '~(?:```.*?```|`[^`\n]+`)(*SKIP)(*FAIL)|<iframe\b[^>]*>.*?</iframe>~is';
+        preg_match_all($pattern, $fields['content'], $iframes);
+        $markdown = (string) preg_replace($pattern, '', $fields['content']);
+
+        return (blank($markdown) ? '' : app(MarkdownRenderer::class)->render($markdown)).implode('', $iframes[0]);
     }
 
     /**

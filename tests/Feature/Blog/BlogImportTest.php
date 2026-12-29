@@ -21,6 +21,7 @@ use Tagler\Modules\Blog\Models\Post;
 use Tagler\Modules\Blog\Models\Series;
 use Tagler\Modules\Blog\Models\Tag;
 use Tagler\Modules\Blog\Services\Contracts\BlogImportServiceContract;
+use Tagler\Modules\Blog\Support\Import\SocialEmbeds;
 use Tagler\Modules\Media\Enums\MediaVisibilityEnum;
 use Tagler\Modules\Media\Models\Media;
 use Tests\Support\OldBlogFixtures;
@@ -293,6 +294,101 @@ describe('OctoberCMS', function (): void {
         runImport('october');
 
         expect(Category::query()->count())->toBe(2)->and(Category::isBroken())->toBeFalse();
+    });
+});
+
+describe('linked posts', function (): void {
+    test('an iframe gives the public address of its post', function (string $src, string $network, string $url): void {
+        expect(SocialEmbeds::find(["<p>Text</p><iframe width=\"560\" src=\"{$src}\"></iframe>"]))->toBe([['network' => $network, 'url' => $url]]);
+    })->with([
+        ['https://www.youtube.com/embed/dQw4w9WgXcQ?start=4&amp;rel=0', 'youtube', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'],
+        ['//www.youtube-nocookie.com/embed/dQw4w9WgXcQ', 'youtube', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'],
+        ['https://player.vimeo.com/video/76979871?title=0', 'vimeo', 'https://vimeo.com/76979871'],
+        ['https://player.vimeo.com/video/76979871?title=0&amp;h=8272103f6e', 'vimeo', 'https://vimeo.com/76979871/8272103f6e'],
+        ['https://www.instagram.com/p/CUbHfhpswxt/embed/captioned/?cr=1', 'instagram', 'https://www.instagram.com/p/CUbHfhpswxt/'],
+        ['https://www.facebook.com/plugins/post.php?href=https%3A%2F%2Fwww.facebook.com%2Fzuck%2Fposts%2F10102577175875681&amp;width=500', 'facebook', 'https://www.facebook.com/zuck/posts/10102577175875681'],
+        ['https://www.facebook.com/plugins/video.php?height=314&amp;href=https%3A%2F%2Fwww.facebook.com%2Ffacebook%2Fvideos%2F10153231379946729%2F', 'facebook', 'https://www.facebook.com/facebook/videos/10153231379946729/'],
+        ['https://www.tiktok.com/embed/v2/6718335390845095173?lang=en', 'tiktok', 'https://www.tiktok.com/@_/video/6718335390845095173'],
+        ['https://www.tiktok.com/player/v1/6718335390845095173', 'tiktok', 'https://www.tiktok.com/@_/video/6718335390845095173'],
+        ['https://platform.twitter.com/embed/Tweet.html?dnt=true&amp;id=20&amp;theme=light', 'x', 'https://x.com/i/web/status/20'],
+        ['https://www.linkedin.com/embed/feed/update/urn:li:share:6898694772484112384?compact=1', 'linkedin', 'https://www.linkedin.com/feed/update/urn:li:share:6898694772484112384'],
+        ['https://t.me/durov/1?embed=1', 'telegram', 'https://t.me/durov/1'],
+        ['https://www.threads.net/@zuck/post/CuXFPIeLLod/embed', 'threads', 'https://www.threads.com/@zuck/post/CuXFPIeLLod'],
+        ['https://assets.pinterest.com/ext/embed.html?id=99360735500167749', 'pinterest', 'https://www.pinterest.com/pin/99360735500167749/'],
+    ]);
+
+    test('an iframe that is not one post is left out', function (string $html): void {
+        expect(SocialEmbeds::find([$html]))->toBe([]);
+    })->with([
+        'map' => '<iframe src="https://www.google.com/maps/embed?pb=1"></iframe>',
+        'playlist' => '<iframe src="https://www.youtube.com/embed/videoseries?list=PL1"></iframe>',
+        'live channel' => '<iframe src="https://www.youtube.com/embed/live_stream?channel=UC1"></iframe>',
+        'page plugin' => '<iframe src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fzuck"></iframe>',
+        'other site in the Facebook plugin' => '<iframe src="https://www.facebook.com/plugins/post.php?href=https%3A%2F%2Fevil.example%2Fzuck%2Fposts%2F1"></iframe>',
+        'other site with the name in its path' => '<iframe src="https://evil.example/www.youtube.com/embed/dQw4w9WgXcQ"></iframe>',
+        'no address' => '<iframe></iframe>',
+        'comment' => '<!-- <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ"></iframe> -->',
+        'link' => '<a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ">Video</a>',
+    ]);
+
+    test('an iframe that loads late counts, and the list stops at the limit', function (): void {
+        config(['modules.blog.social_posts_max' => 2]);
+        $iframe = fn (int $id): string => "<iframe src=\"about:blank\" data-src=\"https://player.vimeo.com/video/{$id}\"></iframe>";
+
+        expect(array_column(SocialEmbeds::find([$iframe(1).$iframe(1).$iframe(2).$iframe(3)]), 'url'))->toBe(['https://vimeo.com/1', 'https://vimeo.com/2']);
+    });
+
+    test('OctoberCMS posts keep the posts of every language once, the default language first', function (): void {
+        $db = OldBlogFixtures::october();
+        OldBlogFixtures::rainLabTranslate($db);
+        $video = fn (int $id): string => "<iframe src=\"https://player.vimeo.com/video/{$id}\"></iframe>";
+        $db->table('rainlab_blog_posts')->insert(['id' => 7, 'title' => 'Hello', 'slug' => 'hello', 'content_html' => '<p>Hi</p>'.$video(1).$video(2)]);
+        $db->table('rainlab_translate_attributes')->insert([
+            ['locale' => 'ru', 'model_id' => '7', 'model_type' => 'RainLab\Blog\Models\Post', 'attribute_data' => json_encode(['title' => 'Привет', 'slug' => 'privet', 'content_html' => '<p>Мир</p>'.$video(3).$video(1)])],
+        ]);
+
+        expect(runImport('october')['status'])->toBe('completed');
+
+        $post = importedPost('hello');
+
+        expect(array_column($post->social_posts, 'url'))->toBe(['https://vimeo.com/1', 'https://vimeo.com/2', 'https://vimeo.com/3'])
+            ->and($post->translationFor('en')->body)->toBe('<p>Hi</p>')
+            ->and($post->translationFor('ru')->body)->toBe('<p>Мир</p>');
+    });
+
+    test('OctoberCMS posts with only Markdown lose no iframe', function (): void {
+        $db = OldBlogFixtures::october();
+        $db->table('rainlab_blog_posts')->insert(['title' => 'Hello', 'slug' => 'hello', 'content_html' => '', 'content' => "**Hi**\n\n<iframe src=\"https://www.youtube.com/embed/dQw4w9WgXcQ\"></iframe>\n\n`<iframe src=\"https://player.vimeo.com/video/1\"></iframe>`"]);
+
+        expect(runImport('october')['status'])->toBe('completed');
+
+        $post = importedPost('hello');
+
+        expect($post->social_posts)->toBe([['network' => 'youtube', 'url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ']])
+            ->and($post->translationFor('en')->body)->toContain('<strong>Hi</strong>')->toContain('<code>&lt;iframe')->not->toContain('youtube');
+    });
+
+    test('a WordPress post gets its linked post, and an editor can save it again', function (): void {
+        $db = OldBlogFixtures::wordPress();
+        OldBlogFixtures::post($db, ['post_title' => 'Video', 'post_name' => 'video', 'post_content' => "Before\n\n<iframe src=\"https://www.tiktok.com/embed/v2/6718335390845095173\"></iframe>\n\nAfter"]);
+        OldBlogFixtures::post($db, ['post_title' => 'Plain', 'post_name' => 'plain', 'post_content' => 'Text']);
+
+        expect(runImport('wordpress')['status'])->toBe('completed');
+
+        $post = importedPost('video');
+        $socialPosts = [['network' => 'tiktok', 'url' => 'https://www.tiktok.com/@_/video/6718335390845095173']];
+
+        expect($post->social_posts)->toBe($socialPosts)
+            ->and($post->translationFor('en')->body)->toContain('Before')->toContain('After')->not->toContain('iframe')
+            ->and(importedPost('plain')->social_posts)->toBe([]);
+
+        $this->put(route('posts.update', $post), [
+            'status' => 'draft',
+            'social_posts' => $post->social_posts,
+            'translations' => array_fill_keys(['az', 'en', 'ru'], ['title' => 'Video', 'slug' => 'video']),
+        ])->assertSessionHasNoErrors();
+
+        expect($post->fresh()->social_posts)->toBe($socialPosts);
     });
 });
 

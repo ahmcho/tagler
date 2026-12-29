@@ -13,6 +13,7 @@ final readonly class ImportedPost
     /**
      * @param  list<string>  $categoryKeys
      * @param  list<string>  $tagKeys
+     * @param  list<array{network: string, url: string}>  $socialPosts
      * @param  array<string, array<string, string>>  $translations  CMS locale => field => value
      */
     public function __construct(
@@ -23,6 +24,7 @@ final readonly class ImportedPost
         public ?string $coverUrl,
         public array $categoryKeys,
         public array $tagKeys,
+        public array $socialPosts,
         public array $translations,
     ) {}
 }
