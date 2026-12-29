@@ -1,5 +1,6 @@
 import {
     ArrowLeftRight,
+    Bell,
     Brush,
     File,
     FileArchive,
@@ -30,6 +31,7 @@ import type { LucideIcon, LucideProps } from 'lucide-react';
  */
 const icons: Record<string, LucideIcon> = {
     'arrow-left-right': ArrowLeftRight,
+    bell: Bell,
     brush: Brush,
     file: File,
     'file-archive': FileArchive,

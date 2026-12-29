@@ -21,7 +21,9 @@ class ModuleService implements ModuleServiceContract
             return true;
         }
 
-        return ($this->stored()[$module->value]['status'] ?? null) !== ModelStatusEnum::Inactive->value;
+        $status = $this->stored()[$module->value]['status'] ?? $this->defaultStatus($module)->value;
+
+        return $status !== ModelStatusEnum::Inactive->value;
     }
 
     public function setStatus(ModuleEnum $module, ModelStatusEnum $status): bool
@@ -53,8 +55,13 @@ class ModuleService implements ModuleServiceContract
     public function sync(): void
     {
         DB::transaction(function (): void {
+            $existing = $this->modules->allKeyed();
+
             foreach (ModuleEnum::cases() as $module) {
-                $this->modules->updateOrCreate(['name' => $module], $this->defaults($module));
+                $this->modules->updateOrCreate(['name' => $module], [
+                    ...$this->defaults($module),
+                    ...($existing->has($module->value) ? [] : ['status' => $this->defaultStatus($module)]),
+                ]);
             }
         });
 
@@ -91,6 +98,11 @@ class ModuleService implements ModuleServiceContract
             'description' => config("modules.{$module->value}.module.description"),
             'is_toggleable' => $module->isToggleable(),
         ];
+    }
+
+    private function defaultStatus(ModuleEnum $module): ModelStatusEnum
+    {
+        return $module->isOnByDefault() ? ModelStatusEnum::Active : ModelStatusEnum::Inactive;
     }
 
     private function forgetCache(): void

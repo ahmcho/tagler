@@ -8,7 +8,7 @@ use App\Enums\ModuleEnum;
 interface ModuleServiceContract
 {
     /**
-     * An always-on module is enabled without a database read. A module without a row is enabled.
+     * An always-on module is enabled without a database read. A module without a row has the state of `ModuleEnum::isOnByDefault()`.
      */
     public function isEnabled(ModuleEnum $module): bool;
 

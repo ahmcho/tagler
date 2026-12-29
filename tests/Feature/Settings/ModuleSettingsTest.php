@@ -14,9 +14,11 @@ beforeEach(function (): void {
 
 test('the settings page lists only the toggleable modules', function (): void {
     $this->actingAs($this->admin)->get(route('settings.index'))->assertInertia(fn (AssertableInertia $page) => $page
-        ->has('modules', 1)
+        ->has('modules', 2)
         ->where('modules.0.name', 'blog')
-        ->where('modules.0.is_enabled', true));
+        ->where('modules.0.is_enabled', true)
+        ->where('modules.1.name', 'notifications')
+        ->where('modules.1.is_enabled', false));
 });
 
 test('an admin switches a module off and on', function (): void {

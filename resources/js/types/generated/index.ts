@@ -204,6 +204,7 @@ export enum ModuleEnum {
     Dashboard = 'dashboard',
     Media = 'media',
     Meta = 'meta',
+    Notifications = 'notifications',
     Pages = 'pages',
     Settings = 'settings',
     Theme = 'theme',

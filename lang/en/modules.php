@@ -23,6 +23,10 @@ return [
         'title' => 'SEO',
         'description' => 'Data for search results and shared links.',
     ],
+    'notifications' => [
+        'title' => 'Notifications',
+        'description' => 'Subscribers of the site, and messages to them by email and browser push.',
+    ],
     'pages' => [
         'title' => 'Pages',
         'description' => 'The pages of the public site.',

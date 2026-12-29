@@ -8,6 +8,7 @@ use Tagler\Modules\Blog\Providers\BlogServiceProvider;
 use Tagler\Modules\Dashboard\Providers\DashboardServiceProvider;
 use Tagler\Modules\Media\Providers\MediaServiceProvider;
 use Tagler\Modules\Meta\Providers\MetaServiceProvider;
+use Tagler\Modules\Notifications\Providers\NotificationsServiceProvider;
 use Tagler\Modules\Pages\Providers\PagesServiceProvider;
 use Tagler\Modules\Settings\Providers\SettingsServiceProvider;
 use Tagler\Modules\Theme\Providers\ThemeServiceProvider;
@@ -25,6 +26,7 @@ return [
     PagesServiceProvider::class,
     BlogServiceProvider::class,
     ThemeServiceProvider::class,
+    NotificationsServiceProvider::class,
     DashboardServiceProvider::class,
     TransferServiceProvider::class,
     TypeScriptTransformerServiceProvider::class,

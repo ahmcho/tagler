@@ -23,6 +23,10 @@ return [
         'title' => 'SEO',
         'description' => 'Axtarış nəticələri və paylaşılan keçidlər üçün məlumat.',
     ],
+    'notifications' => [
+        'title' => 'Bildirişlər',
+        'description' => 'Saytın abunəçiləri və onlara e-poçt və brauzer bildirişi ilə mesajlar.',
+    ],
     'pages' => [
         'title' => 'Səhifələr',
         'description' => 'İctimai saytın səhifələri.',

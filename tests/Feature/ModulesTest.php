@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Lang;
 use Tagler\Modules\Auth\Models\ActivityLog;
 
-test('blog is the only toggleable module', function (): void {
-    expect(ModuleEnum::toggleable())->toBe([ModuleEnum::Blog]);
+test('blog and notifications are the toggleable modules', function (): void {
+    expect(ModuleEnum::toggleable())->toBe([ModuleEnum::Blog, ModuleEnum::Notifications]);
 });
 
 test('every module folder has an enum case, and every case has a config with texts in each locale', function (): void {
@@ -36,6 +36,17 @@ test('a toggleable module without a row is on, and can be switched off and on', 
         ->and(modules('blog')->isEnabled())->toBeTrue();
 });
 
+test('notifications is off until an admin switches it on', function (): void {
+    expect(modules('notifications')->isDisabled())->toBeTrue();
+
+    $this->artisan('tagler:modules:sync')->assertSuccessful();
+    expect(modules('notifications')->isDisabled())->toBeTrue();
+
+    modules('notifications')->enable();
+    $this->artisan('tagler:modules:sync')->assertSuccessful();
+    expect(modules('notifications')->isEnabled())->toBeTrue();
+});
+
 test('an always-on module is on without a database read and does not change', function (): void {
     DB::enableQueryLog();
 
@@ -53,10 +64,11 @@ test('an always-on module stays on when its row says off', function (): void {
 });
 
 test('without an argument it works on all toggleable modules', function (): void {
-    expect(modules()->isEnabled())->toBeTrue()
+    expect(modules()->enable())->toBeTrue()
+        ->and(modules()->isEnabled())->toBeTrue()
         ->and(modules()->disable())->toBeTrue()
         ->and(modules()->isDisabled())->toBeTrue()
-        ->and(array_column(modules()->info(), 'name'))->toBe(['blog'])
+        ->and(array_column(modules()->info(), 'name'))->toBe(['blog', 'notifications'])
         ->and(modules()->enable())->toBeTrue()
         ->and(modules()->isEnabled())->toBeTrue();
 });
@@ -88,7 +100,7 @@ test('the sync adds every module, repairs the texts and keeps the status', funct
     expect(Module::query()->count())->toBe(count(ModuleEnum::cases()))
         ->and($blog->title)->toBe('modules.blog.title')
         ->and($blog->status)->toBe(ModelStatusEnum::Inactive)
-        ->and(Module::query()->where('is_toggleable', true)->pluck('name')->all())->toBe([ModuleEnum::Blog])
+        ->and(Module::query()->where('is_toggleable', true)->orderBy('name')->pluck('name')->all())->toBe([ModuleEnum::Blog, ModuleEnum::Notifications])
         ->and(Module::query()->where('name', ModuleEnum::Media)->sole()->status)->toBe(ModelStatusEnum::Active);
 });
 

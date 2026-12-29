@@ -13,6 +13,7 @@ enum ModuleEnum: string
     case Dashboard = 'dashboard';
     case Media = 'media';
     case Meta = 'meta';
+    case Notifications = 'notifications';
     case Pages = 'pages';
     case Settings = 'settings';
     case Theme = 'theme';
@@ -53,6 +54,15 @@ enum ModuleEnum: string
     }
 
     /**
+     * The state of a toggleable module that nobody switched yet. Notifications needs mail settings and push keys, and
+     * it adds a form to the public site, so an admin switches it on.
+     */
+    public function isOnByDefault(): bool
+    {
+        return $this !== self::Notifications;
+    }
+
+    /**
      * The lucide icon name. The frontend draws it with `NamedIcon`.
      */
     public function icon(): string
@@ -63,6 +73,7 @@ enum ModuleEnum: string
             self::Dashboard => 'layout-grid',
             self::Media => 'images',
             self::Meta => 'search',
+            self::Notifications => 'bell',
             self::Pages => 'file-text',
             self::Settings => 'settings',
             self::Theme => 'palette',

@@ -5,7 +5,7 @@ paths:
 
 # Modules
 
-Each feature lives in its own module under `src/Modules/{Module}`. The module owns everything it needs. Current modules: `Auth`, `Blog`, `Dashboard`, `Media`, `Meta`, `Pages`, `Settings`, `Theme`, `Translation`.
+Each feature lives in its own module under `src/Modules/{Module}`. The module owns everything it needs. Current modules: `Auth`, `Blog`, `Dashboard`, `Media`, `Meta`, `Notifications`, `Pages`, `Settings`, `Theme`, `Transfer`, `Translation`.
 
 ## Layout
 
@@ -73,7 +73,7 @@ $this->mergeConfigFrom(__DIR__.'/../config/auth.php', 'modules.auth');
 
 ## Module activation
 
-`App\Enums\ModuleEnum` lists every module. `ModuleEnum::alwaysOn()` is the only source for "toggleable": a module that is not in that list can be switched off. Blog is the only one now.
+`App\Enums\ModuleEnum` lists every module. `ModuleEnum::alwaysOn()` is the only source for "toggleable": a module that is not in that list can be switched off. Blog and Notifications are the ones now.
 
 Use the `modules()` helper. Pass the enum case, not a string:
 
@@ -83,7 +83,7 @@ modules()->isEnabled();                 // all toggleable modules together
 ```
 
 - An always-on module is always enabled. `enable()` and `disable()` do nothing on it and return `false`.
-- A module without a row in the `modules` table is enabled.
+- A module without a row in the `modules` table has the state of `ModuleEnum::isOnByDefault()`. Only Notifications is off.
 - The logic is in `App\Services\ModuleService`. Commands, seeders and controllers use it or the helper. Do not write to the `Module` model directly, because the state is cached.
 - `tagler:modules:sync` copies the config to the table and keeps the status. `tagler:modules:enable {module}` and `tagler:modules:disable {module}` switch a module.
 

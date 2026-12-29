@@ -53,7 +53,7 @@ test('the setup screen shows the general settings and the toggleable modules', f
         ->where('fields', fn ($fields): bool => $fields->pluck('key')->all() === [
             'app_name', 'app_logo', 'favicon', 'backend_path', 'date_format', 'datetime_format', 'time_format', 'timezone',
         ])
-        ->has('modules', 1)
+        ->has('modules', 2)
         ->has('translations')
         ->has('supportedLocales'));
 });
