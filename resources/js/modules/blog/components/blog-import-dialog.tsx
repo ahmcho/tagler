@@ -1,4 +1,4 @@
-import { Download } from 'lucide-react';
+import { Upload } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { RunAlert, SummaryList } from '@/components/run-parts';
@@ -579,7 +579,7 @@ export function BlogImportButton() {
     return (
         <>
             <Button appearance="outline" onPress={() => setIsOpen(true)}>
-                <Download />
+                <Upload />
                 {t('posts.import.button')}
             </Button>
             {isOpen && (

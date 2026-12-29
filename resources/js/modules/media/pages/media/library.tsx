@@ -1,7 +1,7 @@
 import {
     Download,
     FolderInput,
-    FolderPlus,
+    Folder,
     Images,
     RotateCcw,
     Trash2,
@@ -674,7 +674,7 @@ MediaLibrary.layout = (page: { translations: Translations }) => ({
         {
             title: translate(page.translations, 'media.library'),
             href: mediaLibrary.url(),
-            icon: <FolderPlus />,
+            icon: <Folder />,
         },
     ],
 });
