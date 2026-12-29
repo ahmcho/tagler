@@ -116,6 +116,7 @@ function renderSearchableFilter(
             </FieldLabel>
             <SearchableList
                 inputId={`${field.name}-filter`}
+                label={field.label}
                 placeholder={field.placeholder}
                 loadingMessage={field.loadingMessage}
                 noOptionsMessage={field.noOptionsMessage}

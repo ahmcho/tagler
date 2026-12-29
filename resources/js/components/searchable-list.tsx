@@ -4,6 +4,7 @@ import type { UIEvent } from 'react';
 import {
     Button as AriaButton,
     ComboBox,
+    Group,
     Input as AriaInput,
     ListBox,
     Popover,
@@ -26,6 +27,8 @@ export type SelectOption = {
 
 type SearchableListProps = {
     inputId: string;
+    /** The name for screen readers. Defaults to the placeholder. */
+    label?: string;
     placeholder: string;
     loadingMessage: string;
     noOptionsMessage: string;
@@ -96,7 +99,7 @@ function SearchableField({
     const t = useTranslations();
 
     return (
-        <div
+        <Group
             className={cn(
                 'flex h-10 w-full items-center gap-2 rounded-lg border border-base-300 bg-input-background px-4 text-title-50 focus-within:border-input-primary-focus-border focus-within:ring-4 focus-within:ring-input-primary-focus-border/20',
                 hasError &&
@@ -114,13 +117,13 @@ function SearchableField({
                     slot={null}
                     aria-label={t('common.clear')}
                     onPress={onClear}
-                    className="flex size-6 shrink-0 items-center justify-center rounded-md text-text-100 outline-none hover:text-title-50 focus-visible:ring-2 focus-visible:ring-primary-500 [&>svg]:size-4"
+                    className="flex size-6 shrink-0 items-center justify-center rounded-md text-text-100 hover:text-title-50 [&>svg]:size-4"
                 >
                     <X />
                 </AriaButton>
             )}
             <SelectIndicator />
-        </div>
+        </Group>
     );
 }
 
@@ -149,6 +152,7 @@ function EmptyMessage({
  */
 export function SearchableList({
     inputId,
+    label,
     placeholder,
     loadingMessage,
     noOptionsMessage,
@@ -255,7 +259,7 @@ export function SearchableList({
             allowsEmptyCollection
             isDisabled={isDisabled}
             isInvalid={hasError}
-            aria-label={placeholder}
+            aria-label={label ?? placeholder}
             className="flex w-full flex-col gap-1.5"
         >
             <SearchableField
