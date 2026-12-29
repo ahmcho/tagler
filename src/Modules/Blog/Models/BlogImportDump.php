@@ -4,6 +4,7 @@ namespace Tagler\Modules\Blog\Models;
 
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -29,17 +30,13 @@ use Tagler\Modules\Blog\Enums\BlogImportSourceEnum;
  * @mixin \Eloquent
  */
 #[Fillable(['source', 'file_name', 'database', 'username', 'password', 'prefix'])]
+#[Hidden(['password'])]
 #[Table(name: 'blog_import_dumps')]
 #[UseFactory(BlogImportDumpFactory::class)]
 class BlogImportDump extends Model
 {
     /** @use HasFactory<BlogImportDumpFactory> */
     use HasFactory;
-
-    /**
-     * @var list<string>
-     */
-    protected $hidden = ['password'];
 
     /**
      * @return array<string, string>
