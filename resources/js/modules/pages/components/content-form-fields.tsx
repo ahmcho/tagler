@@ -217,7 +217,10 @@ export function PublishTimeField({
     onChange,
     hourCycle,
     error,
+    label,
 }: {
+    /** Defaults to "Publish time". */
+    label?: string;
     value: string;
     onChange: (time: string) => void;
     hourCycle: 12 | 24;
@@ -227,7 +230,7 @@ export function PublishTimeField({
 
     return (
         <div className="flex w-full flex-col gap-1.5">
-            <FieldLabel>{t('common.publish_time')}</FieldLabel>
+            <FieldLabel>{label ?? t('common.publish_time')}</FieldLabel>
             <TimePicker hourCycle={hourCycle} value={value} onChange={onChange}>
                 <TimePickerTrigger
                     className={cn(

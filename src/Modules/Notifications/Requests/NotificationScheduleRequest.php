@@ -27,6 +27,17 @@ class NotificationScheduleRequest extends AppFormRequest
     }
 
     /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'publish_date' => __('translations.notifications.send_date'),
+            'publish_time' => __('translations.notifications.send_time'),
+        ];
+    }
+
+    /**
      * @return array<int, callable(Validator): void>
      */
     public function after(): array

@@ -1148,6 +1148,7 @@ return [
         'edit_named' => 'Abunəçini redaktə et: :name',
         'empty' => 'Hələ abunəçi yoxdur.',
         'email' => 'E-poçt',
+        'name' => 'Ad',
         'language' => 'Dil',
         'source' => 'Mənbə',
         'sources' => [

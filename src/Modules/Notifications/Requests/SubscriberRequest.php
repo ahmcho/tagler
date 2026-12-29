@@ -53,7 +53,7 @@ class SubscriberRequest extends AppFormRequest
     {
         return [
             'email' => __('translations.subscribers.email'),
-            'name' => __('translations.common.name'),
+            'name' => __('translations.subscribers.name'),
             'locale' => __('translations.subscribers.language'),
         ];
     }

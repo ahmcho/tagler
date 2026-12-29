@@ -1148,6 +1148,7 @@ return [
         'edit_named' => 'Edit subscriber :name',
         'empty' => 'No subscribers yet.',
         'email' => 'Email',
+        'name' => 'Name',
         'language' => 'Language',
         'source' => 'Source',
         'sources' => [

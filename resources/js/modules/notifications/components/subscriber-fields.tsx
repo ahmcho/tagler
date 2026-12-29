@@ -64,7 +64,7 @@ export function SubscriberFields({
                 invalid={Boolean(form.errors.name)}
                 className="flex w-full flex-col gap-1.5"
             >
-                <FieldLabel>{t('common.name')}</FieldLabel>
+                <FieldLabel>{t('subscribers.name')}</FieldLabel>
                 <Input className="w-full" />
                 <FieldError>{form.errors.name}</FieldError>
             </TextField>

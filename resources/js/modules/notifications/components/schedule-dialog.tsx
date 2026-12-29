@@ -52,6 +52,7 @@ function ScheduleForm({ id, onClose }: Omit<Props, 'isOpen'>) {
                     error={form.errors.publish_date}
                 />
                 <PublishTimeField
+                    label={t('notifications.send_time')}
                     value={form.data.publish_time}
                     onChange={(next) => form.setData('publish_time', next)}
                     hourCycle={timeHourCycle}

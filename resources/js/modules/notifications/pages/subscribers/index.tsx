@@ -116,7 +116,7 @@ export default function Index({ subscribers, filters, locales }: Props) {
                 </span>
             ),
         },
-        { key: 'name', header: t('common.name'), accessor: 'name' },
+        { key: 'name', header: t('subscribers.name'), accessor: 'name' },
         {
             key: 'locale',
             header: t('subscribers.language'),
